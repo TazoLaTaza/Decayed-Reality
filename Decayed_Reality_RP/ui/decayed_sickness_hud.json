@@ -1,0 +1,5732 @@
+{
+  "namespace": "decayed_sickness_hud",
+  "expire": {
+    "anim_type": "alpha",
+    "duration": 3,
+    "easing": "in_quart",
+    "from": 1,
+    "to": 0,
+    "destroy_at_end": "decayed_sickness_meter",
+    "end_event": "hud_actionbar_text_complete"
+  },
+  "factory": {
+    "type": "panel",
+    "factory": {
+      "name": "hud_actionbar_text_factory",
+      "max_children_size": 1,
+      "control_ids": {
+        "hud_actionbar_text": "decayed_sickness_meter@decayed_sickness_hud.meter"
+      }
+    }
+  },
+  "meter": {
+    "type": "panel",
+    "size": [
+      168,
+      44
+    ],
+    "offset": [
+      8,
+      80
+    ],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "$sickness_frame": "$actionbar_text",
+    "layer": 10,
+    "visible": "(('%.4s' * $sickness_frame) = '!sh.')",
+    "alpha": "@decayed_sickness_hud.expire",
+    "propagate_alpha": true,
+    "controls": [
+      {
+        "frame": {
+          "type": "image",
+          "size": [
+            128,
+            24
+          ],
+          "offset": [
+            0,
+            16
+          ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "texture": "textures/ui/sickness/meter_frame",
+          "layer": 2
+        }
+      },
+      {
+        "progress_000": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0000') or (('%.8s' * $sickness_frame) = '!sh.1000') or (('%.8s' * $sickness_frame) = '!sh.2000') or (('%.8s' * $sickness_frame) = '!sh.3000') or (('%.8s' * $sickness_frame) = '!sh.4000') or (('%.8s' * $sickness_frame) = '!sh.5000'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 1
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "0%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_001": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0001') or (('%.8s' * $sickness_frame) = '!sh.1001') or (('%.8s' * $sickness_frame) = '!sh.2001') or (('%.8s' * $sickness_frame) = '!sh.3001') or (('%.8s' * $sickness_frame) = '!sh.4001') or (('%.8s' * $sickness_frame) = '!sh.5001'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.99
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "1%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_002": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0002') or (('%.8s' * $sickness_frame) = '!sh.1002') or (('%.8s' * $sickness_frame) = '!sh.2002') or (('%.8s' * $sickness_frame) = '!sh.3002') or (('%.8s' * $sickness_frame) = '!sh.4002') or (('%.8s' * $sickness_frame) = '!sh.5002'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.98
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "2%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_003": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0003') or (('%.8s' * $sickness_frame) = '!sh.1003') or (('%.8s' * $sickness_frame) = '!sh.2003') or (('%.8s' * $sickness_frame) = '!sh.3003') or (('%.8s' * $sickness_frame) = '!sh.4003') or (('%.8s' * $sickness_frame) = '!sh.5003'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.97
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "3%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_004": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0004') or (('%.8s' * $sickness_frame) = '!sh.1004') or (('%.8s' * $sickness_frame) = '!sh.2004') or (('%.8s' * $sickness_frame) = '!sh.3004') or (('%.8s' * $sickness_frame) = '!sh.4004') or (('%.8s' * $sickness_frame) = '!sh.5004'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.96
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "4%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_005": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0005') or (('%.8s' * $sickness_frame) = '!sh.1005') or (('%.8s' * $sickness_frame) = '!sh.2005') or (('%.8s' * $sickness_frame) = '!sh.3005') or (('%.8s' * $sickness_frame) = '!sh.4005') or (('%.8s' * $sickness_frame) = '!sh.5005'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.95
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "5%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_006": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0006') or (('%.8s' * $sickness_frame) = '!sh.1006') or (('%.8s' * $sickness_frame) = '!sh.2006') or (('%.8s' * $sickness_frame) = '!sh.3006') or (('%.8s' * $sickness_frame) = '!sh.4006') or (('%.8s' * $sickness_frame) = '!sh.5006'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.94
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "6%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_007": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0007') or (('%.8s' * $sickness_frame) = '!sh.1007') or (('%.8s' * $sickness_frame) = '!sh.2007') or (('%.8s' * $sickness_frame) = '!sh.3007') or (('%.8s' * $sickness_frame) = '!sh.4007') or (('%.8s' * $sickness_frame) = '!sh.5007'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.9299999999999999
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "7%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_008": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0008') or (('%.8s' * $sickness_frame) = '!sh.1008') or (('%.8s' * $sickness_frame) = '!sh.2008') or (('%.8s' * $sickness_frame) = '!sh.3008') or (('%.8s' * $sickness_frame) = '!sh.4008') or (('%.8s' * $sickness_frame) = '!sh.5008'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.92
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "8%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_009": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0009') or (('%.8s' * $sickness_frame) = '!sh.1009') or (('%.8s' * $sickness_frame) = '!sh.2009') or (('%.8s' * $sickness_frame) = '!sh.3009') or (('%.8s' * $sickness_frame) = '!sh.4009') or (('%.8s' * $sickness_frame) = '!sh.5009'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.91
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "9%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_010": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0010') or (('%.8s' * $sickness_frame) = '!sh.1010') or (('%.8s' * $sickness_frame) = '!sh.2010') or (('%.8s' * $sickness_frame) = '!sh.3010') or (('%.8s' * $sickness_frame) = '!sh.4010') or (('%.8s' * $sickness_frame) = '!sh.5010'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.9
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "10%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_011": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0011') or (('%.8s' * $sickness_frame) = '!sh.1011') or (('%.8s' * $sickness_frame) = '!sh.2011') or (('%.8s' * $sickness_frame) = '!sh.3011') or (('%.8s' * $sickness_frame) = '!sh.4011') or (('%.8s' * $sickness_frame) = '!sh.5011'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.89
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "11%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_012": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0012') or (('%.8s' * $sickness_frame) = '!sh.1012') or (('%.8s' * $sickness_frame) = '!sh.2012') or (('%.8s' * $sickness_frame) = '!sh.3012') or (('%.8s' * $sickness_frame) = '!sh.4012') or (('%.8s' * $sickness_frame) = '!sh.5012'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.88
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "12%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_013": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0013') or (('%.8s' * $sickness_frame) = '!sh.1013') or (('%.8s' * $sickness_frame) = '!sh.2013') or (('%.8s' * $sickness_frame) = '!sh.3013') or (('%.8s' * $sickness_frame) = '!sh.4013') or (('%.8s' * $sickness_frame) = '!sh.5013'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.87
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "13%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_014": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0014') or (('%.8s' * $sickness_frame) = '!sh.1014') or (('%.8s' * $sickness_frame) = '!sh.2014') or (('%.8s' * $sickness_frame) = '!sh.3014') or (('%.8s' * $sickness_frame) = '!sh.4014') or (('%.8s' * $sickness_frame) = '!sh.5014'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.86
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "14%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_015": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0015') or (('%.8s' * $sickness_frame) = '!sh.1015') or (('%.8s' * $sickness_frame) = '!sh.2015') or (('%.8s' * $sickness_frame) = '!sh.3015') or (('%.8s' * $sickness_frame) = '!sh.4015') or (('%.8s' * $sickness_frame) = '!sh.5015'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.85
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "15%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_016": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0016') or (('%.8s' * $sickness_frame) = '!sh.1016') or (('%.8s' * $sickness_frame) = '!sh.2016') or (('%.8s' * $sickness_frame) = '!sh.3016') or (('%.8s' * $sickness_frame) = '!sh.4016') or (('%.8s' * $sickness_frame) = '!sh.5016'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.84
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "16%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_017": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0017') or (('%.8s' * $sickness_frame) = '!sh.1017') or (('%.8s' * $sickness_frame) = '!sh.2017') or (('%.8s' * $sickness_frame) = '!sh.3017') or (('%.8s' * $sickness_frame) = '!sh.4017') or (('%.8s' * $sickness_frame) = '!sh.5017'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.83
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "17%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_018": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0018') or (('%.8s' * $sickness_frame) = '!sh.1018') or (('%.8s' * $sickness_frame) = '!sh.2018') or (('%.8s' * $sickness_frame) = '!sh.3018') or (('%.8s' * $sickness_frame) = '!sh.4018') or (('%.8s' * $sickness_frame) = '!sh.5018'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.8200000000000001
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "18%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_019": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0019') or (('%.8s' * $sickness_frame) = '!sh.1019') or (('%.8s' * $sickness_frame) = '!sh.2019') or (('%.8s' * $sickness_frame) = '!sh.3019') or (('%.8s' * $sickness_frame) = '!sh.4019') or (('%.8s' * $sickness_frame) = '!sh.5019'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.81
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "19%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_020": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0020') or (('%.8s' * $sickness_frame) = '!sh.1020') or (('%.8s' * $sickness_frame) = '!sh.2020') or (('%.8s' * $sickness_frame) = '!sh.3020') or (('%.8s' * $sickness_frame) = '!sh.4020') or (('%.8s' * $sickness_frame) = '!sh.5020'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.8
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "20%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_021": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0021') or (('%.8s' * $sickness_frame) = '!sh.1021') or (('%.8s' * $sickness_frame) = '!sh.2021') or (('%.8s' * $sickness_frame) = '!sh.3021') or (('%.8s' * $sickness_frame) = '!sh.4021') or (('%.8s' * $sickness_frame) = '!sh.5021'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.79
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "21%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_022": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0022') or (('%.8s' * $sickness_frame) = '!sh.1022') or (('%.8s' * $sickness_frame) = '!sh.2022') or (('%.8s' * $sickness_frame) = '!sh.3022') or (('%.8s' * $sickness_frame) = '!sh.4022') or (('%.8s' * $sickness_frame) = '!sh.5022'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.78
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "22%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_023": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0023') or (('%.8s' * $sickness_frame) = '!sh.1023') or (('%.8s' * $sickness_frame) = '!sh.2023') or (('%.8s' * $sickness_frame) = '!sh.3023') or (('%.8s' * $sickness_frame) = '!sh.4023') or (('%.8s' * $sickness_frame) = '!sh.5023'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.77
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "23%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_024": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0024') or (('%.8s' * $sickness_frame) = '!sh.1024') or (('%.8s' * $sickness_frame) = '!sh.2024') or (('%.8s' * $sickness_frame) = '!sh.3024') or (('%.8s' * $sickness_frame) = '!sh.4024') or (('%.8s' * $sickness_frame) = '!sh.5024'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.76
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "24%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_025": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0025') or (('%.8s' * $sickness_frame) = '!sh.1025') or (('%.8s' * $sickness_frame) = '!sh.2025') or (('%.8s' * $sickness_frame) = '!sh.3025') or (('%.8s' * $sickness_frame) = '!sh.4025') or (('%.8s' * $sickness_frame) = '!sh.5025'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.75
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "25%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_026": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0026') or (('%.8s' * $sickness_frame) = '!sh.1026') or (('%.8s' * $sickness_frame) = '!sh.2026') or (('%.8s' * $sickness_frame) = '!sh.3026') or (('%.8s' * $sickness_frame) = '!sh.4026') or (('%.8s' * $sickness_frame) = '!sh.5026'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.74
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "26%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_027": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0027') or (('%.8s' * $sickness_frame) = '!sh.1027') or (('%.8s' * $sickness_frame) = '!sh.2027') or (('%.8s' * $sickness_frame) = '!sh.3027') or (('%.8s' * $sickness_frame) = '!sh.4027') or (('%.8s' * $sickness_frame) = '!sh.5027'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.73
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "27%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_028": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0028') or (('%.8s' * $sickness_frame) = '!sh.1028') or (('%.8s' * $sickness_frame) = '!sh.2028') or (('%.8s' * $sickness_frame) = '!sh.3028') or (('%.8s' * $sickness_frame) = '!sh.4028') or (('%.8s' * $sickness_frame) = '!sh.5028'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.72
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "28%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_029": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0029') or (('%.8s' * $sickness_frame) = '!sh.1029') or (('%.8s' * $sickness_frame) = '!sh.2029') or (('%.8s' * $sickness_frame) = '!sh.3029') or (('%.8s' * $sickness_frame) = '!sh.4029') or (('%.8s' * $sickness_frame) = '!sh.5029'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.71
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "29%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_030": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0030') or (('%.8s' * $sickness_frame) = '!sh.1030') or (('%.8s' * $sickness_frame) = '!sh.2030') or (('%.8s' * $sickness_frame) = '!sh.3030') or (('%.8s' * $sickness_frame) = '!sh.4030') or (('%.8s' * $sickness_frame) = '!sh.5030'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.7
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "30%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_031": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0031') or (('%.8s' * $sickness_frame) = '!sh.1031') or (('%.8s' * $sickness_frame) = '!sh.2031') or (('%.8s' * $sickness_frame) = '!sh.3031') or (('%.8s' * $sickness_frame) = '!sh.4031') or (('%.8s' * $sickness_frame) = '!sh.5031'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.69
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "31%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_032": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0032') or (('%.8s' * $sickness_frame) = '!sh.1032') or (('%.8s' * $sickness_frame) = '!sh.2032') or (('%.8s' * $sickness_frame) = '!sh.3032') or (('%.8s' * $sickness_frame) = '!sh.4032') or (('%.8s' * $sickness_frame) = '!sh.5032'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.6799999999999999
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "32%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_033": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0033') or (('%.8s' * $sickness_frame) = '!sh.1033') or (('%.8s' * $sickness_frame) = '!sh.2033') or (('%.8s' * $sickness_frame) = '!sh.3033') or (('%.8s' * $sickness_frame) = '!sh.4033') or (('%.8s' * $sickness_frame) = '!sh.5033'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.6699999999999999
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "33%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_034": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0034') or (('%.8s' * $sickness_frame) = '!sh.1034') or (('%.8s' * $sickness_frame) = '!sh.2034') or (('%.8s' * $sickness_frame) = '!sh.3034') or (('%.8s' * $sickness_frame) = '!sh.4034') or (('%.8s' * $sickness_frame) = '!sh.5034'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.6599999999999999
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "34%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_035": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0035') or (('%.8s' * $sickness_frame) = '!sh.1035') or (('%.8s' * $sickness_frame) = '!sh.2035') or (('%.8s' * $sickness_frame) = '!sh.3035') or (('%.8s' * $sickness_frame) = '!sh.4035') or (('%.8s' * $sickness_frame) = '!sh.5035'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.65
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "35%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_036": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0036') or (('%.8s' * $sickness_frame) = '!sh.1036') or (('%.8s' * $sickness_frame) = '!sh.2036') or (('%.8s' * $sickness_frame) = '!sh.3036') or (('%.8s' * $sickness_frame) = '!sh.4036') or (('%.8s' * $sickness_frame) = '!sh.5036'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.64
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "36%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_037": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0037') or (('%.8s' * $sickness_frame) = '!sh.1037') or (('%.8s' * $sickness_frame) = '!sh.2037') or (('%.8s' * $sickness_frame) = '!sh.3037') or (('%.8s' * $sickness_frame) = '!sh.4037') or (('%.8s' * $sickness_frame) = '!sh.5037'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.63
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "37%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_038": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0038') or (('%.8s' * $sickness_frame) = '!sh.1038') or (('%.8s' * $sickness_frame) = '!sh.2038') or (('%.8s' * $sickness_frame) = '!sh.3038') or (('%.8s' * $sickness_frame) = '!sh.4038') or (('%.8s' * $sickness_frame) = '!sh.5038'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.62
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "38%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_039": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0039') or (('%.8s' * $sickness_frame) = '!sh.1039') or (('%.8s' * $sickness_frame) = '!sh.2039') or (('%.8s' * $sickness_frame) = '!sh.3039') or (('%.8s' * $sickness_frame) = '!sh.4039') or (('%.8s' * $sickness_frame) = '!sh.5039'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.61
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "39%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_040": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0040') or (('%.8s' * $sickness_frame) = '!sh.1040') or (('%.8s' * $sickness_frame) = '!sh.2040') or (('%.8s' * $sickness_frame) = '!sh.3040') or (('%.8s' * $sickness_frame) = '!sh.4040') or (('%.8s' * $sickness_frame) = '!sh.5040'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.6
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "40%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_041": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0041') or (('%.8s' * $sickness_frame) = '!sh.1041') or (('%.8s' * $sickness_frame) = '!sh.2041') or (('%.8s' * $sickness_frame) = '!sh.3041') or (('%.8s' * $sickness_frame) = '!sh.4041') or (('%.8s' * $sickness_frame) = '!sh.5041'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.5900000000000001
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "41%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_042": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0042') or (('%.8s' * $sickness_frame) = '!sh.1042') or (('%.8s' * $sickness_frame) = '!sh.2042') or (('%.8s' * $sickness_frame) = '!sh.3042') or (('%.8s' * $sickness_frame) = '!sh.4042') or (('%.8s' * $sickness_frame) = '!sh.5042'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.5800000000000001
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "42%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_043": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0043') or (('%.8s' * $sickness_frame) = '!sh.1043') or (('%.8s' * $sickness_frame) = '!sh.2043') or (('%.8s' * $sickness_frame) = '!sh.3043') or (('%.8s' * $sickness_frame) = '!sh.4043') or (('%.8s' * $sickness_frame) = '!sh.5043'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.5700000000000001
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "43%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_044": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0044') or (('%.8s' * $sickness_frame) = '!sh.1044') or (('%.8s' * $sickness_frame) = '!sh.2044') or (('%.8s' * $sickness_frame) = '!sh.3044') or (('%.8s' * $sickness_frame) = '!sh.4044') or (('%.8s' * $sickness_frame) = '!sh.5044'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.56
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "44%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_045": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0045') or (('%.8s' * $sickness_frame) = '!sh.1045') or (('%.8s' * $sickness_frame) = '!sh.2045') or (('%.8s' * $sickness_frame) = '!sh.3045') or (('%.8s' * $sickness_frame) = '!sh.4045') or (('%.8s' * $sickness_frame) = '!sh.5045'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.55
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "45%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_046": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0046') or (('%.8s' * $sickness_frame) = '!sh.1046') or (('%.8s' * $sickness_frame) = '!sh.2046') or (('%.8s' * $sickness_frame) = '!sh.3046') or (('%.8s' * $sickness_frame) = '!sh.4046') or (('%.8s' * $sickness_frame) = '!sh.5046'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.54
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "46%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_047": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0047') or (('%.8s' * $sickness_frame) = '!sh.1047') or (('%.8s' * $sickness_frame) = '!sh.2047') or (('%.8s' * $sickness_frame) = '!sh.3047') or (('%.8s' * $sickness_frame) = '!sh.4047') or (('%.8s' * $sickness_frame) = '!sh.5047'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.53
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "47%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_048": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0048') or (('%.8s' * $sickness_frame) = '!sh.1048') or (('%.8s' * $sickness_frame) = '!sh.2048') or (('%.8s' * $sickness_frame) = '!sh.3048') or (('%.8s' * $sickness_frame) = '!sh.4048') or (('%.8s' * $sickness_frame) = '!sh.5048'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.52
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "48%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_049": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0049') or (('%.8s' * $sickness_frame) = '!sh.1049') or (('%.8s' * $sickness_frame) = '!sh.2049') or (('%.8s' * $sickness_frame) = '!sh.3049') or (('%.8s' * $sickness_frame) = '!sh.4049') or (('%.8s' * $sickness_frame) = '!sh.5049'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.51
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "49%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_050": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0050') or (('%.8s' * $sickness_frame) = '!sh.1050') or (('%.8s' * $sickness_frame) = '!sh.2050') or (('%.8s' * $sickness_frame) = '!sh.3050') or (('%.8s' * $sickness_frame) = '!sh.4050') or (('%.8s' * $sickness_frame) = '!sh.5050'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.5
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "50%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_051": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0051') or (('%.8s' * $sickness_frame) = '!sh.1051') or (('%.8s' * $sickness_frame) = '!sh.2051') or (('%.8s' * $sickness_frame) = '!sh.3051') or (('%.8s' * $sickness_frame) = '!sh.4051') or (('%.8s' * $sickness_frame) = '!sh.5051'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.49
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "51%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_052": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0052') or (('%.8s' * $sickness_frame) = '!sh.1052') or (('%.8s' * $sickness_frame) = '!sh.2052') or (('%.8s' * $sickness_frame) = '!sh.3052') or (('%.8s' * $sickness_frame) = '!sh.4052') or (('%.8s' * $sickness_frame) = '!sh.5052'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.48
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "52%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_053": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0053') or (('%.8s' * $sickness_frame) = '!sh.1053') or (('%.8s' * $sickness_frame) = '!sh.2053') or (('%.8s' * $sickness_frame) = '!sh.3053') or (('%.8s' * $sickness_frame) = '!sh.4053') or (('%.8s' * $sickness_frame) = '!sh.5053'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.47
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "53%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_054": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0054') or (('%.8s' * $sickness_frame) = '!sh.1054') or (('%.8s' * $sickness_frame) = '!sh.2054') or (('%.8s' * $sickness_frame) = '!sh.3054') or (('%.8s' * $sickness_frame) = '!sh.4054') or (('%.8s' * $sickness_frame) = '!sh.5054'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.45999999999999996
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "54%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_055": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0055') or (('%.8s' * $sickness_frame) = '!sh.1055') or (('%.8s' * $sickness_frame) = '!sh.2055') or (('%.8s' * $sickness_frame) = '!sh.3055') or (('%.8s' * $sickness_frame) = '!sh.4055') or (('%.8s' * $sickness_frame) = '!sh.5055'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.44999999999999996
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "55%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_056": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0056') or (('%.8s' * $sickness_frame) = '!sh.1056') or (('%.8s' * $sickness_frame) = '!sh.2056') or (('%.8s' * $sickness_frame) = '!sh.3056') or (('%.8s' * $sickness_frame) = '!sh.4056') or (('%.8s' * $sickness_frame) = '!sh.5056'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.43999999999999995
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "56%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_057": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0057') or (('%.8s' * $sickness_frame) = '!sh.1057') or (('%.8s' * $sickness_frame) = '!sh.2057') or (('%.8s' * $sickness_frame) = '!sh.3057') or (('%.8s' * $sickness_frame) = '!sh.4057') or (('%.8s' * $sickness_frame) = '!sh.5057'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.43000000000000005
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "57%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_058": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0058') or (('%.8s' * $sickness_frame) = '!sh.1058') or (('%.8s' * $sickness_frame) = '!sh.2058') or (('%.8s' * $sickness_frame) = '!sh.3058') or (('%.8s' * $sickness_frame) = '!sh.4058') or (('%.8s' * $sickness_frame) = '!sh.5058'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.42000000000000004
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "58%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_059": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0059') or (('%.8s' * $sickness_frame) = '!sh.1059') or (('%.8s' * $sickness_frame) = '!sh.2059') or (('%.8s' * $sickness_frame) = '!sh.3059') or (('%.8s' * $sickness_frame) = '!sh.4059') or (('%.8s' * $sickness_frame) = '!sh.5059'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.41000000000000003
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "59%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_060": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0060') or (('%.8s' * $sickness_frame) = '!sh.1060') or (('%.8s' * $sickness_frame) = '!sh.2060') or (('%.8s' * $sickness_frame) = '!sh.3060') or (('%.8s' * $sickness_frame) = '!sh.4060') or (('%.8s' * $sickness_frame) = '!sh.5060'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.4
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "60%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_061": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0061') or (('%.8s' * $sickness_frame) = '!sh.1061') or (('%.8s' * $sickness_frame) = '!sh.2061') or (('%.8s' * $sickness_frame) = '!sh.3061') or (('%.8s' * $sickness_frame) = '!sh.4061') or (('%.8s' * $sickness_frame) = '!sh.5061'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.39
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "61%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_062": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0062') or (('%.8s' * $sickness_frame) = '!sh.1062') or (('%.8s' * $sickness_frame) = '!sh.2062') or (('%.8s' * $sickness_frame) = '!sh.3062') or (('%.8s' * $sickness_frame) = '!sh.4062') or (('%.8s' * $sickness_frame) = '!sh.5062'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.38
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "62%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_063": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0063') or (('%.8s' * $sickness_frame) = '!sh.1063') or (('%.8s' * $sickness_frame) = '!sh.2063') or (('%.8s' * $sickness_frame) = '!sh.3063') or (('%.8s' * $sickness_frame) = '!sh.4063') or (('%.8s' * $sickness_frame) = '!sh.5063'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.37
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "63%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_064": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0064') or (('%.8s' * $sickness_frame) = '!sh.1064') or (('%.8s' * $sickness_frame) = '!sh.2064') or (('%.8s' * $sickness_frame) = '!sh.3064') or (('%.8s' * $sickness_frame) = '!sh.4064') or (('%.8s' * $sickness_frame) = '!sh.5064'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.36
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "64%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_065": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0065') or (('%.8s' * $sickness_frame) = '!sh.1065') or (('%.8s' * $sickness_frame) = '!sh.2065') or (('%.8s' * $sickness_frame) = '!sh.3065') or (('%.8s' * $sickness_frame) = '!sh.4065') or (('%.8s' * $sickness_frame) = '!sh.5065'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.35
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "65%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_066": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0066') or (('%.8s' * $sickness_frame) = '!sh.1066') or (('%.8s' * $sickness_frame) = '!sh.2066') or (('%.8s' * $sickness_frame) = '!sh.3066') or (('%.8s' * $sickness_frame) = '!sh.4066') or (('%.8s' * $sickness_frame) = '!sh.5066'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.33999999999999997
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "66%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_067": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0067') or (('%.8s' * $sickness_frame) = '!sh.1067') or (('%.8s' * $sickness_frame) = '!sh.2067') or (('%.8s' * $sickness_frame) = '!sh.3067') or (('%.8s' * $sickness_frame) = '!sh.4067') or (('%.8s' * $sickness_frame) = '!sh.5067'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.32999999999999996
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "67%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_068": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0068') or (('%.8s' * $sickness_frame) = '!sh.1068') or (('%.8s' * $sickness_frame) = '!sh.2068') or (('%.8s' * $sickness_frame) = '!sh.3068') or (('%.8s' * $sickness_frame) = '!sh.4068') or (('%.8s' * $sickness_frame) = '!sh.5068'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.31999999999999995
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "68%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_069": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0069') or (('%.8s' * $sickness_frame) = '!sh.1069') or (('%.8s' * $sickness_frame) = '!sh.2069') or (('%.8s' * $sickness_frame) = '!sh.3069') or (('%.8s' * $sickness_frame) = '!sh.4069') or (('%.8s' * $sickness_frame) = '!sh.5069'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.31000000000000005
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "69%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_070": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0070') or (('%.8s' * $sickness_frame) = '!sh.1070') or (('%.8s' * $sickness_frame) = '!sh.2070') or (('%.8s' * $sickness_frame) = '!sh.3070') or (('%.8s' * $sickness_frame) = '!sh.4070') or (('%.8s' * $sickness_frame) = '!sh.5070'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.30000000000000004
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "70%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_071": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0071') or (('%.8s' * $sickness_frame) = '!sh.1071') or (('%.8s' * $sickness_frame) = '!sh.2071') or (('%.8s' * $sickness_frame) = '!sh.3071') or (('%.8s' * $sickness_frame) = '!sh.4071') or (('%.8s' * $sickness_frame) = '!sh.5071'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.29000000000000004
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "71%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_072": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0072') or (('%.8s' * $sickness_frame) = '!sh.1072') or (('%.8s' * $sickness_frame) = '!sh.2072') or (('%.8s' * $sickness_frame) = '!sh.3072') or (('%.8s' * $sickness_frame) = '!sh.4072') or (('%.8s' * $sickness_frame) = '!sh.5072'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.28
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "72%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_073": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0073') or (('%.8s' * $sickness_frame) = '!sh.1073') or (('%.8s' * $sickness_frame) = '!sh.2073') or (('%.8s' * $sickness_frame) = '!sh.3073') or (('%.8s' * $sickness_frame) = '!sh.4073') or (('%.8s' * $sickness_frame) = '!sh.5073'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.27
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "73%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_074": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0074') or (('%.8s' * $sickness_frame) = '!sh.1074') or (('%.8s' * $sickness_frame) = '!sh.2074') or (('%.8s' * $sickness_frame) = '!sh.3074') or (('%.8s' * $sickness_frame) = '!sh.4074') or (('%.8s' * $sickness_frame) = '!sh.5074'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.26
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "74%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_075": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0075') or (('%.8s' * $sickness_frame) = '!sh.1075') or (('%.8s' * $sickness_frame) = '!sh.2075') or (('%.8s' * $sickness_frame) = '!sh.3075') or (('%.8s' * $sickness_frame) = '!sh.4075') or (('%.8s' * $sickness_frame) = '!sh.5075'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.25
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "75%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_076": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0076') or (('%.8s' * $sickness_frame) = '!sh.1076') or (('%.8s' * $sickness_frame) = '!sh.2076') or (('%.8s' * $sickness_frame) = '!sh.3076') or (('%.8s' * $sickness_frame) = '!sh.4076') or (('%.8s' * $sickness_frame) = '!sh.5076'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.24
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "76%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_077": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0077') or (('%.8s' * $sickness_frame) = '!sh.1077') or (('%.8s' * $sickness_frame) = '!sh.2077') or (('%.8s' * $sickness_frame) = '!sh.3077') or (('%.8s' * $sickness_frame) = '!sh.4077') or (('%.8s' * $sickness_frame) = '!sh.5077'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.22999999999999998
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "77%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_078": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0078') or (('%.8s' * $sickness_frame) = '!sh.1078') or (('%.8s' * $sickness_frame) = '!sh.2078') or (('%.8s' * $sickness_frame) = '!sh.3078') or (('%.8s' * $sickness_frame) = '!sh.4078') or (('%.8s' * $sickness_frame) = '!sh.5078'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.21999999999999997
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "78%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_079": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0079') or (('%.8s' * $sickness_frame) = '!sh.1079') or (('%.8s' * $sickness_frame) = '!sh.2079') or (('%.8s' * $sickness_frame) = '!sh.3079') or (('%.8s' * $sickness_frame) = '!sh.4079') or (('%.8s' * $sickness_frame) = '!sh.5079'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.20999999999999996
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "79%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_080": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0080') or (('%.8s' * $sickness_frame) = '!sh.1080') or (('%.8s' * $sickness_frame) = '!sh.2080') or (('%.8s' * $sickness_frame) = '!sh.3080') or (('%.8s' * $sickness_frame) = '!sh.4080') or (('%.8s' * $sickness_frame) = '!sh.5080'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.19999999999999996
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "80%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_081": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0081') or (('%.8s' * $sickness_frame) = '!sh.1081') or (('%.8s' * $sickness_frame) = '!sh.2081') or (('%.8s' * $sickness_frame) = '!sh.3081') or (('%.8s' * $sickness_frame) = '!sh.4081') or (('%.8s' * $sickness_frame) = '!sh.5081'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.18999999999999995
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "81%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_082": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0082') or (('%.8s' * $sickness_frame) = '!sh.1082') or (('%.8s' * $sickness_frame) = '!sh.2082') or (('%.8s' * $sickness_frame) = '!sh.3082') or (('%.8s' * $sickness_frame) = '!sh.4082') or (('%.8s' * $sickness_frame) = '!sh.5082'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.18000000000000005
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "82%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_083": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0083') or (('%.8s' * $sickness_frame) = '!sh.1083') or (('%.8s' * $sickness_frame) = '!sh.2083') or (('%.8s' * $sickness_frame) = '!sh.3083') or (('%.8s' * $sickness_frame) = '!sh.4083') or (('%.8s' * $sickness_frame) = '!sh.5083'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.17000000000000004
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "83%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_084": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0084') or (('%.8s' * $sickness_frame) = '!sh.1084') or (('%.8s' * $sickness_frame) = '!sh.2084') or (('%.8s' * $sickness_frame) = '!sh.3084') or (('%.8s' * $sickness_frame) = '!sh.4084') or (('%.8s' * $sickness_frame) = '!sh.5084'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.16000000000000003
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "84%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_085": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0085') or (('%.8s' * $sickness_frame) = '!sh.1085') or (('%.8s' * $sickness_frame) = '!sh.2085') or (('%.8s' * $sickness_frame) = '!sh.3085') or (('%.8s' * $sickness_frame) = '!sh.4085') or (('%.8s' * $sickness_frame) = '!sh.5085'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.15000000000000002
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "85%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_086": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0086') or (('%.8s' * $sickness_frame) = '!sh.1086') or (('%.8s' * $sickness_frame) = '!sh.2086') or (('%.8s' * $sickness_frame) = '!sh.3086') or (('%.8s' * $sickness_frame) = '!sh.4086') or (('%.8s' * $sickness_frame) = '!sh.5086'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.14
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "86%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_087": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0087') or (('%.8s' * $sickness_frame) = '!sh.1087') or (('%.8s' * $sickness_frame) = '!sh.2087') or (('%.8s' * $sickness_frame) = '!sh.3087') or (('%.8s' * $sickness_frame) = '!sh.4087') or (('%.8s' * $sickness_frame) = '!sh.5087'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.13
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "87%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_088": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0088') or (('%.8s' * $sickness_frame) = '!sh.1088') or (('%.8s' * $sickness_frame) = '!sh.2088') or (('%.8s' * $sickness_frame) = '!sh.3088') or (('%.8s' * $sickness_frame) = '!sh.4088') or (('%.8s' * $sickness_frame) = '!sh.5088'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.12
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "88%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_089": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0089') or (('%.8s' * $sickness_frame) = '!sh.1089') or (('%.8s' * $sickness_frame) = '!sh.2089') or (('%.8s' * $sickness_frame) = '!sh.3089') or (('%.8s' * $sickness_frame) = '!sh.4089') or (('%.8s' * $sickness_frame) = '!sh.5089'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.10999999999999999
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "89%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_090": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0090') or (('%.8s' * $sickness_frame) = '!sh.1090') or (('%.8s' * $sickness_frame) = '!sh.2090') or (('%.8s' * $sickness_frame) = '!sh.3090') or (('%.8s' * $sickness_frame) = '!sh.4090') or (('%.8s' * $sickness_frame) = '!sh.5090'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.09999999999999998
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "90%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_091": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0091') or (('%.8s' * $sickness_frame) = '!sh.1091') or (('%.8s' * $sickness_frame) = '!sh.2091') or (('%.8s' * $sickness_frame) = '!sh.3091') or (('%.8s' * $sickness_frame) = '!sh.4091') or (('%.8s' * $sickness_frame) = '!sh.5091'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.08999999999999997
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "91%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_092": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0092') or (('%.8s' * $sickness_frame) = '!sh.1092') or (('%.8s' * $sickness_frame) = '!sh.2092') or (('%.8s' * $sickness_frame) = '!sh.3092') or (('%.8s' * $sickness_frame) = '!sh.4092') or (('%.8s' * $sickness_frame) = '!sh.5092'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.07999999999999996
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "92%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_093": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0093') or (('%.8s' * $sickness_frame) = '!sh.1093') or (('%.8s' * $sickness_frame) = '!sh.2093') or (('%.8s' * $sickness_frame) = '!sh.3093') or (('%.8s' * $sickness_frame) = '!sh.4093') or (('%.8s' * $sickness_frame) = '!sh.5093'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.06999999999999995
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "93%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_094": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0094') or (('%.8s' * $sickness_frame) = '!sh.1094') or (('%.8s' * $sickness_frame) = '!sh.2094') or (('%.8s' * $sickness_frame) = '!sh.3094') or (('%.8s' * $sickness_frame) = '!sh.4094') or (('%.8s' * $sickness_frame) = '!sh.5094'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.06000000000000005
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "94%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_095": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0095') or (('%.8s' * $sickness_frame) = '!sh.1095') or (('%.8s' * $sickness_frame) = '!sh.2095') or (('%.8s' * $sickness_frame) = '!sh.3095') or (('%.8s' * $sickness_frame) = '!sh.4095') or (('%.8s' * $sickness_frame) = '!sh.5095'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.050000000000000044
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "95%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_096": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0096') or (('%.8s' * $sickness_frame) = '!sh.1096') or (('%.8s' * $sickness_frame) = '!sh.2096') or (('%.8s' * $sickness_frame) = '!sh.3096') or (('%.8s' * $sickness_frame) = '!sh.4096') or (('%.8s' * $sickness_frame) = '!sh.5096'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.040000000000000036
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "96%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_097": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0097') or (('%.8s' * $sickness_frame) = '!sh.1097') or (('%.8s' * $sickness_frame) = '!sh.2097') or (('%.8s' * $sickness_frame) = '!sh.3097') or (('%.8s' * $sickness_frame) = '!sh.4097') or (('%.8s' * $sickness_frame) = '!sh.5097'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.030000000000000027
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "97%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_098": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0098') or (('%.8s' * $sickness_frame) = '!sh.1098') or (('%.8s' * $sickness_frame) = '!sh.2098') or (('%.8s' * $sickness_frame) = '!sh.3098') or (('%.8s' * $sickness_frame) = '!sh.4098') or (('%.8s' * $sickness_frame) = '!sh.5098'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.020000000000000018
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "98%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_099": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0099') or (('%.8s' * $sickness_frame) = '!sh.1099') or (('%.8s' * $sickness_frame) = '!sh.2099') or (('%.8s' * $sickness_frame) = '!sh.3099') or (('%.8s' * $sickness_frame) = '!sh.4099') or (('%.8s' * $sickness_frame) = '!sh.5099'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0.010000000000000009
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "99%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "progress_100": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "visible": "((('%.8s' * $sickness_frame) = '!sh.0100') or (('%.8s' * $sickness_frame) = '!sh.1100') or (('%.8s' * $sickness_frame) = '!sh.2100') or (('%.8s' * $sickness_frame) = '!sh.3100') or (('%.8s' * $sickness_frame) = '!sh.4100') or (('%.8s' * $sickness_frame) = '!sh.5100'))",
+          "controls": [
+            {
+              "fill": {
+                "type": "image",
+                "size": [
+                  112,
+                  6
+                ],
+                "offset": [
+                  8,
+                  28
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "texture": "textures/ui/sickness/meter_fill",
+                "layer": 1,
+                "clip_direction": "left",
+                "clip_ratio": 0
+              }
+            },
+            {
+              "amount": {
+                "type": "label",
+                "size": [
+                  30,
+                  16
+                ],
+                "offset": [
+                  134,
+                  25
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "100%",
+                "localize": false,
+                "font_size": "normal",
+                "shadow": true,
+                "color": [
+                  0.84,
+                  0.73,
+                  0.89
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "damaged": {
+          "type": "image",
+          "size": [
+            128,
+            24
+          ],
+          "offset": [
+            0,
+            16
+          ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "texture": "textures/ui/sickness/meter_severe",
+          "layer": 3,
+          "visible": "(('%.5s' * $sickness_frame) = '!sh.4' or ('%.5s' * $sickness_frame) = '!sh.5')"
+        }
+      },
+      {
+        "heart": {
+          "type": "image",
+          "size": [
+            10,
+            12
+          ],
+          "offset": [
+            0,
+            1
+          ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "texture": "textures/ui/sickness/purple_heart",
+          "visible": "(not (('%.5s' * $sickness_frame) = '!sh.0'))"
+        }
+      },
+      {
+        "exposure@decayed_sickness_hud.caption": {
+          "text": "Exposure",
+          "color": [
+            0.76,
+            0.58,
+            0.86
+          ],
+          "visible": "(('%.5s' * $sickness_frame) = '!sh.0')"
+        }
+      },
+      {
+        "stage1@decayed_sickness_hud.caption": {
+          "text": "Wither Sickness I",
+          "color": [
+            0.76,
+            0.58,
+            0.86
+          ],
+          "visible": "(('%.5s' * $sickness_frame) = '!sh.1')"
+        }
+      },
+      {
+        "stage2@decayed_sickness_hud.caption": {
+          "text": "Wither Sickness II",
+          "color": [
+            0.76,
+            0.58,
+            0.86
+          ],
+          "visible": "(('%.5s' * $sickness_frame) = '!sh.2')"
+        }
+      },
+      {
+        "stage3@decayed_sickness_hud.caption": {
+          "text": "Wither Sickness III",
+          "color": [
+            0.76,
+            0.58,
+            0.86
+          ],
+          "visible": "(('%.5s' * $sickness_frame) = '!sh.3')"
+        }
+      },
+      {
+        "severe@decayed_sickness_hud.caption": {
+          "text": "Wither Sickness IV",
+          "color": [
+            1,
+            0.37,
+            0.55
+          ],
+          "visible": "(('%.5s' * $sickness_frame) = '!sh.4')"
+        }
+      },
+      {
+        "critical@decayed_sickness_hud.caption": {
+          "text": "WITHER MADNESS",
+          "color": [
+            1,
+            0.37,
+            0.55
+          ],
+          "visible": "(('%.5s' * $sickness_frame) = '!sh.5')"
+        }
+      }
+    ]
+  },
+  "caption": {
+    "type": "label",
+    "size": [
+      150,
+      14
+    ],
+    "offset": [
+      12,
+      0
+    ],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "localize": false,
+    "font_size": "normal",
+    "font_scale_factor": 0.9,
+    "shadow": true
+  }
+}

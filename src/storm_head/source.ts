@@ -1,4 +1,5 @@
 import { isCatalystState,isStormBodyDragon } from "../core/stormIdentity.js";
+import { isStormRehydrating } from "../core/stormReloadGuard.js";
 import { headStates } from "./state.js";
 import { hasTag, hasFamily } from "./targetEligibility.js";
 export { hasTag, hasFamily, targetPoint, isSurvival, canBeamTarget } from "./targetEligibility.js";
@@ -15,7 +16,7 @@ import { basisOffset, orientationBasis } from "./orientationMath.js";
 export type BeamSourceKind="storm"|"commanded";
 export type BeamSourceData={entity:Entity;kind:BeamSourceKind;origin:Vector3;direction:Vector3;maxDistance:number;length:number;radius:number;endRadius:number;height?:number;endHeight?:number};
 
-const valid=(e:Entity|undefined|null):e is Entity=>{try{return !!e?.isValid}catch(error){reportCaughtError("storm_head/source","return !!e?.isValid at source line 11",error);return false}};
+const valid=(e:Entity|undefined|null):e is Entity=>{try{return !!e?.isValid&&!isStormRehydrating(e)}catch(error){reportCaughtError("storm_head/source","return !!e?.isValid at source line 11",error);return false}};
 export const componentValue=(e:Entity,id:string):number=>{try{const component=e.getComponent(id as never) as unknown as {value?:unknown}|undefined;return Number(component?.value??0)}catch(error){reportCaughtError("storm_head/source","read numeric entity component value",error);return 0}};
 export const boolProperty=(e:Entity,id:string,fallback=true):boolean=>{try{const v=e.getProperty(id as never);return typeof v==="boolean"?v:fallback}catch(error){reportCaughtError("storm_head/source","const v=e.getProperty(id as never);return typeof v===\"boolean\"?v:fallback at source line 15",error);return fallback}};
 

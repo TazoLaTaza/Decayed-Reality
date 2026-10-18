@@ -1,6 +1,7 @@
 import { reportCaughtError } from "../core/diagnostics.js";
 import { ADMIN, commandGroup, stringParam } from "./common.js";
 import { Config } from "../customComponents/config.js";
+import { configSetting,validateConfigValue } from "../customComponents/configSchema.js";
 
 function formatValue(value:unknown):string {
   if (value === undefined) return "undefined";
@@ -48,9 +49,11 @@ export default commandGroup({
         if (!path) return ctx.fail("§cUsage: /decayed:stormconfig set <path> <value>");
         const raw = ctx.args.value;
         if (raw === undefined) return ctx.fail("§cMissing value.");
-        const current = Config.get(path, undefined);
-        const value = parseValue(raw, current);
-        Config.set(path, value);
+        const setting=configSetting(path),current=Config.get(path,setting?.default);
+        if(setting?.permission==="player")return ctx.fail("§cUse your Config Book to change personal visual preferences.");
+        const value=parseValue(raw,current);
+        if(setting&&!validateConfigValue(setting,value))return ctx.fail(`§cInvalid value for ${setting.displayName}. Use the Config Book for its supported range and step.`);
+        if(!Config.set(path,value))return ctx.fail("§cConfiguration value was not saved. Check the Content Log.");
         return ctx.ok(`§aSet ${path} = ${formatValue(value)}`);
       },
     },

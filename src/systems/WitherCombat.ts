@@ -1,4 +1,5 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
 import { launchStormSkull, tickStormSkullFlights } from "./stormSkullLaunch.js";
@@ -16,6 +17,7 @@ import { cache } from "../clusters/cache.js";
 import { StormAI } from "./stormAI.js";
 import { Config } from "../customComponents/config.js";
 import { commandedDashes } from "../ticking/commandedDash.js";
+import { stormCatalystDestination } from "./stormCatalystAttraction.js";
 
 // ---- tiny utils ----
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -276,6 +278,7 @@ function startDash(w,type,c,force=false){
 }
 
 const lastHeadShot=new Map<string,number>();
+onStormReloadCleanup(ids=>{for(const id of ids){active.delete(id);senseCache.delete(id);nextDash.delete(id);lastHeadShot.delete(id);commandedDashes.delete(id)}});
 export const fireStormHeadSkull=(s:Entity,aim?:Vector3,terrain=false):boolean=>{
   const c=CC();if(!s?.isValid||!c.enabled||!c.skull.enabled)return false;
   const isStormHead=s.typeId===c.skull.onlyFrom;
@@ -349,6 +352,7 @@ scheduleInterval("systems/WitherCombat","gameplay",()=>{
   // update active dashes
   for(const [id,st] of dashState){
     const w=st.w;
+    if(w?.isValid&&stormCatalystDestination(w)){setDash(w,c.dash.propName,"none");dashState.delete(id);continue}
     if(!isCatalystState(w)||(w.getComponent("minecraft:health")?.currentValue??0)<=1){ if(w?.isValid)setDash(w,c.dash.propName,"none");dashState.delete(id); active.delete(id); nextDash.delete(id); senseCache.delete(id); continue; }
     if(c.dash.requireGateComponent && !hasComp(w,c.dash.gateComponent)){ setDash(w,c.dash.propName,"none"); dashState.delete(id); continue; }
 
@@ -378,6 +382,7 @@ scheduleInterval("systems/WitherCombat","gameplay",()=>{
   const arr=cache.commandedWithers||[];
   for(const w of arr){
     if(!isCatalystState(w)) continue;
+    if(stormCatalystDestination(w))continue;
     const id=w.id;
     if(dashState.has(id)) continue;
     const ai=(countRuntimeOperation("dynamicReads"),w.getDynamicProperty("q_last_action"))??0; // StormAI system

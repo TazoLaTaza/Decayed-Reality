@@ -3,12 +3,14 @@ import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { Player, system, world } from "@minecraft/server";
 import type { Entity } from "@minecraft/server";
 import { MOD_ID, valid } from "./beam_filters.js";
+import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 
 const absorbed=new Map<string,{entity:Entity;source:Entity}>();
 const beamedUntil=new Map<string,number>();
 const BEAMED_DURATION_TICKS=20*60*60;
 
 export const entityMap=new Map<Entity,Entity>();
+onStormReloadCleanup(ids=>{for(const [id,record] of absorbed)if(ids.has(record.source.id)||ids.has(id)){if(record.entity.isValid)releaseAbsorbed(record.entity);absorbed.delete(id)}for(const [entity,source] of entityMap)if(ids.has(entity.id)||ids.has(source.id))entityMap.delete(entity)});
 
 const setBoolProperty=(entity:Entity,id:string,value:boolean):void=>{try{entity.setProperty(`${MOD_ID}:${id}`,value)}catch(error){reportCaughtError("beam_functions/beam_state","entity.setProperty(`${MOD_ID}:${id}`,value) at source line 12",error);}};
 export const setBeamed=(entity:Entity,value:boolean):void=>setBoolProperty(entity,"is_beamed",value);

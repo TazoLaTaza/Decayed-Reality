@@ -1,0 +1,153 @@
+import {system,world} from "@minecraft/server";
+import type {Dimension,Entity} from "@minecraft/server";
+import {restoreEntity} from "../core/entitySnapshot.js";
+import {forgetStormReload,guardStormReload,isStormRehydrating,releaseStormReload,remapStormReload,resumeStormReload,stageStormReload} from "../core/stormReloadGuard.js";
+import {reportCaughtError} from "../core/diagnostics.js";
+import {scheduleInterval,clearScheduledRun} from "../core/Scheduler.js";
+import {dimensions as loadedDimensions} from "../core/world.js";
+import {snapshotStormEncounter,stormReloadRole,remapStormValue} from "./stormEncounterSnapshot.js";
+import type {StormNode} from "./stormEncounterSnapshot.js";
+
+const pending=new Map<string,Entity>(),completed=new Set<string>(),dimensions=new Set<string>(),active=new Map<string,Promise<void>>(),recovering=new Map<string,()=>void>();
+export const STORM_RELOAD_RUNTIME_VERSION="encounter-graph-v2-madness-2026-10-17";
+type ReloadRecord={owner:string;roles:string[];oldIds:string[];oldBodyIds:string[];ids:Record<string,string>;phase:string;status:string;removed:string[];remaining:string[];error?:string;phases:{phase:string;tick:number}[]};
+const records=new Map<string,ReloadRecord>();
+const phase=(record:ReloadRecord,name:string,status=name,error?:unknown):void=>{record.phase=name;record.status=status;record.error=error===undefined?undefined:String(error);if(record.phases[record.phases.length-1]?.phase!==name)record.phases.push({phase:name,tick:system.currentTick});if(record.phases.length>12)record.phases.shift();console.info("[StormReloadTransaction] "+JSON.stringify(record))};
+// shortcut: commit retries live in this runtime; add a durable journal before supporting process termination during staging.
+const REDIRECT="decayed:reload_redirect_";
+let started=false,transactions=0;
+const isOwner=(entity:Entity)=>["catalyst","destroyer","play_dead","devour"].includes(stormReloadRole(entity)??"");
+const copied=(node:StormNode,ids:ReadonlyMap<string,string>):StormNode=>({...node,dynamic:Object.fromEntries(Object.entries(node.dynamic).map(([key,value])=>[key,remapStormValue(value,ids)]))});
+export const recreateStormEncounter=async(owner:Entity,loaded:readonly Entity[]):Promise<ReadonlyMap<string,string>>=>{
+ const record:ReloadRecord=records.get(owner.id)??{owner:owner.id,roles:[],oldIds:[],oldBodyIds:[],ids:{},phase:"snapshot",status:"pending",removed:[],remaining:[],phases:[]};records.set(owner.id,record);
+ if(records.size>32)for(const [id,entry]of records)if(!pending.has(id)&&entry!==record){records.delete(id);break}
+ const snapshot=(()=>{try{const value=snapshotStormEncounter(owner,loaded);record.roles=value.nodes.map(node=>node.role);record.oldIds=value.nodes.map(node=>node.id);record.oldBodyIds=value.nodes.filter(node=>!node.role.endsWith("head")).map(node=>node.id);phase(record,"snapshot","captured");return value}catch(error){if(record.error!==String(error))phase(record,"snapshot","deferred",error);throw error}})(),originals=snapshot.nodes.map(node=>world.getEntity(node.id)!);
+ const replacements:Entity[]=[],ids=new Map<string,string>(),external:{entity:Entity;key:string;before:ReturnType<Entity["getDynamicProperty"]>}[]=[],worldChanges:{key:string;before:ReturnType<typeof world.getDynamicProperty>}[]=[];
+ let committed=false;
+ const finish=():void=>{
+  phase(record,"original_removal","removing");
+  for(const original of originals)if(original.isValid){try{original.remove()}catch(error){record.remaining=originals.filter(entity=>entity.isValid).map(entity=>entity.id);phase(record,"original_removal","recovery",error);throw error}}
+  record.remaining=originals.filter(entity=>entity.isValid).map(entity=>entity.id);record.removed=originals.filter(entity=>!entity.isValid).map(entity=>entity.id);
+  if(record.remaining.length)throw new Error("Original Storm actors still valid: "+record.remaining.join(","));
+  remapStormReload(ids);
+  for(const entity of replacements){completed.add(entity.id);releaseStormReload(entity)}
+  resumeStormReload(replacements);transactions++;recovering.delete(snapshot.owner);phase(record,"complete","completed");
+  console.info("[StormReload] "+JSON.stringify({owner:snapshot.owner,replacement:ids.get(snapshot.owner),roles:snapshot.nodes.map(node=>node.role),ids:Object.fromEntries(ids)}));
+ };
+ try{
+  for(const original of originals){guardStormReload(original);original.triggerEvent("decayed:reload_hold")}
+  phase(record,"spawn","staging");
+  for(const node of snapshot.nodes){
+   const entity=stageStormReload(()=>owner.dimension.spawnEntity(node.typeId,node.position,{spawnEvent:"decayed:reload_staging"}));
+   replacements.push(entity);ids.set(node.id,entity.id);guardStormReload(entity);
+   record.ids[node.id]=entity.id;
+   for(const event of node.events)entity.triggerEvent(event);
+  }
+  // BP groups and setProperty are deferred until the server entity tick.
+  await system.waitTicks(2);
+  for(let i=0;i<replacements.length;i++)restoreEntity(replacements[i],copied(snapshot.nodes[i],ids));
+  await system.waitTicks(1);
+  phase(record,"verification","checking");
+  for(let i=0;i<replacements.length;i++){const node=copied(snapshot.nodes[i],ids);replacements[i].teleport(node.position,{rotation:node.rotation,checkForBlocks:false});verifyNode(replacements[i],node)}
+  const outsiders=[...new Map([...loaded,...loadedDimensions().filter(dimension=>dimension.id!==owner.dimension.id).flatMap(dimension=>dimension.getEntities())].map(entity=>[entity.id,entity])).values()];
+  for(const entity of outsiders)if(entity.isValid&&!ids.has(entity.id)&&!replacements.some(replacement=>replacement.id===entity.id))for(const key of entity.getDynamicPropertyIds()){
+   const before=entity.getDynamicProperty(key),after=remapStormValue(before,ids);if(before!==after){external.push({entity,key,before});entity.setDynamicProperty(key,after)}
+  }
+  for(const key of world.getDynamicPropertyIds())if(key.startsWith("decayed:bowels_")||key.startsWith("decayed:legacy_catalyst_")||key.startsWith(REDIRECT)){
+   const before=world.getDynamicProperty(key),after=remapStormValue(before,ids);if(before!==after){worldChanges.push({key,before});world.setDynamicProperty(key,after)}
+  }
+  for(const entity of replacements)entity.triggerEvent("decayed:reload_release");
+  await system.waitTicks(1);
+  for(let i=0;i<replacements.length;i++){const node=copied(snapshot.nodes[i],ids);replacements[i].teleport(node.position,{rotation:node.rotation,checkForBlocks:false});verifyNode(replacements[i],node)}
+  forgetStormReload(new Set(ids.keys()));
+  for(const [before,after] of ids){const key=REDIRECT+before;worldChanges.push({key,before:world.getDynamicProperty(key)});world.setDynamicProperty(key,after)}
+  // Deletion is the commit point. Never kill: death events award loot and retire ownership.
+  committed=true;
+  recovering.set(snapshot.owner,finish);finish();
+  return ids;
+ }catch(error){
+  if(!committed){
+   phase(record,"rollback","rolling_back",error);
+   for(const change of external)if(change.entity.isValid)change.entity.setDynamicProperty(change.key,change.before);
+   for(const change of worldChanges)world.setDynamicProperty(change.key,change.before);
+   for(const entity of replacements){if(entity.isValid)entity.remove();releaseStormReload(entity)}
+   for(let i=0;i<originals.length;i++)if(originals[i].isValid)restoreEntity(originals[i],snapshot.nodes[i]);
+   await system.waitTicks(1);
+   for(const original of originals){if(original.isValid)original.triggerEvent("decayed:reload_release");releaseStormReload(original)}
+   resumeStormReload(originals.filter(entity=>entity.isValid));
+   phase(record,"rollback","rolled_back",error);
+  }else reportCaughtError("systems/stormReload","commit interrupted; replacement graph remains guarded for recovery",error,{level:"error"});
+  throw error;
+ }finally{for(const original of originals)if(!original.isValid)releaseStormReload(original)}
+};
+const verifyNode=(entity:Entity,node:StormNode):void=>{
+ const component=(id:"minecraft:skin_id"|"minecraft:variant"|"minecraft:mark_variant")=>entity.getComponent(id)?.value??0;
+ if(!entity.isValid||stormReloadRole(entity)!==node.role||component("minecraft:skin_id")!==node.skin||component("minecraft:variant")!==node.variant||component("minecraft:mark_variant")!==node.mark)throw new Error("Replacement form did not apply");
+ if(entity.getComponent("minecraft:health")?.currentValue!==node.health)throw new Error("Replacement health mismatch");
+ if(Math.abs((entity.getComponent("minecraft:scale")?.value??1)-node.scale)>.0001)throw new Error("Replacement native scale mismatch");
+ for(const [key,value] of Object.entries(node.properties))if(entity.getProperty(key)!==value)throw new Error(`Replacement property mismatch: ${key}`);
+ if(entity.nameTag!==node.nameTag||JSON.stringify(entity.getTags().filter(tag=>tag!=="decayed:reload_rehydrating").sort())!==JSON.stringify([...node.tags].sort()))throw new Error("Replacement name or tags mismatch");
+ const position=entity.location,rotation=entity.getRotation();for(const axis of ["x","y","z"] as const)if(Math.abs(position[axis]-node.position[axis])>.0001)throw new Error("Replacement position mismatch");for(const axis of ["x","y"] as const)if(Math.abs(rotation[axis]-node.rotation[axis])>.0001)throw new Error("Replacement rotation mismatch");
+ for(const [key,value] of Object.entries(node.dynamic))if(JSON.stringify(entity.getDynamicProperty(key))!==JSON.stringify(value))throw new Error(`Replacement dynamic property mismatch: ${key}`);
+ for(const [key,value] of Object.entries(node.scores))if(world.scoreboard.getObjective(key)?.getScore(entity)!==value)throw new Error(`Replacement score mismatch: ${key}`);
+};
+const enqueue=(entity:Entity):void=>{
+ if(!entity.isValid||completed.has(entity.id)||isStormRehydrating(entity)&&!entity.hasTag("decayed:reload_rehydrating"))return;
+ const role=stormReloadRole(entity);if(!role)return;
+ if((entity.getComponent("minecraft:health")?.currentValue??0)<=0||Number(entity.getProperty("decayed:death")??0)>0)return;
+ guardStormReload(entity);
+ if(isOwner(entity))pending.set(entity.id,entity);
+};
+const drain=async(dimension:Dimension):Promise<void>=>{
+ for(const [id,owner] of [...pending]){
+  if(!owner.isValid){pending.delete(id);continue}if(owner.dimension.id!==dimension.id)continue;
+  try{
+   const loaded=dimension.getEntities(),position={...owner.location};await recreateStormEncounter(owner,loaded);pending.delete(id);
+   const record=records.get(id)!;phase(record,"camera_refresh","refreshing");
+   for(const player of dimension.getPlayers())if(player.isValid){player.camera.setCamera("minecraft:free",{location:position});let attempts=0;const handle=scheduleInterval("systems/stormReload/camera","critical",()=>{if(player.isValid)player.camera.clear();if(++attempts>=40)clearScheduledRun(handle)},1,150)}
+   phase(record,"complete","completed");
+  }catch(error){if(recovering.has(id))pending.delete(id);reportCaughtError("systems/stormReload","defer encounter or retry guarded commit",error,{level:"warn",cooldownTicks:200})}
+ }
+};
+const run=(dimension:Dimension):Promise<void>=>{
+ const running=active.get(dimension.id);if(running)return running;
+ const result=drain(dimension).finally(()=>active.delete(dimension.id));active.set(dimension.id,result);return result;
+};
+export const repairLoadedStormEncounters=(dimension:Dimension):Promise<void>=>{
+ if(!started)console.info("[StormReloadRuntime] "+STORM_RELOAD_RUNTIME_VERSION);
+ started=true;
+ if(!dimensions.has(dimension.id)){dimensions.add(dimension.id);for(const entity of dimension.getEntities({type:"minecraft:ender_dragon"}))enqueue(entity)}
+ return run(dimension);
+};
+export const remapLoadedStormLinks=(entity:Entity):void=>{
+ if(!entity.isValid)return;
+ const ids=new Map<string,string>();
+ const visit=(value:unknown):void=>{
+  if(typeof value==="string"){
+   let current=value;const seen=new Set<string>();
+   for(let depth=0;depth<64;depth++){if(seen.has(current))throw new Error("Cyclic Storm reload redirect");seen.add(current);const next=world.getDynamicProperty(REDIRECT+current);if(typeof next!=="string")break;current=next;if(depth===63)throw new Error("Storm reload redirect depth exceeded")}
+   if(current!==value)ids.set(value,current);
+   if(/^[\[{]/.test(value))try{visit(JSON.parse(value))}catch(error){if(!(error instanceof SyntaxError))throw error}
+  }else if(Array.isArray(value))for(const item of value)visit(item);else if(value&&typeof value==="object")for(const item of Object.values(value))visit(item);
+ };
+ for(const key of entity.getDynamicPropertyIds())visit(entity.getDynamicProperty(key));
+ if(ids.size)for(const key of entity.getDynamicPropertyIds()){const before=entity.getDynamicProperty(key),after=remapStormValue(before,ids);if(before!==after)entity.setDynamicProperty(key,after)}
+};
+world.afterEvents.entityLoad.subscribe(({entity})=>{remapLoadedStormLinks(entity);enqueue(entity)});
+world.afterEvents.entitySpawn.subscribe(({entity})=>{if(entity.typeId==="minecraft:ender_dragon"&&!isStormRehydrating(entity))completed.add(entity.id)});
+scheduleInterval("systems/stormReload/deferred","critical",()=>{
+ for(const finish of recovering.values()){try{finish()}catch(error){reportCaughtError("systems/stormReload","retry guarded removal commit",error,{level:"error",cooldownTicks:200})}break}
+ if(!started||!pending.size)return;
+ const owner=[...pending.values()].find(entity=>entity.isValid&&!active.has(entity.dimension.id));if(owner)void run(owner.dimension);
+},20,250);
+export const stormReloadDiagnostics=(dimension?:Dimension)=>{
+ const slots=new Map<string,string>(),duplicates:string[]=[];
+ if(dimension)for(const entity of dimension.getEntities({type:"minecraft:ender_dragon"})){const role=stormReloadRole(entity);if(!role?.endsWith("head"))continue;const prefix=role==="commanded_head"?"commanded":"storm",key=String(entity.getDynamicProperty(`decayed:${prefix}_owner`))+":"+String(entity.getDynamicProperty(`decayed:${prefix}_slot`));if(slots.has(key))duplicates.push(slots.get(key)!+"/"+entity.id);else slots.set(key,entity.id)}
+ for(const record of records.values())for(const id of record.removed)if(world.getEntity(id)?.isValid)duplicates.push("old actor still loaded: "+id);
+ return{version:STORM_RELOAD_RUNTIME_VERSION,pending:[...pending.keys()],active:[...active.keys()],recovering:recovering.size,transactions,deferred:[...records.values()].filter(record=>record.status==="deferred").map(record=>({owner:record.owner,error:record.error})),duplicates,records:[...records.values()]};
+};
+system.afterEvents.scriptEventReceive.subscribe(({id,sourceEntity,message})=>{
+ if(id!=="test:storm_reload_state"||!sourceEntity?.isValid||sourceEntity.typeId!=="minecraft:player")return;
+ const loaded=sourceEntity.dimension.getEntities();console.info("[StormReloadState] "+JSON.stringify({label:message,time:world.getAbsoluteTime(),runtime:stormReloadDiagnostics()}));
+ for(const entity of loaded)if(isOwner(entity))try{console.info("[StormReloadState] "+JSON.stringify({label:message,encounter:snapshotStormEncounter(entity,loaded)}))}catch(error){console.warn("[StormReloadState] "+JSON.stringify({label:message,owner:entity.id,error:String(error)}))}
+});

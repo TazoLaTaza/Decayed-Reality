@@ -3,6 +3,7 @@
   "purple_hearts_panel_non_centered": {
     "$key": "!ds.",
     "$atext": "$actionbar_text",
+    "variables":[{"requires":"(('%.4s' * $actionbar_text) = '!sh.')","$atext":"($actionbar_text - ('%.11s' * $actionbar_text))"}],
     "type": "panel",
     "size": [
       0,
@@ -211,6 +212,7 @@
   "purple_hearts_panel_clasic": {
     "$key": "!ds.",
     "$atext": "$actionbar_text",
+    "variables":[{"requires":"(('%.4s' * $actionbar_text) = '!sh.')","$atext":"($actionbar_text - ('%.11s' * $actionbar_text))"}],
     "type": "panel",
     "size": [
       "100%c",
@@ -419,6 +421,7 @@
   "purple_hearts_panel": {
     "$key": "!ds.",
     "$atext": "$actionbar_text",
+    "variables":[{"requires":"(('%.4s' * $actionbar_text) = '!sh.')","$atext":"($actionbar_text - ('%.11s' * $actionbar_text))"}],
     "type": "panel",
     "size": [
       "100%c",

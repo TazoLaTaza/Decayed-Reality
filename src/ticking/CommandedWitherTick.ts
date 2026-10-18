@@ -1,3 +1,4 @@
+import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
 import "./legacyCatalyst.js";
@@ -17,6 +18,7 @@ import { moveCommandedWither,clearCommandedMotion,pruneCommandedMotion } from ".
 import { sbGet, sbSet } from "../core/world.js";
 import { registerTickTask, runtimeLog } from "./TickBus.js";
 import { getTickingConfig } from "./TickingConfig.js";
+import { stormCatalystDestination } from "../systems/stormCatalystAttraction.js";
 
 export type CommandedStage=readonly [limit:number,event:string];
 type StageQueueItem={limit:number;event:string};
@@ -180,7 +182,7 @@ export const startCommandedWitherTick=():void=>{
       active.add(wither.id);
       syncFromVariant(wither);correctOneBehind(wither);if(!isCatalystState(wither))continue;
       if(getTickingConfig().stormAIEnabled)try{StormAI.update(wither)}catch(error){runtimeLog("CommandedTick","warn","StormAI update failed",{storm:wither.id,error:String(error)})}
-      const value=markOnly(wither);if(value>38)targetCache.delete(wither.id);else if(value>1)moveV1(wither);
+      const value=markOnly(wither);if(stormCatalystDestination(wither)||value>1&&value<=38)moveV1(wither);else if(value>38)targetCache.delete(wither.id);
       absorbClusters(wither);queueFromPoints(wither);pumpStage(wither);reconcileCommandedHeads(wither);
     }
     cleanup(active);
@@ -211,3 +213,4 @@ export const nextCommandedStage=(wither:Entity):string=>{
 registerStormFeeder("catalyst",feedCommandedWither);
 
 system.afterEvents.scriptEventReceive.subscribe(profileCallback("ticking/CommandedWitherTick/event:ScriptEventCommandMessageAfterEventSignal",({id,sourceEntity})=>{if(id==="decayed:catalyst_destroyer"&&sourceEntity?.isValid&&isCatalystState(sourceEntity))transformCommandedWither(sourceEntity)}));
+onStormReloadCleanup(ids=>{for(const id of ids){mismatch.delete(id);stageQueues.delete(id);targetCache.delete(id);clusterCursors.delete(id);clearCommandedMotion(id)}});

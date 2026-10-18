@@ -1,4 +1,5 @@
 {
+  "namespace":"hud",
   "root_panel": {
     "modifications": [
       {
@@ -25,6 +26,9 @@
         "value": [
           {
             "decayed_phaseometer@hud.decayed_phaseometer": {}
+          },
+          {
+            "decayed_sickness@decayed_sickness_hud.factory": {}
           }
         ]
       }
@@ -666,9 +670,9 @@
       }
     ]
   },
-  "hud_actionbar_text": {
+  "hud_actionbar_text/actionbar_message": {
     "$decayed_sickness_text": "$actionbar_text",
-    "visible": "(not (('%.4s' * $decayed_sickness_text) = '!ds.'))"
+    "visible": "(not ((('%.4s' * $decayed_sickness_text) = '!ds.') or (('%.4s' * $decayed_sickness_text) = '!sh.')))"
   }
 
 }

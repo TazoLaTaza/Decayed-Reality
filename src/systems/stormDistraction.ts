@@ -1,3 +1,4 @@
+import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
 import { reportCaughtError } from "../core/diagnostics.js";
@@ -176,3 +177,4 @@ export const clearStormDistraction=(storm:Entity):void=>{states.delete(storm.id)
 try{world.afterEvents.entitySpawn.subscribe(profileCallback("systems/stormDistraction/event:EntitySpawnAfterEventSignal",({entity})=>{if(entity?.typeId===FIREWORK_ID)registerFireworkDistraction(entity)}))}catch(error){reportCaughtError("systems/stormDistraction","world.afterEvents.entitySpawn.subscribe(({entity})=>{if(entity?.typeId===FIREWORK_ID)registerFireworkDistraction(entity)}) at source line 191",error);}
 
 try{scheduleInterval("systems/stormDistraction","gameplay",()=>{const now=system.currentTick;for(const [id,s] of states)if(now-s.lastSeenTick>TPS*45)states.delete(id)},TPS*30)}catch(error){reportCaughtError("systems/stormDistraction","scheduleInterval(\"systems/stormDistraction\",\"gameplay\",()=>{const now=system.currentTick;for(const [id,s] of states)if(now-s.lastSeenTick>TP at source line 193",error);}
+onStormReloadCleanup(ids=>{for(const id of ids)states.delete(id)});

@@ -1,5 +1,7 @@
 import { queueStandaloneTentacleExplosion } from "./stormTerrainExplosions.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { sicknessExposure } from "../biology/exposure.js";
+import { standaloneTentacleVictims } from "../core/HudPriority.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
 import { isWitherStormFamily } from "../core/stormIdentity.js";
 import { applyTentacleStrike, TENTACLE_STRIKE } from "./tentacleStrike.js";
@@ -29,7 +31,7 @@ type GrabState={nearbyTargets:number;hurtLowUntil:number;escapeEffort:number;las
 const slamChain=tentacleArticulation({x:0,y:0,z:0},{x:0,y:0},{yaw:0,pitch:90,curl:0,extension:1,profile:1});
 const controls=["yaw","pitch","curl","extension"] as const;
 const tracked=new Map<string,Entity>(),written=new Map<string,TentaclePose>(),writtenAt=new Map<string,number>(),restAt=new Map<string,number>();
-const states=new Map<string,GrabState>(),victimOwners=new Map<string,string>();
+const states=new Map<string,GrabState>(),victimOwners=standaloneTentacleVictims;
 let cursor=0;
 export const readTentaclePose=(entity:Entity):TentaclePose=>{
  const pending=written.get(entity.id);if(pending&&writtenAt.get(entity.id)===system.currentTick)return{...pending};
@@ -313,7 +315,7 @@ const updateGrab=(entity:Entity)=>{
    if(victim instanceof Player)pullPlayer(victim,state,feet,anchor,elapsed);
    else{victim.clearVelocity();if(!victim.tryTeleport(destination,{checkForBlocks:true,keepVelocity:false})){releaseTentacle(entity.id);return;}}
    state.anchor=anchor;state.anchorError=tentacleDistance(targetPoint(victim),anchor);
-   if(state.state==="grabbing"&&state.progress>=1&&state.anchorError<TENTACLE_ATTACK.ARRIVAL_ERROR*state.scale&&state.tipError<TENTACLE_ATTACK.ARRIVAL_ERROR*state.scale){state.attached=true;transition(state,"holding");state.nextDamage=now+TENTACLE_GRAB.GRAB_DAMAGE_INTERVAL;state.holdPose=readTentaclePose(entity);state.nextSolve=now;}
+   if(state.state==="grabbing"&&state.progress>=1&&state.anchorError<TENTACLE_ATTACK.ARRIVAL_ERROR*state.scale&&state.tipError<TENTACLE_ATTACK.ARRIVAL_ERROR*state.scale){state.attached=true;transition(state,"holding");state.nextDamage=now+TENTACLE_GRAB.GRAB_DAMAGE_INTERVAL;state.holdPose=readTentaclePose(entity);state.nextSolve=now;sicknessExposure.add(victim,100,"tentacle",entity);}
    if(state.attached){state.shakePending=false;renewTentacleGrabShake(victim);}
   }
   if(state.state==="holding"&&now>=state.nextDamage){

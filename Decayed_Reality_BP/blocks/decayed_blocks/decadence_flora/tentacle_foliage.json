@@ -1,0 +1,72 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:block": {
+    "description": {
+      "identifier": "decayed:tentacle_foliage",
+      "menu_category": {
+        "category": "nature"
+      },
+      "states": {
+        "decayed:reactivity": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "components": {
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.15
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0
+      },
+      "minecraft:map_color": "#45324D",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "decadence_tentacle_foliage",
+          "render_method": "alpha_test",
+          "ambient_occlusion": true,
+          "face_dimming": true
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": {
+        "origin": [
+          -6,
+          0,
+          -6
+        ],
+        "size": [
+          12,
+          12,
+          12
+        ]
+      },
+      "minecraft:geometry": "geometry.decadence_tentacle_foliage",
+      "minecraft:placement_filter": {
+        "conditions": [
+          {
+            "allowed_faces": [
+              "up"
+            ]
+          }
+        ]
+      }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('decayed:reactivity') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.decadence_tentacle_foliage_alert"
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:reactivity') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.decadence_tentacle_foliage_recoil"
+        }
+      }
+    ]
+  }
+}

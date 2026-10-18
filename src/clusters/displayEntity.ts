@@ -6,6 +6,7 @@ import type { Block, Dimension, Entity, Vector3 } from "@minecraft/server";
 import { CLUSTER_ENTITY_TYPE, CLUSTER_PROPERTIES, CLUSTER_TAGS, LIFECYCLE_CONFIG } from "./clusterConfig.js";
 import { markClusterManaged, primeClusterState } from "./clusterData.js";
 import { setStoredBlockData } from "./blockConversion.js";
+import { isClusterSourceBlockType } from "./sourceEligibility.js";
 
 export type BlockStateData=Record<string,boolean|number|string>;
 
@@ -53,7 +54,7 @@ export const createDisplayOnlyEntity=(dimension:Dimension,location:Vector3,itemT
 };
 
 export const claimBlockForEntity=(entity:Entity,block:Block,activationTicks:number=LIFECYCLE_CONFIG.activationTicks):boolean=>{
-  if(!valid(entity)||!block?.isValid)return false;
+  if(!valid(entity)||!block?.isValid||!isClusterSourceBlockType(block.typeId))return false;
   const typeId=block.typeId;
   let states:BlockStateData|undefined,itemStack:ItemStack|undefined;
   try{states=block.permutation.getAllStates() as BlockStateData}catch(error){reportCaughtError("clusters/displayEntity","states=block.permutation.getAllStates() as BlockStateData at source line 56",error);}
@@ -66,7 +67,7 @@ export const claimBlockForEntity=(entity:Entity,block:Block,activationTicks:numb
 };
 
 export const createClusterFromBlock=(block:Block,location:Vector3={x:block.x+0.5,y:block.y+0.5,z:block.z+0.5},activationTicks:number=LIFECYCLE_CONFIG.activationTicks):Entity|undefined=>{
-  if(!block?.isValid||block.isAir||block.isLiquid)return undefined;
+  if(!block?.isValid||block.isAir||block.isLiquid||!isClusterSourceBlockType(block.typeId))return undefined;
   let entity:Entity;
   try{entity=block.dimension.spawnEntity(CLUSTER_ENTITY_TYPE,location)}catch(error){reportCaughtError("clusters/displayEntity","entity=block.dimension.spawnEntity(CLUSTER_ENTITY_TYPE,location) at source line 68",error);return undefined}
   return claimBlockForEntity(entity,block,activationTicks)?entity:undefined;

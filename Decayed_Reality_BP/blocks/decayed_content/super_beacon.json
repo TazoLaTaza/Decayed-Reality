@@ -29,7 +29,7 @@
       "minecraft:map_color": "#71507f",
       "minecraft:material_instances": {
         "*": {
-          "texture": "decayed_content_amulet",
+          "texture": "decayed_content_super_beacon_glass",
           "face_dimming": false,
           "ambient_occlusion": false,
           "render_method": "alpha_test"
@@ -39,7 +39,7 @@
           "render_method": "alpha_test"
         },
         "down": {
-          "texture": "decayed_content_hardened_flesh_block",
+          "texture": "decayed_content_super_beacon_glass",
           "render_method": "alpha_test"
         }
       },

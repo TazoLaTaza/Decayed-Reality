@@ -130,7 +130,21 @@
 					"render_method": "alpha_test"
 				}
 			},
-			"tag:stone": {}
+			"tag:stone": {},
+			"minecraft:placement_filter": {
+				"conditions": [
+					{
+						"allowed_faces": [
+							"up",
+							"down",
+							"north",
+							"south",
+							"east",
+							"west"
+						]
+					}
+				]
+			}
 		}
 	}
 }

@@ -1,5 +1,7 @@
 import {devourOwnershipDiagnostics} from "./stormDevourOwnership.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { isStormRehydrating,onStormReloadCleanup } from "../core/stormReloadGuard.js";
+import { sicknessExposure } from "../biology/exposure.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
 import { ButtonState,EntityDamageCause,GameMode,InputButton,Player,system,world } from "@minecraft/server";
 import type { Entity,Vector3 } from "@minecraft/server";
@@ -45,8 +47,9 @@ type State={lastPublicationTick?:number;devour:boolean;dimensionId:string;attack
 const states=new Map<string,State>(),hitboxes=new Map<string,State>(),escaped=new Map<string,number>(),contexts=new Map<string,{tick:number;origin:Vector3;rotation:{x:number;y:number};scale:number;tilt:ReturnType<typeof stormTiltFrame>;growth?:[number,number,number];signature:string}>();
 export const STORM_GIANT_METRICS={diagnosticsMs:0,ticks:0,updates:0,solves:0,evaluations:0,rays:0,writes:0,totalMs:0,peakMs:0,duplicateUpdates:0,invalidSolves:0,solverFailures:0,reusedPlans:0,cancellations:0,staleResults:0,discontinuities:0,currentMs:0,maxOwnerMs:0,currentSolvers:0,currentSolverCalls:0,propertySyncMs:0,effectMs:0};
 let lastTick=-1,debugRemaining=0;
-const rigIndex=(s:State)=>s.owner+(s.devour?8:0),rig=(s:State)=>(s.devour?STORM_DEVOUR_RIGS:STORM_GIANT_RIGS)[s.owner],playbackTime=(s:State)=>((system.currentTick-1)%(s.devour?300:280))/20,profile=(s:State)=>rig(s).side?STORM_GIANT.side:STORM_GIANT.lower,channel=(s:State)=>rig(s).channel as TentacleChannel;
+const rigIndex=(s:State)=>s.owner+(s.devour?8:0),rig=(s:State)=>(s.devour?STORM_DEVOUR_RIGS:STORM_GIANT_RIGS)[s.owner],playbackTime=(s:State,tick=system.currentTick)=>((tick-1)%(s.devour?300:280))/20,profile=(s:State)=>rig(s).side?STORM_GIANT.side:STORM_GIANT.lower,channel=(s:State)=>rig(s).channel as TentacleChannel;
 export const stormGiantEligible=(storm:Entity)=>{
+ if(isStormRehydrating(storm))return false;
  if(!STORM_GIANT.enabled||!storm.isValid||!isStormHostDragon(storm)||storm.getProperty("decayed:catalyst")||storm.getComponent("minecraft:skin_id")?.value!==1&&!isDevourTentacleForm(storm)||storm.getComponent("minecraft:is_chested")||Number(storm.getProperty("decayed:death")??0)>0||(storm.getComponent("minecraft:health")?.currentValue??0)<=0)return false;
  const variant=storm.getComponent("minecraft:variant")?.value??0,phase=storm.getProperty("decayed:storm_phases"),cycle=storm.getProperty("decayed:storm_cycles");return (isDevourTentacleForm(storm)||variant>=7&&variant<=12&&(phase==="phase5"||phase==="phase5_5")&&(cycle==="destroyer"||cycle==="charged"))&&STORM_POSE_PROPERTIES.every(p=>typeof storm.getProperty(p)==="number")&&giantLoaded(storm,storm.location);
 };
@@ -55,11 +58,11 @@ const context=(s:State)=>{
  const storm=s.storm,origin=storm.location,rotation=storm.getRotation(),growth=storm.getProperty("decayed:proc_active")?["x","y","z"].map(axis=>1+Number(storm.getProperty("decayed:proc_scale_"+axis)??0)*.1) as [number,number,number]:undefined;c={tick:system.currentTick,origin,rotation,scale:storm.getComponent("minecraft:scale")?.value??1,tilt:stormTiltFrame(storm,origin,rotation),growth,signature:""};c.signature=JSON.stringify([origin,rotation,c.scale,c.tilt,growth]);contexts.set(storm.id,c);return c;
 };
 const stampAttack=(s:State)=>{const a=s.attack!;s.attackStats??={since:system.currentTick,starts:0,completed:0,cancelled:0,cancelledTicks:0,lastStart:system.currentTick,retryGap:0,terrainRays:0};const stats=s.attackStats;stats.retryGap=system.currentTick-stats.lastStart;stats.lastStart=system.currentTick;stats.starts++;a.id=s.key+"/"+a.started+"/"+s.generation;a.source=s.attackSource;a.animationStarted=a.started;a.expectedTicks=rig(s).side&&a.kind==="smack"?giantSmackTiming(rig(s).smack!.animation_length).duration:profile(s).windupTicks+profile(s).strikeTicks+STORM_GIANT.penetrationTicks+profile(s).followTicks;configureGiantContact(a,rig(s).id,rig(s).joints);};
-const authoredSmack=(s:State)=>giantSmackPlayback(s.mode==="attack"&&s.attack?.kind==="smack"?system.currentTick-s.attack.started:-1,rig(s).smack?.animation_length??1);
-const fk=(s:State,pose=s.motion,planned=false,lookAhead=0):Chain=>{
- const c=context(s),key=planned?"planned":"live";if(!lookAhead&&pose===GIANT_REST&&s.baseline?.tick===system.currentTick&&s.baseline[key])return s.baseline[key]!;
- const chain=measureGiant(s.key,s.mode==="idle"||s.mode==="recovery"?"idleFk":"activeFk",()=>giantArticulation(rigIndex(s),c.origin,c.rotation,c.scale,pose,{time:playbackTime(s),weight:planned?1:s.weight,extra:s.extra,growth:c.growth,damage:s.damage,grab:s.grabWeight??0,extension:s.extension??1,attack:s.jointProfile,...(lookAhead?giantSmackPlayback(system.currentTick-s.attack!.started+lookAhead,rig(s).smack!.animation_length):authoredSmack(s))},c.tilt));
- if(!lookAhead&&pose===GIANT_REST){if(s.baseline?.tick!==system.currentTick)s.baseline={tick:system.currentTick};s.baseline[key]=chain;}return chain;
+const authoredSmack=(s:State,tick?:number)=>giantSmackPlayback(s.mode==="attack"&&s.attack?.kind==="smack"?(tick??system.currentTick)-s.attack.started:-1,rig(s).smack?.animation_length??1);
+const fk=(s:State,pose=s.motion,planned=false,lookAhead=0,c=context(s)):Chain=>{
+ const key=planned?"planned":"live";if(!lookAhead&&pose===GIANT_REST&&s.baseline?.tick===c.tick&&s.baseline[key])return s.baseline[key]!;
+ const chain=measureGiant(s.key,s.mode==="idle"||s.mode==="recovery"?"idleFk":"activeFk",()=>giantArticulation(rigIndex(s),c.origin,c.rotation,c.scale,pose,{time:playbackTime(s,c.tick),weight:planned?1:s.weight,extra:s.extra,growth:c.growth,damage:s.damage,grab:s.grabWeight??0,extension:s.extension??1,attack:s.jointProfile,...(lookAhead?giantSmackPlayback(c.tick-s.attack!.started+lookAhead,rig(s).smack!.animation_length):authoredSmack(s,c.tick))},c.tilt));
+ if(!lookAhead&&pose===GIANT_REST){if(s.baseline?.tick!==c.tick)s.baseline={tick:c.tick};s.baseline[key]=chain;}return chain;
 };
 const radius=(s:State)=>rig(s).radius*context(s).scale;
 const gripRange=(s:State,chain:Chain)=>s.devour?radius(s)+1.5:chain.points.slice(-4).reduce((sum,p,i,points)=>sum+(i?tentacleDistance(p,points[i-1]):0),radius(s));
@@ -96,7 +99,7 @@ const solve=(s:State,point:Vector3,tipOnly=true,bend?:number,tracking=false)=>{
  const c=context(s),frame=c.signature+"/"+s.damage+"/"+(s.jointProfile??"idle")+"/"+(s.extension??1)+"/"+(s.grabWeight??0)+"/"+JSON.stringify(authoredSmack(s));if(s.planFrame!==frame){s.planFrame=frame;s.plans=new Map();}
  if(!tipOnly&&bend===undefined&&s.mode==="reaching"){if(s.searchAt===undefined||system.currentTick>=s.searchAt&&s.ikError>radius(s)+1)s.searchAt=system.currentTick+20;else{bend=s.command.bend;tracking=true;}}
  const key=JSON.stringify([point,tipOnly,bend,tracking]),cached=s.plans?.get(key);if(cached&&system.currentTick-cached.tick<(!cached.result.valid?20:cached.result.error<radius(s)+1?Infinity:s.failedSince!==undefined?5:0)){s.ikError=cached.result.error;STORM_GIANT_METRICS.reusedPlans++;giantCount(s.key,"reusedPlans");return cached.result;}
- s.solveTick=system.currentTick;STORM_GIANT_METRICS.solves++;const result=measureGiant(s.key,"ik",()=>solveGiant(rigIndex(s),point,s.devour?s.motion:s.command,p=>fk(s,p,true,tracking&&rig(s).side&&s.attack?.kind==="smack"?3:0),tipOnly,tracking?STORM_GIANT.trackingSteps:STORM_GIANT.solveSteps,bend));STORM_GIANT_METRICS.evaluations+=result.evaluations;giantCount(s.key,"ikEvaluations",result.evaluations);giantCount(s.key,"ikIterations",result.iterations);s.ikError=result.error;
+ s.solveTick=system.currentTick;STORM_GIANT_METRICS.solves++;const result=measureGiant(s.key,"ik",()=>solveGiant(rigIndex(s),point,s.devour?s.motion:s.command,p=>fk(s,p,true,tracking&&rig(s).side&&s.attack?.kind==="smack"?3:0,c),tipOnly,tracking?STORM_GIANT.trackingSteps:STORM_GIANT.solveSteps,bend));STORM_GIANT_METRICS.evaluations+=result.evaluations;giantCount(s.key,"ikEvaluations",result.evaluations);giantCount(s.key,"ikIterations",result.iterations);s.ikError=result.error;
  if(!Number.isFinite(result.error)||!Object.values(result.pose).every(Number.isFinite)){STORM_GIANT_METRICS.invalidSolves++;giantCount(s.key,"invalidSolves");result.pose={...s.command};result.valid=false;}if(!result.valid){STORM_GIANT_METRICS.solverFailures++;giantCount(s.key,"solverFailures");}
  if((s.plans?.size??0)>=3)s.plans?.clear();s.plans?.set(key,{tick:system.currentTick,result});return result;
 };
@@ -197,13 +200,14 @@ const acquire=(s:State)=>{
  s.target=target;claim(s,target);s.searchAt=undefined;s.failedSince=undefined;s.bestError=undefined;s.mode="reaching";s.entered=system.currentTick;s.reason="eligible target reserved";s.closing=0;
 };
 const tryCapture=(s:State,target:Entity)=>{
+ if(target instanceof Player&&STORM_GIANT.grabPlayers===false)return;
  if(rig(s).side||!validTarget(s,target)||claimed(s,target))return;const chain=s.chain??fk(s),bounds=target.getAABB(),contact=strikeContact(s,chain,bounds,s.capturePrevious?.bounds,s.devour);
  if(s.weight<.99||contact.clearance>.35){s.closing=0;return;}
  const clear=giantSweepClear(s.storm,[bounds.center,bounds.center,bounds.center],[bounds.center,contact.point,chain.grip]);STORM_GIANT_METRICS.rays+=clear.rays;giantCount(s.key,"raycasts",clear.rays);
  if(!clear.clear||stormBodyPenalty(chain,fk(s,GIANT_REST))>.01){s.closing=0;s.collision=clear.reason;return;}
  if(!s.closing)s.closing=system.currentTick;
  if(system.currentTick-s.closing<12||Math.abs(s.motion.bend-s.command.bend)>.05||tentacleDistance(chain.grip,bounds.center)>gripRange(s,chain))return;
- if(s.attack){if(!s.attack.committed){s.attack.cancelledBeforeImpact=1;s.attack.failure="validated capture preempted attack";}s.lastAttack=s.attack;s.attack=undefined;}s.generation++;s.target=s.victim=target;s.extension=1;claim(s,target,true);s.mode="holding";s.reason="validated capture capsule";s.entered=system.currentTick;s.effort=0;s.nextDamage=system.currentTick+20;renewTentacleGrabShake(target);
+ if(s.attack){if(!s.attack.committed){s.attack.cancelledBeforeImpact=1;s.attack.failure="validated capture preempted attack";}s.lastAttack=s.attack;s.attack=undefined;}s.generation++;s.target=s.victim=target;s.extension=1;claim(s,target,true);s.mode="holding";s.reason="validated capture capsule";s.entered=system.currentTick;s.effort=0;s.nextDamage=system.currentTick+20;renewTentacleGrabShake(target);sicknessExposure.add(target,100,"tentacle",s.storm);
 };
 const reach=(s:State)=>{
  const target=s.target;if(!validTarget(s,target)||claimed(s,target)||system.currentTick-s.entered>STORM_GIANT.reachTimeout){release(s,"target invalid or reach timed out");return;}
@@ -318,3 +322,4 @@ world.beforeEvents.entityHurt.subscribe(profileCallback("systems/stormGiantTenta
  const s=hitboxes.get(event.hurtEntity.id);if(!s)return;event.cancel=true;const source=event.damageSource.damagingEntity;if(event.damage!==undefined&&(!Number.isFinite(event.damage)||event.damage<=0)||event.damageSource.cause!==undefined&&![EntityDamageCause.entityAttack,EntityDamageCause.projectile].includes(event.damageSource.cause)||!source?.isValid||stormInternalTargetReason(source,s.storm)||event.damageSource.damagingProjectile&&stormInternalTargetReason(event.damageSource.damagingProjectile,s.storm)||s.hitTick===system.currentTick||!event.damageSource.damagingProjectile&&tentacleDistance(source.location,s.chain?.grip??s.storm.location)>6)return;if(system.currentTick-s.hitTick>TENTACLE_DEFENSE.ESCAPE_COMBO_TIMEOUT)s.hits=0;s.hitTick=system.currentTick;const generation=s.generation,entity=event.hurtEntity,point=s.chain?.grip??entity.location;
  scheduleNextTick("systems/stormGiantTentacle","gameplay",()=>measureGiant(s.key,"hitboxDamage",()=>{const at=Date.now();if(states.get(s.key)!==s||s.generation!==generation||!s.storm.isValid||!entity.isValid){STORM_GIANT_METRICS.staleResults++;giantCount(s.key,"staleResults");return;}s.hits++;hurtTentacle(s.storm,s.owner);tentacleHitParticle(entity,point);if(s.victim&&s.hits>=TENTACLE_DEFENSE.ESCAPE_HITS_REQUIRED)release(s,"hit escape");TENTACLE_DAMAGE_METRICS.hitboxMs+=Date.now()-at;}));
 }));
+onStormReloadCleanup(ids=>{for(const state of [...states.values()])if(ids.has(state.storm.id))forget(state,'reload');for(const id of ids){contexts.delete(id);devourCandidates.delete(id)}});

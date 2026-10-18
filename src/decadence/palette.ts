@@ -224,6 +224,13 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
     },
     "waterloggable": false
   },
+  "minecraft:andesite": {
+    "id": "decayed:withered_stone",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
   "minecraft:bamboo_block": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
@@ -424,6 +431,13 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
       ]
     },
     "waterloggable": true
+  },
+  "minecraft:basalt": {
+    "id": "decayed:withered_stone",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
   },
   "minecraft:birch_button": {
     "id": "decayed:withered_button",
@@ -649,6 +663,13 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
     },
     "waterloggable": false
   },
+  "minecraft:blackstone": {
+    "id": "decayed:withered_stone",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
   "minecraft:bone_block": {
     "id": "decayed:withered_bone_block",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/withered_bone.json",
@@ -665,20 +686,11 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
     },
     "waterloggable": false
   },
-  "minecraft:brown_mushroom": {
-    "id": "decayed:decayed_mushroom",
-    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_mushroom.json",
+  "minecraft:calcite": {
+    "id": "decayed:withered_stone",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
     "category": "nature",
-    "states": {
-      "minecraft:block_face": [
-        "up",
-        "down",
-        "north",
-        "south",
-        "east",
-        "west"
-      ]
-    },
+    "states": {},
     "waterloggable": false
   },
   "minecraft:carved_pumpkin": {
@@ -929,6 +941,13 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:clay": {
     "id": "decayed:withered_clay",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/withered_clay.block.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:coarse_dirt": {
+    "id": "decayed:withered_dirt",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_dirt.json",
     "category": "nature",
     "states": {},
     "waterloggable": false
@@ -1488,12 +1507,67 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
     },
     "waterloggable": false
   },
+  "minecraft:deepslate": {
+    "id": "decayed:withered_stone",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:diorite": {
+    "id": "decayed:withered_stone",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
   "minecraft:dirt": {
     "id": "decayed:decayed_dirt",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_dirt.json",
     "category": "nature",
     "states": {},
     "waterloggable": false
+  },
+  "minecraft:dripstone_block": {
+    "id": "decayed:withered_stone",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:end_stone": {
+    "id": "decayed:withered_stone",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:fence_gate": {
+    "id": "decayed:withered_fence_gate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_fence_gate.json",
+    "category": "construction",
+    "states": {
+      "decayed:in_wall_bit": [
+        false,
+        true
+      ],
+      "decayed:gate_open_bit": [
+        0,
+        1,
+        2
+      ],
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
   },
   "minecraft:glass": {
     "id": "decayed:withered_glass",
@@ -1526,6 +1600,13 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
     },
     "waterloggable": true
   },
+  "minecraft:granite": {
+    "id": "decayed:withered_stone",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
   "minecraft:grass_block": {
     "id": "decayed:decayed_grass",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_grass.json",
@@ -1538,6 +1619,60 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/withered_gravel.block.json",
     "category": "nature",
     "states": {},
+    "waterloggable": false
+  },
+  "minecraft:jukebox": {
+    "id": "decayed:withered_jukebox",
+    "file": "Decayed_Reality_BP/blocks/decoration_blocks/wither_jukebox.json",
+    "category": "items",
+    "states": {
+      "moremusicdiscs:vanilla_disc_1": [
+        "none",
+        "minecraft:music_disc_13",
+        "minecraft:music_disc_cat",
+        "minecraft:music_disc_blocks",
+        "minecraft:music_disc_chirp",
+        "minecraft:music_disc_far",
+        "minecraft:music_disc_mall",
+        "minecraft:music_disc_mellohi",
+        "minecraft:music_disc_stal",
+        "minecraft:music_disc_strad",
+        "minecraft:music_disc_ward",
+        "minecraft:music_disc_11",
+        "minecraft:music_disc_wait",
+        "minecraft:music_disc_otherside",
+        "minecraft:music_disc_5",
+        "minecraft:music_disc_pigstep"
+      ],
+      "moremusicdiscs:vanilla_disc_2": [
+        "none",
+        "minecraft:music_disc_relic",
+        "minecraft:music_disc_creator",
+        "minecraft:music_disc_creator_music_box",
+        "minecraft:music_disc_precipice"
+      ],
+      "moremusicdiscs:custom_disc_1": [
+        "none",
+        "decayed:record_104_credits",
+        "decayed:record_spider",
+        "decayed:record_order_of_the_stone",
+        "decayed:record_endercon_dj",
+        "decayed:record_ocelot_mob",
+        "decayed:record_command_block",
+        "decayed:record_chicken_farm",
+        "decayed:record_witherstorm"
+      ],
+      "moremusicdiscs:playing_disc": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
     "waterloggable": false
   },
   "minecraft:jungle_button": {
@@ -2009,6 +2144,20 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
     "states": {},
     "waterloggable": false
   },
+  "minecraft:mycelium": {
+    "id": "decayed:withered_dirt",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_dirt.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:netherrack": {
+    "id": "decayed:withered_stone",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
   "minecraft:normal_stone_double_slab": {
     "id": "decayed:decayed_stone_slab",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_stone_slab.block.json",
@@ -2433,27 +2582,18 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
     },
     "waterloggable": false
   },
+  "minecraft:podzol": {
+    "id": "decayed:withered_dirt",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_dirt.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
   "minecraft:pumpkin": {
     "id": "decayed:withered_pumpkin",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pumpkin.json",
     "category": "nature",
     "states": {},
-    "waterloggable": false
-  },
-  "minecraft:red_mushroom": {
-    "id": "decayed:decayed_mushroom",
-    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_mushroom.json",
-    "category": "nature",
-    "states": {
-      "minecraft:block_face": [
-        "up",
-        "down",
-        "north",
-        "south",
-        "east",
-        "west"
-      ]
-    },
     "waterloggable": false
   },
   "minecraft:sand": {
@@ -2578,6 +2718,13 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
       ]
     },
     "waterloggable": true
+  },
+  "minecraft:smooth_basalt": {
+    "id": "decayed:withered_stone",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
   },
   "minecraft:smooth_sandstone": {
     "id": "decayed:decayed_smooth_sandstone",
@@ -3343,6 +3490,79 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
     },
     "waterloggable": false
   },
+  "minecraft:trapdoor": {
+    "id": "decayed:withered_trapdoor",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_trapdoor.json",
+    "category": "construction",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "decayed:open_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:tuff": {
+    "id": "decayed:withered_stone",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:vine": {
+    "id": "decayed:withered_vine",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/withered_vine.json",
+    "category": "none",
+    "states": {
+      "decayed:down": [
+        0,
+        1
+      ],
+      "decayed:up": [
+        0,
+        1
+      ],
+      "decayed:north": [
+        0,
+        1
+      ],
+      "decayed:south": [
+        0,
+        1
+      ],
+      "decayed:east": [
+        0,
+        1
+      ],
+      "decayed:west": [
+        0,
+        1
+      ],
+      "minecraft:block_face": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
   "minecraft:warped_button": {
     "id": "decayed:withered_button",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
@@ -3639,4 +3859,224 @@ export const DECADENCE_SLABS:Readonly<Record<string,DecadencePaletteEntry>>={
     "waterloggable": true
   }
 };
-export const DECADENCE_CORRUPTED_IDS:ReadonlySet<string>=new Set(["decayed:decayed_cobblestone","decayed:decayed_cobblestone_slab","decayed:decayed_cobblestone_stairs","decayed:decayed_cobblestone_wall","decayed:decayed_dirt","decayed:decayed_dust","decayed:decayed_grass","decayed:decayed_leaves","decayed:decayed_log","decayed:decayed_mushroom","decayed:decayed_planks","decayed:decayed_plank_fence","decayed:decayed_plank_slab","decayed:decayed_sand","decayed:decayed_sandstone","decayed:decayed_sandstone_slab","decayed:decayed_sandstone_stairs","decayed:decayed_sandstone_wall","decayed:decayed_smooth_sandstone","decayed:decayed_smooth_sandstone_slab","decayed:decayed_smooth_sandstone_stairs","decayed:decayed_stone","decayed:decayed_stone_slab","decayed:decayed_stone_stair","decayed:decayed_wood","decayed:decayed_wood_stairs","decayed:withered_bone_block","decayed:withered_bush_bottom","decayed:withered_bush_middle","decayed:withered_bush_top","decayed:withered_clay","decayed:withered_compressed_cobblestone","decayed:withered_compressed_sand","decayed:withered_compressed_wood","decayed:withered_grass","decayed:withered_gravel","decayed:withered_moss_block","decayed:withered_moss_carpet","decayed:withered_mud","decayed:withered_mushroom_block","decayed:withered_mushroom_model","decayed:withered_stalagmite","decayed:withered_tiles","decayed:withered_tile_slab","decayed:withered_tile_stairs","decayed:withered_tile_wall","decayed:withered_vine","decayed:withered_bone_pile","decayed:withered_button","decayed:withered_carved_pumpkin","decayed:withered_chiseled_sandstone","decayed:withered_cobblestone","decayed:withered_cobblestone_slab","decayed:withered_cobblestone_stairs","decayed:withered_cobblestone_wall","decayed:withered_cut_sandstone","decayed:withered_cut_sandstone_slab","decayed:withered_dirt","decayed:withered_door","decayed:withered_dust","decayed:withered_dust_block","decayed:withered_fence","decayed:withered_fence_gate","decayed:withered_flesh_block","decayed:withered_flesh_veins","decayed:withered_glass","decayed:withered_glass_pane","decayed:withered_jack_o_lantern","decayed:withered_leaves","decayed:withered_log","decayed:withered_mushroom","decayed:withered_phlegm_block","decayed:withered_planks","decayed:withered_pressure_plate","decayed:withered_pumpkin","decayed:withered_sandstone","decayed:withered_sandstone_slab","decayed:withered_sandstone_stairs","decayed:withered_sandstone_wall","decayed:withered_skeleton_wall","decayed:withered_skull_ceiling","decayed:withered_slab","decayed:withered_smooth_sandstone","decayed:withered_smooth_sandstone_slab","decayed:withered_smooth_sandstone_stairs","decayed:withered_smooth_sandstone_wall","decayed:withered_stairs","decayed:withered_stone","decayed:withered_stone_button","decayed:withered_stone_pressure_plate","decayed:withered_stone_slab","decayed:withered_stone_stairs","decayed:withered_torch","decayed:withered_trapdoor","decayed:withered_wood","decayed:withered_zombie_lying","decayed:withered_zombie_sitting","decayed:withered_zombie_wall","decayed:withered_window","decayed:withered_jukebox","decayed:withered_roots","decayed:withered_sand_block"]);
+export const DECADENCE_CORRUPTED_IDS:ReadonlySet<string>=new Set(["decayed:bleeding_storm_flesh","decayed:burned_storm_flesh","decayed:chiseled_withered_tile_slab","decayed:chiseled_withered_tile_stairs","decayed:chiseled_withered_tile_wall","decayed:chiseled_withered_tiles","decayed:decayed_cobblestone","decayed:decayed_cobblestone_slab","decayed:decayed_cobblestone_stairs","decayed:decayed_cobblestone_wall","decayed:decayed_dirt","decayed:decayed_dust","decayed:decayed_eye","decayed:decayed_grass","decayed:decayed_leaves","decayed:decayed_log","decayed:decayed_mushroom","decayed:decayed_plank_fence","decayed:decayed_plank_slab","decayed:decayed_planks","decayed:decayed_root_grass","decayed:decayed_sand","decayed:decayed_sandstone","decayed:decayed_sandstone_slab","decayed:decayed_sandstone_stairs","decayed:decayed_sandstone_wall","decayed:decayed_smooth_sandstone","decayed:decayed_smooth_sandstone_slab","decayed:decayed_smooth_sandstone_stairs","decayed:decayed_stone","decayed:decayed_stone_slab","decayed:decayed_stone_stair","decayed:decayed_wood","decayed:decayed_wood_stairs","decayed:flesh_sprout","decayed:hardened_storm_flesh","decayed:meat_pillar_bottom","decayed:meat_pillar_middle","decayed:meat_pillar_top","decayed:pulse","decayed:rotted_vine","decayed:runic_withered_brick","decayed:storm_flesh_a","decayed:storm_flesh_b","decayed:storm_flesh_c","decayed:storm_flesh_d","decayed:storm_flesh_e","decayed:storm_flesh_f","decayed:storm_flesh_g","decayed:stripped_withered_log","decayed:stripped_withered_wood","decayed:tentacle_foliage","decayed:twisted_withered_mushroom","decayed:watcher_flower","decayed:wither_slime","decayed:withered_bone_block","decayed:withered_bone_pile","decayed:withered_bush_bottom","decayed:withered_bush_middle","decayed:withered_bush_top","decayed:withered_button","decayed:withered_carved_pumpkin","decayed:withered_chiseled_sandstone","decayed:withered_clay","decayed:withered_cobblestone","decayed:withered_cobblestone_slab","decayed:withered_cobblestone_stairs","decayed:withered_cobblestone_wall","decayed:withered_compressed_cobblestone","decayed:withered_compressed_sand","decayed:withered_compressed_wood","decayed:withered_cut_sandstone","decayed:withered_cut_sandstone_slab","decayed:withered_dirt","decayed:withered_door","decayed:withered_dust","decayed:withered_dust_block","decayed:withered_fence","decayed:withered_fence_gate","decayed:withered_flesh_block","decayed:withered_flesh_veins","decayed:withered_glass","decayed:withered_glass_pane","decayed:withered_grass","decayed:withered_gravel","decayed:withered_jack_o_lantern","decayed:withered_jukebox","decayed:withered_leaves","decayed:withered_log","decayed:withered_moss_block","decayed:withered_moss_carpet","decayed:withered_mud","decayed:withered_mushroom","decayed:withered_mushroom_block","decayed:withered_mushroom_model","decayed:withered_phlegm_block","decayed:withered_planks","decayed:withered_pressure_plate","decayed:withered_pumpkin","decayed:withered_roots","decayed:withered_sand_block","decayed:withered_sandstone","decayed:withered_sandstone_slab","decayed:withered_sandstone_stairs","decayed:withered_sandstone_wall","decayed:withered_skeleton_wall","decayed:withered_skull_ceiling","decayed:withered_slab","decayed:withered_smooth_sandstone","decayed:withered_smooth_sandstone_slab","decayed:withered_smooth_sandstone_stairs","decayed:withered_smooth_sandstone_wall","decayed:withered_stairs","decayed:withered_stalagmite","decayed:withered_stone","decayed:withered_stone_button","decayed:withered_stone_pressure_plate","decayed:withered_stone_slab","decayed:withered_stone_stairs","decayed:withered_tile_slab","decayed:withered_tile_stairs","decayed:withered_tile_wall","decayed:withered_tiles","decayed:withered_torch","decayed:withered_trapdoor","decayed:withered_vine","decayed:withered_window","decayed:withered_wood","decayed:withered_zombie_lying","decayed:withered_zombie_sitting","decayed:withered_zombie_wall","decayed:withering_root_patch"]);
+export const isDecadenceCorruptionBlock=(typeId:string):boolean=>DECADENCE_CORRUPTED_IDS.has(typeId);
+export const DECADENCE_NATURAL_SOURCE_IDS:ReadonlySet<string>=new Set(["minecraft:andesite","minecraft:basalt","minecraft:blackstone","minecraft:calcite","minecraft:clay","minecraft:coarse_dirt","minecraft:deepslate","minecraft:diorite","minecraft:dirt","minecraft:dripstone_block","minecraft:end_stone","minecraft:granite","minecraft:grass_block","minecraft:gravel","minecraft:moss_block","minecraft:mud","minecraft:mycelium","minecraft:netherrack","minecraft:podzol","minecraft:sand","minecraft:smooth_basalt","minecraft:stone","minecraft:tuff"]);
+export const DECADENCE_BIOME_NAMES=["soil","stone","flesh","fungal","root","charred","transition"] as const;
+export type DecadenceBiome=(typeof DECADENCE_BIOME_NAMES)[number];
+export const DECADENCE_BIOME_PALETTES:Readonly<Record<DecadenceBiome,readonly {entry:DecadencePaletteEntry;weight:number}[]>>={
+  "soil": [
+    {
+      "entry": {
+        "id": "decayed:decayed_grass",
+        "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_grass.json",
+        "category": "nature",
+        "states": {},
+        "waterloggable": false
+      },
+      "weight": 5
+    },
+    {
+      "entry": {
+        "id": "decayed:decayed_dirt",
+        "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_dirt.json",
+        "category": "nature",
+        "states": {},
+        "waterloggable": false
+      },
+      "weight": 4
+    },
+    {
+      "entry": {
+        "id": "decayed:withered_mud",
+        "file": "Decayed_Reality_BP/blocks/decayed_blocks/withered_mud.block.json",
+        "category": "nature",
+        "states": {},
+        "waterloggable": false
+      },
+      "weight": 2
+    },
+    {
+      "entry": {
+        "id": "decayed:withered_moss_block",
+        "file": "Decayed_Reality_BP/blocks/decayed_blocks/withered_moss_block.block.json",
+        "category": "nature",
+        "states": {},
+        "waterloggable": false
+      },
+      "weight": 1
+    }
+  ],
+  "stone": [
+    {
+      "entry": {
+        "id": "decayed:decayed_stone",
+        "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_stone.json",
+        "category": "nature",
+        "states": {},
+        "waterloggable": false
+      },
+      "weight": 5
+    },
+    {
+      "entry": {
+        "id": "decayed:withered_stone",
+        "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
+        "category": "nature",
+        "states": {},
+        "waterloggable": false
+      },
+      "weight": 3
+    },
+    {
+      "entry": {
+        "id": "decayed:decayed_cobblestone",
+        "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_cobblestone.json",
+        "category": "construction",
+        "states": {},
+        "waterloggable": false
+      },
+      "weight": 2
+    },
+    {
+      "entry": {
+        "id": "decayed:withered_compressed_cobblestone",
+        "file": "Decayed_Reality_BP/blocks/decayed_blocks/withered_compressed_cobblestone.json",
+        "category": "construction",
+        "states": {},
+        "waterloggable": false
+      },
+      "weight": 1
+    }
+  ],
+  "flesh": [
+    {
+      "entry": {
+        "id": "decayed:decayed_dirt",
+        "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_dirt.json",
+        "category": "nature",
+        "states": {},
+        "waterloggable": false
+      },
+      "weight": 1
+    }
+  ],
+  "fungal": [
+    {
+      "entry": {
+        "id": "decayed:decayed_dirt",
+        "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_dirt.json",
+        "category": "nature",
+        "states": {},
+        "waterloggable": false
+      },
+      "weight": 4
+    },
+    {
+      "entry": {
+        "id": "decayed:withered_moss_block",
+        "file": "Decayed_Reality_BP/blocks/decayed_blocks/withered_moss_block.block.json",
+        "category": "nature",
+        "states": {},
+        "waterloggable": false
+      },
+      "weight": 4
+    },
+    {
+      "entry": {
+        "id": "decayed:decayed_grass",
+        "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_grass.json",
+        "category": "nature",
+        "states": {},
+        "waterloggable": false
+      },
+      "weight": 2
+    },
+    {
+      "entry": {
+        "id": "decayed:withered_dirt",
+        "file": "Decayed_Reality_BP/blocks/decayed_content/withered_dirt.json",
+        "category": "nature",
+        "states": {},
+        "waterloggable": false
+      },
+      "weight": 1
+    }
+  ],
+  "root": [
+    {
+      "entry": {
+        "id": "decayed:decayed_dirt",
+        "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_dirt.json",
+        "category": "nature",
+        "states": {},
+        "waterloggable": false
+      },
+      "weight": 5
+    },
+    {
+      "entry": {
+        "id": "decayed:withered_moss_block",
+        "file": "Decayed_Reality_BP/blocks/decayed_blocks/withered_moss_block.block.json",
+        "category": "nature",
+        "states": {},
+        "waterloggable": false
+      },
+      "weight": 3
+    }
+  ],
+  "charred": [
+    {
+      "entry": {
+        "id": "decayed:withered_stone",
+        "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
+        "category": "nature",
+        "states": {},
+        "waterloggable": false
+      },
+      "weight": 4
+    },
+    {
+      "entry": {
+        "id": "decayed:withered_dirt",
+        "file": "Decayed_Reality_BP/blocks/decayed_content/withered_dirt.json",
+        "category": "nature",
+        "states": {},
+        "waterloggable": false
+      },
+      "weight": 2
+    }
+  ],
+  "transition": [
+    {
+      "entry": {
+        "id": "decayed:decayed_dirt",
+        "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_dirt.json",
+        "category": "nature",
+        "states": {},
+        "waterloggable": false
+      },
+      "weight": 4
+    },
+    {
+      "entry": {
+        "id": "decayed:decayed_grass",
+        "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_grass.json",
+        "category": "nature",
+        "states": {},
+        "waterloggable": false
+      },
+      "weight": 3
+    },
+    {
+      "entry": {
+        "id": "decayed:withered_moss_block",
+        "file": "Decayed_Reality_BP/blocks/decayed_blocks/withered_moss_block.block.json",
+        "category": "nature",
+        "states": {},
+        "waterloggable": false
+      },
+      "weight": 2
+    }
+  ]
+};

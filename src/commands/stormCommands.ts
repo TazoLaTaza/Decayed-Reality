@@ -2,11 +2,11 @@ import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { isCatalystState } from "../core/stormIdentity.js";
 import { Player } from "@minecraft/server";
 import type { Entity,Vector3 } from "@minecraft/server";
-import { ADMIN,commandGroup,entityParam,enumParam,floatParam,locParam,playerParam } from "./common.js";
+import { ADMIN,commandGroup,entityParam,enumParam,stringParam,locParam,playerParam } from "./common.js";
 import type { CommandContext,CommandGroupSpec } from "./common.js";
 import { cache } from "../clusters/cache.js";
 import { dist2,getEntityInfo,isMainStorm,normalizeMany,resolveCommandOrigin } from "../systems/commandHelpers.js";
-import { addProceduralGrowth,resetProceduralGrowth,setProceduralGrowth } from "../procedural/index.js";
+import { addProceduralGrowth,resetProceduralGrowth,setProceduralGrowth,getProceduralState,forceProceduralEvent,isProceduralMilestone,proceduralMilestoneStatus,proceduralMilestoneThreshold } from "../procedural/index.js";
 import { sbGet } from "../core/world.js";
 import { nextCommandedStage,setCommandedStage,transformCommandedWither } from "../ticking/CommandedWitherTick.js";
 import { nextDragonStage,setDragonStage } from "../ticking/WitherStormTick_evolution.js";
@@ -20,14 +20,16 @@ import { getBeamLockCount,releaseBeamLocksForSource } from "../storm_head/beamCo
 import { setStormSystemDebug } from "../storm_head/debug.js";
 import { boundedNumber,phaseRequest,token } from "./stormArguments.js";
 import type { StormForm } from "./stormArguments.js";
+import { enterBowels,exitBowels,isBowelsParent } from "../systems/bowels.js";
 const validBody=(entity:Entity):boolean=>entity.isValid&&(isCatalystState(entity)||isMainStorm(entity));
-const choose=(ctx:CommandContext,form?:StormForm):Entity[]=>{
+const choose=(ctx:CommandContext,form?:StormForm,eligible?:(entity:Entity)=>boolean):Entity[]=>{
   const scope=token(ctx.args.scope)||"nearest",origin=resolveCommandOrigin(ctx.origin),selected=normalizeMany(ctx.args.entity);
   if(!["nearest","all","selected"].includes(scope))throw new Error("Scope must be nearest, all, or selected.");
   if(scope==="selected"&&(!selected.length||selected.some(e=>!validBody(e))))throw new Error("Select only Commanded Withers or main storm bodies.");
   let entities=scope==="selected"?selected:[...new Map([...cache.commandedWithers,...commandedHeadOwners(),...cache.mainStormDragons].filter(validBody).map(e=>[e.id,e])).values()];
   if(form==="catalyst"&&scope==="selected"&&entities.some(e=>!isCatalystState(e)))throw new Error("Catalyst stages require only Commanded Withers.");
   if(form==="catalyst")entities=entities.filter(e=>isCatalystState(e));
+  if(eligible){if(scope==="selected"&&entities.some(entity=>!eligible(entity)))throw new Error("Selected Storm is not eligible for this operation.");entities=entities.filter(eligible)}
   if(scope==="nearest"){if(!origin)throw new Error("Nearest scope needs a world origin. Use selected for a server command.");entities=entities.filter(e=>e.dimension.id===origin.dimension.id).sort((a,b)=>dist2(a.location,origin.location)-dist2(b.location,origin.location)).slice(0,1)}
   if(!entities.length)throw new Error("No matching loaded storm found.");
   if(entities.length>32)throw new Error("Select at most 32 storms per command.");
@@ -50,10 +52,17 @@ const phaseCommand=(ctx:CommandContext):string=>{
   }
   tickHeadController();return "Updated "+owners.length+" storm(s) using Decayed's phase and growth state.";
 };
-const help="Usage: /decayed:witherstorm phase <get|next|destroyer|catalyst|devour> [phase number]; procedural <on|off>; growth <add|remove|set> <amount>; spawn <catalyst|destroyer|devour>; remove; info; health set <amount>; head <repair|idle|auto|attack|tracking>; beam <on|off|auto>; target <set|clear>; vortex set <level>; tp; debug <on|off>. Optional tail: [operation] [value] [nearest|all|selected] [entities] [players] [location]. Use get 0 as placeholders to reach scope on info/remove/tp.";
+const help="Usage: /decayed:witherstorm phase <get|next|destroyer|catalyst|devour> [phase number]; procedural <on|off|status|set|add|milestone|event> [points|name]; growth <add|remove|set> <amount>; spawn <catalyst|destroyer|devour>; bowels <enter|exit>; remove; info; health set <amount>; head <repair|idle|auto|attack|tracking>; beam <on|off|auto>; target <set|clear>; vortex set <level>; tp; debug <on|off>. Optional tail: [operation] [value] [nearest|all|selected] [entities] [players] [location]. Use get 0 as placeholders to reach scope on info/remove/tp.";
 const run=(ctx:CommandContext):string=>{
   const action=ctx.action,op=token(ctx.args.operation),value=ctx.args.value,origin=resolveCommandOrigin(ctx.origin);
   if(action==="help")return help;
+  if(action==="bowels"){
+    if(!(origin?.entity instanceof Player))throw new Error("Bowels transport requires a player origin.");
+    if(op==="exit")return exitBowels(origin.entity);
+    if(op!=="enter")throw new Error("Use /decayed:witherstorm bowels enter or bowels exit.");
+    const owners=choose(ctx,undefined,isBowelsParent);if(owners.length!==1)throw new Error("Select exactly one Storm for Bowels entry.");
+    return enterBowels(origin.entity,owners[0]);
+  }
   if(["phases","phase","devour","setdestroyerphase","setdevourphase","setcatalystphase"].includes(action))return phaseCommand(ctx);
   if(action==="spawn"){
     const form=op||"destroyer";if(!["catalyst","destroyer","devour"].includes(form))throw new Error("Spawn form must be catalyst, destroyer, or devour.");
@@ -89,14 +98,27 @@ const runCompact=(ctx:CommandContext):string=>{
   if(op==="set")throw new Error("Use phase <destroyer|catalyst|devour> <phase number>.");
   return phaseCommand({...ctx,args:{...ctx.args,operation:op==="next"?"evolve":op||"get"}});
  }
- if(ctx.action==="procedural"){if(!["on","off"].includes(op))throw new Error("Use procedural on or off.");return run({...ctx,action:op==="on"?"proceduralactivate":"proceduralpause"});}
+ if(ctx.action==="procedural"){
+  if(op==="on"||op==="off")return run({...ctx,action:op==="on"?"proceduralactivate":"proceduralpause"});
+  if(!["status","set","add","milestone","event"].includes(op))throw new Error("Use procedural on, off, status, set <points>, add <points>, milestone <name>, or event <name>.");
+  const owners=choose(ctx,undefined,e=>e.typeId==="minecraft:ender_dragon"&&!isCatalystState(e));
+  if(op==="status")return owners.map(owner=>{const state=getProceduralState(owner);return `${owner.id}: ${state.level} points, tier ${state.tier}, active=${state.active}; ${proceduralMilestoneStatus(owner)}`}).join("\n");
+  if(op==="milestone"||op==="event"){
+   const name=token(ctx.args.value);if(!isProceduralMilestone(name))throw new Error("Milestone must be sickening_wind, gravity_scars, miasma, acid_rain, or corruption_surge.");
+   for(const owner of owners)if(op==="event")forceProceduralEvent(owner,name);else{const level=getProceduralState(owner).level;addProceduralGrowth(owner,Math.max(0,proceduralMilestoneThreshold(name)-level),true)}
+   return `${op==="event"?"Forced":"Raised to"} ${name} for ${owners.length} Storm(s).`;
+  }
+  const points=boundedNumber(ctx.args.value,0,1000000000,true);
+  for(const owner of owners)if(op==="set")setProceduralGrowth(owner,points,true);else addProceduralGrowth(owner,points,true);
+  return `Applied procedural ${op} ${points} to ${owners.length} Storm(s).`;
+ }
  if(ctx.action==="remove")return run({...ctx,action:"despawn"});
  if(ctx.action==="health"||ctx.action==="vortex"){if(op!=="set")throw new Error("Use "+ctx.action+" set <number>.");return run({...ctx,action:ctx.action==="health"?"sethealth":"vortex",args:{...ctx.args,operation:ctx.args.value}});}
  return run(ctx);
 };
-const actions=["help","phase","procedural","growth","spawn","remove","info","health","tp","target","head","beam","vortex","debug"];
-const operations=["get","next","set","on","off","auto","add","remove","catalyst","destroyer","devour","clear","repair","idle","attack","tracking"];
+const actions=["help","phase","procedural","growth","spawn","remove","info","health","tp","target","head","beam","vortex","debug","bowels"];
+const operations=["get","next","set","on","off","auto","add","remove","catalyst","destroyer","devour","clear","repair","idle","attack","tracking","enter","exit","status","milestone","event"];
 
-const witherStorm=commandGroup({group:"witherstorm",defaultAction:"info",description:"Decayed storm phases, devour, heads, beams and administration",permissionLevel:ADMIN,parameters:[enumParam("operation","decayed:storm_operation",operations,true),floatParam("value",true),enumParam("scope","decayed:storm_scope",["nearest","all","selected"],true),entityParam("entity",true),playerParam("player",true),locParam("location",true)],commands:Object.fromEntries(actions.map(action=>[action,{run:runCompact}]))});
+const witherStorm=commandGroup({group:"witherstorm",defaultAction:"info",description:"Decayed storm phases, devour, heads, beams and administration",permissionLevel:ADMIN,parameters:[enumParam("operation","decayed:storm_operation",operations,true),stringParam("value",true),enumParam("scope","decayed:storm_scope",["nearest","all","selected"],true),entityParam("entity",true),playerParam("player",true),locParam("location",true)],commands:Object.fromEntries(actions.map(action=>[action,{run:runCompact}]))});
 const headGroup:CommandGroupSpec={...witherStorm,group:"witherstormhead",defaultAction:"repair",description:"Owned storm head controls",parameters:[enumParam("scope","decayed:storm_scope",["nearest","all","selected"],true),entityParam("entity",true)],commands:Object.fromEntries(["repair","spawn","idle","auto","attack","tracking"].map(action=>[action,{run:(ctx:CommandContext)=>run({...ctx,action:"head",args:{...ctx.args,operation:action==="spawn"?"repair":action}})}]))};
 export default [witherStorm,headGroup];

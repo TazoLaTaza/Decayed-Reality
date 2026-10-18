@@ -6,7 +6,7 @@ const scope=()=>[choice("storm","scope",["nearest","all","selected"]),entityPara
 export const nativeVariants=(group:CommandGroupSpec):Variant[]=>{
  const make=(action:string,parameters:CommandParameterSpec[],suffix=action,category?:string,actions?:readonly string[]):Variant=>({action,parameters,suffix,category,actions});
  switch(group.group){
-  case "decadence":return[make("start",[locParam("location",true)]),make("energy",[intParam("colony"),intParam("amount")]),make("debug",[choice("decadence","enabled",["on","off"],false)]),...["info","pause","resume","remove","explore"].map(action=>make(action,[intParam("colony",action==="info")]))];
+  case "decadence":return[make("start",[locParam("location",true)]),make("remove_all",[]),make("energy",[intParam("colony"),intParam("amount")]),make("debug",[choice("decadence","enabled",["on","off"],false)]),...["info","pause","resume","remove","explore"].map(action=>make(action,[intParam("colony",action==="info")]))];
   case "witherstorm":return[
    make("spawn",[choice("storm_spawn","operation",["catalyst","destroyer","devour"]),locParam("location",true)]),
    make("phase",[choice("storm_phase","operation",["get","next","catalyst","destroyer","devour"]),floatParam("value",true),...scope()]),
@@ -31,7 +31,7 @@ export const nativeVariants=(group:CommandGroupSpec):Variant[]=>{
   case "corruption":return[make("sickness",[playerParam("players",true),intParam("exposure",true)]),make("terrain",[locParam("location",true),intParam("radius",true)])];
   case "stormdebug":{
    const combat=["smack","slam","stab","release","status","dump","history","profile_on","profile_off"],local=["hurt","damage","damage_clear","summary","debug_on","debug_off"];
-   return[...(["a","lower","side"] as const).map(category=>make("tentacle",[
+   return[make("reload",[]),...(["a","lower","side"] as const).map(category=>make("tentacle",[
     choice("tentacle_"+category,"owner",category==="a"?["a1","a2","a3","a4","a5","nearest"]:category==="lower"?["lower1","lower2","lower3","lower4","lower5","lower6","nearest"]:["giant_left","giant_right","nearest"],false),
     choice("tentacle_"+category,"x",category==="a"?[...combat,"grab"]:category==="lower"?[...combat,...local,"grab"]:[...combat,...local,"smack_random"]),floatParam("y",true)
    ],"tentacle_"+category,category)),make("tilt",[choice("tilt","owner",["status","auto","hold","strong","on","off","target_on","target_off","debug_on","debug_off","diagnose"]),floatParam("x",true),floatParam("y",true)])];

@@ -1,4 +1,5 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { isCatalystState,isStormBodyDragon } from "../core/stormIdentity.js";
 
@@ -8,6 +9,7 @@ import { system, world } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { Config } from "../customComponents/config.js";
 import { STORM_MOTION_OWNER, claimStormMotionOwner, isCommandedWitherBody, isMainStormBody, isSideStormBody } from "./stormMotionOwnership.js";
+import { stormCatalystDestination } from "./stormCatalystAttraction.js";
 
 const DEF={
   enabled:true, // Master switch for this secondary storm flight/drift helper.
@@ -412,6 +414,7 @@ scheduleInterval("systems/StormDynamicFlight","gameplay",()=>{
   for(let i=0;i<storms.length;i++){
     const e=storms[i];
     if(!isValidEntity(e)) continue;
+    if(stormCatalystDestination(e))continue;
     const id=e.id;
     seen.add(id);
     const st=getState(e,tick);
@@ -421,3 +424,4 @@ scheduleInterval("systems/StormDynamicFlight","gameplay",()=>{
 
   cleanupStates(tick,c,seen);
 },1);
+onStormReloadCleanup(ids=>{for(const id of ids)states.delete(id)});

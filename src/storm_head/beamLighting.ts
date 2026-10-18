@@ -2,12 +2,14 @@ import { world,system } from "@minecraft/server";
 import type { Dimension,Vector3,Block,Entity } from "@minecraft/server";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 
 type Light={dimension:string;point:Vector3;owners:Set<string>;checked?:number;level?:number;faded?:number};
 type Session={dimension:string;initialY:number;light?:string;rayY?:number;updated?:number;ownerPosition?:Vector3;body?:string;entity?:Entity;signature?:string;valid?:boolean};
 type Contact={block?:Block;point:Vector3;normal?:Vector3};
 export const BEAM_LIGHT_CFG={enabled:true,maxLights:64,operationsPerTick:8,readsPerTick:96,fadeStep:5,fadeTicks:2};
 const journal="decayed:beam_lights",lights=new Map<string,Light>(),sessions=new Map<string,Session>(),ended=new Map<string,string>();
+onStormReloadCleanup(ids=>{for(const id of ids)end(id,"reload")});
 let initialized=false,budgetTick=-1,budget=0,readBudget=0,lastSaved:string|undefined,cleanupCursor=0;
 const key=(dimension:string,p:Vector3)=>`${dimension}/${p.x}/${p.y}/${p.z}`;
 const lightLevel=(type:string):number=>/^minecraft:light_block_(?:[1-9]|1[0-5])$/.test(type)?Number(type.slice(type.lastIndexOf("_")+1)):0;
@@ -55,7 +57,7 @@ export const syncBeamLight=(owner:string,dimension:Dimension,contact?:Contact,en
  }catch(error){reportCaughtError("storm_head/beamLighting","maintain anchored beam light",error,{cooldownTicks:100})}
 };
 export const cleanupBeamLights=(alive:Set<string>):void=>{
- initialize();resetBudget();const ownerCount=sessions.size,lightCount=lights.size;for(const [owner,s] of sessions){if(alive.has(owner))continue;
+ initialize();resetBudget();const ownerCount=sessions.size,lightCount=lights.size;if(!BEAM_LIGHT_CFG.enabled)for(const owner of sessions.keys())end(owner,"lighting disabled",false);for(const [owner,s] of sessions){if(alive.has(owner))continue;
   const entity=s.entity??world.getEntity(owner),body=s.body?world.getEntity(s.body):undefined,dimension=world.getDimension(s.dimension);
   if(world.getDynamicProperty("decayed:removed_storm_"+owner)===true||s.body&&world.getDynamicProperty("decayed:removed_storm_"+s.body)===true){end(owner,"owner removed",false);continue}
   if(entity?.isValid&&entity.dimension.id!==s.dimension||body?.isValid&&body.dimension.id!==s.dimension){end(owner,"dimension changed",false);continue}

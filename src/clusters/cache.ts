@@ -1,5 +1,6 @@
 import { addRuntimeCounter, countRuntimeOperation, profileCallback, setRuntimeGauge } from "../core/RuntimePerformance.js";
 import { isCatalystState,isStormHostDragon } from "../core/stormIdentity.js";
+import { isStormRehydrating,onStormReloadCleanup,onStormReloadResume } from "../core/stormReloadGuard.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
@@ -94,7 +95,7 @@ const classifyDragon=(entity:Entity):StormDragonData=>{
 /** Refreshes core entities and all derived storm classifications in one pass. */
 const refreshCore=():void=>{
   const dimensions=refreshDimensionsAndPlayers();
-  cache.dragons=query(dimensions,{type:"minecraft:ender_dragon"});setRuntimeGauge("clusters/cache/core","activeEntities",cache.dragons.length);
+  cache.dragons=query(dimensions,{type:"minecraft:ender_dragon"}).filter(entity=>!isStormRehydrating(entity));setRuntimeGauge("clusters/cache/core","activeEntities",cache.dragons.length);
   cache.commandedWithers=cache.dragons.filter(isCatalystState);
   cache.primedFormidibombs=query(dimensions,{type:"decayed:primed_formidibomb"});
   cache.stormHeads=query(dimensions,{type:"decayed:storm_head"});
@@ -137,6 +138,11 @@ const refreshClusters=():void=>{
   cache.clusterLikeEntities=clusterLike;
 };
 
+onStormReloadCleanup(ids=>{
+ for(const key of ["dragons","mainStormDragons","stormHeadDragons","auraStormDragons","commandedWithers","beamSources","vortexSources"] as const)cache[key]=cache[key].filter(entity=>!ids.has(entity.id));
+ cache.stormDragonData=cache.stormDragonData.filter(data=>!ids.has(data.entity.id));for(const id of ids)cache.stormDragonDataById.delete(id);
+});
+onStormReloadResume(()=>refreshCore());
 let started=false,nextCoreTick=0,nextClusterTick=0;
 
 /** Advances the core and cluster caches only when their next refresh tick is reached. */

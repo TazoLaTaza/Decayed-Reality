@@ -1,6 +1,8 @@
+import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { feedAbsorbedEntity } from "../storm_head/absorption.js";
 import { isCatalystState } from "../core/stormIdentity.js";
+import {clusterVortexOwner} from "./clusterConsumer.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { CLUSTER_WATCHDOG_LIMITS_ENABLED, clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
@@ -175,7 +177,8 @@ const sourceFor = (
   } catch(error){reportCaughtError("clusters/clusterPull","sourceId = entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId); at source line 167",error);}
   const savedBody=(countRuntimeOperation("dynamicReads"),entity.getDynamicProperty("decayed:beam_body_owner"));
   const linked = (typeof sourceId === "string" ? byId.get(sourceId) : undefined)??((countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(CLUSTER_DYNAMIC.pullMode))==="beam"&&typeof savedBody==="string"?byId.get(savedBody):undefined);
-  if(typeof sourceId==="string"&&sourceId)return linked?.dimensionId===entity.dimension.id?linked:undefined;
+  const body=linked?.entity??(typeof savedBody==="string"?cache.stormDragonDataById?.get(savedBody)?.entity:typeof sourceId==="string"?cache.stormDragonDataById?.get(sourceId)?.entity:undefined),owner=body&&clusterVortexOwner(body),resolved=owner?byId.get(owner.id):undefined;
+  if(typeof sourceId==="string"&&sourceId)return resolved?.dimensionId===entity.dimension.id?resolved:undefined;
   return nearestStorm(entity,sources);
 };
 
@@ -797,3 +800,4 @@ export const startClusterPullSystem = (): void => {
   started = true;
   scheduleInterval("clusters/clusterPull","cluster",tickVortex,1,90);
 };
+onStormReloadCleanup(ids=>{for(const [id,pull] of activeCatalystPulls)if(ids.has(pull.sourceId))activeCatalystPulls.delete(id);for(const id of ids){avoidance.delete(id);motion.delete(id)}});

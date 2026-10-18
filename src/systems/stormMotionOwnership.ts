@@ -7,6 +7,7 @@ export const STORM_MOTION_OWNER = Object.freeze({
   SIDE: "side",
   COMMANDED: "commanded",
   DYNAMIC: "dynamic",
+  CATALYST: "catalyst",
 });
 export type StormMotionOwner=typeof STORM_MOTION_OWNER[keyof typeof STORM_MOTION_OWNER];
 interface MotionClaim{owner:StormMotionOwner;tick:number;}
@@ -18,6 +19,7 @@ const MOTION_PRIORITY:Readonly<Record<StormMotionOwner,number>>=Object.freeze({
   [STORM_MOTION_OWNER.COMMANDED]:1,
   [STORM_MOTION_OWNER.HUNT]:2,
   [STORM_MOTION_OWNER.SIDE]:3,
+  [STORM_MOTION_OWNER.CATALYST]:4,
 });
 
 const valid=(entity:Entity|null|undefined):entity is Entity=>{

@@ -1,0 +1,11 @@
+import {DECADENCE_BIOME_NAMES} from "./palette.js";
+import type {DecadenceBiome} from "./palette.js";
+import type {Position} from "./network.js";
+import {corruptionHash} from "./stamps.js";
+const smooth=(value:number):number=>value*value*(3-2*value);
+const fieldHash=(x:number,z:number,seed:number):number=>{let h=corruptionHash(x,0,z,seed);h=Math.imul(h^(h>>>16),0x7feb352d);h=Math.imul(h^(h>>>15),0x846ca68b);return((h^(h>>>16))>>>0)/4294967295};
+export const decadenceNoise=(x:number,z:number,seed:number):number=>{const ix=Math.floor(x),iz=Math.floor(z),fx=smooth(x-ix),fz=smooth(z-iz),a=fieldHash(ix,iz,seed),b=fieldHash(ix+1,iz,seed),c=fieldHash(ix,iz+1,seed),d=fieldHash(ix+1,iz+1,seed);return(a+(b-a)*fx)*(1-fz)+(c+(d-c)*fx)*fz};
+const noise=decadenceNoise;
+export const witheredTerritory=(pos:Position,seed:number):boolean=>{const warp=(noise(pos.x/17,pos.z/17,seed+411)-.5)*12;return noise((pos.x+warp)/42,(pos.z-warp)/42,seed+773)+.1*(noise(pos.x/4,pos.z/4,seed+991)-.5)>.69};
+export const decadenceBiomeAt=(pos:Position,seed:number):DecadenceBiome=>{const x=pos.x+(noise(pos.x/36,pos.z/36,seed+17)-.5)*18,z=pos.z+(noise(pos.x/36,pos.z/36,seed+71)-.5)*18;return DECADENCE_BIOME_NAMES[corruptionHash(Math.floor(x/24),0,Math.floor(z/24),seed)%DECADENCE_BIOME_NAMES.length]};
+export const decadenceVegetationDensity=(biome:DecadenceBiome):number=>({soil:.055,stone:.025,flesh:.045,fungal:.05,root:.06,charred:.025,transition:.05})[biome];

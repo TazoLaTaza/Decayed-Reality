@@ -1,3 +1,4 @@
+import { onStormReloadCleanup,onStormReloadResume } from "../core/stormReloadGuard.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
 import { isStormHostDragon,isStormBodyDragon,isCatalystState } from "../core/stormIdentity.js";
@@ -7,11 +8,13 @@ import { scheduleInterval } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { ensureStormBodyHeads,STORM_HEAD_PROGRESS_AT,STORM_HEAD_OWNER,STORM_HEAD_SLOT,COMMANDED_SLOTS,stormHeadProgressionRemaining } from "../storm_head/commandedHeads.js";
 import { setDeclaredProperty } from "../core/entityProperties.js";
+import { gameplayTick } from "../core/GameplayClock.js";
+import { setStormHeadProgressionDeadline } from "../storm_head/progression.js";
 export const REVIVE_LAYOUT="decayed:revive_layout",REVIVE_OWNER="decayed:revive_owner";
 type Slot="left"|"right";
 type Segment={id:string;position:Vector3;rotation:Vector2};
 const REVIVE_PENDING="decayed:revive_pending";
-type Layout={dimension:string;center:Segment;left?:Segment;right?:Segment;complete?:boolean;progressAt?:number};
+type Layout={dimension:string;center:Segment;left?:Segment;right?:Segment;complete?:boolean;progressAt?:number;progressClock?:string};
 const snapshot=(entity:Entity):Segment=>({id:entity.id,position:{...entity.location},rotation:{...entity.getRotation()}});
 const finishEncounterBirth=(body:Entity,phase:string):void=>{body.triggerEvent("decayed:storm_birth_complete");setDeclaredProperty(body,"decayed:storm_phases",phase);setDeclaredProperty(body,"decayed:storm_birth_complete",true)};
 const read=(owner:Entity):Layout|undefined=>{
@@ -59,7 +62,7 @@ export const completeReviveLayout=(owner:Entity):boolean=>{
     if(!owner.dimension.isChunkLoaded(saved.position))return false;
   }
   (countRuntimeOperation("dynamicWrites"),owner.setDynamicProperty(REVIVE_LAYOUT,JSON.stringify(layout)));
-  layout.progressAt=world.getAbsoluteTime()+800;
+  layout.progressAt=gameplayTick()+800;layout.progressClock="gameplay_v1";
   for(const slot of ["left","right"] as Slot[]){
     const saved=layout[slot];if(!saved)continue;
     let entity=saved.id?world.getEntity(saved.id):undefined;
@@ -69,10 +72,10 @@ export const completeReviveLayout=(owner:Entity):boolean=>{
       (countRuntimeOperation("dynamicWrites"),owner.setDynamicProperty(REVIVE_LAYOUT,JSON.stringify(layout)));
     }else entity.triggerEvent("decayed:phase.severed_"+slot+"_no_commands");
     entity.addTag(slot==="left"?"s_l":"s_r");entity.nameTag=slot==="left"?"s_l":"s_r";
-    entity.setDynamicProperty(STORM_HEAD_PROGRESS_AT,layout.progressAt);finishEncounterBirth(entity,"severed_"+slot);ensureStormBodyHeads(entity);
+    setStormHeadProgressionDeadline(entity,layout.progressAt);finishEncounterBirth(entity,"severed_"+slot);ensureStormBodyHeads(entity);
   }
   if(owner.getComponent("minecraft:skin_id")?.value!==3)owner.triggerEvent("decayed:devour_phase1_no_commands");owner.addTag("splitted");owner.addTag("big");
-  owner.setDynamicProperty(STORM_HEAD_PROGRESS_AT,layout.progressAt);finishEncounterBirth(owner,"phase_devour");
+  setStormHeadProgressionDeadline(owner,layout.progressAt);finishEncounterBirth(owner,"phase_devour");
   ensureStormBodyHeads(owner);layout.complete=true;(countRuntimeOperation("dynamicWrites"),owner.setDynamicProperty(REVIVE_LAYOUT,JSON.stringify(layout)));(countRuntimeOperation("dynamicWrites"),owner.setDynamicProperty(REVIVE_PENDING,false));return true;
 };
 const pending=new Map<string,Entity>();
@@ -107,3 +110,5 @@ const ensurePlayDeadSegments=(owner:Entity):void=>{
     layout[slot]=snapshot(entity);(countRuntimeOperation("dynamicWrites"),owner.setDynamicProperty(REVIVE_LAYOUT,JSON.stringify(layout)));
   }
 };
+onStormReloadCleanup(ids=>{for(const id of ids)pending.delete(id)});
+onStormReloadResume(entities=>{for(const entity of entities)if(isStormHostDragon(entity)&&entity.getDynamicProperty(REVIVE_PENDING)===true)pending.set(entity.id,entity)});

@@ -1,3 +1,4 @@
+import "./systems/stormReload.js";
 import { countRuntimeOperation } from "./core/RuntimePerformance.js";
 import { profileCallback } from "./core/RuntimePerformance.js";
 import { reportCaughtError } from "./core/diagnostics.js";
@@ -30,6 +31,7 @@ import "./ticking/index.js";
 
 import "./commands/registry.js";
 import "./commands/stormSystemCommands.js";
+import "./decadence/runtime.js";
 import "./systems/vortexDissolve.js";
 import "./systems/skybox.js";
 import "./systems/severedOrbit.js";
@@ -64,8 +66,7 @@ const repairStormDistance=(player:Player,dimension:Parameters<typeof fixStormDis
 world.afterEvents.playerSpawn.subscribe(profileCallback("main/event:PlayerSpawnAfterEventSignal",({ player, initialSpawn }) => {
   if (!initialSpawn) return;
 
-  const stormRespawn = (countRuntimeOperation("entityQueries"),player.dimension.getPlayers()).length > 1 ? false : true;
-  repairStormDistance(player, player.dimension, stormRespawn)
+  repairStormDistance(player, player.dimension, true)
   scheduleTimeout("main/load-message","background",() => {
     console.info("Main.js systems loaded successfully");
   }, 60);
@@ -93,3 +94,6 @@ import "./content/index.js";
 import "./biology/index.js";
 
 import "./systems/reviveLayout.js";
+import "./systems/bowels.js";
+import "./systems/stormDeathSky.js";
+import "./customComponents/configBook.js";

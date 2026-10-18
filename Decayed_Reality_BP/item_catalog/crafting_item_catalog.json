@@ -17,7 +17,12 @@
               "decayed:decayed_dust",
               "decayed:decayed_leaves",
               "decayed:decayed_mushroom",
-              "decayed:rotted_vine"
+              "decayed:rotted_vine",
+              "decayed:decayed_eye",
+              "decayed:tentacle_foliage",
+              "decayed:flesh_sprout",
+              "decayed:decayed_root_grass",
+              "decayed:watcher_flower"
             ]
           },
           {
@@ -458,7 +463,8 @@
             "items": [
               "decayed:tp_storm",
               "decayed:resolve_lag",
-              "decayed:place_storm_beacon"
+              "decayed:place_storm_beacon",
+              "decayed:config_book"
             ]
           },
           {

@@ -1,3 +1,4 @@
+import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import type { Entity, Vector2, Vector3 } from "@minecraft/server";
 import type { BeamForceMode, HeadMode } from "./config.js";
@@ -42,3 +43,4 @@ export const pruneRuntimeState=(tick:number):void=>{
   for(const [id,state] of outageStates)if(!valid(state.entity)||tick-state.lastSeen>80)outageStates.delete(id);
   for(const [id,until] of escapeCooldowns)if(tick>=until)escapeCooldowns.delete(id);
 };
+onStormReloadCleanup(ids=>{for(const id of ids){clearHeadRuntime(id);carrierStates.delete(id);beamForceModes.delete(id);outageStates.delete(id);escapeCooldowns.delete(id)}for(const [head,owner] of headBindings)if(ids.has(owner))clearHeadRuntime(head);for(const [id,lock] of beamLocks)if(ids.has(lock.source.id)||ids.has(lock.ownerId??''))beamLocks.delete(id);for(const map of [explicitHeadTargets,headAimTargets,attackTargets])for(const [id,target] of map)if(ids.has(target.id))map.delete(id)});

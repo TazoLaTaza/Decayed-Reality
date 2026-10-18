@@ -1,4 +1,5 @@
 import { system } from "@minecraft/server";
+import {stormReloadDiagnostics} from "../systems/stormReload.js";
 import {getSchedulerDiagnostics,getSchedulerHealth} from "../core/Scheduler.js";
 import { ADMIN, commandGroup, stringParam } from "./common.js";
 import type { CommandContext } from "./common.js";
@@ -74,6 +75,7 @@ export default commandGroup({
   permissionLevel: ADMIN,
   parameters: [stringParam("owner",true),stringParam("x",true),stringParam("y",true),stringParam("z",true)],
   commands: {
+    reload:{description:"Report reload runtime, phases, ownership maps and original removal",run:ctx=>{const report=stormReloadDiagnostics(sourcePlayer(ctx.origin)?.dimension);console.info("[StormReloadDebug] "+JSON.stringify(report));return ok(JSON.stringify(report))}},
     tilt: {description:"Tilt status, auto, hold <pitch> <roll>, target_on/off, or <setting> <value>",run:ctx=>{const command=String(ctx.args.owner??"status"),args=[ctx.args.x,ctx.args.y,ctx.args.z].filter(value=>value!==undefined);const lines:string[]=[];runStormTiltControl(`${args.length===1&&command!=="hold"?"set ":""}${command}${args.length?" "+args.join(" "):""}`,sourcePlayer(ctx.origin)??undefined,message=>lines.push(message));return ok(lines.join("\n"));}},
     tentacle_contact: {description:"Toggle terrain contact particles for the nearest Storm",run:ctx=>contactCommand(ctx)},
     tentacle_offset: {description:"Set one owner's local contact offset",run:ctx=>contactCommand(ctx,"offset")},

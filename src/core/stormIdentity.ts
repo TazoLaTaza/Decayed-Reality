@@ -1,8 +1,9 @@
 import type { Entity } from "@minecraft/server";
+import { isStormRehydrating } from "./stormReloadGuard.js";
 
 export const isStormBodyDragon=(entity:Entity|null|undefined):entity is Entity=>{
   try{
-    if(!entity?.isValid||entity.typeId!=="minecraft:ender_dragon"||entity.getComponent("minecraft:skin_id")?.value===10)return false;
+    if(!entity?.isValid||isStormRehydrating(entity)||entity.typeId!=="minecraft:ender_dragon"||entity.getComponent("minecraft:skin_id")?.value===10)return false;
     const family=entity.getComponent("minecraft:type_family");
     return !!family&&(family.hasTypeFamily("main_wither_storm")||family.hasTypeFamily("wither_storm_body"))&&!family.hasTypeFamily("wither_storm_head");
   }catch{return false}

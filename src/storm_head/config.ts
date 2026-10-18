@@ -4,6 +4,7 @@ export type HeadMode="auto"|"idle"|"tracking"|"attack";
 export type BeamForceMode="auto"|"on"|"off";
 export type StormGroup="main"|"s_l"|"s_r"|"commanded";
 export type SeatSet=readonly (readonly [number,number,number])[];
+export const BEAM_RUNTIME_TUNING={enabled:true,playerEffects:true,maxClusters:512};
 export { STORM_TILT_PIVOT, STORM_TILT_DEFAULTS } from "./orientationConfig.js";
 export type { TiltConfig } from "./orientationConfig.js";
 

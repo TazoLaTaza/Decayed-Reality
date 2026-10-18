@@ -1,4 +1,5 @@
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { isStormRehydrating,onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
 import { isCatalystState,isStormBodyDragon,isActiveStormBody } from "../core/stormIdentity.js";
 import { commandedHeadOwner,stormHeadOwner } from "../storm_head/commandedHeads.js";
@@ -165,7 +166,7 @@ class StormAIController{
 
   /** Main AI tick. Play Dead storms are hard-disabled using the centralized cache classification. */
   update=(storm:Entity):void=>{
-    if(!storm?.isValid)return;
+    if(!storm?.isValid||isStormRehydrating(storm))return;
     const config=this._refreshCfg();
     if(!config.enabled)return;
 
@@ -193,6 +194,7 @@ class StormAIController{
     try{(countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty("rage_lite_active",false))}catch(error){reportCaughtError("systems/stormAI","storm.setDynamicProperty(\"rage_lite_active\",false) at source line 187",error);}
     for(const effect of ["speed","strength","resistance","regeneration"]){try{storm.removeEffect(effect)}catch(error){reportCaughtError("systems/stormAI","storm.removeEffect(effect) at source line 188",error);}}
   };
+  forget=(ids:ReadonlySet<string>):void=>{for(const id of ids){this.sessionData.delete(id);this.lastStuckCheckTick.delete(id);this.dormantStorms.delete(id)}this._cachedNearestPlayer=null};
 
   performLearningStep=(storm:Entity):void=>{
     const currentState=this.getEnvironmentState(storm),nextAction=this.chooseAction(storm,currentState);
@@ -425,6 +427,7 @@ class StormAIController{
 }
 
 export const StormAI=new StormAIController();
+onStormReloadCleanup(ids=>StormAI.forget(ids));
 
 // -----------------------------------------------------------------------------
 // GLOBAL COMBAT SENSORS

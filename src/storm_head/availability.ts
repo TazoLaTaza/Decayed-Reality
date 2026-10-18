@@ -4,7 +4,7 @@ import { system } from "@minecraft/server";
 import type { Entity } from "@minecraft/server";
 import { Config } from "../customComponents/config.js";
 import type { BeamForceMode } from "./config.js";
-import { OUTAGE_CFG } from "./config.js";
+import { OUTAGE_CFG,BEAM_RUNTIME_TUNING } from "./config.js";
 import { beamForceModes, outageStates } from "./state.js";
 import { releaseBeamLocksForSource } from "./beamController.js";
 import { attackTargets, headAimTargets, explicitHeadTargets, headStates } from "./state.js";
@@ -40,7 +40,7 @@ export const tickBeamAvailability=():void=>{
   for(const head of currentHeads()){
     if(!valid(head)||!supportsBeam(head))continue;
     alive.add(head.id);
-    if(!isHeadActive(head)){setProperty(head,false);releaseBeamLocksForSource(head);attackTargets.delete(head.id);headAimTargets.delete(head.id);explicitHeadTargets.delete(head.id);const held=headStates.get(head.id);if(held)held.structure=undefined;outageStates.delete(head.id);continue;}
+    if(!BEAM_RUNTIME_TUNING.enabled||!isHeadActive(head)){setProperty(head,false);releaseBeamLocksForSource(head);attackTargets.delete(head.id);headAimTargets.delete(head.id);explicitHeadTargets.delete(head.id);const held=headStates.get(head.id);if(held)held.structure=undefined;outageStates.delete(head.id);continue;}
     const forced=getBeamForceMode(head);
     if(forced!=="auto"){
       const enabled=forced==="on";let state=outageStates.get(head.id);

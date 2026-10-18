@@ -18,6 +18,8 @@ const HEAD_KEY="decayed:config_store_head",MAX_SERIALIZED_LENGTH=30_000;
 const STORE_KEYS:StoreKeys={slots:SLOT_KEYS,head:HEAD_KEY};
 let worldReady=false;
 let mem:ConfigRecord={},loaded=false,dirty=false,revision=0,activeSlot:SlotName|null=null,lastSaveError:string|null=null,legacyMigrated=false,lastLegacyScan=-999999;
+const changeHandlers=new Set<(keys:readonly string[])=>void>();
+const changed=(keys:readonly string[]):void=>{for(const handler of changeHandlers)try{handler(keys)}catch(error){reportCaughtError("Config","invalidate configuration consumer",error)}};
 
 const validPlayer=(player:Player|undefined|null):player is Player=>{try{return !!player?.isValid}catch{return false}};
 const playerHasTag=(player:Player|undefined|null,tag:string):player is Player=>{try{return validPlayer(player)&&player.hasTag(tag)}catch(error){reportCaughtError("Config","inspect legacy configuration candidate",error,{cooldownTicks:200});return false}};
@@ -77,7 +79,7 @@ const initialize=():boolean=>{
   try{
     const selected=selectEnvelope();
     if(selected){mem=parseRecord(selected.envelope.payload)??{};revision=selected.envelope.revision;activeSlot=selected.slot}else{mem={};revision=0;activeSlot=null}
-    loaded=true;dirty=false;lastSaveError=null;return true;
+    loaded=true;dirty=false;lastSaveError=null;changed(Object.keys(mem));return true;
   }catch(error){lastSaveError=String(error);reportCaughtError("Config","initialize world configuration",error,{level:"error",cooldownTicks:100});return false}
 };
 const serializeRecord=(record:ConfigRecord):string=>{
@@ -124,7 +126,7 @@ const migrateLegacy=(candidate?:Player):boolean=>{
   legacyMigrated=true;
   if(revision>0||Object.keys(mem).length>0)return true;
   const legacy=readLegacy(owner);if(!legacy)return true;
-  mem=legacy;dirty=true;
+  mem=legacy;dirty=true;changed(Object.keys(mem));
   if(save())console.info("[DecayedReality:Config] Migrated legacy player-tag configuration to transactional world storage");
   return true;
 };
@@ -141,26 +143,44 @@ export const Config={
   ensureOwner(player:Player):Player|null{initialize();migrateLegacy(player);return validPlayer(player)?player:null},
   isOwner(player:Player|undefined|null):boolean{try{return !!player?.hasTag(LEGACY_OWNER_TAG)}catch{return false}},
   isLoaded():boolean{return loaded},
+  onChange(handler:(keys:readonly string[])=>void):()=>void{changeHandlers.add(handler);return()=>{changeHandlers.delete(handler)}},
   get<T>(key:string,fallback:T):T{if(!loaded&&!initialize())return fallback;return Object.prototype.hasOwnProperty.call(mem,key)?mem[key] as T:fallback},
   has(key:string):boolean{return (loaded||initialize())&&Object.prototype.hasOwnProperty.call(mem,key)},
   set(key:string,value:ConfigValue):boolean{
     if(typeof key!=="string"||!key.trim()){reportCaughtError("Config","set configuration value",new TypeError("configuration key must be non-empty"));return false}
     if(["__proto__","prototype","constructor"].includes(key)){reportCaughtError("Config",`set ${key}`,new TypeError("reserved configuration key"));return false}
     if(!loaded&&!initialize())return false;
-    try{const next={...mem,[key]:value};serializeRecord(next);mem=next;dirty=true;return true}catch(error){reportCaughtError("Config",`set ${key}`,error,{level:"error"});return false}
+    try{const next={...mem,[key]:value};serializeRecord(next);mem=next;dirty=true;changed([key]);return true}catch(error){reportCaughtError("Config",`set ${key}`,error,{level:"error"});return false}
   },
-  delete(key:string):boolean{if(!loaded&&!initialize())return false;if(!Object.prototype.hasOwnProperty.call(mem,key))return true;const next={...mem};delete next[key];mem=next;dirty=true;return true},
+  apply(values:Readonly<ConfigRecord>):boolean{
+    if(!loaded&&!initialize())return false;
+    const keys=Object.keys(values);if(!keys.length)return true;
+    const previous=mem,wasDirty=dirty;
+    try{
+      for(const key of keys)if(!key.trim()||["__proto__","prototype","constructor"].includes(key))throw new TypeError("invalid configuration key");
+      const next={...mem,...values};serializeRecord(next);
+      const nextSlot:SlotName=activeSlot==="a"?"b":"a",slotValue=(countRuntimeOperation("dynamicReads"),world.getDynamicProperty(SLOT_KEYS[nextSlot])),headValue=(countRuntimeOperation("dynamicReads"),world.getDynamicProperty(HEAD_KEY));
+      mem=next;dirty=true;
+      if(!save()){
+        mem=previous;dirty=wasDirty;
+        (countRuntimeOperation("dynamicWrites"),world.setDynamicProperty(SLOT_KEYS[nextSlot],slotValue));
+        (countRuntimeOperation("dynamicWrites"),world.setDynamicProperty(HEAD_KEY,headValue));return false;
+      }
+      changed(keys);return true;
+    }catch(error){mem=previous;dirty=wasDirty;reportCaughtError("Config","apply configuration transaction",error,{level:"error"});return false}
+  },
+  delete(key:string):boolean{if(!loaded&&!initialize())return false;if(!Object.prototype.hasOwnProperty.call(mem,key))return true;const next={...mem};delete next[key];mem=next;dirty=true;changed([key]);return true},
   flush():boolean{return save()},
   reload():ConfigRecord{
     if(dirty&&!save())return mem;
-    loaded=false;mem={};revision=0;activeSlot=null;initialize();return mem;
+    const keys=Object.keys(mem);loaded=false;mem={};revision=0;activeSlot=null;initialize();changed(keys);return mem;
   },
   keys():string[]{return loaded||initialize()?Object.keys(mem):[]},
   entries():Array<[string,ConfigValue]>{return loaded||initialize()?Object.entries(mem):[]},
   resetPrefix(prefix:string):boolean{
     if(!loaded&&!initialize())return false;let changed=false;const next={...mem};
     for(const key of Object.keys(next))if(key.startsWith(prefix)){delete next[key];changed=true}
-    if(changed){mem=next;dirty=true}return changed;
+    if(changed){const removed=Object.keys(mem).filter(key=>key.startsWith(prefix));mem=next;dirty=true;for(const handler of changeHandlers)try{handler(removed)}catch(error){reportCaughtError("Config","invalidate reset configuration",error)}}return changed;
   },
   diagnostics():ConfigDiagnostics{return{loaded,dirty,revision,activeSlot,keys:Object.keys(mem).length,lastSaveError,legacyMigrated}}
 };

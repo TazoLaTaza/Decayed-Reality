@@ -2,11 +2,8 @@ import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
-import { ItemStack, Player, system, world } from "@minecraft/server";
-import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
-import { Config } from "./config.js";
-import { getProceduralConfig, invalidateProceduralConfig } from "../procedural/index.js";
-import { getTickingConfig, invalidateTickingConfig } from "../ticking/TickingConfig.js";
+import { ItemStack, Player, world } from "@minecraft/server";
+import { ActionFormData } from "@minecraft/server-ui";
 
 export const GUIDEBOOK_ID="decayed:ivor_guide_book" as const;
 const GUIDEBOOK_RECEIVED_TAG="decayed:ivor_guide_book_received";
@@ -17,9 +14,6 @@ export const RENDER_DISTANCE_PROPERTY="decayed:render_distance" as const;
 export const SKYBOX_DEFAULTS={enabled:true,fog:true,renderDistance:12,minRenderDistance:8,maxRenderDistance:76} as const;
 
 const clamp=(value:number,min:number,max:number):number=>Math.max(min,Math.min(max,value));
-const notify=(player:Player,text:string):void=>{try{player.onScreenDisplay.setActionBar(`§a${text}§r`)}catch(error){reportCaughtError("customComponents/guidebook","player.onScreenDisplay.setActionBar(`§a${text}§r`) at source line 16",error);}};
-const configNumber=(key:string,fallback:number):number=>{const value=Number(Config.get(key,fallback));return Number.isFinite(value)?value:fallback};
-const configBoolean=(key:string,fallback:boolean):boolean=>Config.get(key,fallback)!==false;
 
 export const getSkyboxEnabled=(player:Player):boolean=>{try{const value=(countRuntimeOperation("dynamicReads"),player.getDynamicProperty(SKYBOX_ENABLED_DP));return typeof value==="boolean"?value:SKYBOX_DEFAULTS.enabled}catch(error){reportCaughtError("customComponents/guidebook","const value=player.getDynamicProperty(SKYBOX_ENABLED_DP);return typeof value===\"boolean\"?value:SKYBOX_DEFAULTS.enabled at source line 20",error);return SKYBOX_DEFAULTS.enabled}};
 export const setSkyboxEnabled=(player:Player,enabled:boolean):void=>{try{(countRuntimeOperation("dynamicWrites"),player.setDynamicProperty(SKYBOX_ENABLED_DP,enabled))}catch(error){reportCaughtError("customComponents/guidebook","player.setDynamicProperty(SKYBOX_ENABLED_DP,enabled) at source line 21",error);}};
@@ -43,84 +37,28 @@ export const ensureGuidebook=(player:Player):void=>{
   if(delivered)try{player.addTag(GUIDEBOOK_RECEIVED_TAG)}catch(error){reportCaughtError("customComponents/guidebook","player.addTag(GUIDEBOOK_RECEIVED_TAG) at source line 39",error);}
 };
 
-const showAbout=async(player:Player):Promise<void>=>{
-  const form=new ActionFormData().title("§6Ivor's Guide Book§r").body("§fRuntime Systems§r\n\nProcedural growth is an infinite pressure value layered on top of the normal Wither Storm evolution. Higher pressure can maintain thunder, enable terrain destruction, strengthen nearby hostile mobs and intensify environmental feedback. Runtime ticking uses one shared scheduler so these systems do not need independent high-frequency loops.").button("§fBack§r","textures/guide/back");
-  try{await form.show(player)}catch(error){reportCaughtError("customComponents/guidebook","await form.show(player) at source line 44",error);}
-  if(player.isValid)void showGuidebook(player);
-};
-
-const showSkyboxSettings=async(player:Player):Promise<void>=>{
-  const form=new ModalFormData().title("§5Storm Skybox & Fog§r").toggle("Custom Wither Storm skybox",{defaultValue:getSkyboxEnabled(player)}).toggle("CWSBP-style storm fog",{defaultValue:getStormFogEnabled(player)}).slider("Skybox render distance",SKYBOX_DEFAULTS.minRenderDistance,SKYBOX_DEFAULTS.maxRenderDistance,{defaultValue:getSkyboxRenderDistance(player),valueStep:1}).submitButton("Save");
-  let response:Awaited<ReturnType<ModalFormData["show"]>>;try{response=await form.show(player)}catch(error){reportCaughtError("customComponents/guidebook","response=await form.show(player) at source line 50",error);return}
-  if(!player.isValid)return;if(response.canceled){void showGuidebook(player);return}
-  const values=response.formValues??[];
-  setSkyboxEnabled(player,typeof values[0]==="boolean"?values[0]:getSkyboxEnabled(player));
-  setStormFogEnabled(player,typeof values[1]==="boolean"?values[1]:getStormFogEnabled(player));
-  setSkyboxRenderDistance(player,typeof values[2]==="number"?values[2]:getSkyboxRenderDistance(player));
-  notify(player,"Storm visual settings saved");void showGuidebook(player);
-};
-
-const showProceduralSettings=async(player:Player):Promise<void>=>{
-  Config.ensureOwner(player);
-  const cfg=getProceduralConfig();
-  const form=new ModalFormData().title("§5Procedural Consequences§r")
-    .toggle("Enable procedural consequences",{defaultValue:configBoolean("procedural.enabled",cfg.enabled)})
-    .toggle("Permanent thunder near high-level Storms",{defaultValue:configBoolean("procedural.weather.enabled",cfg.weather.enabled)})
-    .toggle("Unlock terrain destruction by procedural level",{defaultValue:configBoolean("procedural.destruction.enabled",cfg.destruction.enabled)})
-    .toggle("Scale nearby hostile mobs",{defaultValue:configBoolean("procedural.difficulty.enabled",cfg.difficulty.enabled)})
-    .toggle("Progressive environmental rumble",{defaultValue:configBoolean("procedural.environment.enabled",cfg.environment.enabled)})
-    .slider("Tier base",8,2048,{defaultValue:configNumber("procedural.tier_base",cfg.tierBase),valueStep:8})
-    .slider("Weather threshold",0,5000,{defaultValue:configNumber("procedural.weather.threshold",cfg.weather.threshold),valueStep:10})
-    .slider("Destruction threshold",0,10000,{defaultValue:configNumber("procedural.destruction.threshold",cfg.destruction.threshold),valueStep:10})
-    .slider("Enemy difficulty threshold",0,5000,{defaultValue:configNumber("procedural.difficulty.threshold",cfg.difficulty.threshold),valueStep:10})
-    .submitButton("Save");
-  let response:Awaited<ReturnType<ModalFormData["show"]>>;try{response=await form.show(player)}catch(error){reportCaughtError("customComponents/guidebook","response=await form.show(player) at source line 73",error);return}
-  if(!player.isValid)return;if(response.canceled){void showGuidebook(player);return}
-  const values=response.formValues??[];
-  Config.set("procedural.enabled",values[0]!==false);Config.set("procedural.weather.enabled",values[1]!==false);Config.set("procedural.destruction.enabled",values[2]!==false);Config.set("procedural.difficulty.enabled",values[3]!==false);Config.set("procedural.environment.enabled",values[4]!==false);
-  if(typeof values[5]==="number")Config.set("procedural.tier_base",Math.round(values[5]));if(typeof values[6]==="number")Config.set("procedural.weather.threshold",Math.round(values[6]));if(typeof values[7]==="number")Config.set("procedural.destruction.threshold",Math.round(values[7]));if(typeof values[8]==="number")Config.set("procedural.difficulty.threshold",Math.round(values[8]));
-  invalidateProceduralConfig();notify(player,"Procedural settings saved");void showGuidebook(player);
-};
-
-const showRuntimeSettings=async(player:Player):Promise<void>=>{
-  Config.ensureOwner(player);
-  const cfg=getTickingConfig();
-  const form=new ModalFormData().title("§3Ticking & Debug§r")
-    .slider("Main Storm tick interval",1,20,{defaultValue:configNumber("ticking.main_interval",cfg.mainInterval),valueStep:1})
-    .slider("Commanded Wither tick interval",1,20,{defaultValue:configNumber("ticking.commanded_interval",cfg.commandedInterval),valueStep:1})
-    .slider("Passive evolution interval (seconds)",1,1800,{defaultValue:Math.max(1,Math.round(configNumber("ticking.passive_evolution_interval",cfg.passiveEvolutionInterval)/20)),valueStep:1})
-    .toggle("Storm AI updates from shared ticking",{defaultValue:configBoolean("ticking.storm_ai_enabled",cfg.stormAIEnabled)})
-    .toggle("Runtime debug logging",{defaultValue:configBoolean("runtime.debug.enabled",false)})
-    .submitButton("Save");
-  let response:Awaited<ReturnType<ModalFormData["show"]>>;try{response=await form.show(player)}catch(error){reportCaughtError("customComponents/guidebook","response=await form.show(player) at source line 91",error);return}
-  if(!player.isValid)return;if(response.canceled){void showGuidebook(player);return}
-  const values=response.formValues??[];
-  if(typeof values[0]==="number")Config.set("ticking.main_interval",Math.round(values[0]));if(typeof values[1]==="number")Config.set("ticking.commanded_interval",Math.round(values[1]));if(typeof values[2]==="number")Config.set("ticking.passive_evolution_interval",Math.round(values[2])*20);Config.set("ticking.storm_ai_enabled",values[3]!==false);Config.set("runtime.debug.enabled",values[4]===true);if(values[4]===true)Config.set("runtime.debug.level","info");
-  invalidateTickingConfig();notify(player,"Runtime settings saved");void showGuidebook(player);
-};
-
-const showResetRuntime=async(player:Player):Promise<void>=>{
-  Config.ensureOwner(player);
-  const form=new ActionFormData().title("§cReset Runtime Tuning§r").body("Reset procedural, ticking and runtime-debug overrides to code defaults?").button("§cReset§r").button("§fCancel§r");
-  let response:Awaited<ReturnType<ActionFormData["show"]>>;try{response=await form.show(player)}catch(error){reportCaughtError("customComponents/guidebook","response=await form.show(player) at source line 101",error);return}
-  if(!player.isValid)return;
-  if(!response.canceled&&response.selection===0){Config.resetPrefix("procedural.");Config.resetPrefix("ticking.");Config.resetPrefix("runtime.debug.");invalidateProceduralConfig();invalidateTickingConfig();notify(player,"Runtime tuning reset")}
-  void showGuidebook(player);
-};
-
-const showResetVisuals=async(player:Player):Promise<void>=>{
-  const form=new ActionFormData().title("§cReset Storm Visuals§r").body("Reset your skybox, fog and render-distance preferences to Decayed Reality defaults?").button("§cReset§r").button("§fCancel§r");
-  let response:Awaited<ReturnType<ActionFormData["show"]>>;try{response=await form.show(player)}catch(error){reportCaughtError("customComponents/guidebook","response=await form.show(player) at source line 109",error);return}
-  if(!player.isValid)return;if(!response.canceled&&response.selection===0){resetSkyboxPreferences(player);notify(player,"Storm visual settings reset")}void showGuidebook(player);
-};
-
+const chapters=[
+  {title:"The Wither Storm",icon:"decayed_info",body:"The Storm grows from a Commanded Wither into the Destroyer and later forms. Consumed mass advances its existing phase progression. Play Dead is a dormant transition, not permanent defeat. Severed bodies retain their real parent through their separate patrol and revival states."},
+  {title:"Tractor beams and tentacles",icon:"gameplay",body:"Tractor beams capture mobs, players and terrain clusters. Move or jump to escape a player beam. Procedural tentacles physically reach, strike and grab through the existing combat system. Damage and escape actions can interrupt a grab. Protected terrain and bounded work limits still apply."},
+  {title:"Storm Catalyst Beacon",icon:"storm_catalyst",body:"The Storm Catalyst Beacon is the new name for the Super Beacon. Existing placed blocks and items retain their activation and inventory transmutation functions. Empty-hand use toggles attraction; a compass cycles target mode and a clock switches between 1024 blocks and Unlimited. Sneak-use retrieves stored ingredients first; with empty storage and an empty hand, it locks or releases the target. An active Catalyst attracts the nearest eligible available Storm body. A claimed Severed temporarily leaves its patrol and returns to its parent when attraction ends."},
+  {title:"Inside the Bowels",icon:"info_lore",body:"The Bowels are the Storm's living interior. Each Storm owns a separate region in one shared dimension. Interior development expands with its parent's phase without rebuilding player changes. Temporary access uses /decayed:witherstorm bowels enter and /decayed:witherstorm bowels exit. Tremors, ambience and sickness are controlled in the Config Book."},
+  {title:"Pressure, progression and aftermath",icon:"world_tweaks",body:"Procedural growth adds pressure above ordinary evolution. Higher pressure can maintain thunder, unlock terrain destruction, strengthen nearby hostile mobs and intensify environmental feedback. A confirmed permanent main Storm defeat can leave shooting stars for three Minecraft days. Temporary death and Severed death do not start this aftermath."},
+  {title:"Settings and permissions",icon:"edit",body:"Use the separate Config Book for all settings, presets and runtime customization. Existing world values and personal skybox, fog and render-distance preferences are retained. Only the configuration owner or an operator can edit world settings. Every player can edit their own visual preferences."},
+  {"title":"Storm movement and flight","icon":"storm_flight","body":"The Storm uses scripted movement and flight as its form develops. Terrain checks and movement ownership keep its flight coordinated with other Storm behaviors."},
+  {"title":"The Formidibomb","icon":"formidibomb","body":"The Formidibomb is a large explosive used during Storm encounters. Its detonation destroys nearby terrain. Keep players and valuable builds away from the blast."},
+  {"title":"Presets and restoring settings","icon":"reset","body":"Use the separate Config Book to preview and apply Balanced, Cinematic, Performance or Apocalypse settings. Balanced restores the preset-managed settings to their defaults. Applying a preset requires the configuration owner or an operator; other players keep their personal visual preferences."}
+] as const;
 export const showGuidebook=async(player:Player):Promise<void>=>{
   if(!player?.isValid)return;
-  const form=new ActionFormData().title("§6Decayed Reality v2.5§r\n§fIvor's Guide Book§r").body("Configure client visuals and shared Wither Storm runtime systems.\n\n§7Visual settings are per player. Procedural and ticking settings are world-wide overrides.§r").button("§5Skybox & Storm Fog§r","textures/guide/settings").button("§dProcedural Consequences§r","textures/guide/settings").button("§3Ticking & Debug§r","textures/guide/settings").button("§fHow runtime pressure works§r","textures/guide/info_lore").button("§cReset runtime tuning§r","textures/guide/back").button("§cReset visual settings§r","textures/guide/back").button("§fClose§r");
-  let response:Awaited<ReturnType<ActionFormData["show"]>>;try{response=await form.show(player)}catch(error){reportCaughtError("customComponents/guidebook","response=await form.show(player) at source line 116",error);return}
-  if(!player.isValid||response.canceled)return;
-  if(response.selection===0)return void showSkyboxSettings(player);if(response.selection===1)return void showProceduralSettings(player);if(response.selection===2)return void showRuntimeSettings(player);if(response.selection===3)return void showAbout(player);if(response.selection===4)return void showResetRuntime(player);if(response.selection===5)return void showResetVisuals(player);
+  try{
+    while(player.isValid){
+      const form=new ActionFormData().title("Decayed Reality v2.5: Ivor's Guide Book").body("Lore, mechanics, progression and feature documentation. Settings are in the separate Config Book.");
+      for(const chapter of chapters)form.button(chapter.title,"textures/ui/config/"+chapter.icon);
+      const response=await form.button("Close").show(player);
+      if(!player.isValid||response.canceled||response.selection===undefined||response.selection>=chapters.length)return;
+      const chapter=chapters[response.selection];await new ActionFormData().title(chapter.title).body(chapter.body).button("Back","textures/ui/config/back").show(player);
+    }
+  }catch(error){reportCaughtError("Guide Book","show documentation",error)}
 };
-
 world.afterEvents.itemUse.subscribe(profileCallback("customComponents/guidebook/event:ItemUseAfterEventSignal",({source,itemStack})=>{if(!(source instanceof Player)||itemStack?.typeId!==GUIDEBOOK_ID)return;deferNextTick("customComponents/guidebook","gameplay",()=>void showGuidebook(source))}));
 world.afterEvents.playerSpawn.subscribe(profileCallback("customComponents/guidebook/event:PlayerSpawnAfterEventSignal",({player,initialSpawn})=>{if(initialSpawn)deferTimeout("customComponents/guidebook","gameplay",()=>ensureGuidebook(player),5)}));

@@ -1,3 +1,4 @@
+import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
 import { Player, system } from "@minecraft/server";
@@ -113,3 +114,4 @@ export const startStormTiltControls=():void=>{
  if(controlsStarted)return;controlsStarted=true;
  system.afterEvents.scriptEventReceive.subscribe(profileCallback("storm_head/orientation/event:ScriptEventCommandMessageAfterEventSignal",({id,message,sourceEntity})=>{if(id==="decayed:storm_tilt")runStormTiltControl(message,sourceEntity);}));
 };
+onStormReloadCleanup(ids=>{for(const id of ids)stormOrientations.delete(id)});

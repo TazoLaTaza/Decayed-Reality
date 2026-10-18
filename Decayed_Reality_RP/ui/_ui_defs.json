@@ -1,6 +1,7 @@
 {
   "ui_defs": [
     "ui/custom_bossbars.json",
-    "ui/decayed_sickness_hearts.json"
+    "ui/decayed_sickness_hearts.json",
+    "ui/decayed_sickness_hud.json"
   ]
 }

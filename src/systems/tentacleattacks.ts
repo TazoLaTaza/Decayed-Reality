@@ -1,4 +1,5 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { isWitherStormFamily } from "../core/stormIdentity.js";
 import { stormA1CombatDisabled } from "./stormTentacleCondition.js";
@@ -24,6 +25,7 @@ const obsCache = new Map(),
   underOk = new Map(),
   cmdOk = new Map(),
   bigPhaseOk = new Map();
+onStormReloadCleanup(ids=>{for(const id of ids)for(const map of [obsCache,nextOk,disH,rep,underOk,cmdOk,bigPhaseOk])map.delete(id)});
 const abs = (n) => (n < 0 ? -n : n),
   clamp = (v, a, b) => (v < a ? a : v > b ? b : v),
   sq = (n) => n * n;

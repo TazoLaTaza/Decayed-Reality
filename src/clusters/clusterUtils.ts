@@ -1,6 +1,7 @@
 import { isCatalystState,isActiveStormBody } from "../core/stormIdentity.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import type { Block, Entity, Vector3 } from "@minecraft/server";
+import { isClusterSourceBlockType } from "./sourceEligibility.js";
 
 export const clamp=(value:number,min:number,max:number):number=>value<min?min:value>max?max:value;
 export const lerp=(from:number,to:number,amount:number):number=>from+(to-from)*amount;
@@ -76,7 +77,7 @@ const replaceable=new Set([
   "minecraft:lava","minecraft:flowing_lava"
 ]);
 
-export const isValidTerrainBlock=(block:Block|undefined):block is Block=>{try{return !!block?.isValid&&!ignoredTerrain.has(block.typeId)}catch(error){reportCaughtError("clusters/clusterUtils","return !!block?.isValid&&!ignoredTerrain.has(block.typeId) at source line 71",error);return false}};
+export const isValidTerrainBlock=(block:Block|undefined):block is Block=>{try{return !!block?.isValid&&isClusterSourceBlockType(block.typeId)&&!ignoredTerrain.has(block.typeId)}catch(error){reportCaughtError("clusters/clusterUtils","validate terrain source",error);return false}};
 export const isReplaceableBlock=(block:Block|undefined):block is Block=>{try{return !!block?.isValid&&replaceable.has(block.typeId)}catch(error){reportCaughtError("clusters/clusterUtils","return !!block?.isValid&&replaceable.has(block.typeId) at source line 72",error);return false}};
 export const isSolidBlock=(block:Block|undefined):block is Block=>!!block&&!isReplaceableBlock(block);
 

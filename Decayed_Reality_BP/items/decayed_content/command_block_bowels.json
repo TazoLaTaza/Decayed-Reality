@@ -3,9 +3,7 @@
   "minecraft:item": {
     "description": {
       "identifier": "decayed:command_block_bowels",
-      "menu_category": {
-        "category": "items"
-      }
+      "menu_category": {"category":"none","is_hidden_in_commands":true}
     },
     "components": {
       "minecraft:display_name": {

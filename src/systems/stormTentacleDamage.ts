@@ -1,3 +1,4 @@
+import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
 import { system,world } from "@minecraft/server";
@@ -35,3 +36,4 @@ export const syncTentaclePresentation=(storm:Entity,holding:readonly boolean[],s
  TENTACLE_DAMAGE_METRICS.syncMs+=Date.now()-at;for(const [id,state]of records)if(!state.storm.isValid)records.delete(id);
 };
 world.afterEvents.entityRemove.subscribe(profileCallback("systems/stormTentacleDamage/event:EntityRemoveAfterEventSignal",({removedEntityId})=>records.delete(removedEntityId)));
+onStormReloadCleanup(ids=>{for(const id of ids)records.delete(id)});

@@ -28,7 +28,16 @@
 			},
 			"minecraft:light_emission": 5,
 			"minecraft:map_color": "#d317ff",
-			"tag:minecraft:is_axe_item_destructible": {}
+			"tag:minecraft:is_axe_item_destructible": {},
+			"minecraft:placement_filter": {
+				"conditions": [
+					{
+						"allowed_faces": [
+							"up"
+						]
+					}
+				]
+			}
 		}
 	}
 }

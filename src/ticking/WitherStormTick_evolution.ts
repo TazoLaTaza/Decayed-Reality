@@ -1,3 +1,4 @@
+import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { isStormBodyDragon,isCatalystState,isActiveStormBody } from "../core/stormIdentity.js";
 import { ensureStormBodyHeads } from "../storm_head/commandedHeads.js";
@@ -13,6 +14,7 @@ import { isActiveMainStorm,isActiveClusterConsumer,isSeveredClusterConsumer } fr
 import { addProceduralGrowth, getProceduralState, resetProceduralGrowth } from "../procedural/index.js";
 import { sbGet, sbSet } from "./WitherStormTick_utils.js";
 import { getTickingConfig } from "./TickingConfig.js";
+import { Config } from "../customComponents/config.js";
 
 export type EvolutionStage=readonly [limit:number,event:string];
 type ProceduralPhase="destroyer"|"devour";
@@ -27,6 +29,8 @@ const DEVOUR_VARIANTS:Record<number,string>={16:"decayed:devour_phase1",17:"deca
 const VORTEX_PERCENTAGES=[0.10,0.20,0.30,0.40,0.50] as const;
 const VORTEX_EVENTS=["devour:debris_vortex_level1","devour:debris_vortex_level2","devour:debris_vortex_level3","devour:debris_vortex_level4","devour:debris_vortex_level5"] as const;
 const passiveNext=new Map<string,number>();
+// shortcut: fractional carry loses less than one point per Storm on reload; persist it if sub-point continuity becomes required.
+const growthRemainders=new Map<string,number>();
 
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","return !!entity?.isValid at source line 24",error);return false}};
 const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","return entity.hasTag(tag) at source line 26",error);return false}};
@@ -104,16 +108,19 @@ const snapOnVariantChange=(storm:Entity):void=>{
   }
 };
 
-const applyGrowth=(storm:Entity,amount:number):void=>{
-  if(amount<=0)return;
-  try{(countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty("last_fed_tick",system.currentTick))}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","storm.setDynamicProperty(\"last_fed_tick\",system.currentTick) at source line 99",error);}
+const applyGrowth=(storm:Entity,amount:number):number=>{
+  if(amount<=0)return 0;
+  try{(countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty("last_fed_tick",system.currentTick))}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","record feeding time",error);}
+  const raw=Number(Config.get("evolution.growth_multiplier",1)),multiplier=Number.isFinite(raw)?Math.max(.25,Math.min(3,raw)):1,total=amount*multiplier+(growthRemainders.get(storm.id)??0);
+  amount=Math.floor(total);growthRemainders.set(storm.id,total-amount);if(amount<=0)return 0;
   const currentSkin=skin(storm),key=currentSkin===1?O_DG:currentSkin===3?O_VG:undefined,table=currentSkin===1?DRAGON_STAGES:currentSkin===3?DEVOUR_STAGES:undefined;
-  if(!key||!table)return;
+  if(!key||!table)return 0;
   const previous=sbGet(storm,key),next=previous+amount;
   sbSet(storm,key,next);
   const from=indexFromGrowth(table,previous),to=indexFromGrowth(table,next);
   if(to>from){const variants=currentSkin===1?DESTROYER_VARIANTS:DEVOUR_VARIANTS,expected=Object.entries(variants).filter(([,event])=>table.slice(from+1,to+1).some(([,id])=>id===event)).pop()?.[0];if(expected!==undefined&&Number(expected)!==variant(storm))(countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty("decayed:natural_evolution_variant",Number(expected)));triggerBetween(storm,table,from,to);}
   syncProceduralEvolutionState(storm);
+  return amount;
 };
 
 export const stormGrowthRecipient=(consumer:Entity):Entity|undefined=>{
@@ -127,7 +134,7 @@ export const clusterGrowthDiagnostics=()=>[...clusterCredits.values()];
 export const getAbsorbCenter=clusterAbsorptionTarget;
 export const awardStormEvolutionPoints=(storm:Entity,amount:number):number=>{
  if(!valid(storm)||!isActiveMainStorm(storm)||![1,3].includes(skin(storm))||!Number.isFinite(amount)||amount<=0)return 0;
- snapOnVariantChange(storm);const key=skin(storm)===3?O_VG:O_DG,before=sbGet(storm,key),points=Math.floor(amount);applyGrowth(storm,points);addProceduralGrowth(storm,points);return Math.max(0,sbGet(storm,key)-before);
+ snapOnVariantChange(storm);const key=skin(storm)===3?O_VG:O_DG,before=sbGet(storm,key),points=applyGrowth(storm,Math.floor(amount));addProceduralGrowth(storm,points);return Math.max(0,sbGet(storm,key)-before);
 };
 export const getAbsorbRadius=(storm?:Entity):number=>isSeveredClusterConsumer(storm)?SEVERED_CLUSTER_ABSORPTION.radius:STORM_CLUSTER_ABSORPTION.radius;
 
@@ -193,7 +200,7 @@ export const feedStorm=(storm:Entity,amount=1):void=>{
   applyGrowth(storm,Math.max(1,Math.floor(amount)));
 };
 
-export const cleanupEvolutionState=(activeStormIds:Set<string>):void=>{for(const id of [...passiveNext.keys()])if(!activeStormIds.has(id))passiveNext.delete(id)};
+export const cleanupEvolutionState=(activeStormIds:Set<string>):void=>{for(const id of [...passiveNext.keys()])if(!activeStormIds.has(id))passiveNext.delete(id);for(const id of growthRemainders.keys())if(!activeStormIds.has(id))growthRemainders.delete(id)};
 
 export const setDragonStage=(storm:Entity,form:ProceduralPhase,stage:string):void=>{
   if(!isStormBodyDragon(storm)||isCatalystState(storm))throw new Error("Expected a later storm body.");
@@ -216,3 +223,4 @@ export const nextDragonStage=(storm:Entity):{form:ProceduralPhase;stage:string}|
 };
 
 registerStormFeeder("minecraft:ender_dragon",feedStorm);
+onStormReloadCleanup(ids=>{for(const id of ids){passiveNext.delete(id);growthRemainders.delete(id);consumeCursors.delete(id)}for(const [key,credit] of clusterCredits)if(ids.has(credit.consumer)||ids.has(credit.recipient))clusterCredits.delete(key)});

@@ -5,6 +5,7 @@ import type { Block, BlockCustomComponent, Dimension, Vector3 } from "@minecraft
 import { scheduleInterval } from "../core/Scheduler.js";
 import { jukeboxManager } from "../jukebox/jukeboxManager.js";
 import { reportCaughtError } from "../core/diagnostics.js";
+import {fleshVeinsComponent,witheredVineComponent} from "./fleshVeins.js";
 type FireTimer={timer:number;dimension:Dimension;location:Vector3;typeId:string};
 const fireTimers=new Map<string,FireTimer>();
 const fireKey=(block:Block):string=>`${block.dimension.id}:${block.location.x},${block.location.y},${block.location.z}`;
@@ -24,6 +25,8 @@ scheduleInterval("customComponents/fire-timers","background",()=>{
   setRuntimeGauge("customComponents/fire-timers","retainedEntries",fireTimers.size);
 },100);
 const blockComponents:Array<{id:string;data:BlockCustomComponent}> = [
+    {id:"decayed:flesh_veins",data:fleshVeinsComponent},
+    {id:"decayed:withered_vine_layer",data:witheredVineComponent},
     {
         id: "moremusicdiscs:jukebox",
         data: {

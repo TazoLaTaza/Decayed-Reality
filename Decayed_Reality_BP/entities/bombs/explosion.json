@@ -48,6 +48,24 @@
 					"damage_scaling": 0,
 					"knockback_scaling": 0
 				}
+			},
+			"decayed:tentacle_smack_impact": {
+				"minecraft:type_family": {
+					"family": [
+						"wither_storm",
+						"storm_effect"
+					]
+				},
+				"minecraft:explode": {
+					"fuse_length": 0.1,
+					"fuse_lit": true,
+					"power": 20,
+					"causes_fire": false,
+					"destroy_affected_by_griefing": true,
+					"breaks_blocks": true,
+					"damage_scaling": 0,
+					"knockback_scaling": 0
+				}
 			}
 		},
 		"components": {
@@ -124,6 +142,26 @@
 				"add": {
 					"component_groups": [
 						"decayed:tentacle_impact"
+					]
+				}
+			},
+			"decayed:tentacle_smack_impact": {
+				"play_sound": {
+					"sound": "death"
+				},
+				"queue_command": {
+					"command": [
+						"particle decayed:storm_explosion"
+					]
+				},
+				"remove": {
+					"component_groups": [
+						"minecraft:exploding"
+					]
+				},
+				"add": {
+					"component_groups": [
+						"decayed:tentacle_smack_impact"
 					]
 				}
 			}

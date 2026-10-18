@@ -1,3 +1,4 @@
+import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { syncBeamLight,cleanupBeamLights } from "./beamLighting.js";
 import { runConstructionSlice } from "../clusters/constructionBudget.js";
@@ -21,6 +22,7 @@ import { collectBeamSources, makeBeamSource } from "./source.js";
 import type { BeamSourceData } from "./source.js";
 import { acknowledgeHeadStructureConversion, recordHeadStructureContact } from "./structureTargets.js";
 import { headStates } from "./state.js";
+import { isClusterSourceBlockType } from "../clusters/sourceEligibility.js";
 
 const GLUED_CHANCE=0.42;
 const nextSpawn=new Map<string,number>();
@@ -48,7 +50,7 @@ const recordReject=(reason:BeamRejectReason):void=>{rollDiagnostics();diagReject
 const ignored=new Set(["minecraft:air","minecraft:cave_air","minecraft:void_air","minecraft:water","minecraft:flowing_water","minecraft:lava","minecraft:flowing_lava","minecraft:fire","minecraft:bedrock","minecraft:barrier","minecraft:structure_void","minecraft:short_grass","minecraft:tall_grass","minecraft:fern","minecraft:large_fern","minecraft:vines","minecraft:weeping_vines","minecraft:twisting_vines","minecraft:cave_vines","minecraft:dandelion","minecraft:poppy","minecraft:blue_orchid","minecraft:allium","minecraft:azure_bluet","minecraft:red_tulip","minecraft:orange_tulip","minecraft:white_tulip","minecraft:pink_tulip","minecraft:oxeye_daisy","minecraft:cornflower","minecraft:lily_of_the_valley","minecraft:wither_rose","minecraft:sugar_cane","minecraft:bamboo","minecraft:kelp","minecraft:seagrass"]);
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("storm_head/beamClusters","return !!entity?.isValid at source line 15",error);return false}};
 const randomInt=(min:number,max:number):number=>min+Math.floor(Math.random()*(max-min+1));
-const solid=(block:Block|undefined):block is Block=>!!block&&!block.isAir&&!block.isLiquid&&!ignored.has(block.typeId);
+const solid=(block:Block|undefined):block is Block=>!!block&&!block.isAir&&!block.isLiquid&&isClusterSourceBlockType(block.typeId)&&!ignored.has(block.typeId);
 const clusterBudget=():number=>Math.max(1,Math.round(GROUND_BEAM_CFG.baseClusters*GROUND_BEAM_CFG.outputMultiplier));
 const generalClusterBudget=(id:string):number=>{
   const target=clusterBudget()*GROUND_BEAM_CFG.generalOutputScale,whole=Math.floor(target),fraction=target-whole,carry=(generalBudgetCarry.get(id)??0)+fraction,extra=carry>=1?1:0;
@@ -280,3 +282,4 @@ export const tickBeamClusters=():void=>{
 };
 
 export const getBeamClusterWorkload=()=>{rollDiagnostics();let recentContacts=0;for(const state of sweepStates.values())recentContacts+=state.recent.size;return{jobs:spawnJobs.size,pendingCaptures:pendingCaptures.size,nextSources:nextSpawn.size,contacts:beamContacts.size,sweepSources:sweepStates.size,recentContacts,windowTicks:Math.max(0,system.currentTick-diagStart),attempts:diagAttempts,succeeded:diagSucceeded,rejected:{...diagRejected},lastAttemptTick,lastSuccessTick}};
+onStormReloadCleanup(ids=>{for(const id of ids){nextSpawn.delete(id);spawnJobs.delete(id);beamContacts.delete(id);beamVisuals.delete(id);sweepStates.delete(id);generalBudgetCarry.delete(id)}for(const [id,capture] of pendingCaptures)if(ids.has(capture.source.id))pendingCaptures.delete(id)});

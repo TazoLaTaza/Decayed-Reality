@@ -9,6 +9,7 @@ import { beamOrigin } from "../storm_head/source.js";
 import { Config } from "../customComponents/config.js";
 
 export const CLUSTER_ENTITY_TYPE="decayed:cluster" as const;
+export const CLUSTER_TUNING={generationMultiplier:1,absorptionMultiplier:1,maxActive:256};
 export const CLUSTER_LIKE_TYPES=["minecraft:slime","minecraft:sulfur_cube","minecraft:magma_cube"] as const;
 
 export const CLUSTER_TAGS={
@@ -296,6 +297,7 @@ const defaults:ClusterPullConfig={
 };
 
 let cached={...defaults},nextRefresh=0;
+export const invalidateClusterPullConfig=():void=>{nextRefresh=0};
 const value=(key:string,fallback:number,min:number,max:number):number=>{
   const raw=Number(Config.get(`clusterPull.${key}`,fallback));
   return Number.isFinite(raw)?Math.min(max,Math.max(min,raw)):fallback;
@@ -355,7 +357,7 @@ export const getClusterPullConfig=():ClusterPullConfig=>{
     rotationTilt:value("rotation_tilt",defaults.rotationTilt,0,30),
     rotationMemberLimit:Math.floor(value("rotation_member_limit",defaults.rotationMemberLimit,1,24))
   };
-  for(const key of ["basePull","maxPull","directPullSpeed","fastPullSpeed","pullAcceleration","fastPullAcceleration","vortexImpulseLimit","verticalGain","verticalMaxUp","verticalMaxDown","verticalMaxAcceleration"] as const)cached[key]*=2;
+  for(const key of ["basePull","maxPull","directPullSpeed","fastPullSpeed","pullAcceleration","fastPullAcceleration","vortexImpulseLimit","verticalGain","verticalMaxUp","verticalMaxDown","verticalMaxAcceleration"] as const)cached[key]*=2*CLUSTER_TUNING.absorptionMultiplier;
   if(cached.minimumPullRadius>cached.maxDistance)cached.minimumPullRadius=cached.maxDistance;
   return cached;
 };

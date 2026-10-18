@@ -1,3 +1,4 @@
+import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
 import { setDeclaredProperty } from "../core/entityProperties.js";
@@ -9,6 +10,7 @@ import { isActiveMainStorm } from "../clusters/clusterUtils.js";
 import { Config } from "../customComponents/config.js";
 import { sbGet, sbSet } from "../core/world.js";
 import { emitStormTrigger, registerTickTask, runtimeLog } from "../ticking/TickBus.js";
+import { forgetProceduralAtmosphere,isProceduralAtmosphereQuiet,retainProceduralAtmosphere,tickProceduralAtmosphere,updateProceduralAtmosphere } from "./atmosphere.js";
 
 export type ProceduralCommandMode="start"|"reset"|"set"|"add"|"status";
 export type ProceduralConsequence="weather"|"destruction"|"difficulty";
@@ -40,6 +42,7 @@ const kindMap={weather:"procedural_weather",destruction:"procedural_destruction"
 let configCache:ProceduralConfig|undefined;
 let configRefreshTick=-1;
 let unregisterTick:(()=>void)|undefined;
+let unregisterAtmosphere:(()=>void)|undefined;
 let eventsStarted=false;
 
 const clamp=(value:number,min:number,max:number):number=>Math.max(min,Math.min(max,value));
@@ -179,20 +182,24 @@ export const addProceduralGrowth=(storm:Entity,points=1,bypassTag=false):number=
   return next;
 };
 
-export const resetProceduralGrowth=(storm:Entity):void=>{
+export const resetProceduralGrowth=(storm:Entity,preserveMilestones=false):void=>{
   if(!valid(storm))return;
   const before=getProceduralState(storm);
   setProperty(storm,"decayed:proc_scale_x",0);setProperty(storm,"decayed:proc_scale_y",0);setProperty(storm,"decayed:proc_scale_z",0);setProperty(storm,"decayed:proc_active",false);
   setDynamic(storm,LEVEL_DP,0);setDynamic(storm,MASS_DP,0);setDynamic(storm,"decayed:procedural_destruction",undefined);setDynamic(storm,"decayed:procedural_destruction_scale",undefined);setDynamic(storm,"decayed:procedural_pressure",undefined);setDynamic(storm,"decayed:procedural_tier",undefined);
   sbSet(storm,O_PP,0);sbSet(storm,O_PR,0);
   consequenceStates.delete(storm.id);
+  if(!preserveMilestones)forgetProceduralAtmosphere(storm);
   emitStormTrigger({storm,kind:"procedural_reset",level:0,intensity:0,active:false});
   emitLevel(storm,before.level,before.tier);
 };
 
 export const setProceduralGrowth=(storm:Entity,total:number,bypassTag=false):number=>{
+  if(!valid(storm))return 0;
+  const active=storm.getProperty("decayed:proc_active")===true;
   const value=Math.max(0,Math.floor(total));
-  resetProceduralGrowth(storm);
+  resetProceduralGrowth(storm,value>0);
+  if(active&&value>0)setProperty(storm,"decayed:proc_active",true);
   return value?addProceduralGrowth(storm,value,bypassTag):0;
 };
 
@@ -262,7 +269,7 @@ const applyDifficulty=(storm:Entity,level:number,pressure:number,cfg:ProceduralC
 };
 
 const applyEnvironment=(storm:Entity,level:number,pressure:number,cfg:ProceduralConfig,state:ConsequenceState,tick:number):void=>{
-  if(!cfg.enabled||!cfg.environment.enabled||level<cfg.environment.threshold||tick<state.nextEnvironment)return;
+  if(!cfg.enabled||!cfg.environment.enabled||isProceduralAtmosphereQuiet(storm,tick)||level<cfg.environment.threshold||tick<state.nextEnvironment)return;
   state.nextEnvironment=tick+cfg.environment.refresh;
   const chance=clamp(cfg.environment.rumbleChance*(1+pressure*0.15),0,0.8);
   for(const player of playersNear(storm,cfg.environment.radius)){
@@ -275,7 +282,9 @@ export const tickProceduralStorm=(storm:Entity,tick=system.currentTick):void=>{
   if(!valid(storm))return;
   const cfg=getProceduralConfig(),level=readLevel(storm),tier=tierFor(level,cfg.tierBase),pressure=pressureFor(level,cfg.tierBase),state=consequenceState(storm.id);
   setDynamic(storm,"decayed:procedural_tier",tier);setDynamic(storm,"decayed:procedural_pressure",pressure);
-  if(!runtimeActive(storm)){deactivateConsequences(storm,state,level);return}
+  const active=runtimeActive(storm);
+  try{updateProceduralAtmosphere(storm,level,active,tick)}catch(error){reportCaughtError("procedural/ProceduralManager","update environmental milestones",error)}
+  if(!active){deactivateConsequences(storm,state,level);return}
   applyWeather(storm,level,pressure,cfg,state,tick);
   applyDestruction(storm,level,pressure,cfg,state);
   applyDifficulty(storm,level,pressure,cfg,state,tick);
@@ -332,9 +341,12 @@ export const startProceduralManager=():void=>{
     const present=new Set<string>();
     for(const storm of cache.mainStormDragons??[]){if(!valid(storm))continue;present.add(storm.id);tickProceduralStorm(storm,tick)}
     for(const id of [...consequenceStates.keys()])if(!present.has(id))consequenceStates.delete(id);
+    retainProceduralAtmosphere(present);
   }});
+  unregisterAtmosphere=registerTickTask({id:"procedural-atmosphere",scope:"ProceduralAtmosphere",lane:"visual",priority:30,interval:20,run:({tick})=>tickProceduralAtmosphere(tick)});
 };
 
-export const stopProceduralManager=():void=>{unregisterTick?.();unregisterTick=undefined};
+export const stopProceduralManager=():void=>{unregisterTick?.();unregisterTick=undefined;unregisterAtmosphere?.();unregisterAtmosphere=undefined};
 
 export const ProceduralManager={start:startProceduralManager,stop:stopProceduralManager,add:addProceduralGrowth,set:setProceduralGrowth,reset:resetProceduralGrowth,getState:getProceduralState,getConfig:getProceduralConfig,invalidateConfig:invalidateProceduralConfig,onLevelChange:onProceduralLevelChange,tickStorm:tickProceduralStorm} as const;
+onStormReloadCleanup(ids=>{for(const id of ids)consequenceStates.delete(id)});

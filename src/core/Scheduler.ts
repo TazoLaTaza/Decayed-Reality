@@ -131,7 +131,7 @@ const runTask=(task:SchedulerTask,tick:number):void=>{
   }catch(error){task.running=false;recordFailure(task,"callback",error,tick)}
   const elapsed=Math.max(0,clockNow()-started);
   task.lastTick=tick;task.lastDurationMs=elapsed;task.totalDurationMs+=elapsed;task.averageDurationMs=task.runs?task.totalDurationMs/task.runs:0;task.maxDurationMs=Math.max(task.maxDurationMs,elapsed);task.deferrals=0;
-  if(elapsed>=10)logDiagnostic("Scheduler","warn","slow scheduled task",{id:task.id,scope:task.scope,lane:task.lane,elapsedMs:elapsed,async:asyncResult});
+  if(elapsed>=10)logDiagnostic("Scheduler","debug","slow scheduled task",{id:task.id,scope:task.scope,lane:task.lane,elapsedMs:elapsed,async:asyncResult});
 };
 const defer=(task:SchedulerTask):void=>{task.deferrals++;health.deferredLastTick++;addRuntimeCounter(task.scope,"deferredJobs")};
 const inspectRunningTasks=(tick:number):void=>{

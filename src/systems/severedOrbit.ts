@@ -1,9 +1,11 @@
+import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { STORM_MOTION_OWNER, claimStormMotionOwner, isSeveredStormBody } from "./stormMotionOwnership.js";
+import { steerStormCatalyst,steerStormToward,stormMovementMultiplier } from "./stormCatalystAttraction.js";
 
 /**
  * Smooth paired roaming for the two severed Wither Storm bodies.
@@ -75,6 +77,7 @@ interface FormationState{
 }
 
 interface SeveredState{
+  catalystDetached?:boolean;
   seed:number;
   lane:1|-1;
   orbitDirection:1|-1;
@@ -151,6 +154,7 @@ const stateFor=(entity:Entity,tick:number):SeveredState=>{
   let yaw=0,pitch=0;
   try{const rotation=entity.getRotation();yaw=rotation.y;pitch=rotation.x}catch(error){reportCaughtError("systems/severedOrbit","const rotation=entity.getRotation();yaw=rotation.y;pitch=rotation.x at source line 151",error);}
   state={
+    catalystDetached:entity.getDynamicProperty("decayed:catalyst_detached")===true,
     seed,
     lane,
     orbitDirection:lane,
@@ -168,6 +172,11 @@ const stateFor=(entity:Entity,tick:number):SeveredState=>{
   };
   states.set(entity.id,state);
   return state;
+};
+
+const setCatalystDetached=(entity:Entity,state:SeveredState,detached:boolean):void=>{
+  if(state.catalystDetached===detached)return;
+  entity.setDynamicProperty("decayed:catalyst_detached",detached?true:undefined);state.catalystDetached=detached;
 };
 
 /** Active severeds are variants 14/15 after their phase has actually entered the severed cycle. */
@@ -376,6 +385,13 @@ const moveSevered=(entity:Entity,anchor:Entity,formation:FormationState,peers:En
   let location:Vector3,center:Vector3;
   try{location=entity.location;center=anchor.location}catch(error){reportCaughtError("systems/severedOrbit","location=entity.location;center=anchor.location at source line 375",error);return}
   const state=stateFor(entity,tick),centerDistance=distance(location,center);
+  if(steerStormCatalyst(entity)){setCatalystDetached(entity,state,true);state.velocity={x:0,y:0,z:0};return}
+  if(state.catalystDetached){
+    const returning=targetPosition(center,formation,state,tick),dx=returning.x-center.x,dz=returning.z-center.z,length=Math.hypot(dx,dz)||1;
+    const destination={x:center.x+dx/length*110,y:center.y+formation.height+state.lane*LANE_HEIGHT_OFFSET,z:center.z+dz/length*110};
+    if(centerDistance>SAFE_RETURN_RADIUS){steerStormToward(entity,destination,RETURN_SPEED,8);return}
+    const rotation=entity.getRotation();state.yaw=rotation.y;state.pitch=rotation.x;state.lookVector=lookFromRotation(rotation.y,rotation.x);state.velocity={...entity.getVelocity()};setCatalystDetached(entity,state,false);
+  }
   let target=targetPosition(center,formation,state,tick);
 
   // Smoothly blend the target toward the same orbital lane as the piece approaches the leash.
@@ -397,7 +413,7 @@ const moveSevered=(entity:Entity,anchor:Entity,formation:FormationState,peers:En
 
   const targetDistance=distance(location,target);
   const normalSpeed=clamp(NORMAL_SPEED_MIN+targetDistance*0.006,NORMAL_SPEED_MIN,NORMAL_SPEED_MAX);
-  const wantedSpeed=lerp(normalSpeed,RETURN_SPEED,returnBlend);
+  const wantedSpeed=lerp(normalSpeed,RETURN_SPEED,returnBlend)*stormMovementMultiplier();
   const desired=normalizeTo(location,target,wantedSpeed);
 
   const centerCarry=limitVector(formation.centerDelta,MAX_CENTER_CARRY);
@@ -446,13 +462,12 @@ scheduleInterval("systems/severedOrbit","gameplay",()=>{
   const dragons=cache.dragons??[];
   if(!dragons.length){cleanup(tick);return}
   const anchors=dragons.filter(anchorCandidate);
-  if(!anchors.length){cleanup(tick);return}
 
   const groups=new Map<string,AnchorGroup>();
   for(const severed of dragons){
     if(!valid(severed)||!activeSevered(severed))continue;
     const anchor=nearestAnchor(severed,anchors);
-    if(!anchor)continue;
+    if(!anchor){if(steerStormCatalyst(severed))setCatalystDetached(severed,stateFor(severed,tick),true);continue}
     let group=groups.get(anchor.id);
     if(!group){group={anchor,severeds:[]};groups.set(anchor.id,group)}
     group.severeds.push(severed);
@@ -466,3 +481,4 @@ scheduleInterval("systems/severedOrbit","gameplay",()=>{
 
   cleanup(tick);
 },1);
+onStormReloadCleanup(ids=>{for(const id of ids){states.delete(id);formations.delete(id)}});

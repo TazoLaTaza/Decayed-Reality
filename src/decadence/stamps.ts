@@ -1,0 +1,13 @@
+import type {Position} from "./network.js";
+export type StampKind="vein"|"field"|"gap"|"junction"|"feeding"|"starter"|"surge";
+export type CorruptionStamp={colony:number;center:Position;heading:Position;width:number;seed:number;kind:StampKind;cursor:number;node:number;front?:number;route?:number;end?:Position;length?:number;bend?:number;visible?:Position;blocked?:boolean;covered?:number};
+export const corruptionHash=(x:number,y:number,z:number,seed=0):number=>(Math.imul(x,73856093)^Math.imul(y,19349663)^Math.imul(z,83492791)^Math.imul(seed,2654435761))>>>0;
+const fieldSize=(stamp:CorruptionStamp)=>{const radius=Math.ceil(stamp.width/2),length=stamp.kind==="field"||stamp.kind==="gap"?stamp.length??0:0,bend=stamp.kind==="field"||stamp.kind==="gap"?stamp.bend??0:0;return{radius,length,bend,along:length+radius*2+1,across:radius*2+Math.abs(bend)+1}};
+const alternating=(slot:number):number=>slot===0?0:Math.ceil(slot/2)*(slot%2?1:-1);
+export const stampArea=(stamp:CorruptionStamp):number=>{if(stamp.kind==="vein")return(stamp.length??4)*(Math.floor(stamp.width/2)*2+1);const size=fieldSize(stamp);return size.along*size.across};
+export const stampOffset=(stamp:CorruptionStamp,cursor:number):Position|undefined=>{
+ if(stamp.kind==="vein"){const radius=Math.floor(stamp.width/2),width=radius*2+1,step=Math.floor(cursor/width)+1,slot=cursor%width,side=slot===0?0:Math.ceil(slot/2)*(slot%2?1:-1),shift=Math.round((stamp.bend??0)*step/(stamp.length??4)),previousShift=Math.round((stamp.bend??0)*(step-1)/(stamp.length??4)),x=stamp.center.x+stamp.heading.x*step-stamp.heading.z*(side+shift),z=stamp.center.z+stamp.heading.z*step+stamp.heading.x*(side+shift);if(radius>=2){const edge=corruptionHash(stamp.center.x+stamp.heading.x*step,0,stamp.center.z+stamp.heading.z*step,stamp.seed)%3-1;if(edge&&side===edge*radius)return}else if(side&&side!==previousShift-shift&&corruptionHash(x,0,z,stamp.seed)%17===0)return;return{x,y:stamp.visible?.y??stamp.center.y,z}}
+ const size=fieldSize(stamp),along=Math.floor(size.length/2)+alternating(Math.floor(cursor/size.across)),side=Math.floor(size.bend/2)+alternating(cursor%size.across),line=Math.max(0,Math.min(size.length,along)),offset=size.length?size.bend*line/size.length:0,dx=along-line,dz=side-offset,angle=Math.atan2(dz,dx),phase=(stamp.seed%1024)/1024*Math.PI*2,edge=stamp.width/2*(.83+.12*Math.sin(angle*3+phase)+.08*Math.sin(angle*7-phase)+.07*Math.sin(angle*11+phase*2));
+ if(Math.hypot(dx,dz)>edge)return;
+ return{x:stamp.center.x+stamp.heading.x*along-stamp.heading.z*side,y:stamp.center.y,z:stamp.center.z+stamp.heading.z*along+stamp.heading.x*side};
+};

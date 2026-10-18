@@ -1,1 +1,2 @@
 export const STORM_TENTACLE_COMBAT={enabled:true,smackRange:12,smackSegmentStart:3,grabPreference:2,prepareTicks:12,maxTicks:60,cooldown:80,failedCooldown:40,contactRadius:2.5,impactRadius:4,targetLimit:8,explosionSeparation:1.5,growthReward:100,terrainDistance:15,terrainHysteresis:1,terrainQueryTicks:20,selectionTicks:20,slamWeight:4,stabWeight:4,smackWeight:2,grabWeight:3,penetrationDepth:1.5,penetrationTicks:6,idleFadeTicks:12};
+export const STORM_TENTACLE_TUNING={enabled:true,grabPlayers:true};

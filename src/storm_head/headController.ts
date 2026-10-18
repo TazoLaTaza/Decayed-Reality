@@ -1,3 +1,4 @@
+import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { commandedHeadSeats,clampCommandedLook } from "./config.js";
 import { STORM_HEAD_OWNER,STORM_HEAD_SLOT,stormHeadOwner,COMMANDED_SLOTS,commandedStage,commandedHeadSlot,commandedHeadOwner,isCommandedHead,stormHeadProgressionRemaining } from "./commandedHeads.js";
@@ -214,3 +215,4 @@ export const tickHeadController=():number=>{
   }catch(error){reportCaughtError("storm_head/headController","update storm head carrier",error,{cooldownTicks:40,details:{stormId:storm.id}})}
   return heads.length;
 };
+onStormReloadCleanup(ids=>{for(const id of ids){formidibombLocks.delete(id);targetQueryHeads.delete(id);clusterAimTargets.delete(id)}});

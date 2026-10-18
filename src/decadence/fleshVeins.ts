@@ -1,0 +1,51 @@
+import type {Position} from "./network.js";
+import {corruptionHash} from "./stamps.js";
+import {DECADENCE_VEGETATION_SUPPORT} from "./vegetation.js";
+export const FLESH_VEINS="decayed:withered_flesh_veins";
+export const WITHERED_VINE="decayed:withered_vine";
+export const isSurfaceLayer=(type:string):boolean=>type===FLESH_VEINS||type===WITHERED_VINE;
+export const VEIN_FACES=["down","up","north","south","east","west"] as const;
+export const VEIN_OFFSETS:Position[]=[{x:0,y:-1,z:0},{x:0,y:1,z:0},{x:0,y:0,z:-1},{x:0,y:0,z:1},{x:1,y:0,z:0},{x:-1,y:0,z:0}];
+export const veinOffset=(pos:Position,index:number):Position=>({x:pos.x+VEIN_OFFSETS[index].x,y:pos.y+VEIN_OFFSETS[index].y,z:pos.z+VEIN_OFFSETS[index].z});
+export const veinMask=(states:Record<string,string|number|boolean>):number=>{
+ const explicit=VEIN_FACES.reduce((mask,face,index)=>mask|(states["decayed:"+face]===1?1<<index:0),0);
+ const legacy=VEIN_FACES.indexOf(String(states["minecraft:block_face"]).toLowerCase() as typeof VEIN_FACES[number]);
+ return explicit||(legacy<0?1:1<<(legacy^1));
+};
+export const veinStates=(mask:number):Record<string,number>=>Object.fromEntries(VEIN_FACES.map((face,index)=>["decayed:"+face,mask>>index&1]));
+// Script API 2.8 has no solid-face query; accept known full cubes only.
+const vanillaSupport=/^minecraft:(?:(?:grass|grass_block|dirt|coarse_dirt|rooted_dirt|podzol|mycelium|stone|cobblestone|mossy_cobblestone|deepslate|cobbled_deepslate|granite|diorite|andesite|tuff|calcite|bedrock|obsidian|crying_obsidian|netherrack|end_stone|clay|gravel|sand|red_sand|sandstone|red_sandstone|mud|packed_mud|moss_block|glass|ice|packed_ice|blue_ice|snow|bricks|stone_bricks|nether_bricks|red_nether_bricks|prismarine|dark_prismarine|sea_lantern)|[a-z_]+_(?:ore|planks|log|wood|concrete|concrete_powder|terracotta|wool)|(?:coal|iron|raw_iron|gold|raw_gold|copper|raw_copper|diamond|emerald|lapis|redstone|netherite|quartz|amethyst|bone|hay|dried_kelp|honeycomb)_block)$/;
+export const veinSupport=(block:{isAir:boolean;isLiquid:boolean;isWaterlogged:boolean;typeId:string;getComponent:(id:string)=>unknown}):boolean=>!block.isAir&&!block.isLiquid&&!block.isWaterlogged&&!block.getComponent("minecraft:inventory")&&(vanillaSupport.test(block.typeId)||DECADENCE_VEGETATION_SUPPORT.has(block.typeId));
+export type VeinCell={type:string;mask:number;solid:boolean;corrupted:boolean;owner?:number};
+export type VeinEnvironment={read:(dimension:string,pos:Position)=>VeinCell|"defer"|"blocked";valid:(owner:number)=>boolean;write:(dimension:string,pos:Position,owner:number,mask:number,type:string)=>"placed"|"blocked"|"defer"};
+type Job={dimension:string;pos:Position;owner:number;depth:number;tries:number;refresh:boolean;type:string};
+export class DecadenceFleshVeins{
+ private jobs=new Map<string,Job>();
+ placed=0;merged=0;removed=0;rejected=0;
+ get pending():number{return this.jobs.size}
+ private enqueue(job:Job):void{const key=job.dimension+":"+job.pos.x+","+job.pos.y+","+job.pos.z;if(this.jobs.has(key)){if(job.refresh)this.jobs.set(key,job);return}if(this.jobs.size>=128){this.rejected++;return}this.jobs.set(key,job)}
+ seed(dimension:string,pos:Position,owner:number,type=FLESH_VEINS):void{if(!isSurfaceLayer(type))return;for(let i=0;i<6;i++)this.enqueue({dimension,pos:veinOffset(pos,i),owner,depth:0,tries:0,refresh:false,type})}
+ // shortcut: command-only support edits refresh on a later colony visit; no historical layer scan.
+ changed(dimension:string,pos:Position):void{for(let i=0;i<6;i++)this.enqueue({dimension,pos:veinOffset(pos,i),owner:0,depth:2,tries:0,refresh:true,type:FLESH_VEINS})}
+ step(env:VeinEnvironment):void{
+  for(let attempt=0;attempt<8&&this.jobs.size;attempt++){
+   const [key,job]=this.jobs.entries().next().value!;this.jobs.delete(key);
+   if(!job.refresh&&!env.valid(job.owner))continue;
+   const retry=():void=>{if(++job.tries<120)this.enqueue(job);else this.rejected++};
+   const cell=env.read(job.dimension,job.pos);if(cell==="defer"){retry();continue}if(cell==="blocked")continue;
+   const existing=isSurfaceLayer(cell.type);
+   if(job.refresh?!existing:cell.type!=="minecraft:air"&&(!existing||cell.type!==job.type||cell.owner!==job.owner))continue;
+   let mask=0,edge=false,defer=false;
+   for(let face=0;face<6;face++){const support=env.read(job.dimension,veinOffset(job.pos,face));if(support==="defer"){defer=true;break}if(support!=="blocked"&&support.solid){mask|=1<<face;if(!support.corrupted)edge=true}}
+   if(defer){retry();continue}
+   if(job.refresh)mask&=cell.mask;
+   else if(!mask||!edge&&corruptionHash(job.pos.x,job.pos.y,job.pos.z,job.owner)%5!==0)continue;
+   if(existing&&mask===cell.mask)continue;
+   const result=env.write(job.dimension,job.pos,job.refresh?cell.owner??0:job.owner,mask,job.refresh?cell.type:job.type);
+   if(result==="defer"){retry();continue}if(result!=="placed"){this.rejected++;continue}
+   if(!mask)this.removed++;else if(existing)this.merged++;else this.placed++;
+   if(!job.refresh&&job.depth<2)for(let face=0;face<6;face++)this.enqueue({...job,pos:veinOffset(job.pos,face),depth:job.depth+1,tries:0});
+  }
+ }
+ diagnostics(){return{veinJobs:this.pending,veinLayersPlaced:this.placed,veinFacesUpdated:this.merged,veinLayersRemoved:this.removed,veinRejected:this.rejected}}
+}

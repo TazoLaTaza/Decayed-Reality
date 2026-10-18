@@ -1,3 +1,4 @@
+import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
 import { encodeStormFrame } from "./stormTentacleFrame.js";
@@ -107,3 +108,4 @@ export const previewTentacleIndependence=(entity:Entity,pair=false)=>{
 world.afterEvents.entityLoad.subscribe(profileCallback("systems/tentacleControl/event:EntityLoadAfterEventSignal",({entity})=>{
  if(writable(entity))resetTentacleActions(entity);
 }));
+onStormReloadCleanup(ids=>{for(const id of ids){pending.delete(id);managed.delete(id);for(const handle of resets.get(id)?.values()??[])clearScheduledRun(handle);resets.delete(id)}});

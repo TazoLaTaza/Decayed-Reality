@@ -10,7 +10,7 @@ import { cache } from "./cache.js";
 import { claimTerrainClusterSpawnBudget, consumeClusterGroup, markClusterActivated, markClusterPulled, markTerrainCluster, registerGluedChild, setClusterPullOwner } from "./clusterData.js";
 import type { ClusterPullMode } from "./clusterData.js";
 import { createClusterFromBlock } from "./displayEntity.js";
-import { clusterAbsorptionTarget,CATALYST_CLUSTER_CONFIG,catalystOutputScale,CLUSTER_DYNAMIC, CLUSTER_TAGS, SMALL_INDIVIDUAL_CLUSTER_CONFIG, SPAWN_CONFIG, TERRAIN_CLUSTER_CONFIG, commandedClusterRadius, smallIndividualAttemptBudget, terrainClusterImpactSpec } from "./clusterConfig.js";
+import { clusterAbsorptionTarget,CATALYST_CLUSTER_CONFIG,catalystOutputScale,CLUSTER_DYNAMIC, CLUSTER_TAGS,CLUSTER_TUNING, SMALL_INDIVIDUAL_CLUSTER_CONFIG, SPAWN_CONFIG, TERRAIN_CLUSTER_CONFIG, commandedClusterRadius, smallIndividualAttemptBudget, terrainClusterImpactSpec } from "./clusterConfig.js";
 import { createTerrainClusterShape, createTerrainImpactShape } from "./clusterShape.js";
 import type { ClusterShapeOffset } from "./clusterShape.js";
 import { hasAxisSurfaceWithin, pointWithinRadius } from "./surfaceProximity.js";
@@ -88,11 +88,14 @@ export const claimCatalystAttempt=(source:Entity):boolean=>{
   if(state.attempts>=Math.floor(CATALYST_CLUSTER_CONFIG.attemptsPerInterval*scale))return false;
   state.attempts++;return true;
 };
+let capacitySnapshot:Entity[]|undefined,capacityCreations=0;
 export const createForSource=(source:Entity,block:Block,location?:Vector3,activationTicks?:number):Entity|undefined=>{
-  if(!isCatalystState(source))return createClusterFromBlock(block,location,activationTicks);
+  if(capacitySnapshot!==cache.clusterEntities){capacitySnapshot=cache.clusterEntities;capacityCreations=0}
+  if(cache.clusterEntities.length+capacityCreations>=CLUSTER_TUNING.maxActive)return;
+  if(!isCatalystState(source)){const entity=createClusterFromBlock(block,location,activationTicks);if(entity)capacityCreations++;return entity}
   const state=outputFor(source),scale=catalystOutputScale(getComponentValue(source,"minecraft:mark_variant"));
   if((source.getComponent("minecraft:health")?.currentValue??0)<=1||state.live.size>=CATALYST_CLUSTER_CONFIG.maxLiveClusters||state.generated>=Math.floor(CATALYST_CLUSTER_CONFIG.maxGeneratedPerInterval*scale))return;
-  const entity=createClusterFromBlock(block,location,activationTicks);if(entity){(countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty("decayed:catalyst_cluster_owner",source.id));state.generated++;state.live.set(entity.id,entity)}return entity;
+  const entity=createClusterFromBlock(block,location,activationTicks);if(entity){capacityCreations++;(countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty("decayed:catalyst_cluster_owner",source.id));state.generated++;state.live.set(entity.id,entity)}return entity;
 };
 const commandedRadialRadius=(source:Entity):number=>isCatalystState(source)?commandedClusterRadius(getComponentValue(source,"minecraft:mark_variant")):0;
 const activeCommandedRadialSource=(source:Entity):boolean=>isPassiveCommandedStorm(source)&&(source.getComponent("minecraft:health")?.currentValue??0)>1&&commandedRadialRadius(source)>0;
@@ -312,7 +315,7 @@ const scheduleWave=(source:Entity,spec:WaveSpec):void=>{
   for(let index=0;index<spec.groups;index++)kinds.push("group");
   for(let index=0;index<spec.singles;index++)kinds.push("single");
   for(let index=kinds.length-1;index>0;index--){const swap=randomInt(0,index);[kinds[index],kinds[swap]]=[kinds[swap],kinds[index]]}
-  const spawnChance=isCatalystState(source)?.9:SPAWN_CONFIG.bodySpawnChance*(isStructureAttackActive(source)?1:SPAWN_CONFIG.generalSpawnScale);
+  const spawnChance=isCatalystState(source)?.9*CLUSTER_TUNING.generationMultiplier:SPAWN_CONFIG.bodySpawnChance*(isStructureAttackActive(source)?CLUSTER_TUNING.generationMultiplier:SPAWN_CONFIG.generalSpawnScale);
   for(let index=kinds.length-1;index>=0;index--)if(Math.random()>spawnChance)kinds.splice(index,1);
   kinds.length=Math.min(kinds.length,available);
   const batch:SpawnBatch={source,sourceId:source.id,spec,selected:[],remaining:kinds.length};

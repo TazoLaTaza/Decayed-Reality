@@ -122,7 +122,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_a ~ ~ ~ 0_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -136,7 +136,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_b ~ ~ ~ 0_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -150,7 +150,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_c ~ ~ ~ 0_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -164,7 +164,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_d ~ ~ ~ 0_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -178,7 +178,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_e ~ ~ ~ 0_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -192,7 +192,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_f ~ ~ ~ 0_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -206,7 +206,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_g ~ ~ ~ 0_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -220,7 +220,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_h ~ ~ ~ 0_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -234,7 +234,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_i ~ ~ ~ 0_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -248,7 +248,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_j ~ ~ ~ 0_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -262,7 +262,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_k ~ ~ ~ 0_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -276,7 +276,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_l ~ ~ ~ 0_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -290,7 +290,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_m ~ ~ ~ 0_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -304,7 +304,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_n ~ ~-5 ~ 0_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -318,7 +318,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_i ~ ~ ~ 90_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -332,7 +332,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_j ~ ~ ~ 90_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -346,7 +346,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_k ~ ~ ~ 90_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -360,7 +360,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_l ~ ~ ~ 90_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -374,7 +374,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_m ~ ~ ~ 90_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -388,7 +388,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_n ~ ~-5 ~ 90_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -402,7 +402,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_e ~ ~ ~ 90_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -416,7 +416,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_f ~ ~ ~ 90_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -430,7 +430,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_g ~ ~ ~ 90_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -444,7 +444,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_h ~ ~ ~ 90_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -458,7 +458,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_a ~ ~ ~ 90_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -472,7 +472,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_b ~ ~ ~ 90_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -486,7 +486,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_c ~ ~ ~ 90_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -500,7 +500,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_d ~ ~ ~ 90_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -514,7 +514,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_a ~ ~ ~ 270_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -528,7 +528,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_b ~ ~ ~ 270_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -542,7 +542,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_c ~ ~ ~ 270_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -556,7 +556,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_d ~ ~ ~ 270_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -570,7 +570,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_a ~ ~ ~ 180_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -584,7 +584,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_b ~ ~ ~ 180_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -598,7 +598,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_c ~ ~ ~ 180_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
@@ -612,7 +612,7 @@
 						"queue_command": {
 							"command": [
 								"structure load storm_chunk_d ~ ~ ~ 180_degrees",
-								"summon decayed:storm_explosion",
+								"summon decayed:storm_explosion_mini",
 								"camerashake add @a[r=255] 0.05 2 positional",
 								"particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",

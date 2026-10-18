@@ -1897,7 +1897,26 @@
 			"textures": "textures/blocks/decayed_blocks/withered_tiles/runic_withered_brick_down"
 		},
 		"decayed_twisted_withered_mushroom": {
-			"textures": "textures/blocks/decayed_blocks/withered_foliage/twisted_withered_mushroom"
+			"textures": {
+				"variations": [
+					{
+						"path": "textures/blocks/decayed_blocks/withered_foliage/twisted_withered_mushroom",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/decayed_blocks/withered_foliage/twisted_withered_mushroom_alt",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/decayed_blocks/withered_foliage/twisted_withered_mushroom_2",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/decayed_blocks/withered_foliage/twisted_withered_mushroom_3",
+						"weight": 1
+					}
+				]
+			}
 		},
 		"decayed_withered_stalagmiteb_verybottom": {
 			"textures": "textures/blocks/decayed_blocks/withered_stalagmites/withered_stalagmiteb_verybottom"
@@ -4001,6 +4020,27 @@
 		},
 		"decayed_content_withered_phlegm_block": {
 		  "textures": "textures/blocks/decayed_blocks/withered_slime/withered_phlegm_block"
+		},
+		"decadence_eye_closed": {
+			"textures": "textures/blocks/decadence/eye_closed"
+		},
+		"decadence_eye_half": {
+			"textures": "textures/blocks/decadence/eye_half"
+		},
+		"decadence_eye_open": {
+			"textures": "textures/blocks/decadence/eye_open"
+		},
+		"decadence_tentacle_foliage": {
+			"textures": "textures/blocks/decadence/tentacle_foliage"
+		},
+		"decadence_flesh_sprout": {
+			"textures": "textures/blocks/decadence/flesh_sprout"
+		},
+		"decadence_decayed_root_grass": {
+			"textures": "textures/blocks/decadence/decayed_root_grass"
+		},
+		"decadence_watcher_flower": {
+			"textures": "textures/blocks/decadence/watcher_flower"
 		}
 	}
 }

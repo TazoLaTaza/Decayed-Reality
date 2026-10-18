@@ -7,6 +7,7 @@ import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } fr
 import { system, world, BlockTypes } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { reportCaughtError } from "../core/diagnostics.js";
+import {applyTwistedMushroomEffect} from "./twistedMushroom.js";
 //wtf am i looking at - Persom
 world.afterEvents.itemStartUseOn.subscribe(profileCallback("customComponents/Items/event:ItemStartUseOnAfterEventSignal",event => {
     const item = event.itemStack;
@@ -74,6 +75,7 @@ world.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/even
 const { afterEvents } = world;
 afterEvents.itemCompleteUse.subscribe(profileCallback("customComponents/Items/event:ItemCompleteUseAfterEventSignal",(event) => {
     const { itemStack: item, source } = event;
+    try{applyTwistedMushroomEffect(item.typeId,source)}catch(error){reportCaughtError("customComponents/Items","apply twisted mushroom effect",error)}
     if (item.typeId == "decayed:raw_storm_flesh") {
         source.addEffect("nausea", 15 * 20, {
             amplifier: 1

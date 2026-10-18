@@ -1733,5 +1733,20 @@
 	},
 	"decayed:withered_phlegm_block": {
 	  "sound": "slime"
+	},
+	"decayed:decayed_eye": {
+		"sound": "slime"
+	},
+	"decayed:tentacle_foliage": {
+		"sound": "grass"
+	},
+	"decayed:flesh_sprout": {
+		"sound": "grass"
+	},
+	"decayed:decayed_root_grass": {
+		"sound": "grass"
+	},
+	"decayed:watcher_flower": {
+		"sound": "grass"
 	}
 }

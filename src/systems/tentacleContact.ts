@@ -1,3 +1,4 @@
+import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
 import { stormA1CombatDisabled } from "./stormTentacleCondition.js";
@@ -709,3 +710,4 @@ registerTickTask({
     runTentacleContact(tick, pressure);
   },
 });
+onStormReloadCleanup(ids=>{for(const id of ids){states.delete(id);debug.delete(id);clearContactTuning(id)}for(const [key,contact] of poseContacts)if(ids.has(contact.storm.id))poseContacts.delete(key);for(const [key,obstruction] of obstructions)if(ids.has(obstruction.storm.id))obstructions.delete(key)});

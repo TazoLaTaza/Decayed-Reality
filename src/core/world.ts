@@ -11,6 +11,8 @@ let dimensionCacheTick=-1;
 let playerDimensionCache:Dimension[]=[];
 let playerDimensionCacheTick=-1;
 let overworldCache:Dimension|null=null;
+const knownDimensions=new Set<string>(["overworld","nether","the_end"]);
+export const registerKnownDimension=(id:string):void=>{knownDimensions.add(id);dimensionCacheTick=-1};
 
 const currentTick=():number=>{try{return system.currentTick}catch{return-1}};
 
@@ -61,12 +63,12 @@ const addDimension=(output:Dimension[],seen:Set<string>,dimension:Dimension):voi
   if(seen.has(dimension.id))return;seen.add(dimension.id);output.push(dimension);
 };
 
-/** Returns the three vanilla dimensions plus custom dimensions occupied by players. */
+/** Resolves registered dimensions and custom dimensions occupied by players. */
 export const dimensions=():Dimension[]=>{
   const tick=currentTick();
   if(tick>=0&&dimensionCacheTick>=0&&tick-dimensionCacheTick<40)return dimensionCache;
   const seen=new Set<string>(),discovered:Dimension[]=[];
-  for(const id of ["overworld","nether","the_end"] as const){
+  for(const id of knownDimensions){
     try{addDimension(discovered,seen,world.getDimension(id))}
     catch(error){reportCaughtError("core/world",`resolve dimension ${id}`,error,{cooldownTicks:200})}
   }
