@@ -28,7 +28,7 @@ export const nativeVariants=(group:CommandGroupSpec):Variant[]=>{
    make("forceplayer",[playerParam("player")]),make("set",[stringParam("key"),stringParam("value")])
   ];
   case "stormmusic":return[make("play",group.parameters),make("stop",[playerParam("players",true)],"control",undefined,["stop","debug"])];
-  case "corruption":return[make("sickness",[playerParam("players",true),intParam("exposure",true)]),make("terrain",[locParam("location",true),intParam("radius",true)])];
+  case "corruption":return[make("sickness",[playerParam("players",true),intParam("exposure",true)]),make("stage",[intParam("stage"),playerParam("players",true)]),make("cure",[playerParam("players",true)]),make("terrain",[locParam("location",true),intParam("radius",true)])];
   case "stormdebug":{
    const combat=["smack","slam","stab","release","status","dump","history","profile_on","profile_off"],local=["hurt","damage","damage_clear","summary","debug_on","debug_off"];
    return[make("reload",[]),...(["a","lower","side"] as const).map(category=>make("tentacle",[

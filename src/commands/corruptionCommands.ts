@@ -2,13 +2,13 @@ import { Player } from "@minecraft/server";
 import type { Vector3 } from "@minecraft/server";
 import { ADMIN,commandGroup,intParam,locParam,playerParam } from "./common.js";
 import { normalizeMany,resolveCommandOrigin } from "../systems/commandHelpers.js";
-import { exposeSickness,cureSickness } from "../biology/sickness.js";
+import { exposeSickness,cureSickness,setSicknessStage } from "../biology/sickness.js";
 import { SICKNESS_EXPOSURE } from "../biology/rules.js";
 import { queueTerrainCorruption } from "../content/tainted.js";
 export default commandGroup({
   group:"corruption",description:"Trigger existing sickness and budgeted terrain corruption",permissionLevel:ADMIN,defaultAction:"both",
-  parameters:[playerParam("players",true),locParam("location",true),intParam("radius",true),intParam("exposure",true)],
-  commands:Object.fromEntries(["sickness","terrain","both","cure"].map(action=>[action,{run:ctx=>{
+  parameters:[playerParam("players",true),locParam("location",true),intParam("radius",true),intParam("exposure",true),intParam("stage",true)],
+  commands:Object.fromEntries(["sickness","stage","terrain","both","cure"].map(action=>[action,{run:ctx=>{
     const origin=resolveCommandOrigin(ctx.origin),players=normalizeMany(ctx.args.players).filter((e):e is Player=>e instanceof Player);
     if(ctx.args.players===undefined&&origin?.entity instanceof Player)players.push(origin.entity);
     if(players.length>16)throw new Error("Select at most 16 players.");
@@ -16,6 +16,7 @@ export default commandGroup({
     if(!Number.isInteger(radius)||radius<0||radius>8)throw new Error("Radius must be an integer from 0 to 8.");
     if(!Number.isInteger(exposure)||exposure<1||exposure>SICKNESS_EXPOSURE)throw new Error("Exposure must be an integer from 1 to "+SICKNESS_EXPOSURE+".");
     if(action!=="terrain"&&!players.length)throw new Error("Select a player for sickness or cure.");
+    if(action==="stage"){const stage=Number(ctx.args.stage);if(!Number.isInteger(stage)||stage<0||stage>5)throw new Error("Sickness stage must be 0 through 5.");for(const player of players)setSicknessStage(player,stage);return "Set sickness stage "+stage+" for "+players.length+" player(s)."}
     const dimension=ctx.args.location?origin?.dimension:(players[0]?.dimension??origin?.dimension),location=(ctx.args.location as Vector3|undefined)??players[0]?.location??origin?.location;
     if(action==="terrain"||action==="both"){
       if(!dimension||!location)throw new Error("Terrain corruption needs a world location.");

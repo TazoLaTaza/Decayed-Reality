@@ -42,6 +42,14 @@ export const cureSickness=(entity:Entity):void=>{
   entity.setDynamicProperty(SICKNESS_OWNER);entity.setDynamicProperty("decayed:sickness_causes");
   if(entity.typeId==="minecraft:player"){maintainSicknessInventory(entity as Player,0,true);clearHud(entity as Player)}
 };
+export const setSicknessStage=(player:Player,stage:number):void=>{
+  if(!Number.isInteger(stage)||stage<0||stage>5)throw new Error("Sickness stage must be 0 through 5.");
+  if(stage===0){cureSickness(player);return}
+  if(!sicknessEnabled()||!eligible(player))throw new Error("Sickness requires Survival or Adventure and enabled Wither sickness.");
+  const owner=read(player,SICKNESS_OWNER);if(typeof owner==="string"&&encounterDefeated(owner)){player.setDynamicProperty(SICKNESS_OWNER);player.setDynamicProperty("decayed:sickness_causes")}
+  write(player,IMMUNE);write(player,AGE,(stage-1)*Math.max(1,setting("sickness.stage_duration",SICKNESS_STEP*4)));write(player,DOSE,SICKNESS_EXPOSURE);write(player,STAGE,stage);
+  last.set(player,system.currentTick);hud.delete(player.id);maintainSicknessInventory(player,stage,true);showHud(player,stage,SICKNESS_EXPOSURE);
+};
 export const addSicknessExposure=(entity:Entity,amount:number,source="exposure",owner?:Entity):boolean=>{
   try{
     if(!sicknessEnabled()||!Number.isFinite(amount)||amount<=0||!eligible(entity)||number(entity,IMMUNE)>gameplayTick())return false;

@@ -422,13 +422,6 @@
       "minecraft:damage_sensor": {
         "triggers": [
           {
-            "cause": "fall",
-            "deals_damage": "no",
-            "on_damage": {
-              "filters": {"any_of": [{"test": "has_tag", "subject": "self", "value": "decayed:bounce_no_fall_damage"}, {"test": "has_tag", "subject": "self", "value": "decayed:beam_no_fall_damage"}]}
-            }
-          },
-          {
             "cause": "entity_attack",
             "deals_damage": "no",
             "on_damage": {

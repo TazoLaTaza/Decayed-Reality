@@ -96,13 +96,12 @@
           "/particle decayed:supernova"
         ],
         "4.00": [
-          "/execute as @e[tag=infinite_growth] run function mass_falling",
+          "/scriptevent decayed:storm_death_deposits",
           "/camerashake add @a[r=100] 0.04 5 positional",
           "/summon decayed:flesh_deposit ~ ~ ~-1",
           "/particle decayed:supernova"
         ],
         "4.20": [
-          "/execute as @e[tag=infinite_growth] run function mass_falling",
           "/summon decayed:flesh_deposit ~-2 ~ ~",
           "/particle decayed:supernova"
         ],
@@ -114,7 +113,6 @@
           "/summon decayed:flesh_deposit ~ ~ ~"
         ],
         "8.6": [
-          "/execute at @e[tag=infinite_growth] run function mass_falling",
           "/particle decayed:supernova",
           "/particle decayed:supernova",
           "/particle decayed:supernova",
