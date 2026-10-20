@@ -33,14 +33,6 @@
           "face_dimming": false,
           "ambient_occlusion": false,
           "render_method": "alpha_test"
-        },
-        "up": {
-          "texture": "decayed_content_super_beacon_glass",
-          "render_method": "alpha_test"
-        },
-        "down": {
-          "texture": "decayed_content_super_beacon_glass",
-          "render_method": "alpha_test"
         }
       },
       "decayed:super_beacon": {},

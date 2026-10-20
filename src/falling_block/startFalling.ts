@@ -8,6 +8,7 @@ import type { Block, Dimension, Vector3 } from '@minecraft/server';
 import { fallingBlocks } from './fallingBlocksList.js';
 import { checkBlocksToFall, forceBlocksToFall, dropFallingEntity, blockList } from './fallingBlock_function.js';
 import { FALLING_EXPLOSION_STATS } from './explosionDiagnostics.js';
+import {onFallingTerrainChanged,fallingTerrainChanged} from './terrainChanged.js';
 export { FALLING_EXPLOSION_STATS } from './explosionDiagnostics.js';
 const fallingByIdentifier=new Map(fallingBlocks.map(entry=>[String(entry.identifier),entry] as const));
 const AROUND_OFFSETS:readonly Vector3[]=[{x:0,y:1,z:0},{x:0,y:0,z:-1},{x:0,y:0,z:1},{x:1,y:0,z:0},{x:-1,y:0,z:0}];
@@ -45,6 +46,8 @@ const enqueueExplosionBlock=(block:Block,storm:boolean):boolean=>{
 const processAround=(dimension:Dimension,location:Vector3):void=>{
     for(const offset of AROUND_OFFSETS)try{checkFallingBlock((countRuntimeOperation("blockQueries"),dimension.getBlock({x:location.x+offset.x,y:location.y+offset.y,z:location.z+offset.z})))}catch(error){reportCaughtError("falling_block/startFalling","process queued explosion neighbor",error,{cooldownTicks:100})}
 };
+onFallingTerrainChanged((id,point)=>{const dimension=world.getDimension(id);for(const dy of [0,1])enqueueExplosionBlock({dimension,x:point.x,y:point.y+dy,z:point.z} as Block,false)});
+world.afterEvents.playerPlaceBlock.subscribe(profileCallback("falling_block/placement-neighbors",({block})=>processAround(block.dimension,block.location)));
 const processExplosionQueue=():void=>{
     const at=Date.now(),budget=fallingBudget();
     for(const[key,until]of recentStormKeys)if(until<system.currentTick)recentStormKeys.delete(key);
@@ -64,6 +67,7 @@ scheduleInterval("falling_block/explosion-queue","gameplay",processExplosionQueu
 
 system.beforeEvents.startup.subscribe(profileCallback("falling_block/startFalling/event:StartupBeforeEventSignal",initEvent => {
     initEvent.blockComponentRegistry.registerCustomComponent('falling_block:custom_component', profileBlockComponent("falling_block/startFalling/block:falling_block:custom_component",{
+        onPlace:({block})=>fallingTerrainChanged(block.dimension.id,block.location),
         beforeOnPlayerPlace: e => {
             const { block } = e;
             if (block.typeId === "minecraft:water") {
@@ -135,9 +139,10 @@ world.afterEvents.pistonActivate.subscribe(profileCallback("falling_block/startF
 }));
 system.afterEvents.scriptEventReceive.subscribe(profileCallback("falling_block/startFalling/event:ScriptEventCommandMessageAfterEventSignal",({ id, message, sourceEntity: entity }) => {
     if (id === 'id:turnIntoBlock') {
-        if (!entity.isValid)
+        if (!entity?.isValid)
             return;
-        const block = (countRuntimeOperation("blockQueries"),entity.dimension.getBlock(entity.location));
+        if(entity.getDynamicProperty("decayed:falling_settled")===true){entity.remove();return}
+        const block = (countRuntimeOperation("blockQueries"),entity.dimension.getBlock({...entity.location,y:entity.location.y+.01}));
         fallingBlocks.forEach((fallingBlock) => {
             if (entity.typeId !== `${fallingBlock.entity}`)
                 return;
@@ -194,7 +199,9 @@ system.afterEvents.scriptEventReceive.subscribe(profileCallback("falling_block/s
             } // layers
             else {
                 if (blockList.includes(block?.typeId) || block.hasTag("minecraft:crop")) {
-                    block.setPermutation(BlockPermutation.resolve(`${fallingBlock.identifier}`));
+                    const saved=entity.getDynamicProperty("decayed:falling_states"),states=typeof saved==="string"?JSON.parse(saved):{};
+                    entity.setDynamicProperty("decayed:falling_settled",true);
+                    try{block.setPermutation(BlockPermutation.resolve(`${fallingBlock.identifier}`,states))}catch(error){entity.setDynamicProperty("decayed:falling_settled",undefined);throw error}
                     entity.remove();
                 }
                 else {

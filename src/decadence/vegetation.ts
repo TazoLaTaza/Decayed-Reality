@@ -4,6 +4,30 @@ export const DECADENCE_VEGETATION=[
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/rotted_vine.json",
     "category": "none",
     "states": {
+      "decayed:down": [
+        0,
+        1
+      ],
+      "decayed:up": [
+        0,
+        1
+      ],
+      "decayed:north": [
+        0,
+        1
+      ],
+      "decayed:south": [
+        0,
+        1
+      ],
+      "decayed:east": [
+        0,
+        1
+      ],
+      "decayed:west": [
+        0,
+        1
+      ],
       "minecraft:block_face": [
         "up",
         "down",
@@ -13,8 +37,9 @@ export const DECADENCE_VEGETATION=[
         "west"
       ]
     },
-    "waterloggable": false,
+    "waterloggable": true,
     "faces": [
+      "up",
       "down",
       "north",
       "south",

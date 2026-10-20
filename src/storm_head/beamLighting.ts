@@ -4,10 +4,10 @@ import { reportCaughtError } from "../core/diagnostics.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 
-type Light={dimension:string;point:Vector3;owners:Set<string>;checked?:number;level?:number;faded?:number};
+type Light={dimension:string;point:Vector3;owners:Set<string>;checked?:number;level?:number};
 type Session={dimension:string;initialY:number;light?:string;rayY?:number;updated?:number;ownerPosition?:Vector3;body?:string;entity?:Entity;signature?:string;valid?:boolean};
 type Contact={block?:Block;point:Vector3;normal?:Vector3};
-export const BEAM_LIGHT_CFG={enabled:true,maxLights:64,operationsPerTick:8,readsPerTick:96,fadeStep:5,fadeTicks:2};
+export const BEAM_LIGHT_CFG={enabled:true,maxLights:64,operationsPerTick:8,readsPerTick:96};
 const journal="decayed:beam_lights",lights=new Map<string,Light>(),sessions=new Map<string,Session>(),ended=new Map<string,string>();
 onStormReloadCleanup(ids=>{for(const id of ids)end(id,"reload")});
 let initialized=false,budgetTick=-1,budget=0,readBudget=0,lastSaved:string|undefined,cleanupCursor=0;
@@ -38,7 +38,7 @@ export const syncBeamLight=(owner:string,dimension:Dimension,contact?:Contact,en
  if(!BEAM_LIGHT_CFG.enabled||budget<=0||!session&&!validContact)return;
   const previous=session?.light,prior=previous?lights.get(previous):undefined;
   const p=validContact?.point??prior?.point;if(!p)return;
-  const n=validContact?.normal??{x:0,y:1,z:0},initial={x:Math.floor(p.x+n.x*.1),y:Math.floor(p.y+n.y*.1),z:Math.floor(p.z+n.z*.1)},y=initial.y;
+  const n=validContact?.normal??{x:0,y:1,z:0},initial={x:Math.floor(p.x+n.x*.1),y:Math.floor(p.y+n.y*.1),z:Math.floor(p.z+n.z*.1)},y=session?.initialY??initial.y;
   const signature=key(dimension.id,{x:initial.x,y,z:initial.z});
   if(prior&&session?.signature===signature&&system.currentTick<(prior.checked??0)+20)return;
   const candidates=[{x:initial.x,y,z:initial.z}];
@@ -46,30 +46,33 @@ export const syncBeamLight=(owner:string,dimension:Dimension,contact?:Contact,en
   candidates.push({x:initial.x,y:y+1,z:initial.z});
   for(const point of candidates){const id=key(dimension.id,point),existing=lights.get(id),block=read(dimension,point);if(!block)continue;
    if(existing&&lightLevel(block.typeId)>0||block.isAir&&(existing||lights.size<BEAM_LIGHT_CFG.maxLights)){
-    const light:Light=existing??{dimension:dimension.id,point,owners:new Set<string>(),level:prior?15-BEAM_LIGHT_CFG.fadeStep:15,faded:system.currentTick};
+    const light:Light=existing??{dimension:dimension.id,point,owners:new Set<string>(),level:15};
     const created=!session;session??={dimension:dimension.id,initialY:y,entity,body,rayY:validContact?.point.y,ownerPosition:entity?.isValid?{x:Math.floor(entity.location.x),y:Math.floor(entity.location.y),z:Math.floor(entity.location.z)}:undefined};
     const actual=lightLevel(block.typeId),changed=created||previous!==id||!light.owners.has(owner)||actual>0&&actual!==light.level;if(actual>0)light.level=actual;lights.set(id,light);sessions.set(owner,session);light.owners.add(owner);session.light=id;
     if(changed)save();
-    if(block.isAir)try{block.setType(`minecraft:light_block_${light.level??15}`);budget--}catch(error){light.owners.delete(owner);session.light=previous;if(!existing)lights.delete(id);if(created)sessions.delete(owner);save();throw error}
-    if(previous&&previous!==id){const old=lights.get(previous);old?.owners.delete(owner);if(old&&!old.owners.size)old.faded=system.currentTick}light.checked=system.currentTick;session.updated=system.currentTick;session.signature=signature;session.valid=true;if(changed)save();return;
+    if(block.isAir||actual!==15)try{block.setType("minecraft:light_block_15");light.level=15;budget--}catch(error){light.owners.delete(owner);session.light=previous;if(!existing)lights.delete(id);if(created)sessions.delete(owner);save();throw error}
+    if(previous&&previous!==id){const old=lights.get(previous);old?.owners.delete(owner);if(old&&!old.owners.size&&budget>0){const retired=read(dimension,old.point);if(retired){if(lightLevel(retired.typeId)){retired.setType("minecraft:air");budget--}lights.delete(previous)}}}light.checked=system.currentTick;session.updated=system.currentTick;session.signature=signature;session.valid=true;if(changed)save();return;
    }
   }
  }catch(error){reportCaughtError("storm_head/beamLighting","maintain anchored beam light",error,{cooldownTicks:100})}
 };
 export const cleanupBeamLights=(alive:Set<string>):void=>{
  initialize();resetBudget();const ownerCount=sessions.size,lightCount=lights.size;if(!BEAM_LIGHT_CFG.enabled)for(const owner of sessions.keys())end(owner,"lighting disabled",false);for(const [owner,s] of sessions){if(alive.has(owner))continue;
-  const entity=s.entity??world.getEntity(owner),body=s.body?world.getEntity(s.body):undefined,dimension=world.getDimension(s.dimension);
+  let entity:Entity|undefined,body:Entity|undefined;
+  try{entity=s.entity??world.getEntity(owner);body=s.body?world.getEntity(s.body):undefined}catch(error){end(owner,"invalid owner reference",false);reportCaughtError("storm_head/beamLighting","retire invalid saved owner",error,{cooldownTicks:100});continue}
+  const dimension=world.getDimension(s.dimension);
   if(world.getDynamicProperty("decayed:removed_storm_"+owner)===true||s.body&&world.getDynamicProperty("decayed:removed_storm_"+s.body)===true){end(owner,"owner removed",false);continue}
   if(entity?.isValid&&entity.dimension.id!==s.dimension||body?.isValid&&body.dimension.id!==s.dimension){end(owner,"dimension changed",false);continue}
   if(s.ownerPosition&&!dimension.isChunkLoaded(s.ownerPosition))continue;
   if(entity?.isValid||s.entity&&!s.entity.isValid||!s.ownerPosition&&!s.body)end(owner,"beam or owner inactive",false);
  }
  const entries=[...lights];let changed=false,visited=0;
- for(;visited<entries.length;visited++){if(budget<=0)break;const [id,light]=entries[(cleanupCursor+visited)%entries.length],level=light.level??15;if(light.owners.size&&level===15||system.currentTick<(light.faded??-Infinity)+BEAM_LIGHT_CFG.fadeTicks)continue;budget--;
+ for(;visited<entries.length;visited++){if(budget<=0)break;const [id,light]=entries[(cleanupCursor+visited)%entries.length],level=light.level??15;if(light.owners.size&&level===15)continue;
   try{const block=read(world.getDimension(light.dimension),light.point);if(!block){lights.delete(id);lights.set(id,light);continue}
+   budget--;
    // shortcut: command/other-pack light replacement has no provenance event in API 2.8; use a custom owned block if that guarantee becomes necessary.
    const actual=lightLevel(block.typeId);
-   if(actual){const next=light.owners.size?Math.min(15,actual+BEAM_LIGHT_CFG.fadeStep):Math.max(0,actual-BEAM_LIGHT_CFG.fadeStep);block.setType(next?`minecraft:light_block_${next}`:"minecraft:air");light.level=next;light.faded=system.currentTick;changed=true;if(!next)lights.delete(id)}else if(!light.owners.size){lights.delete(id);changed=true}
+   if(actual){const next=light.owners.size?15:0;block.setType(next?"minecraft:light_block_15":"minecraft:air");light.level=next;changed=true;if(!next)lights.delete(id)}else if(!light.owners.size){lights.delete(id);changed=true}
   }catch(error){reportCaughtError("storm_head/beamLighting","remove retired owned light",error,{cooldownTicks:100})}
  }
  cleanupCursor=entries.length?(cleanupCursor+Math.max(1,visited))%entries.length:0;

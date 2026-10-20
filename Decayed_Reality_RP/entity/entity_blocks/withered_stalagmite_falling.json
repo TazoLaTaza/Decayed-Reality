@@ -1,0 +1,23 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "decayed:withered_stalagmite_falling",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "geometry": {
+        "default": "geometry.decayed.withered_stalagmite.falling"
+      },
+      "textures": {
+        "tip": "textures/blocks/decayed_blocks/withered_stalagmites/withered_stalagmitea_top",
+        "frustum": "textures/blocks/decayed_blocks/withered_stalagmites/withered_stalagmitea_bottom",
+        "middle": "textures/blocks/decayed_blocks/withered_stalagmites/withered_stalagmitea_middle",
+        "base": "textures/blocks/decayed_blocks/withered_stalagmites/withered_stalagmitea_verybottom"
+      },
+      "render_controllers": [
+        "controller.render.decayed_stalagmite_falling"
+      ]
+    }
+  }
+}

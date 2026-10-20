@@ -23,7 +23,9 @@
         "*": {
           "texture": "decayed_sand"
         }
-      }
+      },
+      "tag:isFallingBlock": {},
+      "falling_block:custom_component": {}
     }
   }
 }

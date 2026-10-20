@@ -1,3 +1,4 @@
+import {setStormFogPriority} from "../core/fogPriority.js";
 import { addRuntimeCounter, countRuntimeOperation, setRuntimeGauge } from "../core/RuntimePerformance.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
 import { isCatalystState } from "../core/stormIdentity.js";
@@ -345,6 +346,7 @@ const tickDarkSkyContinuity=():void=>{
 };
 
 const applyFog=(player:Player,fogId:string|undefined):void=>{
+  setStormFogPriority(player.id,!!fogId);
   const desired=fogId??"";
   if(fogState.get(player.id)===desired)return;
   try{player.runCommand(`fog @s remove ${FOG_LAYER}`)}catch(error){reportCaughtError("systems/skybox","player.runCommand(`fog @s remove ${FOG_LAYER}`) at source line 311",error);}
@@ -355,6 +357,7 @@ const applyFog=(player:Player,fogId:string|undefined):void=>{
     if(DEBUG)console.info(`[Decayed Fog] ${player.name} -> ${fogId}`);
   }catch(error){
     fogState.delete(player.id);
+    setStormFogPriority(player.id,false);
     if(!warnedFogIds.has(fogId)){warnedFogIds.add(fogId);console.warn(`[Decayed Skybox] Fog '${fogId}' could not be applied.`,error)}
   }
 };
@@ -436,7 +439,7 @@ const tickSkyboxVisualContinuity=():void=>{
 
 world.afterEvents.playerDimensionChange.subscribe(profileCallback("systems/skybox/event:PlayerDimensionChangeAfterEventSignal",({player,fromDimension})=>{
   try{cleanupOwnedSkyboxes(fromDimension,player.id)}catch(error){reportCaughtError("systems/skybox","cleanupOwnedSkyboxes(fromDimension,player.id) at source line 378",error);}
-  fogState.delete(player.id);skyboxModeState.delete(player.id);
+  applyFog(player,undefined);fogState.delete(player.id);skyboxModeState.delete(player.id);
 }));
 
 world.afterEvents.entityDie.subscribe(profileCallback("systems/skybox/event:EntityDieAfterEventSignal",({deadEntity})=>{
@@ -455,7 +458,7 @@ scheduleInterval("systems/skybox","visual",()=>{
     alive.add(player.id);
     try{updatePlayer(player,night)}catch(error){reportCaughtError("systems/skybox",`update player ${player.name} skybox`,error,{level:DEBUG?"error":"warn",cooldownTicks:100})}
   }
-  for(const id of [...fogState.keys()])if(!alive.has(id))fogState.delete(id);
+  for(const id of [...fogState.keys()])if(!alive.has(id)){fogState.delete(id);setStormFogPriority(id,false)}
   for(const id of [...skyboxModeState.keys()])if(!alive.has(id))skyboxModeState.delete(id);
   for(const id of [...trackedSkyboxes.keys()])if(!alive.has(id))trackedSkyboxes.delete(id);
   setRuntimeGauge("systems/skybox","activeEntities",trackedSkyboxes.size);

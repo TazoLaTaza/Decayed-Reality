@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "decayed:withered_compressed_sand_entity",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "geometry": {
+        "default": "geometry.block.entity"
+      },
+      "textures": {
+        "default": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (1)"
+      },
+      "render_controllers": [
+        "controller.render.falling_block"
+      ]
+    }
+  }
+}

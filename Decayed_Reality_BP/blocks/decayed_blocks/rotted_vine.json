@@ -1,150 +1,214 @@
 {
-	"format_version": "1.21.40",
-	"minecraft:block": {
-		"description": {
-			"identifier": "decayed:rotted_vine",
-			"traits": {
-				"minecraft:placement_position": {
-					"enabled_states": [
-						"minecraft:block_face"
-					]
-				}
-			}
-		},
-		"permutations": [
-			{
-				"condition": "q.block_state('minecraft:block_face') == 'up'",
-				"components": {
-					"minecraft:transformation": {
-						"rotation": [
-							0,
-							90,
-							0
-						]
-					}
-				}
-			},
-			{
-				"condition": "q.block_state('minecraft:block_face') == 'down'",
-				"components": {
-					"minecraft:transformation": {
-						"rotation": [
-							0,
-							90,
-							-180
-						]
-					}
-				}
-			},
-			{
-				"condition": "q.block_state('minecraft:block_face') == 'north'",
-				"components": {
-					"minecraft:transformation": {
-						"rotation": [
-							-90,
-							0,
-							0
-						]
-					}
-				}
-			},
-			{
-				"condition": "q.block_state('minecraft:block_face') == 'west'",
-				"components": {
-					"minecraft:transformation": {
-						"rotation": [
-							0,
-							90,
-							90
-						]
-					}
-				}
-			},
-			{
-				"condition": "q.block_state('minecraft:block_face') == 'south'",
-				"components": {
-					"minecraft:transformation": {
-						"rotation": [
-							90,
-							0,
-							-180
-						]
-					}
-				}
-			},
-			{
-				"condition": "q.block_state('minecraft:block_face') == 'east'",
-				"components": {
-					"minecraft:transformation": {
-						"rotation": [
-							0,
-							-90,
-							-90
-						]
-					}
-				}
-			}
-		],
-		"components": {
-			"minecraft:destructible_by_mining": {
-				"seconds_to_destroy": 0.5
-			},
-			"minecraft:flammable": {
-				"catch_chance_modifier": 15,
-				"destroy_chance_modifier": 20
-			},
-			"minecraft:destructible_by_explosion": true,
-			"minecraft:friction": 0.4,
-			"minecraft:loot": "loot_tables/empty.json",
-			"minecraft:map_color": "#250A2F",
-			"minecraft:geometry": "geometry.decayed_rotted_vine",
-			"minecraft:light_dampening": 0,
-			"minecraft:light_emission": 0,
-			"minecraft:collision_box": {
-				"origin": [
-					0,
-					0,
-					0
-				],
-				"size": [
-					0,
-					0,
-					0
-				]
-			},
-			"minecraft:selection_box": {
-				"origin": [
-					-8,
-					0,
-					-8
-				],
-				"size": [
-					16,
-					1,
-					16
-				]
-			},
-			"minecraft:material_instances": {
-				"*": {
-					"texture": "rotted_vine",
-					"render_method": "alpha_test"
-				}
-			},
-			"tag:stone": {},
-			"minecraft:placement_filter": {
-				"conditions": [
-					{
-						"allowed_faces": [
-							"up",
-							"down",
-							"north",
-							"south",
-							"east",
-							"west"
-						]
-					}
-				]
-			}
-		}
-	}
+  "format_version": "1.21.80",
+  "minecraft:block": {
+    "description": {
+      "identifier": "decayed:rotted_vine",
+      "traits": {
+        "minecraft:placement_position": {
+          "enabled_states": [
+            "minecraft:block_face"
+          ]
+        }
+      },
+      "states": {
+        "decayed:down": [
+          0,
+          1
+        ],
+        "decayed:up": [
+          0,
+          1
+        ],
+        "decayed:north": [
+          0,
+          1
+        ],
+        "decayed:south": [
+          0,
+          1
+        ],
+        "decayed:east": [
+          0,
+          1
+        ],
+        "decayed:west": [
+          0,
+          1
+        ]
+      }
+    },
+    "components": {
+      "minecraft:placement_filter": {
+        "conditions": [
+          {
+            "allowed_faces": [
+              "up",
+              "down",
+              "north",
+              "south",
+              "east",
+              "west"
+            ]
+          }
+        ]
+      },
+      "minecraft:movable": {
+        "movement_type": "popped"
+      },
+      "minecraft:liquid_detection": {
+        "detection_rules": [
+          {
+            "can_contain_liquid": true,
+            "liquid_type": "water",
+            "on_liquid_touches": "blocking"
+          }
+        ]
+      },
+      "minecraft:replaceable": {},
+      "tag:replaceable": {},
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "rotted_vine",
+          "render_method": "alpha_test",
+          "ambient_occlusion": true,
+          "face_dimming": true
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": true,
+      "minecraft:geometry": {
+        "identifier": "geometry.decayed_content.withered_flesh_veins",
+        "bone_visibility": {
+          "down": "(q.block_state('decayed:down') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'up'))",
+          "up": "(q.block_state('decayed:up') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'down'))",
+          "north": "(q.block_state('decayed:north') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'south'))",
+          "south": "(q.block_state('decayed:south') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'north'))",
+          "east": "(q.block_state('decayed:east') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'west'))",
+          "west": "(q.block_state('decayed:west') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'east'))"
+        }
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:flammable": {
+        "catch_chance_modifier": 15,
+        "destroy_chance_modifier": 20
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.5
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.2
+      },
+      "minecraft:destruction_particles": {
+        "texture": "rotted_vine"
+      },
+      "minecraft:loot": "loot_tables/empty.json",
+      "minecraft:map_color": "#250A2F",
+      "decayed:rotted_vine_layer": {},
+      "minecraft:friction": 0.4
+    },
+    "permutations": [
+      {
+        "condition": "(q.block_state('decayed:down') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'up')) && (q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) <= 1",
+        "components": {
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              1,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('decayed:up') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'down')) && (q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) <= 1",
+        "components": {
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              15,
+              -8
+            ],
+            "size": [
+              16,
+              1,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('decayed:north') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'south')) && (q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) <= 1",
+        "components": {
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              1
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('decayed:south') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'north')) && (q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) <= 1",
+        "components": {
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              7
+            ],
+            "size": [
+              16,
+              16,
+              1
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('decayed:east') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'west')) && (q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) <= 1",
+        "components": {
+          "minecraft:selection_box": {
+            "origin": [
+              7,
+              0,
+              -8
+            ],
+            "size": [
+              1,
+              16,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('decayed:west') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'east')) && (q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) <= 1",
+        "components": {
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              1,
+              16,
+              16
+            ]
+          }
+        }
+      }
+    ]
+  }
 }

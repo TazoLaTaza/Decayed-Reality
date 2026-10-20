@@ -1,0 +1,27 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.decayed_stalagmite_falling": {
+      "arrays": {
+        "textures": {
+          "Array.segment": [
+            "Texture.tip",
+            "Texture.frustum",
+            "Texture.middle",
+            "Texture.base",
+            "Texture.middle"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.segment[q.property('decayed:segment')]"
+      ]
+    }
+  }
+}

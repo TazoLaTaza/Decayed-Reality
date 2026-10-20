@@ -1,3 +1,4 @@
+import {fallingTerrainChanged} from "../falling_block/terrainChanged.js";
 import {DecadenceStructures,DECADENCE_STRUCTURE_RULES} from "./structures.js";
 import type {StructureEnvironment} from "./structures.js";
 import {decadenceSourceFamily} from "./materials.js";
@@ -44,7 +45,7 @@ const blockCache=new Map<string,Block|"unloaded"|"budget"|"obstacle">();
 const convertedSources=new Map<string,string>(),projectedSurfaces=new Set<string>();
 const structuresEnabled=DECADENCE_STRUCTURE_RULES.some(rule=>rule.enabled),structures=new DecadenceStructures(),STRUCTURE_MARKS="decayed:decadence_structures_v1";
 const dimensions=new Map<string,Dimension>();
-const vegetation:{dimension:string;pos:Position;strength:number;colony:number;heading:Position;kind?:string;flora:boolean}[]=[];
+const vegetation:{dimension:string;pos:Position;strength:number;colony:number;heading:Position;kind?:string;flora:boolean;rootIndex?:number}[]=[];
 const cleanup=new Map<number,{buckets:Map<number,string[]>;bucket:number;iterator:Iterator<string>;fallback?:Iterator<number>;collecting:boolean;cursor:number;patch?:Position[];patchCounted?:boolean;nextAt?:number}>();
 const verifiedStarters=new Set<number>();
 const pendingEdits=new Map<string,{dimension:string;pos:Position}>();
@@ -107,7 +108,7 @@ const environment:DecadenceEnvironment={sample,surface,nearPlayer,infected:(dime
  const clearBorder=border?.typeId===FLESH_VEINS;
  if(clearBorder&&(terrainWrites>=2||!canWrite("decoration"))){workDeferrals.decoration++;return "deferred"}
  const original=block.permutation,waterlogged=block.isWaterlogged;convertedSources.set(dimension+":"+pos.x+","+pos.y+","+pos.z,block.typeId);
- try{const target=BlockPermutation.resolve(plan.type,plan.states);if(!corruptionOwnership.claim(dimension,pos,colony,plan.type,kind))return "blocked";block.setPermutation(target);wrote(work);if(clearBorder){border!.setPermutation(BlockPermutation.resolve("minecraft:air"));wrote("decoration");corruptionOwnership.release(dimension,borderPos);fleshVeins.removed++}fleshVeins.border(dimension,pos,colony);foliageSupport.changed(dimension,pos);if(projectedSurfaces.has(dimension+":"+pos.x+","+pos.y+","+pos.z))verticalProjectedConversions++;if(plan.type===PRIMARY_PALETTE[original.type.id]?.id)primaryMaterialPlacements++;else variantPlacements++;if(waterlogged)block.setWaterlogged(true);if(corruptionHash(pos.x,0,pos.z,colony)%C.accentSeedModulus===0&&decorationRoom(colony))vegetation.push({dimension,pos:{...pos},strength:1,colony,heading:{x:1,y:0,z:0},kind:"accent",flora:true});return "converted"}catch(error){try{block.setPermutation(original);if(waterlogged)block.setWaterlogged(true);corruptionOwnership.release(dimension,pos)}catch(rollback){reportCaughtError("decadence","restore conversion after failure",rollback,{level:"error"})}reportCaughtError("decadence","convert block",error);return "blocked"}
+ try{const target=BlockPermutation.resolve(plan.type,plan.states);if(!corruptionOwnership.claim(dimension,pos,colony,plan.type,kind))return "blocked";block.setPermutation(target);wrote(work);if(clearBorder){border!.setPermutation(BlockPermutation.resolve("minecraft:air"));wrote("decoration");corruptionOwnership.release(dimension,borderPos);fleshVeins.removed++}fleshVeins.trail(dimension,pos,colony);fallingTerrainChanged(dimension,pos);foliageSupport.changed(dimension,pos);if(projectedSurfaces.has(dimension+":"+pos.x+","+pos.y+","+pos.z))verticalProjectedConversions++;if(plan.type===PRIMARY_PALETTE[original.type.id]?.id)primaryMaterialPlacements++;else variantPlacements++;if(waterlogged)block.setWaterlogged(true);if(corruptionHash(pos.x,0,pos.z,colony)%(C.accentSeedModulus*6)===0&&decorationRoom(colony))vegetation.push({dimension,pos:{...pos},strength:1,colony,heading:{x:1,y:0,z:0},kind:"accent",flora:true});return "converted"}catch(error){try{block.setPermutation(original);if(waterlogged)block.setWaterlogged(true);corruptionOwnership.release(dimension,pos)}catch(rollback){reportCaughtError("decadence","restore conversion after failure",rollback,{level:"error"})}reportCaughtError("decadence","convert block",error);return "blocked"}
 }};
 const placeOwned=(dimension:string,pos:Position,colony:number,type:string,kind:number,states:Record<string,string|number|boolean>={},work:DecadenceWork="decoration"):"placed"|"blocked"|"defer"=>{
  if(!verifiedStarters.has(colony))return "defer";
@@ -139,13 +140,22 @@ const decorate=():void=>{
   const job=vegetation.shift()!,colony=decadence.colonies.get(job.colony);if(!colony||colony.dissipating||colony.paused)continue;const hash=corruptionHash(job.pos.x,0,job.pos.z,colony.id),biome=decadenceBiomeAt(job.pos,colony.id);
   if(!job.flora||Config.get<boolean>("decadence.vegetation",true)===false)continue;
   const support=blockAt(job.dimension,job.pos);if(support==="budget"||support==="unloaded"){vegetation.push(job);continue}if(typeof support==="string"||!DECADENCE_CORRUPTED_IDS.has(support.typeId)||support.isWaterlogged)continue;
-  if(job.kind==="accent"){if(hash%2)continue;const point={...job.pos,y:job.pos.y+1},target=blockAt(job.dimension,point);if(target==="budget"||target==="unloaded"){vegetation.push(job);continue}if(typeof target==="string"||!target.isAir||!veinSupport(support))continue;const result=placeOwned(job.dimension,point,job.colony,"decayed:withered_roots",1,{"custom:layer_state":0});if(result==="defer")vegetation.push(job);else if(result==="placed")floraPlaced++;continue}
+  if(job.kind==="accent"){
+   const index=job.rootIndex??0,count=hash%8===0?1:2+(hash>>>8)%3,[a,b]=[[0,0],[1,0],[0,2],[2,1]][index],dx=hash&1?b:a,dz=hash&1?a:b;
+   let deferred=false,placed=false;
+   for(const dy of [0,1,-1,2,-2]){const ground={x:job.pos.x+dx,y:job.pos.y+dy,z:job.pos.z+dz},base=blockAt(job.dimension,ground),point={...ground,y:ground.y+1};
+    if(base==="budget"||base==="unloaded"){deferred=true;break}if(typeof base==="string"||!DECADENCE_CORRUPTED_IDS.has(base.typeId)||!veinSupport(base))continue;
+    const target=blockAt(job.dimension,point);if(target==="budget"||target==="unloaded"){deferred=true;break}if(typeof target==="string"||!target.isAir)continue;
+    const result=placeOwned(job.dimension,point,job.colony,"decayed:withered_roots",1,{"custom:layer_state":0});deferred=result==="defer";placed=result==="placed";break;
+   }
+   if(placed)floraPlaced++;if(deferred)vegetation.push(job);else if(index+1<count)vegetation.push({...job,rootIndex:index+1});continue;
+  }
   let defer=false;
   for(const [index,offset]of axial.entries()){
    const point={x:job.pos.x+offset.x,y:job.pos.y+offset.y,z:job.pos.z+offset.z},target=blockAt(job.dimension,point);
    if(target==="budget"||target==="unloaded"){defer=true;continue}if(typeof target==="string"||!target.isAir)continue;
    const face=["east","west","up","down","south","north"][index],entry=decadenceVegetationFor(support.typeId,face,support.isWaterlogged,hash,biome);if(!entry)continue;
-   const placed=placeOwned(job.dimension,point,job.colony,entry.id,1,entry.placementStates);if(placed==="defer"){defer=true;break}if(placed==="placed"){if(entry.id===WITHERED_VINE)fleshVeins.seed(job.dimension,point,job.colony,WITHERED_VINE);floraPlaced++;defer=false;break}
+   const placed=placeOwned(job.dimension,point,job.colony,entry.id,1,entry.placementStates);if(placed==="defer"){defer=true;break}if(placed==="placed"){if(isSurfaceLayer(entry.id))fleshVeins.seed(job.dimension,point,job.colony,entry.id);floraPlaced++;defer=false;break}
   }
   if(defer)vegetation.push(job);
  }
@@ -237,7 +247,7 @@ const cleanupStep=():void=>{
   const point=state.patch[0],owned=corruptionOwnership.get(colony.dimension,point);if(!owned||owned.owner!==colony.id){state.patch.shift();continue}
   const block=blockAt(colony.dimension,point);if(block==="budget")return;if(typeof block==="string"){state.cursor++;state.patch=undefined;bucket=nextBucket();continue}
   if(block.typeId!==owned.type||block.getComponent("minecraft:inventory")){corruptionOwnership.release(colony.dimension,point);state.patch.shift();continue}
-  try{block.setPermutation(BlockPermutation.resolve("minecraft:air"));terrainWrites++;if(!state.patchCounted){state.patchCounted=true;dissipationPatches++;collapseEffect(colony.dimension,point)}dissipationBlocksRemoved++;fleshVeins.changed(colony.dimension,point);foliageSupport.changed(colony.dimension,point);corruptionOwnership.release(colony.dimension,point);state.patch.shift();if(!state.patch.length)state.nextAt=now()+1+corruptionHash(point.x,point.y,point.z,colony.id)%4}catch(error){state.cursor++;bucket=nextBucket();reportCaughtError("decadence","dissipate owned patch",error)}
+  try{block.setPermutation(BlockPermutation.resolve("minecraft:air"));terrainWrites++;if(!state.patchCounted){state.patchCounted=true;dissipationPatches++;collapseEffect(colony.dimension,point)}dissipationBlocksRemoved++;fleshVeins.changed(colony.dimension,point);fallingTerrainChanged(colony.dimension,point);foliageSupport.changed(colony.dimension,point);corruptionOwnership.release(colony.dimension,point);state.patch.shift();if(!state.patch.length)state.nextAt=now()+1+corruptionHash(point.x,point.y,point.z,colony.id)%4}catch(error){state.cursor++;bucket=nextBucket();reportCaughtError("decadence","dissipate owned patch",error)}
 
  }
 };
@@ -258,7 +268,7 @@ scheduleInterval("decadence/simulation","background",()=>{
  if(terrainReady){
   const turns=Math.max(1,Math.min(3,blockTendrils.diagnostics().activeTendrils));for(let i=0;i<turns;i++)blockTendrils.step(tick,decadence.colonies.values(),decadenceTendrilEnvironment,{enabled:environment.enabled()&&Config.get<boolean>("decadence.block_tendrils",true)!==false,pressure,maxActive:Config.get<number>("decadence.tendril_max_active",2),maxPerColony:Config.get<number>("decadence.tendril_max_per_colony",1),cooldown:Config.get<number>("decadence.tendril_cooldown_ticks",400),minStrength:Config.get<number>("decadence.tendril_min_strength",2),minEnergy:Config.get<number>("decadence.tendril_min_energy",100),energyCost:Config.get<number>("decadence.tendril_energy_cost",40),range:Config.get<number>("decadence.tendril_range",8),damage:Config.get<number>("decadence.tendril_damage",6)});
   if(pressure<3)cleanupStep();
-  if(pressure<2)foliageSupport.step(corruptionOwnership,{read:(dimension,pos)=>{const block=blockAt(dimension,pos);return typeof block==="string"?undefined:block.typeId},remove:cell=>{if(!canWrite("decoration"))return false;const block=blockAt(cell.dimension,cell.pos);if(typeof block==="string"||block.typeId!==cell.type)return false;try{block.setPermutation(BlockPermutation.resolve("minecraft:air"));wrote("decoration");corruptionOwnership.release(cell.dimension,cell.pos);return true}catch(error){reportCaughtError("decadence/flora","remove unsupported owned foliage",error);return false}}});
+  if(pressure<2)foliageSupport.step(corruptionOwnership,{refresh:(dimension,pos)=>fleshVeins.refresh(dimension,pos),read:(dimension,pos)=>{const block=blockAt(dimension,pos);return typeof block==="string"?undefined:block.typeId},remove:cell=>{if(!canWrite("decoration"))return false;const block=blockAt(cell.dimension,cell.pos);if(typeof block==="string"||block.typeId!==cell.type)return false;try{block.setPermutation(BlockPermutation.resolve("minecraft:air"));wrote("decoration");corruptionOwnership.release(cell.dimension,cell.pos);return true}catch(error){reportCaughtError("decadence/flora","remove unsupported owned foliage",error);return false}}});
   decadence.tick(tick,environment,pressure);
   if(environment.enabled()&&pressure<2){if(tick%5===0)tickReactiveFlora(tick,cache.players.filter(player=>player.isValid).map(player=>({dimension:player.dimension.id,pos:player.location})),decadenceFloraEnvironment);structures.step(structureEnvironment);if(tick%2===0)fleshVeins.step(veinEnvironment);decorate();if(tick%2!==0)fleshVeins.step(veinEnvironment)}else if(pressure<2)fleshVeins.step(veinEnvironment)
  }else decadence.tick(tick,{...environment,enabled:()=>false},pressure);

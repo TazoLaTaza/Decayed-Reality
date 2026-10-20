@@ -1,0 +1,22 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "decayed:decadence_fog_3"
+    },
+    "distance": {
+      "air": {
+        "fog_start": 24,
+        "fog_end": 124,
+        "fog_color": "#403747",
+        "render_distance_type": "fixed"
+      },
+      "weather": {
+        "fog_start": 32,
+        "fog_end": 140,
+        "fog_color": "#49404E",
+        "render_distance_type": "fixed"
+      }
+    }
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "decayed:tentacle_explosion",
+      "runtime_identifier": "wither_skull",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "component_groups": {
+      "decayed:contact_effect": {
+        "minecraft:timer": {
+          "looping": false,
+          "time": 0.25,
+          "time_down_event": {
+            "event": "decayed:contact_effect_end",
+            "target": "self"
+          }
+        }
+      },
+      "decayed:contact_effect_end": {
+        "minecraft:instant_despawn": {}
+      },
+      "minecraft:exploding": {
+        "minecraft:explode": {
+          "fuse_length": 0.1,
+          "fuse_lit": true,
+          "power": 3,
+          "causes_fire": false,
+          "max_resistance": 4,
+          "destroy_affected_by_griefing": true
+        },
+        "minecraft:behavior.knockback_roar": {
+          "knockback_damage": 2,
+          "knockback_horizontal_strength": 10
+        }
+      },
+      "decayed:tentacle_impact": {
+        "minecraft:type_family": {
+          "family": [
+            "wither_storm",
+            "storm_effect"
+          ]
+        },
+        "minecraft:explode": {
+          "fuse_length": 0.1,
+          "fuse_lit": true,
+          "power": 3,
+          "causes_fire": false,
+          "destroy_affected_by_griefing": true,
+          "breaks_blocks": true,
+          "damage_scaling": 0,
+          "knockback_scaling": 0
+        }
+      },
+      "decayed:tentacle_smack_impact": {
+        "minecraft:type_family": {
+          "family": [
+            "wither_storm",
+            "storm_effect"
+          ]
+        },
+        "minecraft:explode": {
+          "fuse_length": 0.1,
+          "fuse_lit": true,
+          "power": 3,
+          "causes_fire": false,
+          "destroy_affected_by_griefing": true,
+          "breaks_blocks": true,
+          "damage_scaling": 0,
+          "knockback_scaling": 0
+        }
+      }
+    },
+    "components": {
+      "minecraft:collision_box": {
+        "width": 0.15,
+        "height": 0.15
+      }
+    },
+    "events": {
+      "decayed:contact_effect": {
+        "add": {
+          "component_groups": [
+            "decayed:contact_effect"
+          ]
+        },
+        "play_sound": {
+          "sound": "death"
+        },
+        "queue_command": {
+          "command": [
+            "particle decayed:storm_explosion"
+          ]
+        }
+      },
+      "decayed:contact_effect_end": {
+        "add": {
+          "component_groups": [
+            "decayed:contact_effect_end"
+          ]
+        }
+      },
+      "minecraft:entity_spawned": {
+        "sequence": [
+          {
+            "queue_command": {
+              "command": [
+                "particle decayed:storm_explosion"
+              ]
+            }
+          },
+          {
+            "trigger": {
+              "event": "minecraft:explode",
+              "target": "self"
+            }
+          }
+        ]
+      },
+      "minecraft:explode": {
+        "add": {
+          "component_groups": [
+            "minecraft:exploding"
+          ]
+        },
+        "play_sound": {
+          "sound": "death"
+        },
+        "queue_command": {
+          "command": [
+            "particle decayed:storm_explosion"
+          ]
+        }
+      },
+      "decayed:tentacle_impact": {
+        "play_sound": {
+          "sound": "death"
+        },
+        "queue_command": {
+          "command": [
+            "particle decayed:storm_explosion"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "minecraft:exploding"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "decayed:tentacle_impact"
+          ]
+        }
+      },
+      "decayed:tentacle_smack_impact": {
+        "play_sound": {
+          "sound": "death"
+        },
+        "queue_command": {
+          "command": [
+            "particle decayed:storm_explosion"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "minecraft:exploding"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "decayed:tentacle_smack_impact"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -98,3 +98,6 @@ import "./systems/bowels.js";
 import "./systems/stormDeathSky.js";
 import "./systems/stormDeathDeposits.js";
 import "./customComponents/configBook.js";
+
+import "./decadence/atmosphere.js";
+import "./customComponents/witheredStalagmite.js";

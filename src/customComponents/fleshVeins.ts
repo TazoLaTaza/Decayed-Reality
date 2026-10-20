@@ -1,5 +1,5 @@
 import type {BlockCustomComponent} from "@minecraft/server";
-import {FLESH_VEINS,WITHERED_VINE,VEIN_FACES,veinMask,veinOffset,veinStates,veinSupport} from "../decadence/fleshVeins.js";
+import {FLESH_VEINS,WITHERED_VINE,ROTTED_VINE,VEIN_FACES,veinMask,veinOffset,veinStates,veinSupport} from "../decadence/fleshVeins.js";
 import {reportCaughtError} from "../core/diagnostics.js";
 const surfaceLayerComponent=(type:string):BlockCustomComponent=>({beforeOnPlayerPlace:event=>{
  try{
@@ -15,3 +15,4 @@ const surfaceLayerComponent=(type:string):BlockCustomComponent=>({beforeOnPlayer
 }});
 export const fleshVeinsComponent=surfaceLayerComponent(FLESH_VEINS);
 export const witheredVineComponent=surfaceLayerComponent(WITHERED_VINE);
+export const rottedVineComponent=surfaceLayerComponent(ROTTED_VINE);

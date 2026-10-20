@@ -3,6 +3,8 @@
  * and then add it to this list. example >>> "tag:isFallingBlock": {} <<<
 */
 export const fallingBlocks = [
+    {identifier:"decayed:decayed_sand",entity:"decayed:decayed_sand_entity",item:"decayed:decayed_sand",sound:"dig.sand"},
+    {identifier:"decayed:withered_compressed_sand",entity:"decayed:withered_compressed_sand_entity",item:"decayed:withered_compressed_sand",sound:"dig.sand"},
     // Each element in the list starts with { and ends with } and each one refers to a falling block. Don't forget to add a comma after each parameter and each element
     {
         identifier: "decayed:withered_sand_block",

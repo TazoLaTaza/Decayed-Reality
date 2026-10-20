@@ -4,6 +4,7 @@ import { reportCaughtError } from "../core/diagnostics.js";
 import { BlockPermutation } from '@minecraft/server';
 import type { Block, Entity, ItemStack } from '@minecraft/server';
 import { fallingBlocks } from './fallingBlocksList.js';
+import {fallingTerrainChanged} from './terrainChanged.js';
 /*
  * There is no need to change anything here
  * the changes are only in the >>> fallingBlocksList.js <<< file
@@ -14,14 +15,13 @@ type FallingDefinition=(typeof fallingBlocks)[number];
 
 const makeBlockFall=(block:Block,definition:FallingDefinition,fallingEntity:string):void=>{
     const location={...block.location};
-    if(definition.type!=="layers"){
+    const original=block.permutation,entity=block.dimension.spawnEntity(fallingEntity,{x:location.x+0.5,y:location.y,z:location.z+0.5});
+    try{
+        entity.setDynamicProperty("decayed:falling_states",JSON.stringify(original.getAllStates()));
+        if(definition.type==="layers"&&definition.layerProperty){const state=original.getState(definition.layerState as never);if(state!==undefined){countRuntimeOperation("propertyWrites");entity.setProperty(definition.layerProperty,state)}}
         block.setPermutation(BlockPermutation.resolve("minecraft:air"));
-        block.dimension.spawnEntity(fallingEntity,{x:location.x+0.5,y:location.y,z:location.z+0.5});
-        return;
-    }
-    const layerState=block.permutation.getState(definition.layerState as never);
-    block.setPermutation(BlockPermutation.resolve("minecraft:air"));
-    if(layerState!==undefined&&definition.layerProperty)(countRuntimeOperation("propertyWrites"),block.dimension.spawnEntity(fallingEntity,{x:location.x+0.5,y:location.y,z:location.z+0.5}).setProperty(definition.layerProperty,layerState));
+    }catch(error){entity.remove();throw error}
+    fallingTerrainChanged(block.dimension.id,location);
 };
 
 export function checkBlocksToFall(block:Block|undefined,fallingBlock:string,fallingEntity:string):void {
@@ -68,7 +68,9 @@ export function dropFallingEntity(entity:Entity,item?:ItemStack):void {
     try{
         const location={...entity.location},dimension=entity.dimension;
         if (item !== undefined) {
-            dimension.spawnItem(item, { x: location.x, y: location.y + 0.5, z: location.z });
+            if(entity.getDynamicProperty("decayed:falling_drop")===true){entity.remove();return}
+            entity.setDynamicProperty("decayed:falling_drop",true);
+            try{dimension.spawnItem(item, { x: location.x, y: location.y + 0.5, z: location.z })}catch(error){entity.setDynamicProperty("decayed:falling_drop",undefined);throw error}
         }
         if (fallingBlock.particle !== undefined && fallingBlock.particle !== "none") {
             dimension.spawnParticle(`${fallingBlock.particle}`, { x: location.x, y: location.y + 0.5, z: location.z });
@@ -83,6 +85,9 @@ export function dropFallingEntity(entity:Entity,item?:ItemStack):void {
     }catch(error){reportCaughtError("falling_block/fallingBlock_function","drop falling entity",error,{cooldownTicks:40,details:{entityId:entity.id}})}
 }
 export const blockList = [
+    "decayed:withered_vine",
+    "decayed:rotted_vine",
+    "decayed:withered_flesh_veins",
     "minecraft:air",
     "minecraft:water",
     "minecraft:flowing_water",

@@ -1,88 +1,90 @@
 {
-	"format_version": "1.21.110",
-	"minecraft:block": {
-		"description": {
-			"identifier": "decayed:withered_compressed_sand",
-			"menu_category": {
-				"category": "nature"
-			}
-		},
-		"components": {
-			"minecraft:destructible_by_mining": {
-				"item_specific_speeds": [
-					{
-						"destroy_speed": 0.5,
-						"item": {
-							"tags": "q.all_tags('minecraft:is_shovel', 'minecraft:wooden_tier')"
-						}
-					},
-					{
-						"destroy_speed": 0.75,
-						"item": {
-							"tags": "q.all_tags('minecraft:is_shovel', 'minecraft:stone_tier')"
-						}
-					},
-					{
-						"destroy_speed": 0.5,
-						"item": {
-							"tags": "q.all_tags('minecraft:is_shovel', 'minecraft:iron_tier')"
-						}
-					},
-					{
-						"destroy_speed": 0.2,
-						"item": {
-							"tags": "q.all_tags('minecraft:is_shovel', 'minecraft:diamond_tier')"
-						}
-					},
-					{
-						"destroy_speed": 0.35,
-						"item": {
-							"tags": "q.all_tags('minecraft:is_shovel', 'minecraft:netherite_tier')"
-						}
-					},
-					{
-						"destroy_speed": 0.25,
-						"item": {
-							"tags": "q.all_tags('minecraft:is_shovel', 'minecraft:golden_tier')"
-						}
-					},
-					{
-						"destroy_speed": 0.5,
-						"item": {
-							"tags": "q.any_tag('minecraft:is_shovel')"
-						}
-					}
-				],
-				"seconds_to_destroy": 3
-			},
-			"minecraft:destructible_by_explosion": true,
-			"minecraft:friction": 0.4,
-			"minecraft:map_color": "#414141",
-			"minecraft:loot": "loot_tables/blocks/decayed_blocks/decayed_withered_sand.json",
-			"minecraft:geometry": "minecraft:geometry.full_block",
-			"minecraft:light_dampening": 15,
-			"minecraft:light_emission": 0,
-			"minecraft:collision_box": true,
-			"minecraft:selection_box": {
-				"origin": [
-					-8,
-					0,
-					-8
-				],
-				"size": [
-					16,
-					16,
-					16
-				]
-			},
-			"minecraft:material_instances": {
-				"*": {
-					"texture": "withered_compressed_sand",
-					"render_method": "opaque"
-				}
-			},
-			"tag:stone": {}
-		},
-		"permutations": []
-	}
+  "format_version": "1.21.110",
+  "minecraft:block": {
+    "description": {
+      "identifier": "decayed:withered_compressed_sand",
+      "menu_category": {
+        "category": "nature"
+      }
+    },
+    "components": {
+      "minecraft:destructible_by_mining": {
+        "item_specific_speeds": [
+          {
+            "destroy_speed": 0.5,
+            "item": {
+              "tags": "q.all_tags('minecraft:is_shovel', 'minecraft:wooden_tier')"
+            }
+          },
+          {
+            "destroy_speed": 0.75,
+            "item": {
+              "tags": "q.all_tags('minecraft:is_shovel', 'minecraft:stone_tier')"
+            }
+          },
+          {
+            "destroy_speed": 0.5,
+            "item": {
+              "tags": "q.all_tags('minecraft:is_shovel', 'minecraft:iron_tier')"
+            }
+          },
+          {
+            "destroy_speed": 0.2,
+            "item": {
+              "tags": "q.all_tags('minecraft:is_shovel', 'minecraft:diamond_tier')"
+            }
+          },
+          {
+            "destroy_speed": 0.35,
+            "item": {
+              "tags": "q.all_tags('minecraft:is_shovel', 'minecraft:netherite_tier')"
+            }
+          },
+          {
+            "destroy_speed": 0.25,
+            "item": {
+              "tags": "q.all_tags('minecraft:is_shovel', 'minecraft:golden_tier')"
+            }
+          },
+          {
+            "destroy_speed": 0.5,
+            "item": {
+              "tags": "q.any_tag('minecraft:is_shovel')"
+            }
+          }
+        ],
+        "seconds_to_destroy": 3
+      },
+      "minecraft:destructible_by_explosion": true,
+      "minecraft:friction": 0.4,
+      "minecraft:map_color": "#414141",
+      "minecraft:loot": "loot_tables/blocks/decayed_blocks/decayed_withered_sand.json",
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:light_dampening": 15,
+      "minecraft:light_emission": 0,
+      "minecraft:collision_box": true,
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          16,
+          16
+        ]
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "withered_compressed_sand",
+          "render_method": "opaque"
+        }
+      },
+      "tag:stone": {},
+      "tag:isFallingBlock": {},
+      "falling_block:custom_component": {}
+    },
+    "permutations": []
+  }
 }

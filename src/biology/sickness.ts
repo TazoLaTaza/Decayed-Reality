@@ -102,7 +102,7 @@ export const updateSickness=(entity:Entity,elapsed:number):number=>{
     if(damage>0)entity.applyDamage(damage,{cause:EntityDamageCause.wither});
   }
   if(stage>=2)entity.addEffect("weakness",Math.max(60,elapsed+40),{amplifier:0,showParticles:false});
-  if(stage>=3)entity.addEffect("slowness",Math.max(60,elapsed+40),{amplifier:stage>=5?1:0,showParticles:false});
+  // Old unowned Slowness expires naturally; removing it could clear a potion effect.
   if(entity.typeId==="minecraft:player"){
     const player=entity as Player;
     if(stage>previousStage&&stage>1)player.sendMessage("WITHER SICKNESS: stage "+stage+"/5");
