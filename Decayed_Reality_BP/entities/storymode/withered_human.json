@@ -25,6 +25,11 @@
           ],
           "default": 0,
           "client_sync": true
+        },
+        "decayed:spawn_variant_ready": {
+          "type": "bool",
+          "default": false,
+          "client_sync": false
         }
       }
     },
@@ -45,9 +50,6 @@
               "max_dist": 22
             }
           ]
-        },
-        "minecraft:behavior.hurt_by_target": {
-          "priority": 1
         }
       }
     },
@@ -113,7 +115,10 @@
       "minecraft:loot": {
         "table": "loot_tables/decayed_bio/entities/withered.json"
       },
-      "minecraft:persistent": {}
+      "minecraft:persistent": {},
+      "minecraft:behavior.hurt_by_target": {
+        "priority": 1
+      }
     },
     "events": {
       "decayed:provoke": {
@@ -129,6 +134,142 @@
             "decayed:provoked"
           ]
         }
+      },
+      "minecraft:entity_spawned": {
+        "sequence": [
+          {
+            "randomize": [
+              {
+                "weight": 20,
+                "set_property": {
+                  "decayed:human_identity": 0,
+                  "decayed:spawn_variant_ready": true
+                }
+              },
+              {
+                "weight": 97,
+                "set_property": {
+                  "decayed:human_identity": 1,
+                  "decayed:spawn_variant_ready": true
+                }
+              },
+              {
+                "weight": 97,
+                "set_property": {
+                  "decayed:human_identity": 2,
+                  "decayed:spawn_variant_ready": true
+                }
+              },
+              {
+                "weight": 97,
+                "set_property": {
+                  "decayed:human_identity": 3,
+                  "decayed:spawn_variant_ready": true
+                }
+              },
+              {
+                "weight": 97,
+                "set_property": {
+                  "decayed:human_identity": 4,
+                  "decayed:spawn_variant_ready": true
+                }
+              },
+              {
+                "weight": 97,
+                "set_property": {
+                  "decayed:human_identity": 5,
+                  "decayed:spawn_variant_ready": true
+                }
+              },
+              {
+                "weight": 97,
+                "set_property": {
+                  "decayed:human_identity": 6,
+                  "decayed:spawn_variant_ready": true
+                }
+              },
+              {
+                "weight": 97,
+                "set_property": {
+                  "decayed:human_identity": 7,
+                  "decayed:spawn_variant_ready": true
+                }
+              },
+              {
+                "weight": 97,
+                "set_property": {
+                  "decayed:human_identity": 8,
+                  "decayed:spawn_variant_ready": true
+                }
+              },
+              {
+                "weight": 97,
+                "set_property": {
+                  "decayed:human_identity": 9,
+                  "decayed:spawn_variant_ready": true
+                }
+              },
+              {
+                "weight": 97,
+                "set_property": {
+                  "decayed:human_identity": 10,
+                  "decayed:spawn_variant_ready": true
+                }
+              },
+              {
+                "weight": 2,
+                "set_property": {
+                  "decayed:human_identity": 11,
+                  "decayed:spawn_variant_ready": true
+                }
+              },
+              {
+                "weight": 2,
+                "set_property": {
+                  "decayed:human_identity": 12,
+                  "decayed:spawn_variant_ready": true
+                }
+              },
+              {
+                "weight": 2,
+                "set_property": {
+                  "decayed:human_identity": 13,
+                  "decayed:spawn_variant_ready": true
+                }
+              },
+              {
+                "weight": 2,
+                "set_property": {
+                  "decayed:human_identity": 14,
+                  "decayed:spawn_variant_ready": true
+                }
+              },
+              {
+                "weight": 2,
+                "set_property": {
+                  "decayed:human_identity": 15,
+                  "decayed:spawn_variant_ready": true
+                }
+              }
+            ]
+          },
+          {
+            "randomize": [
+              {
+                "weight": 1,
+                "set_property": {
+                  "decayed:human_outfit": 0
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "decayed:human_outfit": 1
+                }
+              }
+            ]
+          }
+        ]
       }
     }
   }

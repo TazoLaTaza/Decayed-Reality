@@ -781,37 +781,70 @@
 					"entity_types": [
 						{
 							"filters": {
+								"all_of": [
+									{
+										"test": "is_family",
+										"subject": "other",
+										"value": "monster"
+									},
+									{
+										"test": "is_family",
+										"subject": "other",
+										"operator": "!=",
+										"value": "wither_storm"
+									}
+								]
+							},
+							"max_dist": 40
+						}
+					]
+				},
+				"minecraft:behavior.hurt_by_target": {
+					"priority": 1,
+					"entity_types": {
+						"filters": {
+							"all_of": [
+								{
+									"test": "is_family",
+									"subject": "other",
+									"operator": "!=",
+									"value": "wither_storm"
+								},
+								{
+									"test": "is_family",
+									"subject": "other",
+									"operator": "!=",
+									"value": "human"
+								}
+							]
+						}
+					}
+				}
+			},
+			"role:civilian": {
+				"minecraft:behavior.avoid_mob_type": {
+					"priority": 2,
+					"entity_types": [
+						{
+							"filters": {
 								"test": "is_family",
 								"subject": "other",
 								"value": "monster"
 							},
-							"max_dist": 40
+							"max_dist": 18,
+							"walk_speed_multiplier": 0.8,
+							"sprint_speed_multiplier": 1.33,
+							"avoid_mob_sound": "retreat",
+							"sound_interval": {
+								"range_min": 2,
+								"range_max": 5
+							}
 						}
 					]
 				}
 			}
 		},
 		"components": {
-			"minecraft:behavior.avoid_mob_type": {
-				"priority": 6,
-				"entity_types": [
-					{
-						"filters": {
-							"test": "is_family",
-							"subject": "other",
-							"value": "monster"
-						},
-						"max_dist": 100,
-						"walk_speed_multiplier": 0.8,
-						"sprint_speed_multiplier": 1.33,
-						"avoid_mob_sound": "retreat",
-						"sound_interval": {
-							"range_min": 2,
-							"range_max": 5
-						}
-					}
-				]
-			},
 			"minecraft:shareables": {
 				"all_items": true,
 				"items": [
@@ -1127,27 +1160,6 @@
 			"minecraft:behavior.random_look_around": {
 				"priority": 9
 			},
-			"minecraft:behavior.hurt_by_target": {
-				"priority": 1,
-				"entity_types": {
-					"filters": {
-						"all_of": [
-							{
-								"test": "is_family",
-								"subject": "other",
-								"operator": "!=",
-								"value": "wither_storm"
-							},
-							{
-								"test": "is_family",
-								"subject": "other",
-								"operator": "!=",
-								"value": "human"
-							}
-						]
-					}
-				}
-			},
 			"minecraft:behavior.offer_flower": {
 				"priority": 5
 			},
@@ -1174,17 +1186,6 @@
 			},
 			"minecraft:conditional_bandwidth_optimization": {},
 			"minecraft:behavior.float": {},
-			"minecraft:interact": {
-				"interactions": [
-					{
-						"on_interact": {
-							"event": "human:greet",
-							"target": "self"
-						},
-						"interact_text": "Talk"
-					}
-				]
-			},
 			"minecraft:collision_box": {
 				"width": 0.6,
 				"height": 1.8
@@ -2430,7 +2431,7 @@
 			"towner:assign_role": {
 				"randomize": [
 					{
-						"weight": 20,
+						"weight": 25,
 						"add": {
 							"component_groups": [
 								"role:guard"
@@ -2441,14 +2442,15 @@
 						}
 					},
 					{
-						"weight": 80,
+						"weight": 75,
 						"add": {
-							"component_groups": []
+							"component_groups": [
+								"role:civilian"
+							]
 						}
 					}
 				]
-			},
-			"human:greet": {}
+			}
 		}
 	}
 }

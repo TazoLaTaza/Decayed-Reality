@@ -9,7 +9,7 @@ import { canSickenMob, sicknessEnabled, updateSickness } from "./sickness.js";
 const HUMAN = "decayed:endertown_human", WITHERED = "decayed:withered_human";
 const SICKNESS_AGE = "decayed:sickness_age", DURATION = 3600, SHAKE_START = 3400;
 const APPEARANCE = "decayed:human_identity", OUTFIT = "decayed:human_outfit";
-const COMMON_VARIANTS = 10, CUSTOM_START = 11, CUSTOM_RATE = 0.008;
+const COMMON_VARIANTS = 10, CUSTOM_START = 11;
 const NEAR_RADIUS_SQUARED = 3.5 * 3.5, GROUP_ALERT_RADIUS_SQUARED = 12 * 12;
 const HUMAN_SKIN_TO_VARIANT = new Map<number, number>([[1,1],[2,2],[3,3],[16,4],[4,5],[5,6],[9,7],[10,8],[17,10]]);
 const NAME_TO_VARIANT = new Map<string, number>([["aiden",1],["maya",2],["gill",3],["radar",4],["ivy",5],["lydia",6],["owen",7],["sigge",8],["butcher",9],["fangirl",10]]);
@@ -24,11 +24,17 @@ const register = (entity: Entity): void => {
     if (!last.has(entity)) last.set(entity, system.currentTick);
   } else if (entity.typeId === WITHERED) {
     if (withered.size < 256) withered.set(entity.id, entity);
-    if (entity.getDynamicProperty("decayed:human_initialized") !== true) initialize(entity);
+    if (entity.getDynamicProperty("decayed:human_initialized") !== true) {
+      if (entity.getProperty("decayed:spawn_variant_ready") === true) entity.setDynamicProperty("decayed:human_initialized", true);
+      else initialize(entity);
+    }
     if (!aggression.has(entity.id)) entity.triggerEvent("decayed:calm");
   }
 };
-const randomIdentity = (): number => Math.random() < CUSTOM_RATE ? CUSTOM_START + Math.floor(Math.random() * 5) : Math.random() < 0.28 ? 0 : 1 + Math.floor(Math.random() * COMMON_VARIANTS);
+const randomIdentity = (): number => {
+  const roll = Math.random();
+  return roll < 0.01 ? CUSTOM_START + Math.floor(Math.random() * 5) : roll < 0.03 ? 0 : 1 + Math.floor(Math.random() * COMMON_VARIANTS);
+};
 const initialize = (entity: Entity, identity = randomIdentity()): void => {
   entity.setProperty(APPEARANCE, identity);
   entity.setProperty(OUTFIT, identity === 0 ? Math.floor(Math.random() * 3) : identity < CUSTOM_START ? Math.floor(Math.random() * 2) : 0);
@@ -70,7 +76,8 @@ const provoke = (entity: Entity, duration = 500): void => {
   if (!wasAngry) entity.triggerEvent("decayed:provoke");
 };
 const hit = (victim: Entity, attacker: Entity): void => {
-  if (victim.typeId !== WITHERED || attacker.typeId !== "minecraft:player") return;
+  if (victim.typeId !== WITHERED || attacker.typeId === WITHERED || attacker.id === victim.id) return;
+  if (attacker.typeId !== "minecraft:player") return;
   provoke(victim);
   for (const other of victim.dimension.getEntities({ type: WITHERED, location: victim.location, maxDistance: 12, closest: 16 })) {
     if (other.id !== victim.id && distanceSquared(other.location, victim.location) <= GROUP_ALERT_RADIUS_SQUARED) provoke(other);
