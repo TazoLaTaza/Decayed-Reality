@@ -1,0 +1,90 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.withered_human": {
+      "arrays": {
+        "geometries": {
+          "Array.human_geometries": [
+            "Geometry.mummy",
+            "Geometry.aiden",
+            "Geometry.maya",
+            "Geometry.gill",
+            "Geometry.radar",
+            "Geometry.ivy",
+            "Geometry.lydia",
+            "Geometry.owen",
+            "Geometry.sigge",
+            "Geometry.butcher",
+            "Geometry.fangirl",
+            "Geometry.thermos_a",
+            "Geometry.thermos_b",
+            "Geometry.nico_a",
+            "Geometry.nico_b",
+            "Geometry.nico_c"
+          ]
+        },
+        "textures": {
+          "Array.human_skins": [
+            "Texture.mummy_0",
+            "Texture.mummy_1",
+            "Texture.mummy_2",
+            "Texture.aiden_0",
+            "Texture.aiden_1",
+            "Texture.aiden_2",
+            "Texture.maya_0",
+            "Texture.maya_1",
+            "Texture.maya_2",
+            "Texture.gill_0",
+            "Texture.gill_1",
+            "Texture.gill_2",
+            "Texture.radar_0",
+            "Texture.radar_1",
+            "Texture.radar_2",
+            "Texture.ivy_0",
+            "Texture.ivy_1",
+            "Texture.ivy_2",
+            "Texture.lydia_0",
+            "Texture.lydia_1",
+            "Texture.lydia_2",
+            "Texture.owen_0",
+            "Texture.owen_1",
+            "Texture.owen_2",
+            "Texture.sigge_0",
+            "Texture.sigge_1",
+            "Texture.sigge_2",
+            "Texture.butcher_0",
+            "Texture.butcher_1",
+            "Texture.butcher_2",
+            "Texture.fangirl_0",
+            "Texture.fangirl_1",
+            "Texture.fangirl_2",
+            "Texture.thermos_a_0",
+            "Texture.thermos_a_1",
+            "Texture.thermos_a_2",
+            "Texture.thermos_b_0",
+            "Texture.thermos_b_1",
+            "Texture.thermos_b_2",
+            "Texture.nico_a_0",
+            "Texture.nico_a_1",
+            "Texture.nico_a_2",
+            "Texture.nico_b_0",
+            "Texture.nico_b_1",
+            "Texture.nico_b_2",
+            "Texture.nico_c_0",
+            "Texture.nico_c_1",
+            "Texture.nico_c_2"
+          ]
+        }
+      },
+      "geometry": "array.human_geometries[query.property('decayed:human_identity')]",
+      "materials": [
+        {
+          "*": "material.default"
+        }
+      ],
+      "textures": [
+        "array.human_skins[query.property('decayed:human_identity') * 3 + query.property('decayed:human_outfit')]"
+      ]
+    }
+  }
+}

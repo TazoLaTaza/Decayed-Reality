@@ -132,11 +132,13 @@
 					"expression",
 					"look_at_target",
 					"expression_random",
-					"social"
+					"social",
+					{"wither_shake": "query.property('decayed:human_shaking')"}
 				]
 			},
 			"animations": {
 				"controller": "controller.animation.human_actions",
+				"wither_shake": "animation.decayed_human.wither_shake",
 				"look_at_target": "animation.common.look_at_target",
 				"human_idle0": "animation.human.idle_anim_0",
 				"human_walk_normal": "animation.human.walking",

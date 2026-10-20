@@ -1,0 +1,390 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.decayed.withered_human.mummy",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 3.5,
+        "visible_bounds_offset": [
+          0,
+          1.25,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "DecayingHumanoid",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "body",
+          "parent": "DecayingHumanoid",
+          "pivot": [
+            0,
+            12,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                17,
+                -1
+              ],
+              "size": [
+                6,
+                7,
+                4
+              ],
+              "uv": [
+                0,
+                15
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                16,
+                -1
+              ],
+              "size": [
+                6,
+                8,
+                4
+              ],
+              "uv": [
+                0,
+                32
+              ],
+              "inflate": 0.25
+            },
+            {
+              "origin": [
+                -1.5,
+                14,
+                0
+              ],
+              "size": [
+                3,
+                3,
+                3
+              ],
+              "uv": [
+                36,
+                15
+              ]
+            },
+            {
+              "origin": [
+                -1.5,
+                14,
+                0
+              ],
+              "size": [
+                3,
+                3,
+                3
+              ],
+              "uv": [
+                36,
+                21
+              ],
+              "inflate": 0.25
+            },
+            {
+              "origin": [
+                -3,
+                12,
+                -1
+              ],
+              "size": [
+                6,
+                2,
+                4
+              ],
+              "uv": [
+                0,
+                26
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                12,
+                -1
+              ],
+              "size": [
+                6,
+                2,
+                4
+              ],
+              "uv": [
+                0,
+                45
+              ],
+              "inflate": 0.25
+            }
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "body",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                24,
+                -3
+              ],
+              "size": [
+                6,
+                8,
+                6
+              ],
+              "uv": [
+                0,
+                1
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                24,
+                -3
+              ],
+              "size": [
+                6,
+                8,
+                6
+              ],
+              "uv": [
+                24,
+                1
+              ],
+              "inflate": 0.38
+            }
+          ]
+        },
+        {
+          "name": "Mouth",
+          "parent": "head",
+          "pivot": [
+            0,
+            25,
+            -2
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                22,
+                -3.02
+              ],
+              "size": [
+                4,
+                3,
+                2
+              ],
+              "uv": [
+                18,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "name": "rightArm",
+          "parent": "body",
+          "pivot": [
+            -4,
+            23,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -5,
+                11,
+                0
+              ],
+              "size": [
+                2,
+                13,
+                2
+              ],
+              "uv": [
+                29,
+                30
+              ],
+              "inflate": 0.25
+            },
+            {
+              "origin": [
+                -5,
+                11,
+                0
+              ],
+              "size": [
+                2,
+                13,
+                2
+              ],
+              "uv": [
+                20,
+                15
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leftArm",
+          "parent": "body",
+          "pivot": [
+            4,
+            23,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                3,
+                11,
+                0
+              ],
+              "size": [
+                2,
+                13,
+                2
+              ],
+              "uv": [
+                20,
+                15
+              ],
+              "mirror": true
+            },
+            {
+              "origin": [
+                3,
+                11,
+                0
+              ],
+              "size": [
+                2,
+                13,
+                2
+              ],
+              "uv": [
+                20,
+                30
+              ],
+              "inflate": 0.25,
+              "mirror": true
+            }
+          ]
+        },
+        {
+          "name": "rightLeg",
+          "parent": "DecayingHumanoid",
+          "pivot": [
+            -2,
+            12,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                0,
+                0
+              ],
+              "size": [
+                2,
+                12,
+                2
+              ],
+              "uv": [
+                38,
+                28
+              ],
+              "inflate": 0.25
+            },
+            {
+              "origin": [
+                -3,
+                0,
+                0
+              ],
+              "size": [
+                2,
+                12,
+                2
+              ],
+              "uv": [
+                28,
+                15
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leftLeg",
+          "parent": "DecayingHumanoid",
+          "pivot": [
+            2,
+            12,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                1,
+                0,
+                0
+              ],
+              "size": [
+                2,
+                12,
+                2
+              ],
+              "uv": [
+                47,
+                28
+              ],
+              "inflate": 0.25,
+              "mirror": true
+            },
+            {
+              "origin": [
+                1,
+                0,
+                0
+              ],
+              "size": [
+                2,
+                12,
+                2
+              ],
+              "uv": [
+                28,
+                15
+              ],
+              "mirror": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

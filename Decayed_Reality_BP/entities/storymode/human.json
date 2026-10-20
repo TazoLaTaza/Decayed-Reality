@@ -7,6 +7,7 @@
 			"is_summonable": true,
 			"is_experimental": false,
 			"properties": {
+				"decayed:human_shaking": {"type": "bool", "default": false, "client_sync": true},
 				"human:personality": {
 					"type": "enum",
 					"client_sync": true,

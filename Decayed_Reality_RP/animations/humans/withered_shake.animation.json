@@ -1,0 +1,39 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.decayed_human.wither_shake": {
+      "loop": true,
+      "animation_length": 0.4,
+      "bones": {
+        "body": {
+          "rotation": [
+            "math.sin(query.anim_time * 60) * 2",
+            "0",
+            "math.sin(query.anim_time * 95) * 1.8"
+          ]
+        },
+        "head": {
+          "rotation": [
+            "math.sin(query.anim_time * 70) * 3",
+            "0",
+            "0"
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            "math.sin(query.anim_time * 90) * 5",
+            "0",
+            "0"
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            "math.sin(query.anim_time * 90 + 2) * 5",
+            "0",
+            "0"
+          ]
+        }
+      }
+    }
+  }
+}

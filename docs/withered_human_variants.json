@@ -1,0 +1,181 @@
+{
+  "comment": "Reference-only inventory. Root ZIP folders are not in-game factions.",
+  "variants": [
+    {
+      "id": 0,
+      "name": "mummy",
+      "model": "geometry.decayed.withered_human.mummy",
+      "outfits": [
+        "textures/entity/human/withered/mummy_spots",
+        "textures/entity/human/withered/mummy_clean",
+        "textures/entity/human/withered/mummy_alt"
+      ],
+      "easter_egg": false
+    },
+    {
+      "id": 1,
+      "name": "aiden",
+      "model": "geometry.decayed.withered_human.aiden",
+      "outfits": [
+        "textures/entity/human/withered/aiden_spots",
+        "textures/entity/human/withered/aiden_clean",
+        "textures/entity/human/withered/aiden_spots"
+      ],
+      "easter_egg": false
+    },
+    {
+      "id": 2,
+      "name": "maya",
+      "model": "geometry.decayed.withered_human.maya",
+      "outfits": [
+        "textures/entity/human/withered/maya_spots",
+        "textures/entity/human/withered/maya_clean",
+        "textures/entity/human/withered/maya_spots"
+      ],
+      "easter_egg": false
+    },
+    {
+      "id": 3,
+      "name": "gill",
+      "model": "geometry.decayed.withered_human.gill",
+      "outfits": [
+        "textures/entity/human/withered/gill_spots",
+        "textures/entity/human/withered/gill_clean",
+        "textures/entity/human/withered/gill_spots"
+      ],
+      "easter_egg": false
+    },
+    {
+      "id": 4,
+      "name": "radar",
+      "model": "geometry.decayed.withered_human.radar",
+      "outfits": [
+        "textures/entity/human/withered/radar_spots",
+        "textures/entity/human/withered/radar_clean",
+        "textures/entity/human/withered/radar_spots"
+      ],
+      "easter_egg": false
+    },
+    {
+      "id": 5,
+      "name": "ivy",
+      "model": "geometry.decayed.withered_human.ivy",
+      "outfits": [
+        "textures/entity/human/withered/ivy_spots",
+        "textures/entity/human/withered/ivy_clean",
+        "textures/entity/human/withered/ivy_spots"
+      ],
+      "easter_egg": false
+    },
+    {
+      "id": 6,
+      "name": "lydia",
+      "model": "geometry.decayed.withered_human.lydia",
+      "outfits": [
+        "textures/entity/human/withered/lydia_spots",
+        "textures/entity/human/withered/lydia_clean",
+        "textures/entity/human/withered/lydia_spots"
+      ],
+      "easter_egg": false
+    },
+    {
+      "id": 7,
+      "name": "owen",
+      "model": "geometry.decayed.withered_human.owen",
+      "outfits": [
+        "textures/entity/human/withered/owen_spots",
+        "textures/entity/human/withered/owen_clean",
+        "textures/entity/human/withered/owen_spots"
+      ],
+      "easter_egg": false
+    },
+    {
+      "id": 8,
+      "name": "sigge",
+      "model": "geometry.decayed.withered_human.sigge",
+      "outfits": [
+        "textures/entity/human/withered/sigge_spots",
+        "textures/entity/human/withered/sigge_clean",
+        "textures/entity/human/withered/sigge_spots"
+      ],
+      "easter_egg": false
+    },
+    {
+      "id": 9,
+      "name": "butcher",
+      "model": "geometry.decayed.withered_human.butcher",
+      "outfits": [
+        "textures/entity/human/withered/butcher_spots",
+        "textures/entity/human/withered/butcher_clean",
+        "textures/entity/human/withered/butcher_spots"
+      ],
+      "easter_egg": false
+    },
+    {
+      "id": 10,
+      "name": "fangirl",
+      "model": "geometry.decayed.withered_human.fangirl",
+      "outfits": [
+        "textures/entity/human/withered/fangirl_spots",
+        "textures/entity/human/withered/fangirl_clean",
+        "textures/entity/human/withered/fangirl_spots"
+      ],
+      "easter_egg": false
+    },
+    {
+      "id": 11,
+      "name": "thermos_a",
+      "model": "geometry.decayed.withered_human.thermos_a",
+      "outfits": [
+        "textures/entity/human/withered/thermos_a_spots",
+        "textures/entity/human/withered/thermos_a_spots",
+        "textures/entity/human/withered/thermos_a_spots"
+      ],
+      "easter_egg": true
+    },
+    {
+      "id": 12,
+      "name": "thermos_b",
+      "model": "geometry.decayed.withered_human.thermos_b",
+      "outfits": [
+        "textures/entity/human/withered/thermos_b_spots",
+        "textures/entity/human/withered/thermos_b_spots",
+        "textures/entity/human/withered/thermos_b_spots"
+      ],
+      "easter_egg": true
+    },
+    {
+      "id": 13,
+      "name": "nico_a",
+      "model": "geometry.decayed.withered_human.nico_a",
+      "outfits": [
+        "textures/entity/human/withered/nico_a_spots",
+        "textures/entity/human/withered/nico_a_spots",
+        "textures/entity/human/withered/nico_a_spots"
+      ],
+      "easter_egg": true
+    },
+    {
+      "id": 14,
+      "name": "nico_b",
+      "model": "geometry.decayed.withered_human.nico_b",
+      "outfits": [
+        "textures/entity/human/withered/nico_b_spots",
+        "textures/entity/human/withered/nico_b_spots",
+        "textures/entity/human/withered/nico_b_spots"
+      ],
+      "easter_egg": true
+    },
+    {
+      "id": 15,
+      "name": "nico_c",
+      "model": "geometry.decayed.withered_human.nico_c",
+      "outfits": [
+        "textures/entity/human/withered/nico_c_spots",
+        "textures/entity/human/withered/nico_c_spots",
+        "textures/entity/human/withered/nico_c_spots"
+      ],
+      "easter_egg": true
+    }
+  ]
+}

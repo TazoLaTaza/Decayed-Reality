@@ -1240,3 +1240,4 @@ tile.decayed:tentacle_foliage.name=Tentacle Foliage
 tile.decayed:flesh_sprout.name=Flesh Sprout
 tile.decayed:decayed_root_grass.name=Decayed Root Grass
 tile.decayed:watcher_flower.name=Watching Flora
+entity.decayed:withered_human.name=Withered Human
