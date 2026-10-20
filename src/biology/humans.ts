@@ -83,6 +83,15 @@ world.afterEvents.entityHurt.subscribe(profileCallback("biology/humans/hurt", ({
   const attacker = damageSource.damagingEntity;
   if (attacker && hurtEntity.isValid) try { hit(hurtEntity, attacker); } catch (error) { reportCaughtError("biology/humans", "provoke after attack", error); }
 }));
+let discoveryCursor = 0;
+scheduleInterval("biology/humanDiscovery", "background", () => {
+  const players = world.getPlayers();
+  if (!players.length) return;
+  const player = players[discoveryCursor++ % players.length];
+  for (const entity of player.dimension.getEntities({ type: HUMAN, location: player.location, maxDistance: 48, closest: 24 })) {
+    try { register(entity); } catch (error) { reportCaughtError("biology/humans", "discover existing human", error, { cooldownTicks: 100 }); }
+  }
+}, 100);
 scheduleInterval("biology/humanSickness", "gameplay", () => {
   if (!sicknessEnabled()) return;
   const tracked = [...humans.values()];
@@ -95,7 +104,9 @@ scheduleInterval("biology/humanSickness", "gameplay", () => {
       last.set(entity, system.currentTick);
       updateSickness(entity, elapsed);
       const age = entity.getDynamicProperty(SICKNESS_AGE);
-      const elapsedSickness = typeof age === "number" ? age : 0;
+      const previous = entity.getDynamicProperty("decayed:human_infected_ticks");
+      const elapsedSickness = typeof age === "number" ? (typeof previous === "number" ? previous : 0) + elapsed : 0;
+      if (previous !== elapsedSickness) entity.setDynamicProperty("decayed:human_infected_ticks", elapsedSickness);
       const shaking = elapsedSickness >= SHAKE_START;
       if (entity.getProperty("decayed:human_shaking") !== shaking) entity.setProperty("decayed:human_shaking", shaking);
       if (elapsedSickness >= DURATION) convert(entity);
