@@ -29,52 +29,12 @@
         "baby_attack": "animation.decayed.withered.baby_chicken.attack",
         "baby_hurt": "animation.decayed.withered.baby_chicken.hurt",
         "baby_death": "animation.decayed.withered.baby_chicken.death",
-        "baby_transform": "animation.decayed.withered.baby_chicken.transform"
+        "baby_transform": "animation.decayed.withered.baby_chicken.transform",
+        "blend_controller": "controller.animation.decayed.withered_animal.chicken"
       },
       "scripts": {
         "animate": [
-          {
-            "idle": "!query.is_baby && (query.is_alive && query.hurt_time <= 0 && !query.property('decayed:combat') && query.modified_move_speed < 0.03)"
-          },
-          {
-            "baby_idle": "query.is_baby && (query.is_alive && query.hurt_time <= 0 && !query.property('decayed:combat') && query.modified_move_speed < 0.03)"
-          },
-          {
-            "walk": "!query.is_baby && (query.is_alive && query.hurt_time <= 0 && !query.property('decayed:combat') && query.modified_move_speed >= 0.03 && query.modified_move_speed < 0.27)"
-          },
-          {
-            "baby_walk": "query.is_baby && (query.is_alive && query.hurt_time <= 0 && !query.property('decayed:combat') && query.modified_move_speed >= 0.03 && query.modified_move_speed < 0.27)"
-          },
-          {
-            "run": "!query.is_baby && (query.is_alive && query.hurt_time <= 0 && !query.property('decayed:attack_anim') && (query.property('decayed:combat') || query.modified_move_speed >= 0.27))"
-          },
-          {
-            "baby_run": "query.is_baby && (query.is_alive && query.hurt_time <= 0 && !query.property('decayed:attack_anim') && (query.property('decayed:combat') || query.modified_move_speed >= 0.27))"
-          },
-          {
-            "attack": "!query.is_baby && (query.is_alive && query.hurt_time <= 0 && query.property('decayed:attack_anim'))"
-          },
-          {
-            "baby_attack": "query.is_baby && (query.is_alive && query.hurt_time <= 0 && query.property('decayed:attack_anim'))"
-          },
-          {
-            "hurt": "!query.is_baby && (query.is_alive && query.hurt_time > 0)"
-          },
-          {
-            "baby_hurt": "query.is_baby && (query.is_alive && query.hurt_time > 0)"
-          },
-          {
-            "death": "!query.is_baby && (!query.is_alive)"
-          },
-          {
-            "baby_death": "query.is_baby && (!query.is_alive)"
-          },
-          {
-            "transform": "!query.is_baby && (query.property('decayed:transform_anim'))"
-          },
-          {
-            "baby_transform": "query.is_baby && (query.property('decayed:transform_anim'))"
-          }
+          "blend_controller"
         ]
       },
       "render_controllers": [

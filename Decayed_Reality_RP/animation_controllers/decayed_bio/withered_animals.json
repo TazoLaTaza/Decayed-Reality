@@ -1,0 +1,865 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.decayed.withered_animal.cat": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            "idle"
+          ],
+          "blend_transition": 0.27,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "hurt": "query.hurt_time > 0"
+            },
+            {
+              "attack": "query.property('decayed:attack_anim')"
+            },
+            {
+              "run": "(query.property('decayed:combat') && query.modified_move_speed >= 0.11) || query.modified_move_speed >= 0.28"
+            },
+            {
+              "walk": "query.modified_move_speed >= 0.045"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "walk": {
+          "animations": [
+            "walk"
+          ],
+          "blend_transition": 0.22,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "hurt": "query.hurt_time > 0"
+            },
+            {
+              "attack": "query.property('decayed:attack_anim')"
+            },
+            {
+              "run": "(query.property('decayed:combat') && query.modified_move_speed >= 0.12) || query.modified_move_speed >= 0.29"
+            },
+            {
+              "idle": "query.modified_move_speed < 0.024"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "run": {
+          "animations": [
+            "run"
+          ],
+          "blend_transition": 0.18,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "hurt": "query.hurt_time > 0"
+            },
+            {
+              "attack": "query.property('decayed:attack_anim')"
+            },
+            {
+              "idle": "query.modified_move_speed < 0.024"
+            },
+            {
+              "walk": "(!query.property('decayed:combat') && query.modified_move_speed < 0.20) || query.modified_move_speed < 0.065"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "attack": {
+          "animations": [
+            "attack"
+          ],
+          "blend_transition": 0.12,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "hurt": "query.hurt_time > 0"
+            },
+            {
+              "run": "(query.any_animation_finished || !query.property('decayed:attack_anim')) && ((query.property('decayed:combat') && query.modified_move_speed >= 0.10) || query.modified_move_speed >= 0.27)"
+            },
+            {
+              "walk": "(query.any_animation_finished || !query.property('decayed:attack_anim')) && (query.modified_move_speed >= 0.035)"
+            },
+            {
+              "idle": "(query.any_animation_finished || !query.property('decayed:attack_anim')) && (true)"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "hurt": {
+          "animations": [
+            "hurt"
+          ],
+          "blend_transition": 0.1,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "run": "(query.any_animation_finished || query.hurt_time <= 0) && ((query.property('decayed:combat') && query.modified_move_speed >= 0.10) || query.modified_move_speed >= 0.27)"
+            },
+            {
+              "walk": "(query.any_animation_finished || query.hurt_time <= 0) && (query.modified_move_speed >= 0.035)"
+            },
+            {
+              "idle": "(query.any_animation_finished || query.hurt_time <= 0) && (true)"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "transform": {
+          "animations": [
+            "transform"
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "run": "(query.any_animation_finished || !query.property('decayed:transform_anim')) && ((query.property('decayed:combat') && query.modified_move_speed >= 0.10) || query.modified_move_speed >= 0.27)"
+            },
+            {
+              "walk": "(query.any_animation_finished || !query.property('decayed:transform_anim')) && (query.modified_move_speed >= 0.035)"
+            },
+            {
+              "idle": "(query.any_animation_finished || !query.property('decayed:transform_anim')) && (true)"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "death": {
+          "animations": [
+            "death"
+          ],
+          "blend_transition": 0.15,
+          "blend_via_shortest_path": true
+        }
+      }
+    },
+    "controller.animation.decayed.withered_animal.sheep": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            "idle"
+          ],
+          "blend_transition": 0.27,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "hurt": "query.hurt_time > 0"
+            },
+            {
+              "attack": "query.property('decayed:attack_anim')"
+            },
+            {
+              "run": "(query.property('decayed:combat') && query.modified_move_speed >= 0.11) || query.modified_move_speed >= 0.28"
+            },
+            {
+              "walk": "query.modified_move_speed >= 0.045"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "walk": {
+          "animations": [
+            "walk"
+          ],
+          "blend_transition": 0.22,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "hurt": "query.hurt_time > 0"
+            },
+            {
+              "attack": "query.property('decayed:attack_anim')"
+            },
+            {
+              "run": "(query.property('decayed:combat') && query.modified_move_speed >= 0.12) || query.modified_move_speed >= 0.29"
+            },
+            {
+              "idle": "query.modified_move_speed < 0.024"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "run": {
+          "animations": [
+            "run"
+          ],
+          "blend_transition": 0.18,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "hurt": "query.hurt_time > 0"
+            },
+            {
+              "attack": "query.property('decayed:attack_anim')"
+            },
+            {
+              "idle": "query.modified_move_speed < 0.024"
+            },
+            {
+              "walk": "(!query.property('decayed:combat') && query.modified_move_speed < 0.20) || query.modified_move_speed < 0.065"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "attack": {
+          "animations": [
+            "attack"
+          ],
+          "blend_transition": 0.12,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "hurt": "query.hurt_time > 0"
+            },
+            {
+              "run": "(query.any_animation_finished || !query.property('decayed:attack_anim')) && ((query.property('decayed:combat') && query.modified_move_speed >= 0.10) || query.modified_move_speed >= 0.27)"
+            },
+            {
+              "walk": "(query.any_animation_finished || !query.property('decayed:attack_anim')) && (query.modified_move_speed >= 0.035)"
+            },
+            {
+              "idle": "(query.any_animation_finished || !query.property('decayed:attack_anim')) && (true)"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "hurt": {
+          "animations": [
+            "hurt"
+          ],
+          "blend_transition": 0.1,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "run": "(query.any_animation_finished || query.hurt_time <= 0) && ((query.property('decayed:combat') && query.modified_move_speed >= 0.10) || query.modified_move_speed >= 0.27)"
+            },
+            {
+              "walk": "(query.any_animation_finished || query.hurt_time <= 0) && (query.modified_move_speed >= 0.035)"
+            },
+            {
+              "idle": "(query.any_animation_finished || query.hurt_time <= 0) && (true)"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "transform": {
+          "animations": [
+            "transform"
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "run": "(query.any_animation_finished || !query.property('decayed:transform_anim')) && ((query.property('decayed:combat') && query.modified_move_speed >= 0.10) || query.modified_move_speed >= 0.27)"
+            },
+            {
+              "walk": "(query.any_animation_finished || !query.property('decayed:transform_anim')) && (query.modified_move_speed >= 0.035)"
+            },
+            {
+              "idle": "(query.any_animation_finished || !query.property('decayed:transform_anim')) && (true)"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "death": {
+          "animations": [
+            "death"
+          ],
+          "blend_transition": 0.15,
+          "blend_via_shortest_path": true
+        }
+      }
+    },
+    "controller.animation.decayed.withered_animal.cow": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            "idle"
+          ],
+          "blend_transition": 0.27,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "hurt": "query.hurt_time > 0"
+            },
+            {
+              "attack": "query.property('decayed:attack_anim')"
+            },
+            {
+              "run": "(query.property('decayed:combat') && query.modified_move_speed >= 0.11) || query.modified_move_speed >= 0.28"
+            },
+            {
+              "walk": "query.modified_move_speed >= 0.045"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "walk": {
+          "animations": [
+            "walk"
+          ],
+          "blend_transition": 0.22,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "hurt": "query.hurt_time > 0"
+            },
+            {
+              "attack": "query.property('decayed:attack_anim')"
+            },
+            {
+              "run": "(query.property('decayed:combat') && query.modified_move_speed >= 0.12) || query.modified_move_speed >= 0.29"
+            },
+            {
+              "idle": "query.modified_move_speed < 0.024"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "run": {
+          "animations": [
+            "run"
+          ],
+          "blend_transition": 0.18,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "hurt": "query.hurt_time > 0"
+            },
+            {
+              "attack": "query.property('decayed:attack_anim')"
+            },
+            {
+              "idle": "query.modified_move_speed < 0.024"
+            },
+            {
+              "walk": "(!query.property('decayed:combat') && query.modified_move_speed < 0.20) || query.modified_move_speed < 0.065"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "attack": {
+          "animations": [
+            "attack"
+          ],
+          "blend_transition": 0.12,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "hurt": "query.hurt_time > 0"
+            },
+            {
+              "run": "(query.any_animation_finished || !query.property('decayed:attack_anim')) && ((query.property('decayed:combat') && query.modified_move_speed >= 0.10) || query.modified_move_speed >= 0.27)"
+            },
+            {
+              "walk": "(query.any_animation_finished || !query.property('decayed:attack_anim')) && (query.modified_move_speed >= 0.035)"
+            },
+            {
+              "idle": "(query.any_animation_finished || !query.property('decayed:attack_anim')) && (true)"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "hurt": {
+          "animations": [
+            "hurt"
+          ],
+          "blend_transition": 0.1,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "run": "(query.any_animation_finished || query.hurt_time <= 0) && ((query.property('decayed:combat') && query.modified_move_speed >= 0.10) || query.modified_move_speed >= 0.27)"
+            },
+            {
+              "walk": "(query.any_animation_finished || query.hurt_time <= 0) && (query.modified_move_speed >= 0.035)"
+            },
+            {
+              "idle": "(query.any_animation_finished || query.hurt_time <= 0) && (true)"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "transform": {
+          "animations": [
+            "transform"
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "run": "(query.any_animation_finished || !query.property('decayed:transform_anim')) && ((query.property('decayed:combat') && query.modified_move_speed >= 0.10) || query.modified_move_speed >= 0.27)"
+            },
+            {
+              "walk": "(query.any_animation_finished || !query.property('decayed:transform_anim')) && (query.modified_move_speed >= 0.035)"
+            },
+            {
+              "idle": "(query.any_animation_finished || !query.property('decayed:transform_anim')) && (true)"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "death": {
+          "animations": [
+            "death"
+          ],
+          "blend_transition": 0.15,
+          "blend_via_shortest_path": true
+        }
+      }
+    },
+    "controller.animation.decayed.withered_animal.pig": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            "idle"
+          ],
+          "blend_transition": 0.27,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "hurt": "query.hurt_time > 0"
+            },
+            {
+              "attack": "query.property('decayed:attack_anim')"
+            },
+            {
+              "run": "(query.property('decayed:combat') && query.modified_move_speed >= 0.11) || query.modified_move_speed >= 0.28"
+            },
+            {
+              "walk": "query.modified_move_speed >= 0.045"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "walk": {
+          "animations": [
+            "walk"
+          ],
+          "blend_transition": 0.22,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "hurt": "query.hurt_time > 0"
+            },
+            {
+              "attack": "query.property('decayed:attack_anim')"
+            },
+            {
+              "run": "(query.property('decayed:combat') && query.modified_move_speed >= 0.12) || query.modified_move_speed >= 0.29"
+            },
+            {
+              "idle": "query.modified_move_speed < 0.024"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "run": {
+          "animations": [
+            "run"
+          ],
+          "blend_transition": 0.18,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "hurt": "query.hurt_time > 0"
+            },
+            {
+              "attack": "query.property('decayed:attack_anim')"
+            },
+            {
+              "idle": "query.modified_move_speed < 0.024"
+            },
+            {
+              "walk": "(!query.property('decayed:combat') && query.modified_move_speed < 0.20) || query.modified_move_speed < 0.065"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "attack": {
+          "animations": [
+            "attack"
+          ],
+          "blend_transition": 0.12,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "hurt": "query.hurt_time > 0"
+            },
+            {
+              "run": "(query.any_animation_finished || !query.property('decayed:attack_anim')) && ((query.property('decayed:combat') && query.modified_move_speed >= 0.10) || query.modified_move_speed >= 0.27)"
+            },
+            {
+              "walk": "(query.any_animation_finished || !query.property('decayed:attack_anim')) && (query.modified_move_speed >= 0.035)"
+            },
+            {
+              "idle": "(query.any_animation_finished || !query.property('decayed:attack_anim')) && (true)"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "hurt": {
+          "animations": [
+            "hurt"
+          ],
+          "blend_transition": 0.1,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "run": "(query.any_animation_finished || query.hurt_time <= 0) && ((query.property('decayed:combat') && query.modified_move_speed >= 0.10) || query.modified_move_speed >= 0.27)"
+            },
+            {
+              "walk": "(query.any_animation_finished || query.hurt_time <= 0) && (query.modified_move_speed >= 0.035)"
+            },
+            {
+              "idle": "(query.any_animation_finished || query.hurt_time <= 0) && (true)"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "transform": {
+          "animations": [
+            "transform"
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "run": "(query.any_animation_finished || !query.property('decayed:transform_anim')) && ((query.property('decayed:combat') && query.modified_move_speed >= 0.10) || query.modified_move_speed >= 0.27)"
+            },
+            {
+              "walk": "(query.any_animation_finished || !query.property('decayed:transform_anim')) && (query.modified_move_speed >= 0.035)"
+            },
+            {
+              "idle": "(query.any_animation_finished || !query.property('decayed:transform_anim')) && (true)"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "death": {
+          "animations": [
+            "death"
+          ],
+          "blend_transition": 0.15,
+          "blend_via_shortest_path": true
+        }
+      }
+    },
+    "controller.animation.decayed.withered_animal.chicken": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            {
+              "idle": "!query.is_baby"
+            },
+            {
+              "baby_idle": "query.is_baby"
+            }
+          ],
+          "blend_transition": 0.27,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "hurt": "query.hurt_time > 0"
+            },
+            {
+              "attack": "query.property('decayed:attack_anim')"
+            },
+            {
+              "run": "(query.property('decayed:combat') && query.modified_move_speed >= 0.11) || query.modified_move_speed >= 0.28"
+            },
+            {
+              "walk": "query.modified_move_speed >= 0.045"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "walk": {
+          "animations": [
+            {
+              "walk": "!query.is_baby"
+            },
+            {
+              "baby_walk": "query.is_baby"
+            }
+          ],
+          "blend_transition": 0.22,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "hurt": "query.hurt_time > 0"
+            },
+            {
+              "attack": "query.property('decayed:attack_anim')"
+            },
+            {
+              "run": "(query.property('decayed:combat') && query.modified_move_speed >= 0.12) || query.modified_move_speed >= 0.29"
+            },
+            {
+              "idle": "query.modified_move_speed < 0.024"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "run": {
+          "animations": [
+            {
+              "run": "!query.is_baby"
+            },
+            {
+              "baby_run": "query.is_baby"
+            }
+          ],
+          "blend_transition": 0.18,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "hurt": "query.hurt_time > 0"
+            },
+            {
+              "attack": "query.property('decayed:attack_anim')"
+            },
+            {
+              "idle": "query.modified_move_speed < 0.024"
+            },
+            {
+              "walk": "(!query.property('decayed:combat') && query.modified_move_speed < 0.20) || query.modified_move_speed < 0.065"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "attack": {
+          "animations": [
+            {
+              "attack": "!query.is_baby"
+            },
+            {
+              "baby_attack": "query.is_baby"
+            }
+          ],
+          "blend_transition": 0.12,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "hurt": "query.hurt_time > 0"
+            },
+            {
+              "run": "(query.any_animation_finished || !query.property('decayed:attack_anim')) && ((query.property('decayed:combat') && query.modified_move_speed >= 0.10) || query.modified_move_speed >= 0.27)"
+            },
+            {
+              "walk": "(query.any_animation_finished || !query.property('decayed:attack_anim')) && (query.modified_move_speed >= 0.035)"
+            },
+            {
+              "idle": "(query.any_animation_finished || !query.property('decayed:attack_anim')) && (true)"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "hurt": {
+          "animations": [
+            {
+              "hurt": "!query.is_baby"
+            },
+            {
+              "baby_hurt": "query.is_baby"
+            }
+          ],
+          "blend_transition": 0.1,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "transform": "query.property('decayed:transform_anim')"
+            },
+            {
+              "run": "(query.any_animation_finished || query.hurt_time <= 0) && ((query.property('decayed:combat') && query.modified_move_speed >= 0.10) || query.modified_move_speed >= 0.27)"
+            },
+            {
+              "walk": "(query.any_animation_finished || query.hurt_time <= 0) && (query.modified_move_speed >= 0.035)"
+            },
+            {
+              "idle": "(query.any_animation_finished || query.hurt_time <= 0) && (true)"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "transform": {
+          "animations": [
+            {
+              "transform": "!query.is_baby"
+            },
+            {
+              "baby_transform": "query.is_baby"
+            }
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            },
+            {
+              "run": "(query.any_animation_finished || !query.property('decayed:transform_anim')) && ((query.property('decayed:combat') && query.modified_move_speed >= 0.10) || query.modified_move_speed >= 0.27)"
+            },
+            {
+              "walk": "(query.any_animation_finished || !query.property('decayed:transform_anim')) && (query.modified_move_speed >= 0.035)"
+            },
+            {
+              "idle": "(query.any_animation_finished || !query.property('decayed:transform_anim')) && (true)"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "death": {
+          "animations": [
+            {
+              "death": "!query.is_baby"
+            },
+            {
+              "baby_death": "query.is_baby"
+            }
+          ],
+          "blend_transition": 0.15,
+          "blend_via_shortest_path": true
+        }
+      }
+    }
+  }
+}

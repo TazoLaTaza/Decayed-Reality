@@ -716,11 +716,11 @@
         "triggers": [
           {
             "cause": "fall",
-            "deals_damage": false
+            "deals_damage": "no"
           },
           {
             "cause": "wither",
-            "deals_damage": false
+            "deals_damage": "no"
           }
         ]
       },

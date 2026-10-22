@@ -5,7 +5,33 @@
       "identifier": "decayed:withered_sheep",
       "spawn_category": "monster",
       "is_spawnable": true,
-      "is_summonable": true
+      "is_summonable": true,
+      "properties": {
+        "decayed:appearance": {
+          "type": "int",
+          "range": [
+            0,
+            1
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "decayed:combat": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "decayed:attack_anim": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "decayed:transform_anim": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      }
     },
     "component_groups": {
       "cure": {
@@ -567,7 +593,7 @@
         "triggers": [
           {
             "cause": "wither",
-            "deals_damage": false
+            "deals_damage": "no"
           }
         ]
       },

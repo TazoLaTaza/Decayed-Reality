@@ -628,7 +628,7 @@
       "minecraft:damage_sensor": {
         "triggers": {
           "cause": "wither",
-          "deals_damage": false
+          "deals_damage": "no"
         }
       },
       "minecraft:attack": {

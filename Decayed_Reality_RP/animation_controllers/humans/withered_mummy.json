@@ -2,29 +2,8 @@
   "format_version": "1.10.0",
   "animation_controllers": {
     "controller.animation.decayed.withered_human.mummy": {
-      "initial_state": "standing",
+      "initial_state": "idle",
       "states": {
-        "standing": {
-          "animations": [
-            {
-              "idle": "query.modified_move_speed < 0.05"
-            },
-            {
-              "walk": "query.modified_move_speed >= 0.05"
-            }
-          ],
-          "transitions": [
-            {
-              "sit_down": "query.property('decayed:human_pose')==1"
-            },
-            {
-              "lie_down": "query.property('decayed:human_pose')==2"
-            },
-            {
-              "flat": "query.property('decayed:human_pose')==3"
-            }
-          ]
-        },
         "sit_down": {
           "animations": [
             "sit_down"
@@ -34,7 +13,8 @@
               "sitting": "query.all_animations_finished"
             }
           ],
-          "blend_transition": 0.12
+          "blend_transition": 0.16,
+          "blend_via_shortest_path": true
         },
         "sitting": {
           "animations": [
@@ -45,7 +25,8 @@
               "get_up": "query.property('decayed:human_pose')!=1"
             }
           ],
-          "blend_transition": 0.18
+          "blend_transition": 0.25,
+          "blend_via_shortest_path": true
         },
         "get_up": {
           "animations": [
@@ -53,10 +34,14 @@
           ],
           "transitions": [
             {
-              "standing": "query.all_animations_finished"
+              "walk": "query.all_animations_finished && query.modified_move_speed >= 0.055"
+            },
+            {
+              "idle": "query.all_animations_finished"
             }
           ],
-          "blend_transition": 0.12
+          "blend_transition": 0.18,
+          "blend_via_shortest_path": true
         },
         "lie_down": {
           "animations": [
@@ -67,7 +52,8 @@
               "lying": "query.all_animations_finished"
             }
           ],
-          "blend_transition": 0.12
+          "blend_transition": 0.16,
+          "blend_via_shortest_path": true
         },
         "lying": {
           "animations": [
@@ -78,7 +64,8 @@
               "rise": "query.property('decayed:human_pose')!=2"
             }
           ],
-          "blend_transition": 0.18
+          "blend_transition": 0.25,
+          "blend_via_shortest_path": true
         },
         "rise": {
           "animations": [
@@ -86,10 +73,14 @@
           ],
           "transitions": [
             {
-              "standing": "query.all_animations_finished"
+              "walk": "query.all_animations_finished && query.modified_move_speed >= 0.055"
+            },
+            {
+              "idle": "query.all_animations_finished"
             }
           ],
-          "blend_transition": 0.12
+          "blend_transition": 0.18,
+          "blend_via_shortest_path": true
         },
         "flat": {
           "animations": [
@@ -103,10 +94,11 @@
               "awaken2": "query.property('decayed:human_pose') != 3 && variable.mummy_awaken_choice == 1"
             }
           ],
-          "blend_transition": 0.1,
+          "blend_transition": 0.18,
           "on_entry": [
             "variable.mummy_awaken_choice = math.random_integer(0,1);"
-          ]
+          ],
+          "blend_via_shortest_path": true
         },
         "awaken": {
           "animations": [
@@ -114,10 +106,14 @@
           ],
           "transitions": [
             {
-              "standing": "query.all_animations_finished"
+              "walk": "query.all_animations_finished && query.modified_move_speed >= 0.055"
+            },
+            {
+              "idle": "query.all_animations_finished"
             }
           ],
-          "blend_transition": 0.12
+          "blend_transition": 0.18,
+          "blend_via_shortest_path": true
         },
         "awaken2": {
           "animations": [
@@ -125,64 +121,152 @@
           ],
           "transitions": [
             {
-              "standing": "query.all_animations_finished"
+              "walk": "query.all_animations_finished && query.modified_move_speed >= 0.055"
+            },
+            {
+              "idle": "query.all_animations_finished"
             }
           ],
-          "blend_transition": 0.12
-        }
-      }
-    },
-    "controller.animation.decayed.withered_human.mummy_attacks": {
-      "initial_state": "wait",
-      "states": {
-        "wait": {
+          "blend_transition": 0.18,
+          "blend_via_shortest_path": true
+        },
+        "idle": {
+          "animations": [
+            "idle"
+          ],
+          "blend_transition": 0.3,
           "on_entry": [
             "variable.mummy_attack_choice = math.random_integer(0,2);"
           ],
           "transitions": [
             {
-              "strike1": "variable.withered_combat && query.property('decayed:human_pose') == 0 && variable.mummy_attack_choice == 0"
+              "sit_down": "query.property('decayed:human_pose') == 1"
             },
             {
-              "strike2": "variable.withered_combat && query.property('decayed:human_pose') == 0 && variable.mummy_attack_choice == 1"
+              "lie_down": "query.property('decayed:human_pose') == 2"
             },
             {
-              "strike3": "variable.withered_combat && query.property('decayed:human_pose') == 0 && variable.mummy_attack_choice == 2"
+              "flat": "query.property('decayed:human_pose') == 3"
+            },
+            {
+              "strike1": "variable.withered_combat && variable.mummy_attack_choice == 0"
+            },
+            {
+              "strike2": "variable.withered_combat && variable.mummy_attack_choice == 1"
+            },
+            {
+              "strike3": "variable.withered_combat && variable.mummy_attack_choice == 2"
+            },
+            {
+              "walk": "query.modified_move_speed >= 0.065"
             }
-          ]
+          ],
+          "blend_via_shortest_path": true
+        },
+        "walk": {
+          "animations": [
+            "walk"
+          ],
+          "blend_transition": 0.22,
+          "on_entry": [
+            "variable.mummy_attack_choice = math.random_integer(0,2);"
+          ],
+          "transitions": [
+            {
+              "sit_down": "query.property('decayed:human_pose') == 1"
+            },
+            {
+              "lie_down": "query.property('decayed:human_pose') == 2"
+            },
+            {
+              "flat": "query.property('decayed:human_pose') == 3"
+            },
+            {
+              "strike1": "variable.withered_combat && variable.mummy_attack_choice == 0"
+            },
+            {
+              "strike2": "variable.withered_combat && variable.mummy_attack_choice == 1"
+            },
+            {
+              "strike3": "variable.withered_combat && variable.mummy_attack_choice == 2"
+            },
+            {
+              "idle": "query.modified_move_speed < 0.035"
+            }
+          ],
+          "blend_via_shortest_path": true
         },
         "strike1": {
           "animations": [
             "attack"
           ],
+          "blend_transition": 0.13,
           "transitions": [
             {
-              "wait": "query.all_animations_finished || !variable.withered_combat"
+              "sit_down": "query.property('decayed:human_pose') == 1"
+            },
+            {
+              "lie_down": "query.property('decayed:human_pose') == 2"
+            },
+            {
+              "flat": "query.property('decayed:human_pose') == 3"
+            },
+            {
+              "walk": "query.any_animation_finished && query.modified_move_speed >= 0.045"
+            },
+            {
+              "idle": "query.any_animation_finished"
             }
           ],
-          "blend_transition": 0.12
+          "blend_via_shortest_path": true
         },
         "strike2": {
           "animations": [
             "attack2"
           ],
+          "blend_transition": 0.13,
           "transitions": [
             {
-              "wait": "query.all_animations_finished || !variable.withered_combat"
+              "sit_down": "query.property('decayed:human_pose') == 1"
+            },
+            {
+              "lie_down": "query.property('decayed:human_pose') == 2"
+            },
+            {
+              "flat": "query.property('decayed:human_pose') == 3"
+            },
+            {
+              "walk": "query.any_animation_finished && query.modified_move_speed >= 0.045"
+            },
+            {
+              "idle": "query.any_animation_finished"
             }
           ],
-          "blend_transition": 0.12
+          "blend_via_shortest_path": true
         },
         "strike3": {
           "animations": [
             "attack3"
           ],
+          "blend_transition": 0.13,
           "transitions": [
             {
-              "wait": "query.all_animations_finished || !variable.withered_combat"
+              "sit_down": "query.property('decayed:human_pose') == 1"
+            },
+            {
+              "lie_down": "query.property('decayed:human_pose') == 2"
+            },
+            {
+              "flat": "query.property('decayed:human_pose') == 3"
+            },
+            {
+              "walk": "query.any_animation_finished && query.modified_move_speed >= 0.045"
+            },
+            {
+              "idle": "query.any_animation_finished"
             }
           ],
-          "blend_transition": 0.12
+          "blend_via_shortest_path": true
         }
       }
     }

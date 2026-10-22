@@ -1,5 +1,5 @@
 {
-  "format_version": "1.8.0",
+  "format_version": "1.10.0",
   "minecraft:client_entity": {
     "description": {
       "identifier": "decayed:withered_cat",
@@ -22,19 +22,9 @@
         "attack": "animation.decayed.withered.cat.attack",
         "hurt": "animation.decayed.withered.cat.hurt",
         "death": "animation.decayed.withered.cat.death",
-        "transform": "animation.decayed.withered.cat.transform"
+        "transform": "animation.decayed.withered.cat.transform",
+        "blend_controller": "controller.animation.decayed.withered_animal.cat"
       },
-      "animation_controllers": [
-        {
-          "look_at_target": "controller.animation.cat.look_at_target"
-        },
-        {
-          "move": "controller.animation.cat.move"
-        },
-        {
-          "baby": "controller.animation.cat.baby"
-        }
-      ],
       "spawn_egg": {
         "base_color": "#1A0F24",
         "overlay_color": "#60485B"
@@ -44,27 +34,7 @@
       ],
       "scripts": {
         "animate": [
-          {
-            "idle": "query.is_alive && query.hurt_time <= 0 && !query.property('decayed:combat') && query.modified_move_speed < 0.03"
-          },
-          {
-            "walk": "query.is_alive && query.hurt_time <= 0 && !query.property('decayed:combat') && query.modified_move_speed >= 0.03 && query.modified_move_speed < 0.27"
-          },
-          {
-            "run": "query.is_alive && query.hurt_time <= 0 && !query.property('decayed:attack_anim') && (query.property('decayed:combat') || query.modified_move_speed >= 0.27)"
-          },
-          {
-            "attack": "query.is_alive && query.hurt_time <= 0 && query.property('decayed:attack_anim')"
-          },
-          {
-            "hurt": "query.is_alive && query.hurt_time > 0"
-          },
-          {
-            "death": "!query.is_alive"
-          },
-          {
-            "transform": "query.property('decayed:transform_anim')"
-          }
+          "blend_controller"
         ]
       }
     }

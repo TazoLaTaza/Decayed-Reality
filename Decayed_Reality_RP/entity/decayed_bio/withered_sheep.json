@@ -22,31 +22,12 @@
         "attack": "animation.decayed.withered.sheep.attack",
         "hurt": "animation.decayed.withered.sheep.hurt",
         "death": "animation.decayed.withered.sheep.death",
-        "transform": "animation.decayed.withered.sheep.transform"
+        "transform": "animation.decayed.withered.sheep.transform",
+        "blend_controller": "controller.animation.decayed.withered_animal.sheep"
       },
       "scripts": {
         "animate": [
-          {
-            "idle": "query.is_alive && query.hurt_time <= 0 && !query.property('decayed:combat') && query.modified_move_speed < 0.03"
-          },
-          {
-            "walk": "query.is_alive && query.hurt_time <= 0 && !query.property('decayed:combat') && query.modified_move_speed >= 0.03 && query.modified_move_speed < 0.27"
-          },
-          {
-            "run": "query.is_alive && query.hurt_time <= 0 && !query.property('decayed:attack_anim') && (query.property('decayed:combat') || query.modified_move_speed >= 0.27)"
-          },
-          {
-            "attack": "query.is_alive && query.hurt_time <= 0 && query.property('decayed:attack_anim')"
-          },
-          {
-            "hurt": "query.is_alive && query.hurt_time > 0"
-          },
-          {
-            "death": "!query.is_alive"
-          },
-          {
-            "transform": "query.property('decayed:transform_anim')"
-          }
+          "blend_controller"
         ]
       },
       "render_controllers": [
