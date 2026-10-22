@@ -1,0 +1,122 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.decayed.withered_human.mummy": {
+      "initial_state": "standing",
+      "states": {
+        "standing": {
+          "animations": [
+            {
+              "idle": "query.modified_move_speed < 0.05&&!query.has_target"
+            },
+            {
+              "walk": "query.modified_move_speed >= 0.05&&!query.has_target"
+            },
+            {
+              "attack": "query.has_target"
+            }
+          ],
+          "transitions": [
+            {
+              "sit_down": "query.property('decayed:human_pose')==1"
+            },
+            {
+              "lie_down": "query.property('decayed:human_pose')==2"
+            },
+            {
+              "flat": "query.property('decayed:human_pose')==3"
+            }
+          ]
+        },
+        "sit_down": {
+          "animations": [
+            "sit_down"
+          ],
+          "transitions": [
+            {
+              "sitting": "query.all_animations_finished"
+            }
+          ],
+          "blend_transition": 0.12
+        },
+        "sitting": {
+          "animations": [
+            "sitting"
+          ],
+          "transitions": [
+            {
+              "get_up": "query.property('decayed:human_pose')!=1"
+            }
+          ],
+          "blend_transition": 0.18
+        },
+        "get_up": {
+          "animations": [
+            "get_up"
+          ],
+          "transitions": [
+            {
+              "standing": "query.all_animations_finished"
+            }
+          ],
+          "blend_transition": 0.12
+        },
+        "lie_down": {
+          "animations": [
+            "lie_down"
+          ],
+          "transitions": [
+            {
+              "lying": "query.all_animations_finished"
+            }
+          ],
+          "blend_transition": 0.12
+        },
+        "lying": {
+          "animations": [
+            "lying"
+          ],
+          "transitions": [
+            {
+              "rise": "query.property('decayed:human_pose')!=2"
+            }
+          ],
+          "blend_transition": 0.18
+        },
+        "rise": {
+          "animations": [
+            "rise"
+          ],
+          "transitions": [
+            {
+              "standing": "query.all_animations_finished"
+            }
+          ],
+          "blend_transition": 0.12
+        },
+        "flat": {
+          "animations": [
+            "flat"
+          ],
+          "transitions": [
+            {
+              "awaken": "query.property('decayed:human_pose')!=3"
+            }
+          ],
+          "blend_transition": 0.1
+        },
+        "awaken": {
+          "animations": [
+            "awaken"
+          ],
+          "transitions": [
+            {
+              "standing": "query.all_animations_finished"
+            }
+          ],
+          "blend_transition": 0.12
+        }
+      }
+    }
+  }
+}
