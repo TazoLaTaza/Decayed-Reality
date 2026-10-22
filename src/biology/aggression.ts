@@ -13,6 +13,7 @@ const HOSTILE_TICKS = 500;
 const ATTACK_COOLDOWN = 24;
 const MAX_ACTIVE = 512;
 const MAX_TRACKED = 1024;
+const ANIMATED_ANIMALS = new Set(["decayed:withered_cat","decayed:withered_sheep","decayed:withered_chicken","decayed:withered_cow","decayed:withered_pig"]);
 const tracked = new Map<string, Entity>();
 const active = new Map<string, { entity: Entity; target: Entity; until: number; nextAttack: number }>();
 let proximityCursor = 0;
