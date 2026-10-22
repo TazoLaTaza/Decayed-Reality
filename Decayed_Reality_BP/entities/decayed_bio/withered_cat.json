@@ -7,7 +7,33 @@
       "is_spawnable": true,
       "is_summonable": true,
       "is_experimental": false,
-      "runtime_identifier": "minecraft:cat"
+      "runtime_identifier": "minecraft:cat",
+      "properties": {
+        "decayed:appearance": {
+          "type": "int",
+          "range": [
+            0,
+            1
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "decayed:combat": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "decayed:attack_anim": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "decayed:transform_anim": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      }
     },
     "component_groups": {
       "cure": {
@@ -344,103 +370,123 @@
     },
     "events": {
       "minecraft:entity_spawned": {
-        "randomize": [
+        "sequence": [
           {
-            "weight": 3,
-            "trigger": "minecraft:as_adult"
-          },
-          {
-            "weight": 1,
-            "trigger": "minecraft:as_baby"
+            "randomize": [
+              {
+                "weight": 3,
+                "trigger": "minecraft:as_adult"
+              },
+              {
+                "weight": 1,
+                "trigger": "minecraft:as_baby"
+              },
+              {
+                "randomize": [
+                  {
+                    "weight": 15,
+                    "add": {
+                      "component_groups": [
+                        "minecraft:cat_white"
+                      ]
+                    }
+                  },
+                  {
+                    "weight": 15,
+                    "add": {
+                      "component_groups": [
+                        "minecraft:cat_tuxedo"
+                      ]
+                    }
+                  },
+                  {
+                    "weight": 15,
+                    "add": {
+                      "component_groups": [
+                        "minecraft:cat_red"
+                      ]
+                    }
+                  },
+                  {
+                    "weight": 15,
+                    "add": {
+                      "component_groups": [
+                        "minecraft:cat_siamese"
+                      ]
+                    }
+                  },
+                  {
+                    "weight": 15,
+                    "add": {
+                      "component_groups": [
+                        "minecraft:cat_british"
+                      ]
+                    }
+                  },
+                  {
+                    "weight": 15,
+                    "add": {
+                      "component_groups": [
+                        "minecraft:cat_calico"
+                      ]
+                    }
+                  },
+                  {
+                    "weight": 15,
+                    "add": {
+                      "component_groups": [
+                        "minecraft:cat_persian"
+                      ]
+                    }
+                  },
+                  {
+                    "weight": 15,
+                    "add": {
+                      "component_groups": [
+                        "minecraft:cat_ragdoll"
+                      ]
+                    }
+                  },
+                  {
+                    "weight": 15,
+                    "add": {
+                      "component_groups": [
+                        "minecraft:cat_tabby"
+                      ]
+                    }
+                  },
+                  {
+                    "weight": 15,
+                    "add": {
+                      "component_groups": [
+                        "minecraft:cat_black"
+                      ]
+                    }
+                  },
+                  {
+                    "weight": 15,
+                    "add": {
+                      "component_groups": [
+                        "minecraft:cat_jellie"
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
           },
           {
             "randomize": [
               {
-                "weight": 15,
-                "add": {
-                  "component_groups": [
-                    "minecraft:cat_white"
-                  ]
+                "weight": 1,
+                "set_property": {
+                  "decayed:appearance": 0
                 }
               },
               {
-                "weight": 15,
-                "add": {
-                  "component_groups": [
-                    "minecraft:cat_tuxedo"
-                  ]
-                }
-              },
-              {
-                "weight": 15,
-                "add": {
-                  "component_groups": [
-                    "minecraft:cat_red"
-                  ]
-                }
-              },
-              {
-                "weight": 15,
-                "add": {
-                  "component_groups": [
-                    "minecraft:cat_siamese"
-                  ]
-                }
-              },
-              {
-                "weight": 15,
-                "add": {
-                  "component_groups": [
-                    "minecraft:cat_british"
-                  ]
-                }
-              },
-              {
-                "weight": 15,
-                "add": {
-                  "component_groups": [
-                    "minecraft:cat_calico"
-                  ]
-                }
-              },
-              {
-                "weight": 15,
-                "add": {
-                  "component_groups": [
-                    "minecraft:cat_persian"
-                  ]
-                }
-              },
-              {
-                "weight": 15,
-                "add": {
-                  "component_groups": [
-                    "minecraft:cat_ragdoll"
-                  ]
-                }
-              },
-              {
-                "weight": 15,
-                "add": {
-                  "component_groups": [
-                    "minecraft:cat_tabby"
-                  ]
-                }
-              },
-              {
-                "weight": 15,
-                "add": {
-                  "component_groups": [
-                    "minecraft:cat_black"
-                  ]
-                }
-              },
-              {
-                "weight": 15,
-                "add": {
-                  "component_groups": [
-                    "minecraft:cat_jellie"
-                  ]
+                "weight": 1,
+                "set_property": {
+                  "decayed:appearance": 1
                 }
               }
             ]
