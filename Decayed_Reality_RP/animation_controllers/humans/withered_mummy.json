@@ -7,13 +7,13 @@
         "standing": {
           "animations": [
             {
-              "idle": "query.modified_move_speed < 0.05&&!query.has_target"
+              "idle": "query.modified_move_speed < 0.05 && !variable.withered_combat"
             },
             {
-              "walk": "query.modified_move_speed >= 0.05&&!query.has_target"
+              "walk": "query.modified_move_speed >= 0.05 && !variable.withered_combat"
             },
             {
-              "attack": "query.has_target"
+              "attack": "variable.withered_combat"
             }
           ],
           "transitions": [
