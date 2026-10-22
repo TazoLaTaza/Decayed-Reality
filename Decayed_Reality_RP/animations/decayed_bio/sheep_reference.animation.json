@@ -1,0 +1,1 @@
+{"format_version":"1.8.0","animations":{"animation.decayed.withered.sheep.pose":{"loop":true,"bones":{"head":{"rotation":[-15,-15,-10]},"Tongue":{"rotation":[12.5,0,0]},"leg0":{"rotation":[-17.5,0,7.5]},"leg1":{"rotation":[-17.5,0,-7.5]},"leg2":{"rotation":[2.5,2.5,5]},"leg3":{"rotation":[2.5,-2.5,-5]},"body":{"rotation":[-7.5,0,-5],"position":[0,-1,0]}}}}}
