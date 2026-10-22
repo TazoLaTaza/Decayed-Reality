@@ -95,6 +95,9 @@
       "scripts": {
         "animate": [
           "mummy_controller"
+        ],
+        "pre_animation": [
+          "variable.withered_combat = query.property('decayed:human_combat');"
         ]
       },
       "render_controllers": [
