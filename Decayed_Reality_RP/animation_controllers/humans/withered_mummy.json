@@ -7,13 +7,10 @@
         "standing": {
           "animations": [
             {
-              "idle": "query.modified_move_speed < 0.05 && !variable.withered_combat"
+              "idle": "query.modified_move_speed < 0.05"
             },
             {
-              "walk": "query.modified_move_speed >= 0.05 && !variable.withered_combat"
-            },
-            {
-              "attack": "variable.withered_combat"
+              "walk": "query.modified_move_speed >= 0.05"
             }
           ],
           "transitions": [
@@ -100,10 +97,16 @@
           ],
           "transitions": [
             {
-              "awaken": "query.property('decayed:human_pose')!=3"
+              "awaken": "query.property('decayed:human_pose') != 3 && variable.mummy_awaken_choice == 0"
+            },
+            {
+              "awaken2": "query.property('decayed:human_pose') != 3 && variable.mummy_awaken_choice == 1"
             }
           ],
-          "blend_transition": 0.1
+          "blend_transition": 0.1,
+          "on_entry": [
+            "variable.mummy_awaken_choice = math.random_integer(0,1);"
+          ]
         },
         "awaken": {
           "animations": [
@@ -112,6 +115,71 @@
           "transitions": [
             {
               "standing": "query.all_animations_finished"
+            }
+          ],
+          "blend_transition": 0.12
+        },
+        "awaken2": {
+          "animations": [
+            "awaken2"
+          ],
+          "transitions": [
+            {
+              "standing": "query.all_animations_finished"
+            }
+          ],
+          "blend_transition": 0.12
+        }
+      }
+    },
+    "controller.animation.decayed.withered_human.mummy_attacks": {
+      "initial_state": "wait",
+      "states": {
+        "wait": {
+          "on_entry": [
+            "variable.mummy_attack_choice = math.random_integer(0,2);"
+          ],
+          "transitions": [
+            {
+              "strike1": "variable.withered_combat && query.property('decayed:human_pose') == 0 && variable.mummy_attack_choice == 0"
+            },
+            {
+              "strike2": "variable.withered_combat && query.property('decayed:human_pose') == 0 && variable.mummy_attack_choice == 1"
+            },
+            {
+              "strike3": "variable.withered_combat && query.property('decayed:human_pose') == 0 && variable.mummy_attack_choice == 2"
+            }
+          ]
+        },
+        "strike1": {
+          "animations": [
+            "attack"
+          ],
+          "transitions": [
+            {
+              "wait": "query.all_animations_finished || !variable.withered_combat"
+            }
+          ],
+          "blend_transition": 0.12
+        },
+        "strike2": {
+          "animations": [
+            "attack2"
+          ],
+          "transitions": [
+            {
+              "wait": "query.all_animations_finished || !variable.withered_combat"
+            }
+          ],
+          "blend_transition": 0.12
+        },
+        "strike3": {
+          "animations": [
+            "attack3"
+          ],
+          "transitions": [
+            {
+              "wait": "query.all_animations_finished || !variable.withered_combat"
             }
           ],
           "blend_transition": 0.12
