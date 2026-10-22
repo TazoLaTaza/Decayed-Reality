@@ -8,26 +8,45 @@
         "default": "entity_emissive"
       },
       "textures": {
-        "default": "textures/entity/withered/pig/withered_pig"
+        "default": "textures/entity/withered/pig/pig_default",
+        "alt": "textures/entity/withered/pig/pig_alt",
+        "injured": "textures/entity/withered/pig/pig_injured",
+        "injured_alt": "textures/entity/withered/pig/pig_injured"
       },
       "geometry": {
-        "default": "geometry.pig.v1.8"
+        "default": "geometry.decayed.withered.pig"
       },
       "animations": {
-        "setup": "animation.pig.setup",
-        "walk": "animation.quadruped.walk",
-        "look_at_target": "animation.common.look_at_target",
-        "baby_transform": "animation.pig.baby_transform"
+        "idle": "animation.decayed.withered.pig.idle",
+        "walk": "animation.decayed.withered.pig.walk",
+        "run": "animation.decayed.withered.pig.run",
+        "attack": "animation.decayed.withered.pig.attack",
+        "hurt": "animation.decayed.withered.pig.hurt",
+        "death": "animation.decayed.withered.pig.death",
+        "transform": "animation.decayed.withered.pig.transform"
       },
       "scripts": {
         "animate": [
-          "setup",
           {
-            "walk": "query.modified_move_speed"
+            "idle": "query.is_alive && query.hurt_time <= 0 && !query.property('decayed:combat') && query.modified_move_speed < 0.03"
           },
-          "look_at_target",
           {
-            "baby_transform": "query.is_baby"
+            "walk": "query.is_alive && query.hurt_time <= 0 && !query.property('decayed:combat') && query.modified_move_speed >= 0.03 && query.modified_move_speed < 0.27"
+          },
+          {
+            "run": "query.is_alive && query.hurt_time <= 0 && !query.property('decayed:attack_anim') && (query.property('decayed:combat') || query.modified_move_speed >= 0.27)"
+          },
+          {
+            "attack": "query.is_alive && query.hurt_time <= 0 && query.property('decayed:attack_anim')"
+          },
+          {
+            "hurt": "query.is_alive && query.hurt_time > 0"
+          },
+          {
+            "death": "!query.is_alive"
+          },
+          {
+            "transform": "query.property('decayed:transform_anim')"
           }
         ]
       },
@@ -36,7 +55,7 @@
         "overlay_color": "#3B334A"
       },
       "render_controllers": [
-        "controller.render.default"
+        "controller.render.decayed.withered_animal.pig"
       ]
     }
   }
