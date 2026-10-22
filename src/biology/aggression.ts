@@ -1,159 +1,159 @@
-import { system, world } from "@minecraft/server";
-import type { Entity } from "@minecraft/server";
-import { profileCallback } from "../core/RuntimePerformance.js";
+import { EntityDamageCause, GameMode, system, world } from "@minecraft/server";
+import type { Entity, Player } from "@minecraft/server";
+import { profileCallback, countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { scheduleInterval } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
-import { Config } from "../customComponents/config.js";
-import { nearbyStorm } from "./context.js";
 import { distanceSquared } from "./rules.js";
 
-const TARGET_SLOTS = 16;
-const alertRadius = (): number => {
-  const value = Config.get<number>("biology.aggro_alert_radius", 16);
-  return Number.isFinite(value) ? Math.max(2, Math.min(32, value)) : 16;
-};
-const PROXIMITY_RADIUS = 3.5;
-const MAX_DISTANCE = 32;
-const TARGET_DURATION = 500;
-const PROXIMITY_DURATION = 240;
+const ALERT_RADIUS = 16;
+const ALERT_LIMIT = 48;
+const ENGAGE_DISTANCE = 3.5;
+const CHASE_DISTANCE = 32;
+const HOSTILE_TICKS = 500;
+const ATTACK_COOLDOWN = 24;
+const MAX_ACTIVE = 512;
 const MAX_TRACKED = 1024;
-const MAX_NEARBY = 32;
-const targetTag = (slot: number): string => "decayed:aggro_target_" + slot;
-type TargetLease = { entity: Entity; slot: number; until: number };
-type MobState = { targetId: string; slot: number; until: number; mode: "target" | "storm" };
+const ANIMATED_ANIMALS = new Set(["decayed:withered_cat","decayed:withered_sheep","decayed:withered_chicken","decayed:withered_cow","decayed:withered_pig"]);
 const tracked = new Map<string, Entity>();
-const states = new Map<string, MobState>();
-const targets = new Map<string, TargetLease>();
-let cursor = 0;
-let discoverCursor = 0;
+const active = new Map<string, { entity: Entity; target: Entity; until: number; nextAttack: number }>();
+let proximityCursor = 0;
+let pursuitCursor = 0;
+let discoveryCursor = 0;
 
-const withered = (entity: Entity): boolean => entity.getComponent("minecraft:type_family")?.hasTypeFamily("withered") === true;
+const withered = (entity: Entity): boolean =>
+  entity.typeId === "decayed:withered_human" || (entity.typeId.startsWith("decayed:withered_") &&
+    entity.getComponent("minecraft:type_family")?.hasTypeFamily("withered") === true);
+
 const controlled = (entity: Entity): boolean =>
-  entity.hasTag("controlled") || entity.hasTag("decayed:controlled") || entity.getDynamicProperty("decayed:controlled") === true;
-const isEnemy = (victim: Entity, attacker: Entity): boolean => {
-  if (!victim.isValid || !attacker.isValid || victim.id === attacker.id || victim.dimension.id !== attacker.dimension.id) return false;
-  const family = attacker.getComponent("minecraft:type_family");
-  return !family?.hasTypeFamily("withered") && !family?.hasTypeFamily("wither_storm") && !controlled(victim);
-};
-const reset = (entity: Entity): void => {
-  entity.triggerEvent("decayed:group_calm");
-  states.delete(entity.id);
-};
-const acquire = (attacker: Entity, duration: number): TargetLease | undefined => {
-  const now = system.currentTick;
-  const existing = targets.get(attacker.id);
-  if (existing) {
-    existing.until = Math.max(existing.until, now + duration);
-    return existing;
+  entity.hasTag("controlled") || entity.hasTag("decayed:controlled") ||
+  entity.getDynamicProperty("decayed:controlled") === true;
+
+const available = (target: Entity, source?: Entity): boolean => {
+  if (!target.isValid || withered(target) || source?.id === target.id) return false;
+  if (target.typeId === "minecraft:player") {
+    const mode = (target as Player).getGameMode();
+    return mode !== GameMode.Creative && mode !== GameMode.Spectator;
   }
-  const busy = new Set<number>();
-  for (const [id, lease] of targets) {
-    if (!lease.entity.isValid || lease.until <= now) {
-      try { if (lease.entity.isValid) lease.entity.removeTag(targetTag(lease.slot)); } catch { }
-      targets.delete(id);
-    } else busy.add(lease.slot);
-  }
-  for (let slot = 0; slot < TARGET_SLOTS; slot++) {
-    if (busy.has(slot)) continue;
-    attacker.addTag(targetTag(slot));
-    const lease = { entity: attacker, slot, until: now + duration };
-    targets.set(attacker.id, lease);
-    return lease;
-  }
-  return undefined;
+  return !!target.getComponent("minecraft:health");
 };
-const provoke = (victim: Entity, attacker: Entity, duration: number): void => {
-  if (!withered(victim) || !isEnemy(victim, attacker)) return;
-  const lease = acquire(attacker, duration);
-  if (!lease) return;
-  const until = system.currentTick + duration;
-  const old = states.get(victim.id);
-  if (old?.mode === "target" && old.targetId === attacker.id && old.until >= until) return;
-  if (old?.mode === "storm") victim.triggerEvent("decayed:storm_aggression_off");
-  if (old?.slot !== lease.slot || old.mode !== "target") victim.triggerEvent("decayed:group_target_" + lease.slot);
-  states.set(victim.id, { targetId: attacker.id, slot: lease.slot, until, mode: "target" });
+
+const setHumanCombat = (entity: Entity, enabled: boolean): void => {
+  if (entity.typeId !== "decayed:withered_human") return;
+  if (entity.getProperty("decayed:human_combat") !== enabled) entity.setProperty("decayed:human_combat", enabled);
 };
-const enroll = (entity: Entity): void => {
+
+const register = (entity: Entity): void => {
   if (!entity.isValid || !withered(entity)) return;
-  if (tracked.size >= MAX_TRACKED && !tracked.has(entity.id)) {
-    const oldest = tracked.keys().next().value;
-    if (oldest) { tracked.delete(oldest); states.delete(oldest); }
-  }
-  const firstRegistration = !tracked.has(entity.id);
+  if (tracked.size >= MAX_TRACKED && !tracked.has(entity.id)) return;
   tracked.set(entity.id, entity);
-  if (firstRegistration && !states.has(entity.id)) entity.triggerEvent("decayed:group_calm");
 };
-const clearStaleTargetTags = (entity: Entity): void => {
-  for (let slot = 0; slot < TARGET_SLOTS; slot++) {
-    const tag = targetTag(slot);
-    if (entity.hasTag(tag) && targets.get(entity.id)?.slot !== slot) entity.removeTag(tag);
-  }
+
+const provoke = (entity: Entity, attacker: Entity, replace = false): void => {
+  if (!entity.isValid || !available(attacker, entity) || controlled(entity)) return;
+  register(entity);
+  const existing = active.get(entity.id);
+  if (existing && existing.until > system.currentTick && !replace && existing.target.isValid) return;
+  if (!existing && active.size >= MAX_ACTIVE) return;
+  active.set(entity.id, { entity, target: attacker, until: system.currentTick + HOSTILE_TICKS, nextAttack: system.currentTick });
+  setHumanCombat(entity, true);
 };
-for (const signal of [world.afterEvents.entitySpawn, world.afterEvents.entityLoad])
-  signal.subscribe(profileCallback("biology/aggression/register", ({ entity }) => {
-    try { enroll(entity); if (entity.getTags().some(tag => tag.startsWith("decayed:aggro_target_"))) clearStaleTargetTags(entity); }
-    catch (error) { reportCaughtError("biology/aggression", "register", error, { cooldownTicks: 100 }); }
-  }));
-world.afterEvents.playerSpawn.subscribe(profileCallback("biology/aggression/player", ({ player }) => {
-  try { clearStaleTargetTags(player); } catch { }
-}));
-system.run(() => {
-  for (const player of world.getPlayers()) try { clearStaleTargetTags(player); } catch { }
-});
-world.afterEvents.entityHurt.subscribe(profileCallback("biology/aggression/retaliate", ({ hurtEntity, damageSource }) => {
+
+world.afterEvents.entityHurt.subscribe(profileCallback("biology/groupAggression/hurt", ({ hurtEntity, damageSource }) => {
   const attacker = damageSource.damagingEntity;
   if (!attacker?.isValid || !hurtEntity.isValid) return;
   try {
-    if (!withered(hurtEntity) || !isEnemy(hurtEntity, attacker)) return;
-    provoke(hurtEntity, attacker, TARGET_DURATION);
-    const allies = hurtEntity.dimension.getEntities({ families: ["withered"], location: hurtEntity.location, maxDistance: alertRadius(), closest: MAX_NEARBY });
-    for (const ally of allies) if (ally.id !== hurtEntity.id) provoke(ally, attacker, TARGET_DURATION);
-  } catch (error) { reportCaughtError("biology/aggression", "retaliate", error, { cooldownTicks: 80 }); }
+    if (!withered(hurtEntity) || !available(attacker, hurtEntity)) return;
+    provoke(hurtEntity, attacker, true);
+    countRuntimeOperation("entityQueries");
+    for (const ally of hurtEntity.dimension.getEntities({
+      location: hurtEntity.location, maxDistance: ALERT_RADIUS, closest: ALERT_LIMIT, families: ["withered"]
+    })) {
+      if (ally.id !== hurtEntity.id && withered(ally)) provoke(ally, attacker);
+    }
+  } catch (error) {
+    reportCaughtError("biology/aggression", "alert nearby withered mobs", error, { cooldownTicks: 80 });
+  }
 }));
-scheduleInterval("biology/groupAggression", "gameplay", () => {
-  const now = system.currentTick;
-  for (const [id, lease] of targets) {
-    if (lease.until > now && lease.entity.isValid) continue;
-    try { if (lease.entity.isValid) lease.entity.removeTag(targetTag(lease.slot)); } catch { }
-    targets.delete(id);
-  }
-  const mobs = [...tracked.values()];
-  for (let i = 0; i < Math.min(64, mobs.length); i++) {
-    const entity = mobs[cursor++ % mobs.length];
-    try {
-      if (!entity.isValid) { tracked.delete(entity.id); states.delete(entity.id); continue; }
-      const current = states.get(entity.id);
-      const hasStormMode = entity.typeId !== "decayed:withered_human";
-      const stormMode = hasStormMode && (controlled(entity) || !!nearbyStorm(entity, 96));
-      if (stormMode) {
-        if (current?.mode !== "storm") {
-          entity.triggerEvent("decayed:group_calm");
-          entity.triggerEvent("decayed:storm_aggression_on");
-          states.set(entity.id, { targetId: "", slot: -1, until: Infinity, mode: "storm" });
-        }
-        continue;
-      }
-      if (current?.mode === "storm") { entity.triggerEvent("decayed:storm_aggression_off"); reset(entity); }
-      const state = states.get(entity.id);
-      if (state?.mode === "target" && state.until > now) {
-        const lease = targets.get(state.targetId);
-        if (lease?.entity.isValid && lease.entity.dimension.id === entity.dimension.id &&
-            distanceSquared(lease.entity.location, entity.location) <= MAX_DISTANCE * MAX_DISTANCE) continue;
-      }
-      if (state) reset(entity);
-      const player = entity.dimension.getPlayers({ location: entity.location, maxDistance: PROXIMITY_RADIUS, closest: 1 })[0];
-      if (player && Math.abs(player.location.y - entity.location.y) <= 2.5 &&
-          distanceSquared(player.location, entity.location) <= PROXIMITY_RADIUS * PROXIMITY_RADIUS) {
-        provoke(entity, player, PROXIMITY_DURATION);
-      }
-    } catch (error) { reportCaughtError("biology/aggression", "tick", error, { cooldownTicks: 80 }); }
-  }
-}, 20);
-scheduleInterval("biology/aggressionDiscovery", "background", () => {
+
+for (const event of [world.afterEvents.entitySpawn, world.afterEvents.entityLoad]) {
+  event.subscribe(profileCallback("biology/groupAggression/register", ({ entity }) => {
+    try { register(entity); } catch (error) { reportCaughtError("biology/aggression", "register withered mob", error); }
+  }));
+}
+
+const release = (id: string): void => {
+  const state = active.get(id);
+  active.delete(id);
+  if (state?.entity.isValid) setHumanCombat(state.entity, false);
+};
+
+const clearLine = (entity: Entity, target: Entity): boolean => {
+  const a = entity.location, b = target.location;
+  const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+  const length = Math.sqrt(dx * dx + dy * dy + dz * dz);
+  if (length < 0.001) return true;
+  const hit = entity.dimension.getBlockFromRay(
+    { x: a.x, y: a.y + 0.9, z: a.z },
+    { x: dx / length, y: dy / length, z: dz / length },
+    { maxDistance: Math.max(0.1, length - 0.4), includePassableBlocks: false, includeLiquidBlocks: false }
+  );
+  return !hit;
+};
+
+scheduleInterval("biology/groupAggression/discover", "background", () => {
   const players = world.getPlayers();
   if (!players.length) return;
-  const player = players[discoverCursor++ % players.length];
+  const player = players[discoveryCursor++ % players.length];
+  if (!player?.isValid) return;
   try {
-    for (const entity of player.dimension.getEntities({ location: player.location, maxDistance: 48, closest: 32, families: ["withered"] })) enroll(entity);
-  } catch (error) { reportCaughtError("biology/aggression", "discover", error, { cooldownTicks: 100 }); }
-}, 100);
+    countRuntimeOperation("entityQueries");
+    for (const entity of player.dimension.getEntities({
+      location: player.location, maxDistance: 40, closest: 32, families: ["withered"]
+    })) register(entity);
+  } catch (error) { reportCaughtError("biology/aggression", "discover loaded withered mobs", error, { cooldownTicks: 120 }); }
+}, 80);
+
+scheduleInterval("biology/groupAggression/proximity", "gameplay", () => {
+  const entities = [...tracked.values()];
+  for (let i = 0; i < Math.min(32, entities.length); i++) {
+    const entity = entities[proximityCursor++ % entities.length];
+    try {
+      if (!entity.isValid) { tracked.delete(entity.id); release(entity.id); continue; }
+      if (controlled(entity)) { release(entity.id); continue; }
+      const players = entity.dimension.getPlayers({
+        location: entity.location, maxDistance: ENGAGE_DISTANCE, closest: 2
+      });
+      for (const player of players) {
+        if (!available(player, entity) || Math.abs(player.location.y - entity.location.y) > 2.5 ||
+            distanceSquared(player.location, entity.location) > ENGAGE_DISTANCE ** 2) continue;
+        if (clearLine(entity, player)) { provoke(entity, player); break; }
+      }
+    } catch (error) { reportCaughtError("biology/aggression", "proximity target", error, { cooldownTicks: 100 }); }
+  }
+}, 20);
+
+scheduleInterval("biology/groupAggression/pursuit", "gameplay", () => {
+  const states = [...active.values()];
+  for (let i = 0; i < Math.min(64, states.length); i++) {
+    const { entity, target, until } = states[pursuitCursor++ % states.length];
+    try {
+      if (!entity.isValid || !available(target, entity) || entity.dimension.id !== target.dimension.id ||
+          until <= system.currentTick || controlled(entity)) { release(entity.id); continue; }
+      const a = entity.location, b = target.location;
+      const dx = b.x - a.x, dz = b.z - a.z;
+      const distance = Math.sqrt(distanceSquared(a, b));
+      if (distance > CHASE_DISTANCE || Math.abs(a.y - b.y) > 8) { release(entity.id); continue; }
+      if (distance > 1.75) {
+        const horizontal = Math.hypot(dx, dz);
+        if (horizontal > 0.01 && Math.abs(a.y - b.y) < 3)
+          entity.applyImpulse({ x: dx / horizontal * 0.11, y: 0, z: dz / horizontal * 0.11 });
+      } else {
+        const state = active.get(entity.id);
+        if (state && system.currentTick >= state.nextAttack && clearLine(entity, target)) {
+          state.nextAttack = system.currentTick + ATTACK_COOLDOWN;
+          target.applyDamage(2, { cause: EntityDamageCause.entityAttack, damagingEntity: entity });
+        }
+      }
+    } catch (error) { reportCaughtError("biology/aggression", "chase assigned aggressor", error, { cooldownTicks: 100 }); }
+  }
+}, 5);

@@ -25,7 +25,6 @@ const register = (entity: Entity): void => {
       if (entity.getProperty("decayed:spawn_variant_ready") === true) entity.setDynamicProperty("decayed:human_initialized", true);
       else initialize(entity);
     }
-    entity.triggerEvent("decayed:calm");
   }
 };
 const randomIdentity = (): number => {

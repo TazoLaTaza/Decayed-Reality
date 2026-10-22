@@ -7,36 +7,54 @@
         "default": "entity_emissive"
       },
       "textures": {
-        "default": "textures/entity/sheep/sheep",
-        "baby": "textures/entity/sheep/sheep_baby"
+        "default": "textures/entity/withered/sheep/sheep_default",
+        "alt": "textures/entity/withered/sheep/sheep_alt",
+        "injured": "textures/entity/withered/sheep/sheep_injured",
+        "injured_alt": "textures/entity/withered/sheep/sheep_injured_alt"
       },
       "geometry": {
-        "default": "geometry.sheep.v1.8",
-        "sheared": "geometry.sheep.sheared.v1.8",
-        "baby": "geometry.sheep.baby"
+        "default": "geometry.decayed.withered.sheep"
       },
       "animations": {
-        "setup": "animation.sheep.setup.v2",
-        "grazing": "animation.sheep.grazing.v2",
-        "walk": "animation.quadruped.walk",
-        "look_at_target": "animation.common.look_at_target",
-        "baby_transform": "animation.sheep.baby_transform",
-        "move": "controller.animation.sheep.move"
+        "idle": "animation.decayed.withered.sheep.idle",
+        "walk": "animation.decayed.withered.sheep.walk",
+        "run": "animation.decayed.withered.sheep.run",
+        "attack": "animation.decayed.withered.sheep.attack",
+        "hurt": "animation.decayed.withered.sheep.hurt",
+        "death": "animation.decayed.withered.sheep.death",
+        "transform": "animation.decayed.withered.sheep.transform"
       },
       "scripts": {
         "animate": [
-          "setup",
-          "look_at_target",
-          "move"
-        ],
-        "scale": "query.is_baby ? 2.0 : 1.0"
+          {
+            "idle": "query.is_alive && query.hurt_time <= 0 && !query.property('decayed:combat') && query.modified_move_speed < 0.03"
+          },
+          {
+            "walk": "query.is_alive && query.hurt_time <= 0 && !query.property('decayed:combat') && query.modified_move_speed >= 0.03 && query.modified_move_speed < 0.27"
+          },
+          {
+            "run": "query.is_alive && query.hurt_time <= 0 && !query.property('decayed:attack_anim') && (query.property('decayed:combat') || query.modified_move_speed >= 0.27)"
+          },
+          {
+            "attack": "query.is_alive && query.hurt_time <= 0 && query.property('decayed:attack_anim')"
+          },
+          {
+            "hurt": "query.is_alive && query.hurt_time > 0"
+          },
+          {
+            "death": "!query.is_alive"
+          },
+          {
+            "transform": "query.property('decayed:transform_anim')"
+          }
+        ]
       },
       "render_controllers": [
-        "controller.render.sheep.v2"
+        "controller.render.decayed.withered_animal.sheep"
       ],
       "spawn_egg": {
-        "base_color": "#483750",
-        "overlay_color": "#372E42"
+        "base_color": "#43354E",
+        "overlay_color": "#BBA6C7"
       }
     }
   }

@@ -8,34 +8,77 @@
         "legs": "chicken_legs"
       },
       "textures": {
-        "default": "textures/entity/withered/chicken/withered_chicken"
+        "adult": "textures/entity/withered/chicken/chicken_default",
+        "baby": "textures/entity/withered/chicken/baby_chicken_default"
       },
       "geometry": {
-        "default": "geometry.chicken"
+        "adult": "geometry.decayed.withered.chicken",
+        "baby": "geometry.decayed.withered.baby_chicken"
       },
       "animations": {
-        "move": "animation.chicken.move",
-        "general": "animation.chicken.general.v1.0",
-        "look_at_target": "animation.common.look_at_target",
-        "baby_transform": "animation.chicken.baby_transform"
+        "idle": "animation.decayed.withered.chicken.idle",
+        "walk": "animation.decayed.withered.chicken.walk",
+        "run": "animation.decayed.withered.chicken.run",
+        "attack": "animation.decayed.withered.chicken.attack",
+        "hurt": "animation.decayed.withered.chicken.hurt",
+        "death": "animation.decayed.withered.chicken.death",
+        "transform": "animation.decayed.withered.chicken.transform",
+        "baby_idle": "animation.decayed.withered.baby_chicken.idle",
+        "baby_walk": "animation.decayed.withered.baby_chicken.walk",
+        "baby_run": "animation.decayed.withered.baby_chicken.run",
+        "baby_attack": "animation.decayed.withered.baby_chicken.attack",
+        "baby_hurt": "animation.decayed.withered.baby_chicken.hurt",
+        "baby_death": "animation.decayed.withered.baby_chicken.death",
+        "baby_transform": "animation.decayed.withered.baby_chicken.transform"
       },
       "scripts": {
-        "pre_animation": [
-          "variable.tcos0 = (math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed) * 57.3;"
-        ],
         "animate": [
-          "general",
           {
-            "move": "query.modified_move_speed"
+            "idle": "!query.is_baby && (query.is_alive && query.hurt_time <= 0 && !query.property('decayed:combat') && query.modified_move_speed < 0.03)"
           },
-          "look_at_target",
           {
-            "baby_transform": "query.is_baby"
+            "baby_idle": "query.is_baby && (query.is_alive && query.hurt_time <= 0 && !query.property('decayed:combat') && query.modified_move_speed < 0.03)"
+          },
+          {
+            "walk": "!query.is_baby && (query.is_alive && query.hurt_time <= 0 && !query.property('decayed:combat') && query.modified_move_speed >= 0.03 && query.modified_move_speed < 0.27)"
+          },
+          {
+            "baby_walk": "query.is_baby && (query.is_alive && query.hurt_time <= 0 && !query.property('decayed:combat') && query.modified_move_speed >= 0.03 && query.modified_move_speed < 0.27)"
+          },
+          {
+            "run": "!query.is_baby && (query.is_alive && query.hurt_time <= 0 && !query.property('decayed:attack_anim') && (query.property('decayed:combat') || query.modified_move_speed >= 0.27))"
+          },
+          {
+            "baby_run": "query.is_baby && (query.is_alive && query.hurt_time <= 0 && !query.property('decayed:attack_anim') && (query.property('decayed:combat') || query.modified_move_speed >= 0.27))"
+          },
+          {
+            "attack": "!query.is_baby && (query.is_alive && query.hurt_time <= 0 && query.property('decayed:attack_anim'))"
+          },
+          {
+            "baby_attack": "query.is_baby && (query.is_alive && query.hurt_time <= 0 && query.property('decayed:attack_anim'))"
+          },
+          {
+            "hurt": "!query.is_baby && (query.is_alive && query.hurt_time > 0)"
+          },
+          {
+            "baby_hurt": "query.is_baby && (query.is_alive && query.hurt_time > 0)"
+          },
+          {
+            "death": "!query.is_baby && (!query.is_alive)"
+          },
+          {
+            "baby_death": "query.is_baby && (!query.is_alive)"
+          },
+          {
+            "transform": "!query.is_baby && (query.property('decayed:transform_anim'))"
+          },
+          {
+            "baby_transform": "query.is_baby && (query.property('decayed:transform_anim'))"
           }
         ]
       },
       "render_controllers": [
-        "controller.render.chicken"
+        "controller.render.decayed.withered_animal.chicken"
       ],
       "spawn_egg": {
         "base_color": "#826F93",

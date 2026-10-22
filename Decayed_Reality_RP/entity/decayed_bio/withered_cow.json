@@ -7,35 +7,54 @@
         "default": "entity_emissive"
       },
       "textures": {
-        "default": "textures/entity/withered/cow/withered_cow"
+        "default": "textures/entity/withered/cow/cow_default",
+        "alt": "textures/entity/withered/cow/cow_alt",
+        "injured": "textures/entity/withered/cow/cow_injured",
+        "injured_alt": "textures/entity/withered/cow/cow_injured"
       },
       "geometry": {
-        "default": "geometry.cow.v1.8"
+        "default": "geometry.decayed.withered.cow"
       },
       "spawn_egg": {
         "base_color": "#32213C",
         "overlay_color": "#68616E"
       },
       "animations": {
-        "setup": "animation.cow.setup",
-        "walk": "animation.quadruped.walk",
-        "look_at_target": "animation.common.look_at_target",
-        "baby_transform": "animation.cow.baby_transform"
+        "idle": "animation.decayed.withered.cow.idle",
+        "walk": "animation.decayed.withered.cow.walk",
+        "run": "animation.decayed.withered.cow.run",
+        "attack": "animation.decayed.withered.cow.attack",
+        "hurt": "animation.decayed.withered.cow.hurt",
+        "death": "animation.decayed.withered.cow.death",
+        "transform": "animation.decayed.withered.cow.transform"
       },
       "scripts": {
         "animate": [
-          "setup",
           {
-            "walk": "query.modified_move_speed"
+            "idle": "query.is_alive && query.hurt_time <= 0 && !query.property('decayed:combat') && query.modified_move_speed < 0.03"
           },
-          "look_at_target",
           {
-            "baby_transform": "query.is_baby"
+            "walk": "query.is_alive && query.hurt_time <= 0 && !query.property('decayed:combat') && query.modified_move_speed >= 0.03 && query.modified_move_speed < 0.27"
+          },
+          {
+            "run": "query.is_alive && query.hurt_time <= 0 && !query.property('decayed:attack_anim') && (query.property('decayed:combat') || query.modified_move_speed >= 0.27)"
+          },
+          {
+            "attack": "query.is_alive && query.hurt_time <= 0 && query.property('decayed:attack_anim')"
+          },
+          {
+            "hurt": "query.is_alive && query.hurt_time > 0"
+          },
+          {
+            "death": "!query.is_alive"
+          },
+          {
+            "transform": "query.property('decayed:transform_anim')"
           }
         ]
       },
       "render_controllers": [
-        "controller.render.cow"
+        "controller.render.decayed.withered_animal.cow"
       ]
     }
   }

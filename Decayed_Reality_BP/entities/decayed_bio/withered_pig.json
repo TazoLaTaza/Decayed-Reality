@@ -7,7 +7,33 @@
       "is_spawnable": true,
       "is_summonable": true,
       "is_experimental": false,
-      "runtime_identifier": "minecraft:pig"
+      "runtime_identifier": "minecraft:pig",
+      "properties": {
+        "decayed:appearance": {
+          "type": "int",
+          "range": [
+            0,
+            1
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "decayed:combat": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "decayed:attack_anim": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "decayed:transform_anim": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      }
     },
     "component_groups": {
       "cure_adult": {
@@ -772,19 +798,39 @@
     },
     "events": {
       "minecraft:entity_spawned": {
-        "randomize": [
+        "sequence": [
           {
-            "weight": 95,
-            "trigger": "minecraft:spawn_adult"
+            "randomize": [
+              {
+                "weight": 95,
+                "trigger": "minecraft:spawn_adult"
+              },
+              {
+                "weight": 5,
+                "remove": {},
+                "add": {
+                  "component_groups": [
+                    "minecraft:pig_baby"
+                  ]
+                }
+              }
+            ]
           },
           {
-            "weight": 5,
-            "remove": {},
-            "add": {
-              "component_groups": [
-                "minecraft:pig_baby"
-              ]
-            }
+            "randomize": [
+              {
+                "weight": 1,
+                "set_property": {
+                  "decayed:appearance": 0
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "decayed:appearance": 1
+                }
+              }
+            ]
           }
         ]
       },
@@ -898,6 +944,11 @@
         "add": {
           "component_groups": [
             "minecraft:pig_adult"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "minecraft:pig_baby"
           ]
         }
       },

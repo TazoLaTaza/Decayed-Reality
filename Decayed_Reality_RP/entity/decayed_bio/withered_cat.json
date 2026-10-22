@@ -7,19 +7,22 @@
         "default": "entity_emissive_alpha"
       },
       "textures": {
-        "default": "textures/entity/withered/cat/withered_cat"
+        "default": "textures/entity/withered/cat/cat_default",
+        "alt": "textures/entity/withered/cat/cat_alt",
+        "injured": "textures/entity/withered/cat/cat_injured",
+        "injured_alt": "textures/entity/withered/cat/cat_injured_alt"
       },
       "geometry": {
-        "default": "geometry.cat"
+        "default": "geometry.decayed.withered.cat"
       },
       "animations": {
-        "sneak": "animation.cat.sneak",
-        "walk": "animation.cat.walk",
-        "sprint": "animation.cat.sprint",
-        "sit": "animation.cat.sit",
-        "look_at_target": "animation.common.look_at_target",
-        "baby_transform": "animation.cat.baby_transform",
-        "lie_down": "animation.cat.lie_down"
+        "idle": "animation.decayed.withered.cat.idle",
+        "walk": "animation.decayed.withered.cat.walk",
+        "run": "animation.decayed.withered.cat.run",
+        "attack": "animation.decayed.withered.cat.attack",
+        "hurt": "animation.decayed.withered.cat.hurt",
+        "death": "animation.decayed.withered.cat.death",
+        "transform": "animation.decayed.withered.cat.transform"
       },
       "animation_controllers": [
         {
@@ -37,8 +40,33 @@
         "overlay_color": "#60485B"
       },
       "render_controllers": [
-        "controller.render.default"
-      ]
+        "controller.render.decayed.withered_animal.cat"
+      ],
+      "scripts": {
+        "animate": [
+          {
+            "idle": "query.is_alive && query.hurt_time <= 0 && !query.property('decayed:combat') && query.modified_move_speed < 0.03"
+          },
+          {
+            "walk": "query.is_alive && query.hurt_time <= 0 && !query.property('decayed:combat') && query.modified_move_speed >= 0.03 && query.modified_move_speed < 0.27"
+          },
+          {
+            "run": "query.is_alive && query.hurt_time <= 0 && !query.property('decayed:attack_anim') && (query.property('decayed:combat') || query.modified_move_speed >= 0.27)"
+          },
+          {
+            "attack": "query.is_alive && query.hurt_time <= 0 && query.property('decayed:attack_anim')"
+          },
+          {
+            "hurt": "query.is_alive && query.hurt_time > 0"
+          },
+          {
+            "death": "!query.is_alive"
+          },
+          {
+            "transform": "query.property('decayed:transform_anim')"
+          }
+        ]
+      }
     }
   }
 }
