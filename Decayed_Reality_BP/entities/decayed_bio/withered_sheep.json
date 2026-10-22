@@ -1,0 +1,1143 @@
+{
+  "format_version": "1.21.80",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "decayed:withered_sheep",
+      "spawn_category": "monster",
+      "is_spawnable": true,
+      "is_summonable": true
+    },
+    "component_groups": {
+      "cure": {
+        "minecraft:is_shaking": {},
+        "minecraft:transformation": {
+          "into": "minecraft:sheep",
+          "begin_transform_sound": "remedy",
+          "transformation_sound": "unfect",
+          "delay": 480
+        }
+      },
+      "minecraft:sheep_baby": {
+        "minecraft:is_baby": {},
+        "minecraft:scale": {
+          "value": 0.5
+        }
+      },
+      "minecraft:sheep_adult": {},
+      "decayed:storm_aggression": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": true,
+          "reselect_targets": true,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 48
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "mob"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "withered"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "wither_storm"
+                  }
+                ]
+              },
+              "max_dist": 48
+            }
+          ]
+        },
+        "minecraft:behavior.hurt_by_target": {
+          "priority": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "operator": "!=",
+                "value": "withered"
+              },
+              "max_dist": 48
+            }
+          ]
+        }
+      },
+      "decayed:group_target_0": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": true,
+          "reselect_targets": false,
+          "within_radius": 32,
+          "persist_time": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "decayed:aggro_target_0"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "withered"
+                  }
+                ]
+              },
+              "max_dist": 32
+            }
+          ]
+        }
+      },
+      "decayed:group_target_1": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": true,
+          "reselect_targets": false,
+          "within_radius": 32,
+          "persist_time": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "decayed:aggro_target_1"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "withered"
+                  }
+                ]
+              },
+              "max_dist": 32
+            }
+          ]
+        }
+      },
+      "decayed:group_target_2": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": true,
+          "reselect_targets": false,
+          "within_radius": 32,
+          "persist_time": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "decayed:aggro_target_2"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "withered"
+                  }
+                ]
+              },
+              "max_dist": 32
+            }
+          ]
+        }
+      },
+      "decayed:group_target_3": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": true,
+          "reselect_targets": false,
+          "within_radius": 32,
+          "persist_time": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "decayed:aggro_target_3"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "withered"
+                  }
+                ]
+              },
+              "max_dist": 32
+            }
+          ]
+        }
+      },
+      "decayed:group_target_4": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": true,
+          "reselect_targets": false,
+          "within_radius": 32,
+          "persist_time": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "decayed:aggro_target_4"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "withered"
+                  }
+                ]
+              },
+              "max_dist": 32
+            }
+          ]
+        }
+      },
+      "decayed:group_target_5": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": true,
+          "reselect_targets": false,
+          "within_radius": 32,
+          "persist_time": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "decayed:aggro_target_5"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "withered"
+                  }
+                ]
+              },
+              "max_dist": 32
+            }
+          ]
+        }
+      },
+      "decayed:group_target_6": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": true,
+          "reselect_targets": false,
+          "within_radius": 32,
+          "persist_time": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "decayed:aggro_target_6"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "withered"
+                  }
+                ]
+              },
+              "max_dist": 32
+            }
+          ]
+        }
+      },
+      "decayed:group_target_7": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": true,
+          "reselect_targets": false,
+          "within_radius": 32,
+          "persist_time": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "decayed:aggro_target_7"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "withered"
+                  }
+                ]
+              },
+              "max_dist": 32
+            }
+          ]
+        }
+      },
+      "decayed:group_target_8": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": true,
+          "reselect_targets": false,
+          "within_radius": 32,
+          "persist_time": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "decayed:aggro_target_8"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "withered"
+                  }
+                ]
+              },
+              "max_dist": 32
+            }
+          ]
+        }
+      },
+      "decayed:group_target_9": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": true,
+          "reselect_targets": false,
+          "within_radius": 32,
+          "persist_time": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "decayed:aggro_target_9"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "withered"
+                  }
+                ]
+              },
+              "max_dist": 32
+            }
+          ]
+        }
+      },
+      "decayed:group_target_10": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": true,
+          "reselect_targets": false,
+          "within_radius": 32,
+          "persist_time": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "decayed:aggro_target_10"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "withered"
+                  }
+                ]
+              },
+              "max_dist": 32
+            }
+          ]
+        }
+      },
+      "decayed:group_target_11": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": true,
+          "reselect_targets": false,
+          "within_radius": 32,
+          "persist_time": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "decayed:aggro_target_11"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "withered"
+                  }
+                ]
+              },
+              "max_dist": 32
+            }
+          ]
+        }
+      },
+      "decayed:group_target_12": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": true,
+          "reselect_targets": false,
+          "within_radius": 32,
+          "persist_time": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "decayed:aggro_target_12"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "withered"
+                  }
+                ]
+              },
+              "max_dist": 32
+            }
+          ]
+        }
+      },
+      "decayed:group_target_13": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": true,
+          "reselect_targets": false,
+          "within_radius": 32,
+          "persist_time": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "decayed:aggro_target_13"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "withered"
+                  }
+                ]
+              },
+              "max_dist": 32
+            }
+          ]
+        }
+      },
+      "decayed:group_target_14": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": true,
+          "reselect_targets": false,
+          "within_radius": 32,
+          "persist_time": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "decayed:aggro_target_14"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "withered"
+                  }
+                ]
+              },
+              "max_dist": 32
+            }
+          ]
+        }
+      },
+      "decayed:group_target_15": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": true,
+          "reselect_targets": false,
+          "within_radius": 32,
+          "persist_time": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "decayed:aggro_target_15"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "withered"
+                  }
+                ]
+              },
+              "max_dist": 32
+            }
+          ]
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "mob",
+          "sheep",
+          "withered",
+          "monster",
+          "wither_storm"
+        ]
+      },
+      "minecraft:health": {
+        "value": 20,
+        "max": 20
+      },
+      "minecraft:attack": {
+        "damage": 2,
+        "effect_name": "wither",
+        "effect_duration": 5
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "wither",
+            "deals_damage": false
+          }
+        ]
+      },
+      "minecraft:movement": {
+        "value": 0.25
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:navigation.walk": {
+        "can_float": true,
+        "avoid_damage_blocks": true
+      },
+      "minecraft:jump.static": {},
+      "minecraft:physics": {},
+      "minecraft:collision_box": {
+        "width": 0.9,
+        "height": 1.3
+      },
+      "minecraft:behavior.melee_attack": {
+        "priority": 3,
+        "track_target": true,
+        "speed_multiplier": 1.15
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 7,
+        "speed_multiplier": 0.8
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 8
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 9,
+        "look_distance": 7
+      },
+      "minecraft:despawn": {
+        "filters": {
+          "any_of": [
+            {
+              "test": "is_difficulty",
+              "value": "peaceful"
+            },
+            {
+              "test": "distance_to_nearest_player",
+              "operator": ">",
+              "value": 128
+            }
+          ]
+        }
+      },
+      "minecraft:nameable": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "randomize": [
+          {
+            "weight": 95,
+            "trigger": "minecraft:as_adult"
+          },
+          {
+            "weight": 5,
+            "trigger": "minecraft:as_baby"
+          }
+        ]
+      },
+      "minecraft:as_adult": {
+        "remove": {
+          "component_groups": [
+            "minecraft:sheep_baby"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "minecraft:sheep_adult"
+          ]
+        }
+      },
+      "minecraft:as_baby": {
+        "remove": {
+          "component_groups": [
+            "minecraft:sheep_adult"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "minecraft:sheep_baby"
+          ]
+        }
+      },
+      "cure": {
+        "add": {
+          "component_groups": [
+            "cure"
+          ]
+        }
+      },
+      "decayed:storm_aggression_on": {
+        "add": {
+          "component_groups": [
+            "decayed:storm_aggression"
+          ]
+        }
+      },
+      "decayed:storm_aggression_off": {
+        "remove": {
+          "component_groups": [
+            "decayed:storm_aggression"
+          ]
+        }
+      },
+      "decayed:group_target_0": {
+        "remove": {
+          "component_groups": [
+            "decayed:group_target_1",
+            "decayed:group_target_2",
+            "decayed:group_target_3",
+            "decayed:group_target_4",
+            "decayed:group_target_5",
+            "decayed:group_target_6",
+            "decayed:group_target_7",
+            "decayed:group_target_8",
+            "decayed:group_target_9",
+            "decayed:group_target_10",
+            "decayed:group_target_11",
+            "decayed:group_target_12",
+            "decayed:group_target_13",
+            "decayed:group_target_14",
+            "decayed:group_target_15",
+            "decayed:storm_aggression"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "decayed:group_target_0"
+          ]
+        }
+      },
+      "decayed:group_target_1": {
+        "remove": {
+          "component_groups": [
+            "decayed:group_target_0",
+            "decayed:group_target_2",
+            "decayed:group_target_3",
+            "decayed:group_target_4",
+            "decayed:group_target_5",
+            "decayed:group_target_6",
+            "decayed:group_target_7",
+            "decayed:group_target_8",
+            "decayed:group_target_9",
+            "decayed:group_target_10",
+            "decayed:group_target_11",
+            "decayed:group_target_12",
+            "decayed:group_target_13",
+            "decayed:group_target_14",
+            "decayed:group_target_15",
+            "decayed:storm_aggression"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "decayed:group_target_1"
+          ]
+        }
+      },
+      "decayed:group_target_2": {
+        "remove": {
+          "component_groups": [
+            "decayed:group_target_0",
+            "decayed:group_target_1",
+            "decayed:group_target_3",
+            "decayed:group_target_4",
+            "decayed:group_target_5",
+            "decayed:group_target_6",
+            "decayed:group_target_7",
+            "decayed:group_target_8",
+            "decayed:group_target_9",
+            "decayed:group_target_10",
+            "decayed:group_target_11",
+            "decayed:group_target_12",
+            "decayed:group_target_13",
+            "decayed:group_target_14",
+            "decayed:group_target_15",
+            "decayed:storm_aggression"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "decayed:group_target_2"
+          ]
+        }
+      },
+      "decayed:group_target_3": {
+        "remove": {
+          "component_groups": [
+            "decayed:group_target_0",
+            "decayed:group_target_1",
+            "decayed:group_target_2",
+            "decayed:group_target_4",
+            "decayed:group_target_5",
+            "decayed:group_target_6",
+            "decayed:group_target_7",
+            "decayed:group_target_8",
+            "decayed:group_target_9",
+            "decayed:group_target_10",
+            "decayed:group_target_11",
+            "decayed:group_target_12",
+            "decayed:group_target_13",
+            "decayed:group_target_14",
+            "decayed:group_target_15",
+            "decayed:storm_aggression"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "decayed:group_target_3"
+          ]
+        }
+      },
+      "decayed:group_target_4": {
+        "remove": {
+          "component_groups": [
+            "decayed:group_target_0",
+            "decayed:group_target_1",
+            "decayed:group_target_2",
+            "decayed:group_target_3",
+            "decayed:group_target_5",
+            "decayed:group_target_6",
+            "decayed:group_target_7",
+            "decayed:group_target_8",
+            "decayed:group_target_9",
+            "decayed:group_target_10",
+            "decayed:group_target_11",
+            "decayed:group_target_12",
+            "decayed:group_target_13",
+            "decayed:group_target_14",
+            "decayed:group_target_15",
+            "decayed:storm_aggression"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "decayed:group_target_4"
+          ]
+        }
+      },
+      "decayed:group_target_5": {
+        "remove": {
+          "component_groups": [
+            "decayed:group_target_0",
+            "decayed:group_target_1",
+            "decayed:group_target_2",
+            "decayed:group_target_3",
+            "decayed:group_target_4",
+            "decayed:group_target_6",
+            "decayed:group_target_7",
+            "decayed:group_target_8",
+            "decayed:group_target_9",
+            "decayed:group_target_10",
+            "decayed:group_target_11",
+            "decayed:group_target_12",
+            "decayed:group_target_13",
+            "decayed:group_target_14",
+            "decayed:group_target_15",
+            "decayed:storm_aggression"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "decayed:group_target_5"
+          ]
+        }
+      },
+      "decayed:group_target_6": {
+        "remove": {
+          "component_groups": [
+            "decayed:group_target_0",
+            "decayed:group_target_1",
+            "decayed:group_target_2",
+            "decayed:group_target_3",
+            "decayed:group_target_4",
+            "decayed:group_target_5",
+            "decayed:group_target_7",
+            "decayed:group_target_8",
+            "decayed:group_target_9",
+            "decayed:group_target_10",
+            "decayed:group_target_11",
+            "decayed:group_target_12",
+            "decayed:group_target_13",
+            "decayed:group_target_14",
+            "decayed:group_target_15",
+            "decayed:storm_aggression"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "decayed:group_target_6"
+          ]
+        }
+      },
+      "decayed:group_target_7": {
+        "remove": {
+          "component_groups": [
+            "decayed:group_target_0",
+            "decayed:group_target_1",
+            "decayed:group_target_2",
+            "decayed:group_target_3",
+            "decayed:group_target_4",
+            "decayed:group_target_5",
+            "decayed:group_target_6",
+            "decayed:group_target_8",
+            "decayed:group_target_9",
+            "decayed:group_target_10",
+            "decayed:group_target_11",
+            "decayed:group_target_12",
+            "decayed:group_target_13",
+            "decayed:group_target_14",
+            "decayed:group_target_15",
+            "decayed:storm_aggression"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "decayed:group_target_7"
+          ]
+        }
+      },
+      "decayed:group_target_8": {
+        "remove": {
+          "component_groups": [
+            "decayed:group_target_0",
+            "decayed:group_target_1",
+            "decayed:group_target_2",
+            "decayed:group_target_3",
+            "decayed:group_target_4",
+            "decayed:group_target_5",
+            "decayed:group_target_6",
+            "decayed:group_target_7",
+            "decayed:group_target_9",
+            "decayed:group_target_10",
+            "decayed:group_target_11",
+            "decayed:group_target_12",
+            "decayed:group_target_13",
+            "decayed:group_target_14",
+            "decayed:group_target_15",
+            "decayed:storm_aggression"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "decayed:group_target_8"
+          ]
+        }
+      },
+      "decayed:group_target_9": {
+        "remove": {
+          "component_groups": [
+            "decayed:group_target_0",
+            "decayed:group_target_1",
+            "decayed:group_target_2",
+            "decayed:group_target_3",
+            "decayed:group_target_4",
+            "decayed:group_target_5",
+            "decayed:group_target_6",
+            "decayed:group_target_7",
+            "decayed:group_target_8",
+            "decayed:group_target_10",
+            "decayed:group_target_11",
+            "decayed:group_target_12",
+            "decayed:group_target_13",
+            "decayed:group_target_14",
+            "decayed:group_target_15",
+            "decayed:storm_aggression"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "decayed:group_target_9"
+          ]
+        }
+      },
+      "decayed:group_target_10": {
+        "remove": {
+          "component_groups": [
+            "decayed:group_target_0",
+            "decayed:group_target_1",
+            "decayed:group_target_2",
+            "decayed:group_target_3",
+            "decayed:group_target_4",
+            "decayed:group_target_5",
+            "decayed:group_target_6",
+            "decayed:group_target_7",
+            "decayed:group_target_8",
+            "decayed:group_target_9",
+            "decayed:group_target_11",
+            "decayed:group_target_12",
+            "decayed:group_target_13",
+            "decayed:group_target_14",
+            "decayed:group_target_15",
+            "decayed:storm_aggression"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "decayed:group_target_10"
+          ]
+        }
+      },
+      "decayed:group_target_11": {
+        "remove": {
+          "component_groups": [
+            "decayed:group_target_0",
+            "decayed:group_target_1",
+            "decayed:group_target_2",
+            "decayed:group_target_3",
+            "decayed:group_target_4",
+            "decayed:group_target_5",
+            "decayed:group_target_6",
+            "decayed:group_target_7",
+            "decayed:group_target_8",
+            "decayed:group_target_9",
+            "decayed:group_target_10",
+            "decayed:group_target_12",
+            "decayed:group_target_13",
+            "decayed:group_target_14",
+            "decayed:group_target_15",
+            "decayed:storm_aggression"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "decayed:group_target_11"
+          ]
+        }
+      },
+      "decayed:group_target_12": {
+        "remove": {
+          "component_groups": [
+            "decayed:group_target_0",
+            "decayed:group_target_1",
+            "decayed:group_target_2",
+            "decayed:group_target_3",
+            "decayed:group_target_4",
+            "decayed:group_target_5",
+            "decayed:group_target_6",
+            "decayed:group_target_7",
+            "decayed:group_target_8",
+            "decayed:group_target_9",
+            "decayed:group_target_10",
+            "decayed:group_target_11",
+            "decayed:group_target_13",
+            "decayed:group_target_14",
+            "decayed:group_target_15",
+            "decayed:storm_aggression"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "decayed:group_target_12"
+          ]
+        }
+      },
+      "decayed:group_target_13": {
+        "remove": {
+          "component_groups": [
+            "decayed:group_target_0",
+            "decayed:group_target_1",
+            "decayed:group_target_2",
+            "decayed:group_target_3",
+            "decayed:group_target_4",
+            "decayed:group_target_5",
+            "decayed:group_target_6",
+            "decayed:group_target_7",
+            "decayed:group_target_8",
+            "decayed:group_target_9",
+            "decayed:group_target_10",
+            "decayed:group_target_11",
+            "decayed:group_target_12",
+            "decayed:group_target_14",
+            "decayed:group_target_15",
+            "decayed:storm_aggression"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "decayed:group_target_13"
+          ]
+        }
+      },
+      "decayed:group_target_14": {
+        "remove": {
+          "component_groups": [
+            "decayed:group_target_0",
+            "decayed:group_target_1",
+            "decayed:group_target_2",
+            "decayed:group_target_3",
+            "decayed:group_target_4",
+            "decayed:group_target_5",
+            "decayed:group_target_6",
+            "decayed:group_target_7",
+            "decayed:group_target_8",
+            "decayed:group_target_9",
+            "decayed:group_target_10",
+            "decayed:group_target_11",
+            "decayed:group_target_12",
+            "decayed:group_target_13",
+            "decayed:group_target_15",
+            "decayed:storm_aggression"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "decayed:group_target_14"
+          ]
+        }
+      },
+      "decayed:group_target_15": {
+        "remove": {
+          "component_groups": [
+            "decayed:group_target_0",
+            "decayed:group_target_1",
+            "decayed:group_target_2",
+            "decayed:group_target_3",
+            "decayed:group_target_4",
+            "decayed:group_target_5",
+            "decayed:group_target_6",
+            "decayed:group_target_7",
+            "decayed:group_target_8",
+            "decayed:group_target_9",
+            "decayed:group_target_10",
+            "decayed:group_target_11",
+            "decayed:group_target_12",
+            "decayed:group_target_13",
+            "decayed:group_target_14",
+            "decayed:storm_aggression"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "decayed:group_target_15"
+          ]
+        }
+      },
+      "decayed:group_calm": {
+        "remove": {
+          "component_groups": [
+            "decayed:group_target_0",
+            "decayed:group_target_1",
+            "decayed:group_target_2",
+            "decayed:group_target_3",
+            "decayed:group_target_4",
+            "decayed:group_target_5",
+            "decayed:group_target_6",
+            "decayed:group_target_7",
+            "decayed:group_target_8",
+            "decayed:group_target_9",
+            "decayed:group_target_10",
+            "decayed:group_target_11",
+            "decayed:group_target_12",
+            "decayed:group_target_13",
+            "decayed:group_target_14",
+            "decayed:group_target_15",
+            "decayed:storm_aggression"
+          ]
+        }
+      }
+    }
+  }
+}
