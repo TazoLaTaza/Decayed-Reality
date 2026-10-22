@@ -3,10 +3,10 @@ import { profileCallback } from "../core/RuntimePerformance.js";
 import { EquipmentSlot,system,world } from "@minecraft/server";
 import type { Entity } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
-import { getSchedulerHealth,scheduleInterval } from "../core/Scheduler.js";
+import { getSchedulerHealth,scheduleInterval,scheduleTimeout } from "../core/Scheduler.js";
+import { Config } from "../customComponents/config.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { distanceSquared,sicknessMobTypes } from "./rules.js";
-import { nearbyStorm } from "./context.js";
 import {SICKNESS_OWNER} from "../core/stormEncounterIdentity.js";
 import { addSicknessExposure,canSickenMob,sicknessEnabled,updateSickness } from "./sickness.js";
 const types=sicknessMobTypes;
@@ -15,7 +15,7 @@ const sick=new Map<string,Entity>();
 const susceptible=new Map<string,Entity>(),lastSickness=new WeakMap<Entity,number>();
 const aggressionEntities=new Map<string,Entity>();
 let cursor=0,particleCursor=0,mobCursor=0,discoveryCursor=0;
-const enroll=(e:Entity):void=>{if(types.has(e.typeId)){if(susceptible.size>=256){for(const [id,candidate] of susceptible){if(!candidate.isValid){susceptible.delete(id);break}}}if(susceptible.size<256){susceptible.set(e.id,e);if(!lastSickness.has(e))lastSickness.set(e,system.currentTick)}return}if(!witheredMobs.has(e.typeId))return;if(sick.size<256)sick.set(e.id,e);if(aggressionEntities.size<1024)aggressionEntities.set(e.id,e)};
+const enroll=(e:Entity):void=>{if(types.has(e.typeId)){if(susceptible.size>=256){const oldest=susceptible.keys().next().value;if(oldest)susceptible.delete(oldest)}if(susceptible.size<256){susceptible.set(e.id,e);if(!lastSickness.has(e))lastSickness.set(e,system.currentTick)}return}if(!witheredMobs.has(e.typeId))return;if(sick.size<256)sick.set(e.id,e);if(aggressionEntities.size<1024)aggressionEntities.set(e.id,e)};
 world.afterEvents.entitySpawn.subscribe(profileCallback("biology/mobs/event:EntitySpawnAfterEventSignal",({entity})=>enroll(entity)));
 world.afterEvents.entityLoad.subscribe(profileCallback("biology/mobs/event:EntityLoadAfterEventSignal",({entity})=>enroll(entity)));
 const convert=(entity:Entity):boolean=>{
@@ -29,8 +29,13 @@ const convert=(entity:Entity):boolean=>{
   try{
     replacement=entity.dimension.spawnEntity(target,entity.location);
     replacement.setRotation(entity.getRotation());
-    if(baby){const birthEvent:Record<string,string>={"minecraft:cat":"minecraft:as_baby","minecraft:chicken":"minecraft:entity_born","minecraft:cow":"minecraft:as_baby","minecraft:pig":"minecraft:as_baby","minecraft:sheep":"minecraft:as_baby"};const event=birthEvent[entity.typeId];if(event)replacement.triggerEvent(event)}
-    if(typeof variant==="number"&&target==="decayed:withered_cat"){const id=Math.max(0,Math.min(10,variant));try{replacement.setProperty("decayed:original_variant",id)}catch{}}
+    const babyEvents:Record<string,string>={"minecraft:cat":"minecraft:as_baby","minecraft:chicken":"minecraft:entity_born","minecraft:cow":"minecraft:as_baby","minecraft:pig":"minecraft:entity_born","minecraft:sheep":"minecraft:as_baby"};
+    const adultEvents:Record<string,string>={"minecraft:cat":"minecraft:as_adult","minecraft:chicken":"minecraft:spawn_adult","minecraft:cow":"minecraft:as_adult","minecraft:pig":"minecraft:spawn_adult","minecraft:sheep":"minecraft:as_adult"};
+    replacement.triggerEvent((baby?babyEvents:adultEvents)[entity.typeId]);
+    replacement.setProperty("decayed:appearance",typeof variant==="number"&&entity.typeId==="minecraft:cat"?Math.abs(variant)%2:Math.random()<0.5?0:1);
+    replacement.setProperty("decayed:transform_anim",true);
+    const spawned=replacement;
+    scheduleTimeout("biology/animal-transform","background",()=>{if(spawned.isValid)try{spawned.setProperty("decayed:transform_anim",false)}catch{}},16);
     const nextHealth=replacement.getComponent("minecraft:health");if(health&&nextHealth)nextHealth.setCurrentValue(Math.max(1,nextHealth.effectiveMax*health.currentValue/health.effectiveMax));
     const nextEquipment=replacement.getComponent("minecraft:equippable");for(const {slot,item} of items)if(item){if(!nextEquipment?.setEquipment(slot,item))throw new Error("Unable to preserve equipment")}
     const owner=entity.getDynamicProperty(SICKNESS_OWNER);if(typeof owner==="string")replacement.setDynamicProperty(SICKNESS_OWNER,owner);
@@ -60,7 +65,13 @@ scheduleInterval("biology/mobSickness","gameplay",()=>{
       const elapsed=Math.min(1200,Math.max(0,system.currentTick-(lastSickness.get(entity)??system.currentTick)));lastSickness.set(entity,system.currentTick);
       updateSickness(entity,elapsed);
       const age=entity.getDynamicProperty("decayed:sickness_age");
-      if(typeof age==="number"&&age>=3600)convert(entity);
+      const configured=Config.get("sickness.mob_conversion_ticks",3600);
+      const duration=typeof configured==="number"&&Number.isFinite(configured)&&configured>0?configured:3600;
+      if(typeof age==="number"&&age>=duration)convert(entity);
+      else if(typeof age==="number"&&age>duration*.7&&getSchedulerHealth().pressure<2&&Math.random()<.08){
+        entity.dimension.spawnParticle("decayed:wither_sickness",{...entity.location,y:entity.location.y+.7});
+        if(Math.random()<.08)entity.dimension.playSound("mob.zombie.say",entity.location,{pitch:.7,volume:.25});
+      }
     }catch(error){reportCaughtError("biology/mobs","update persistent mob sickness",error)}
   }
 },20);
@@ -71,7 +82,7 @@ world.afterEvents.entityHurt.subscribe(profileCallback("biology/mobs/event:Entit
 }));
 world.afterEvents.entitySpawn.subscribe(profileCallback("biology/mobs/event:EntitySpawnAfterEventSignal",({entity,cause})=>{if(String(cause)==="Transformed"&&(types.has(entity.typeId)||entity.typeId==="minecraft:villager_v2"))(countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty("decayed:sickness_cured",true))}));
 
-const AGGRESSION_RADIUS=96,AGGRESSION_BUDGET=96;
+const AGGRESSION_BUDGET=96;
 const aggressionMode=new Map<string,boolean>();
 let aggressionCursor=0;
 const isControlled=(entity:Entity):boolean=>entity.hasTag("controlled")||entity.hasTag("decayed:controlled")||(countRuntimeOperation("dynamicReads"),entity.getDynamicProperty("decayed:controlled"))===true;
@@ -82,7 +93,7 @@ scheduleInterval("biology/witheringAggression","gameplay",()=>{
     const entity=tracked[aggressionCursor++%tracked.length];
     try{
       if(!entity.isValid){aggressionEntities.delete(entity.id);aggressionMode.delete(entity.id);continue}
-      const aggressive=isControlled(entity)||!!nearbyStorm(entity,AGGRESSION_RADIUS);
+      const aggressive=isControlled(entity);
       if(aggressionMode.get(entity.id)===aggressive)continue;
       entity.triggerEvent(aggressive?"decayed:storm_aggression_on":"decayed:storm_aggression_off");
       aggressionMode.set(entity.id,aggressive);
