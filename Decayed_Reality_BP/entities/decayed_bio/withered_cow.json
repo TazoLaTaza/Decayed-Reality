@@ -7,7 +7,33 @@
       "is_spawnable": true,
       "is_summonable": true,
       "is_experimental": false,
-      "runtime_identifier": "minecraft:cow"
+      "runtime_identifier": "minecraft:cow",
+      "properties": {
+        "decayed:appearance": {
+          "type": "int",
+          "range": [
+            0,
+            1
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "decayed:combat": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "decayed:attack_anim": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "decayed:transform_anim": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      }
     },
     "component_groups": {
       "cure": {
@@ -302,22 +328,42 @@
     },
     "events": {
       "minecraft:entity_spawned": {
-        "randomize": [
+        "sequence": [
           {
-            "weight": 95,
-            "add": {
-              "component_groups": [
-                "minecraft:cow_adult"
-              ]
-            }
+            "randomize": [
+              {
+                "weight": 95,
+                "add": {
+                  "component_groups": [
+                    "minecraft:cow_adult"
+                  ]
+                }
+              },
+              {
+                "weight": 5,
+                "add": {
+                  "component_groups": [
+                    "minecraft:cow_baby"
+                  ]
+                }
+              }
+            ]
           },
           {
-            "weight": 5,
-            "add": {
-              "component_groups": [
-                "minecraft:cow_baby"
-              ]
-            }
+            "randomize": [
+              {
+                "weight": 1,
+                "set_property": {
+                  "decayed:appearance": 0
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "decayed:appearance": 1
+                }
+              }
+            ]
           }
         ]
       },
