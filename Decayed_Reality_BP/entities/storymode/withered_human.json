@@ -39,6 +39,11 @@
           ],
           "default": 0,
           "client_sync": true
+        },
+        "decayed:human_combat": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
         }
       }
     },
@@ -133,29 +138,7 @@
       "minecraft:loot": {
         "table": "loot_tables/decayed_bio/entities/withered.json"
       },
-      "minecraft:persistent": {},
-      "minecraft:behavior.hurt_by_target": {
-        "priority": 1
-      },
-      "minecraft:entity_sensor": {
-        "relative_range": false,
-        "find_players_only": true,
-        "subsensors": [
-          {
-            "range": [
-              3.5,
-              2.5
-            ],
-            "event_filters": {
-              "test": "is_family",
-              "subject": "other",
-              "value": "player"
-            },
-            "event": "decayed:provoke",
-            "cooldown": 1
-          }
-        ]
-      }
+      "minecraft:persistent": {}
     },
     "events": {
       "decayed:provoke": {
