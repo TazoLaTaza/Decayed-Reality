@@ -167,7 +167,7 @@
     },
     "animation.decayed.withered.cat.run": {
       "loop": true,
-      "animation_length": 0.55,
+      "animation_length": 1,
       "bones": {
         "frontLegL": {
           "rotation": {
