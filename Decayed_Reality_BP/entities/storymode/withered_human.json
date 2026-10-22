@@ -30,6 +30,15 @@
           "type": "bool",
           "default": false,
           "client_sync": false
+        },
+        "decayed:human_pose": {
+          "type": "int",
+          "range": [
+            0,
+            3
+          ],
+          "default": 0,
+          "client_sync": true
         }
       }
     },
@@ -298,6 +307,26 @@
             ]
           }
         ]
+      },
+      "decayed:sit": {
+        "set_property": {
+          "decayed:human_pose": 1
+        }
+      },
+      "decayed:lie_down": {
+        "set_property": {
+          "decayed:human_pose": 2
+        }
+      },
+      "decayed:lie_flat": {
+        "set_property": {
+          "decayed:human_pose": 3
+        }
+      },
+      "decayed:stand": {
+        "set_property": {
+          "decayed:human_pose": 0
+        }
       }
     }
   }
