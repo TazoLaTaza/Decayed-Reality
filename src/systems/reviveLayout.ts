@@ -16,7 +16,7 @@ type Segment={id:string;position:Vector3;rotation:Vector2};
 const REVIVE_PENDING="decayed:revive_pending";
 type Layout={dimension:string;center:Segment;left?:Segment;right?:Segment;complete?:boolean;progressAt?:number;progressClock?:string};
 const snapshot=(entity:Entity):Segment=>({id:entity.id,position:{...entity.location},rotation:{...entity.getRotation()}});
-const finishEncounterBirth=(body:Entity,phase:string):void=>{body.triggerEvent("decayed:storm_birth_complete");setDeclaredProperty(body,"decayed:storm_phases",phase);setDeclaredProperty(body,"decayed:storm_birth_complete",true)};
+const finishEncounterBirth=(body:Entity,phase:string):void=>{body.triggerEvent("decayed:storm_birth_finalize");setDeclaredProperty(body,"decayed:storm_phases",phase);setDeclaredProperty(body,"decayed:storm_birth_complete",true)};
 const read=(owner:Entity):Layout|undefined=>{
   const value=(countRuntimeOperation("dynamicReads"),owner.getDynamicProperty(REVIVE_LAYOUT));if(typeof value!=="string")return;
   try{return JSON.parse(value) as Layout}catch{return}

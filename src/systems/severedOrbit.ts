@@ -1,10 +1,10 @@
 import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import { reportCaughtError } from "../core/diagnostics.js";
-import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
+import { clearScheduledRun, scheduleInterval, scheduleVisualContinuity } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
-import { STORM_MOTION_OWNER, claimStormMotionOwner, isSeveredStormBody } from "./stormMotionOwnership.js";
+import { STORM_MOTION_OWNER, claimStormMotionOwner, getStormMotionOwner, isSeveredStormBody } from "./stormMotionOwnership.js";
 import { steerStormCatalyst,steerStormToward,stormMovementMultiplier } from "./stormCatalystAttraction.js";
 
 /**
@@ -481,4 +481,14 @@ scheduleInterval("systems/severedOrbit","gameplay",()=>{
 
   cleanup(tick);
 },1);
+// Native dragon AI resets pitch when the budgeted orbit update is deferred.
+scheduleVisualContinuity("systems/severedOrbit/facing",()=>{
+  const tick=system.currentTick;
+  for(const entity of cache.dragons??[]){
+    const state=states.get(entity.id);
+    if(!state||state.catalystDetached||!valid(entity)||!activeSevered(entity)||getStormMotionOwner(entity,tick)===STORM_MOTION_OWNER.SIDE)continue;
+    if(!claimStormMotionOwner(entity,STORM_MOTION_OWNER.SIDE,tick))continue;
+    try{entity.setRotation({x:state.pitch,y:state.yaw})}catch(error){reportCaughtError("systems/severedOrbit","restore deferred facing",error)}
+  }
+},1,-90);
 onStormReloadCleanup(ids=>{for(const id of ids){states.delete(id);formations.delete(id)}});

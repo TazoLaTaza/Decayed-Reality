@@ -399,12 +399,16 @@
           ],
           "blend_transition": 0.5,
           "animations": [
-            "severed_left_idle"
+            {
+              "severed_left_idle": "!v.s_enabled"
+            }
           ]
         },
         "severed_left_idle": {
           "animations": [
-            "severed_left_idle"
+            {
+              "severed_left_idle": "!v.s_enabled"
+            }
           ],
           "transitions": [
             {
@@ -415,7 +419,9 @@
         },
         "severed_left_agitated": {
           "animations": [
-            "severed_left_agitated"
+            {
+              "severed_left_agitated": "!v.s_enabled"
+            }
           ],
           "transitions": [
             {
@@ -437,12 +443,16 @@
           ],
           "blend_transition": 0.5,
           "animations": [
-            "severed_right_idle"
+            {
+              "severed_right_idle": "!v.s_enabled"
+            }
           ]
         },
         "severed_right_idle": {
           "animations": [
-            "severed_right_idle"
+            {
+              "severed_right_idle": "!v.s_enabled"
+            }
           ],
           "transitions": [
             {
@@ -453,7 +463,9 @@
         },
         "severed_right_agitated": {
           "animations": [
-            "severed_right_agitated"
+            {
+              "severed_right_agitated": "!v.s_enabled"
+            }
           ],
           "transitions": [
             {

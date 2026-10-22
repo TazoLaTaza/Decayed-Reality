@@ -5,6 +5,7 @@ import { system } from "@minecraft/server";
 import type { Entity, VectorXZ } from "@minecraft/server";
 
 import { cache } from "./clusters/cache.js";
+import {stormTentacleClaimed,stormTentacleVictims} from "./systems/stormTentacleReservations.js";
 
 const TICK_RATE = 4;
 const CACHE_TICKS = 50;
@@ -81,7 +82,7 @@ function processThreat(threat:Threat,tick:number):void {
 
   for (const mob of nearbyMobs) {
     try {
-      if (!isValid(mob) || IMMUNE_MOBS.has(mob.typeId)||!canWitheredMobFlee(mob)) continue;
+      if (!isValid(mob) || IMMUNE_MOBS.has(mob.typeId)||!canWitheredMobFlee(mob)||stormTentacleClaimed(stormTentacleVictims,mob.id,"")) continue;
       const mLoc = mob.location;
       const dx = mLoc.x - threatLoc.x, dy = mLoc.y - threatLoc.y, dz = mLoc.z - threatLoc.z;
       const distSq = dx * dx + dy * dy + dz * dz;

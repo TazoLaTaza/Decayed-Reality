@@ -1,0 +1,24 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.wither_storm.tentacles.severed_left_lower6": {
+      "initial_state": "active",
+      "states": {
+        "active": {
+          "animations": [
+            {
+              "t_severed_left_lower6_idle": "(1.0 - v.s_5_weight) * (1.0 - v.s_5_extra) * (1.0 - v.s_5_grab)"
+            },
+            {
+              "t_severed_left_lower6_idle55": "(1.0 - v.s_5_weight) * v.s_5_extra * (1.0 - v.s_5_grab)"
+            },
+            "t_severed_left_lower6_pose",
+            {
+              "t_severed_left_lower6_grab": "v.s_5_grab"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

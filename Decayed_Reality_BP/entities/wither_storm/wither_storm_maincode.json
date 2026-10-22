@@ -2919,6 +2919,10 @@
           "decayed:storm_birth_complete": true
         }
       },
+      "decayed:storm_birth_finalize": {
+        "remove": {"component_groups": ["decayed:storm_birth"]},
+        "set_property": {"decayed:storm_birth_complete": true}
+      },
       "decayed:storm_birth_complete": {
         "remove": {
           "component_groups": [

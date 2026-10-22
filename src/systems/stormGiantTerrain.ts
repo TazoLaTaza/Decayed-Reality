@@ -1,6 +1,6 @@
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { LocationInUnloadedChunkError,LocationOutOfWorldBoundariesError } from "@minecraft/server";
-import type { Entity,Vector3 } from "@minecraft/server";
+import type { Dimension,Entity,Vector3 } from "@minecraft/server";
 import { findStormAttackSurface,safeStormAttackBlock,stormSurfaceNormal } from "./stormTentacleCombat.js";
 import type { StormAttackSurface } from "./stormTentacleCombat.js";
 import { closestTentacleDistalContact,tentacleDistance } from "./proceduralTentacleMath.js";
@@ -9,7 +9,7 @@ export const giantOffset=(point:Vector3,normal:Vector3,n:number)=>({x:point.x+no
 export const giantLocationUnavailable=(error:unknown)=>error instanceof LocationInUnloadedChunkError||error instanceof LocationOutOfWorldBoundariesError;
 export const giantLoaded=(entity:Entity,p:Vector3)=>{
  if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.z))return false;
- try{return p.y>=entity.dimension.heightRange.min&&p.y<entity.dimension.heightRange.max&&entity.dimension.isChunkLoaded(p);}catch(error){if(giantLocationUnavailable(error))return false;throw error;}
+ try{const dimension=entity.dimension,range=dimension.heightRange;return p.y>=range.min&&p.y<range.max&&dimension.isChunkLoaded(p);}catch(error){if(giantLocationUnavailable(error))return false;throw error;}
 };
 export const giantSurfaceValid=(storm:Entity,surface:StormAttackSurface)=>giantLoaded(storm,surface.block)&&safeStormAttackBlock((countRuntimeOperation("blockQueries"),storm.dimension.getBlock(surface.block)));
 export const fitGiantSurface=(storm:Entity,surface:StormAttackSurface)=>{
@@ -25,11 +25,16 @@ export const detectGiantSurface=(storm:Entity,points:Vector3[],previous:StormAtt
 };
 export const giantSweepClear=(storm:Entity,previous:Vector3[],next:Vector3[],surface?:StormAttackSurface,penetration=0,radii:readonly number[]=[],contactWidth=2,smackStage?:"windup"|"strike")=>{
  if(previous.length!==next.length)return{clear:false,rays:0,reason:"chain changed"};let rays=0,ignoredWindupSamples=0,ignoredShaftSamples=0;
+ let dimension:Dimension|undefined,range:Dimension["heightRange"]|undefined;
+ const loaded=(p:Vector3)=>{
+  if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.z))return false;
+  try{dimension??=storm.dimension;range??=dimension.heightRange;return p.y>=range.min&&p.y<range.max&&dimension.isChunkLoaded(p);}catch(error){if(giantLocationUnavailable(error))return false;throw error;}
+ };
  for(let i=2;i<next.length;i++)for(const fraction of [0,.5,1]){
   if(i<next.length-1&&fraction===1)continue;
   const from={x:previous[i-1].x+(previous[i].x-previous[i-1].x)*fraction,y:previous[i-1].y+(previous[i].y-previous[i-1].y)*fraction,z:previous[i-1].z+(previous[i].z-previous[i-1].z)*fraction},to={x:next[i-1].x+(next[i].x-next[i-1].x)*fraction,y:next[i-1].y+(next[i].y-next[i-1].y)*fraction,z:next[i-1].z+(next[i].z-next[i-1].z)*fraction};
-  if(!giantLoaded(storm,from)||!giantLoaded(storm,to))return{clear:false,rays,reason:"unloaded swept chain",ignoredWindupSamples,ignoredShaftSamples};const distance=tentacleDistance(from,to);if(distance<.02)continue;
-  rays++;const hit=(countRuntimeOperation("raycasts"),storm.dimension.getBlockFromRay(from,{x:(to.x-from.x)/distance,y:(to.y-from.y)/distance,z:(to.z-from.z)/distance},{maxDistance:distance,includeLiquidBlocks:false,includePassableBlocks:false}));if(!hit)continue;
+  if(!loaded(from)||!loaded(to))return{clear:false,rays,reason:"unloaded swept chain",ignoredWindupSamples,ignoredShaftSamples};const distance=tentacleDistance(from,to);if(distance<.02)continue;
+  rays++;const hit=(countRuntimeOperation("raycasts"),dimension!.getBlockFromRay(from,{x:(to.x-from.x)/distance,y:(to.y-from.y)/distance,z:(to.z-from.z)/distance},{maxDistance:distance,includeLiquidBlocks:false,includePassableBlocks:false}));if(!hit)continue;
   const p={x:hit.block.location.x+hit.faceLocation.x,y:hit.block.location.y+hit.faceLocation.y,z:hit.block.location.z+hit.faceLocation.z};
   const destructible=safeStormAttackBlock(hit.block);
   if(smackStage&&destructible&&(smackStage==="windup"||i<next.length-5)){if(smackStage==="windup")ignoredWindupSamples++;else ignoredShaftSamples++;continue;}
