@@ -75,22 +75,26 @@
         "nico_c": "geometry.decayed.withered_human.nico_c"
       },
       "animations": {
-        "idle": "animation.human_mob.idle",
-        "walk": "animation.human_mob.walk",
-        "attack": "animation.human_mob.scretch",
-        "shake": "animation.decayed_human.wither_shake"
+        "idle": "animation.decayed.withered_human.mummy_idle",
+        "walk": "animation.decayed.withered_human.mummy_walk",
+        "attack": "animation.decayed.withered_human.mummy_attack_1",
+        "shake": "animation.decayed_human.wither_shake",
+        "attack2": "animation.decayed.withered_human.mummy_attack_2",
+        "attack3": "animation.decayed.withered_human.mummy_attack_3",
+        "sit_down": "animation.decayed.withered_human.mummy_sitting_down",
+        "sitting": "animation.decayed.withered_human.mummy_sitting",
+        "get_up": "animation.decayed.withered_human.mummy_get_up",
+        "lie_down": "animation.decayed.withered_human.mummy_lying_down",
+        "lying": "animation.decayed.withered_human.mummy_lay_down2",
+        "rise": "animation.decayed.withered_human.mummy_awaken_from_lying_down",
+        "flat": "animation.decayed.withered_human.mummy_lay_down1",
+        "awaken": "animation.decayed.withered_human.mummy_awaken_1",
+        "awaken2": "animation.decayed.withered_human.mummy_awaken_2",
+        "mummy_controller": "controller.animation.decayed.withered_human.mummy"
       },
       "scripts": {
         "animate": [
-          {
-            "idle": "query.modified_move_speed < 0.05"
-          },
-          {
-            "walk": "query.modified_move_speed >= 0.05"
-          },
-          {
-            "attack": "query.has_target"
-          }
+          "mummy_controller"
         ]
       },
       "render_controllers": [
