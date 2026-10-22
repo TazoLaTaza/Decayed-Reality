@@ -5,7 +5,7 @@
 			"identifier": "witherstormmod:sickened_snow_golem",
 			"min_engine_version": "1.8.0",
 			"materials": {
-				"default": "entity_emissive"
+				"default": "entity_emissive_alpha"
 			},
 			"textures": {
 				"default": "textures/entity/sickened/sickened_snow_golem",

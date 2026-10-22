@@ -4,7 +4,7 @@
 		"description": {
 			"identifier": "witherstormmod:sickened_chicken",
 			"materials": {
-				"default": "entity_emissive",
+				"default": "entity_emissive_alpha",
 				"legs": "chicken_legs"
 			},
 			"textures": {

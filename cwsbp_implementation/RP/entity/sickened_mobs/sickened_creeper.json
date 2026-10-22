@@ -5,7 +5,7 @@
 			"identifier": "witherstormmod:sickened_creeper",
 			"min_engine_version": "1.8.0",
 			"materials": {
-				"default": "entity_emissive",
+				"default": "entity_emissive_alpha",
 				"ignite": "creeper",
 				"charged": "charged_creeper"
 			},

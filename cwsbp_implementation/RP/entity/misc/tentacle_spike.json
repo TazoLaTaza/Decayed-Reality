@@ -4,7 +4,7 @@
 		"description": {
 			"identifier": "witherstormmod:tentacle_spike",
 			"materials": {
-				"default": "entity_emissive"
+				"default": "entity_emissive_alpha"
 			},
 			"textures": {
 				"default": "textures/entity/tentacle_spike/tentacle_spike"

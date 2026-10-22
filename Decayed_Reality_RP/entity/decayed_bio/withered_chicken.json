@@ -4,7 +4,7 @@
     "description": {
       "identifier": "decayed:withered_chicken",
       "materials": {
-        "default": "entity_emissive",
+        "default": "entity_alphatest",
         "legs": "chicken_legs"
       },
       "textures": {

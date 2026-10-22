@@ -4,7 +4,7 @@
     "description": {
       "identifier": "decayed:withered_sheep",
       "materials": {
-        "default": "entity_emissive"
+        "default": "entity_emissive_alpha"
       },
       "textures": {
         "default": "textures/entity/withered/sheep/sheep_default",
