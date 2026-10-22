@@ -1,0 +1,114 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.decayed.withered_animal.cat": {
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[query.property('decayed:appearance')+(query.health <= query.max_health*0.5 ? 2 : 0)]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.default",
+            "Texture.alt",
+            "Texture.injured",
+            "Texture.injured_alt"
+          ]
+        }
+      },
+      "geometry": "Geometry.default"
+    },
+    "controller.render.decayed.withered_animal.sheep": {
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[query.property('decayed:appearance')+(query.health <= query.max_health*0.5 ? 2 : 0)]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.default",
+            "Texture.alt",
+            "Texture.injured",
+            "Texture.injured_alt"
+          ]
+        }
+      },
+      "geometry": "Geometry.default"
+    },
+    "controller.render.decayed.withered_animal.cow": {
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[query.property('decayed:appearance')+(query.health <= query.max_health*0.5 ? 2 : 0)]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.default",
+            "Texture.alt",
+            "Texture.injured",
+            "Texture.injured"
+          ]
+        }
+      },
+      "geometry": "Geometry.default"
+    },
+    "controller.render.decayed.withered_animal.pig": {
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[query.property('decayed:appearance')+(query.health <= query.max_health*0.5 ? 2 : 0)]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.default",
+            "Texture.alt",
+            "Texture.injured",
+            "Texture.injured"
+          ]
+        }
+      },
+      "geometry": "Geometry.default"
+    },
+    "controller.render.decayed.withered_animal.chicken": {
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[query.is_baby]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.adult",
+            "Texture.baby"
+          ]
+        },
+        "geometries": {
+          "Array.geometries": [
+            "Geometry.adult",
+            "Geometry.baby"
+          ]
+        }
+      },
+      "geometry": "Array.geometries[query.is_baby]"
+    }
+  }
+}
