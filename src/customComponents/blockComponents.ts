@@ -6,6 +6,8 @@ import { scheduleInterval } from "../core/Scheduler.js";
 import { jukeboxManager } from "../jukebox/jukeboxManager.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import {fleshVeinsComponent,witheredVineComponent,rottedVineComponent} from "./fleshVeins.js";
+import {solidifiedDecadenceComponent} from "../decadence/surfaceHazards.js";
+import {witheredTallGrassComponent} from "./witheredGrass.js";
 type FireTimer={timer:number;dimension:Dimension;location:Vector3;typeId:string};
 const fireTimers=new Map<string,FireTimer>();
 const fireKey=(block:Block):string=>`${block.dimension.id}:${block.location.x},${block.location.y},${block.location.z}`;
@@ -25,6 +27,8 @@ scheduleInterval("customComponents/fire-timers","background",()=>{
   setRuntimeGauge("customComponents/fire-timers","retainedEntries",fireTimers.size);
 },100);
 const blockComponents:Array<{id:string;data:BlockCustomComponent}> = [
+    {id:"decayed:solidified_decadence",data:solidifiedDecadenceComponent},
+    {id:"decayed:tall_grass",data:witheredTallGrassComponent},
     {id:"decayed:flesh_veins",data:fleshVeinsComponent},
     {id:"decayed:withered_vine_layer",data:witheredVineComponent},
     {id:"decayed:rotted_vine_layer",data:rottedVineComponent},

@@ -4041,6 +4041,118 @@
 		},
 		"decadence_watcher_flower": {
 			"textures": "textures/blocks/decadence/watcher_flower"
+		},
+		"decadence_vein_center": {
+			"textures": {
+				"variations": [
+					{
+						"path": "textures/blocks/decadence_frontier/flesh_veins_center_a",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/decadence_frontier/flesh_veins_center_b",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/decadence_frontier/flesh_veins_center_c",
+						"weight": 1
+					}
+				]
+			}
+		},
+		"decadence_vein_border": {
+			"textures": {
+				"variations": [
+					{
+						"path": "textures/blocks/decadence_frontier/flesh_veins_border_a",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/decadence_frontier/flesh_veins_border_b",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/decadence_frontier/flesh_veins_border_c",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/decadence_frontier/flesh_veins_border_d",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/decadence_frontier/flesh_veins_border_e",
+						"weight": 1
+					}
+				]
+			}
+		},
+		"decadence_vein_fade": {
+			"textures": {
+				"variations": [
+					{
+						"path": "textures/blocks/decadence_frontier/flesh_veins_fade_a",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/decadence_frontier/flesh_veins_fade_b",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/decadence_frontier/flesh_veins_fade_c",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/decadence_frontier/flesh_veins_fade_d",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/decadence_frontier/flesh_veins_fade_e",
+						"weight": 1
+					}
+				]
+			}
+		},
+		"decadence_vines": {
+			"textures": {
+				"variations": [
+					{
+						"path": "textures/blocks/decadence_frontier/withered_vines_a",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/decadence_frontier/withered_vines_b",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/decadence_frontier/withered_vines_c",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/decadence_frontier/withered_vines_d",
+						"weight": 1
+					}
+				]
+			}
+		},
+		"decadence_short_grass": {
+			"textures": {
+				"variations": [
+					{
+						"path": "textures/blocks/decadence_frontier/withered_grass_b",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/decadence_frontier/withered_grass_c",
+						"weight": 1
+					}
+				]
+			}
+		},
+		"decadence_tall_grass_bottom": {
+			"textures": "textures/blocks/decadence_frontier/withered_tall_grass_bottom"
+		},
+		"decadence_tall_grass_top": {
+			"textures": "textures/blocks/decadence_frontier/withered_tall_grass_top"
 		}
 	}
 }

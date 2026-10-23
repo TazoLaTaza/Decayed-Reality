@@ -22,7 +22,11 @@
               "decayed:tentacle_foliage",
               "decayed:flesh_sprout",
               "decayed:decayed_root_grass",
-              "decayed:watcher_flower"
+              "decayed:watcher_flower",
+              "decayed:solidified_decadence",
+              "decayed:withered_short_grass",
+              "decayed:withered_tall_grass",
+              "decayed:withered_flesh_veins"
             ]
           },
           {

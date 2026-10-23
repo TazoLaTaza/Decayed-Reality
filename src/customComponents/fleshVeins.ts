@@ -3,8 +3,12 @@ import {FLESH_VEINS,WITHERED_VINE,ROTTED_VINE,VEIN_FACES,veinMask,veinOffset,vei
 import {reportCaughtError} from "../core/diagnostics.js";
 const surfaceLayerComponent=(type:string):BlockCustomComponent=>({beforeOnPlayerPlace:event=>{
  try{
- const face=VEIN_FACES.indexOf(event.face.toLowerCase() as typeof VEIN_FACES[number]);if(face<0){event.cancel=true;return}
+ // Kaioga's Block Templates: a replaceable layer reports Up; recover the clicked support through it.
+ const hit=event.block.typeId===type&&event.player?event.player.getBlockFromViewDirection({excludeTypes:[FLESH_VEINS,WITHERED_VINE,ROTTED_VINE],maxDistance:8}):undefined;
+ const face=VEIN_FACES.indexOf((hit?.face??event.face).toLowerCase() as typeof VEIN_FACES[number]);if(face<0){event.cancel=true;return}
+ if(event.block.typeId===type&&event.player&&!hit){event.cancel=true;return}
  const supportFace=face^1,support=event.block.dimension.getBlock(veinOffset(event.block.location,supportFace));
+ if(hit&&(!support||hit.block.location.x!==support.location.x||hit.block.location.y!==support.location.y||hit.block.location.z!==support.location.z)){event.cancel=true;return}
  if(!support||!veinSupport(support)){event.cancel=true;return}
  const mask=1<<supportFace,existing=event.block.typeId===type?veinMask(event.block.permutation.getAllStates()):0;
  if(existing&mask){event.cancel=true;return}

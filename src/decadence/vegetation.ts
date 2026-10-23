@@ -2,7 +2,7 @@ export const DECADENCE_VEGETATION=[
   {
     "id": "decayed:rotted_vine",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/rotted_vine.json",
-    "category": "none",
+    "category": "nature",
     "states": {
       "decayed:down": [
         0,
@@ -51,7 +51,7 @@ export const DECADENCE_VEGETATION=[
   {
     "id": "decayed:withered_vine",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/withered_vine.json",
-    "category": "none",
+    "category": "nature",
     "states": {
       "decayed:down": [
         0,
@@ -244,4 +244,4 @@ export const DECADENCE_VEGETATION=[
     "support": "cube"
   }
 ] as const;
-export const DECADENCE_VEGETATION_SUPPORT:ReadonlySet<string>=new Set(["decayed:bleeding_storm_flesh","decayed:burned_storm_flesh","decayed:chiseled_withered_tiles","decayed:decayed_cobblestone","decayed:decayed_dirt","decayed:decayed_eye","decayed:decayed_grass","decayed:decayed_leaves","decayed:decayed_planks","decayed:decayed_sand","decayed:decayed_sandstone","decayed:decayed_smooth_sandstone","decayed:decayed_stone","decayed:hardened_storm_flesh","decayed:runic_withered_brick","decayed:storm_flesh_a","decayed:storm_flesh_b","decayed:storm_flesh_c","decayed:storm_flesh_d","decayed:storm_flesh_e","decayed:storm_flesh_f","decayed:storm_flesh_g","decayed:stripped_withered_log","decayed:stripped_withered_wood","decayed:withered_bone_block","decayed:withered_carved_pumpkin","decayed:withered_chiseled_sandstone","decayed:withered_clay","decayed:withered_cobblestone","decayed:withered_compressed_cobblestone","decayed:withered_compressed_sand","decayed:withered_compressed_wood","decayed:withered_cut_sandstone","decayed:withered_dirt","decayed:withered_dust_block","decayed:withered_flesh_block","decayed:withered_glass","decayed:withered_grass","decayed:withered_gravel","decayed:withered_jack_o_lantern","decayed:withered_jukebox","decayed:withered_log","decayed:withered_moss_block","decayed:withered_mud","decayed:withered_mushroom_block","decayed:withered_planks","decayed:withered_pumpkin","decayed:withered_sandstone","decayed:withered_smooth_sandstone","decayed:withered_stone","decayed:withered_tiles","decayed:withered_wood"]);
+export const DECADENCE_VEGETATION_SUPPORT:ReadonlySet<string>=new Set(["decayed:bleeding_storm_flesh","decayed:burned_storm_flesh","decayed:chiseled_withered_tiles","decayed:decayed_cobblestone","decayed:decayed_dirt","decayed:decayed_eye","decayed:decayed_grass","decayed:decayed_leaves","decayed:decayed_planks","decayed:decayed_sand","decayed:decayed_sandstone","decayed:decayed_smooth_sandstone","decayed:decayed_stone","decayed:hardened_storm_flesh","decayed:runic_withered_brick","decayed:solidified_decadence","decayed:storm_flesh_a","decayed:storm_flesh_b","decayed:storm_flesh_c","decayed:storm_flesh_d","decayed:storm_flesh_e","decayed:storm_flesh_f","decayed:storm_flesh_g","decayed:stripped_withered_log","decayed:stripped_withered_wood","decayed:withered_bone_block","decayed:withered_carved_pumpkin","decayed:withered_chiseled_sandstone","decayed:withered_clay","decayed:withered_cobblestone","decayed:withered_compressed_cobblestone","decayed:withered_compressed_sand","decayed:withered_compressed_wood","decayed:withered_cut_sandstone","decayed:withered_dirt","decayed:withered_dust_block","decayed:withered_flesh_block","decayed:withered_glass","decayed:withered_grass","decayed:withered_gravel","decayed:withered_jack_o_lantern","decayed:withered_jukebox","decayed:withered_log","decayed:withered_moss_block","decayed:withered_mud","decayed:withered_mushroom_block","decayed:withered_planks","decayed:withered_pumpkin","decayed:withered_sandstone","decayed:withered_smooth_sandstone","decayed:withered_stone","decayed:withered_tiles","decayed:withered_wood"]);

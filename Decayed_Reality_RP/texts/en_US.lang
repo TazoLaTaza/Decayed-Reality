@@ -1241,3 +1241,6 @@ tile.decayed:flesh_sprout.name=Flesh Sprout
 tile.decayed:decayed_root_grass.name=Decayed Root Grass
 tile.decayed:watcher_flower.name=Watching Flora
 entity.decayed:withered_human.name=Withered Human
+tile.decayed:solidified_decadence.name=Solidified Decadence
+tile.decayed:withered_short_grass.name=Withered Short Grass
+tile.decayed:withered_tall_grass.name=Withered Tall Grass

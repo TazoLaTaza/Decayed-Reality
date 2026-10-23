@@ -3,6 +3,9 @@
   "minecraft:block": {
     "description": {
       "identifier": "decayed:withered_vine",
+      "menu_category": {
+        "category": "nature"
+      },
       "traits": {
         "minecraft:placement_position": {
           "enabled_states": [
@@ -68,7 +71,7 @@
       "tag:replaceable": {},
       "minecraft:material_instances": {
         "*": {
-          "texture": "withered_vine",
+          "texture": "decadence_vines",
           "render_method": "alpha_test",
           "ambient_occlusion": true,
           "face_dimming": true

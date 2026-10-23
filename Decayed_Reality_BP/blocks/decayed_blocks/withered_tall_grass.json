@@ -1,0 +1,68 @@
+{
+  "format_version": "1.21.80",
+  "minecraft:block": {
+    "description": {
+      "identifier": "decayed:withered_tall_grass",
+      "menu_category": {
+        "category": "nature"
+      },
+      "states": {
+        "decayed:half": [
+          0,
+          1
+        ],
+        "decayed:planted": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.decadence_tall_grass",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "decadence_tall_grass_bottom",
+          "render_method": "alpha_test",
+          "ambient_occlusion": true,
+          "face_dimming": true
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": {
+        "origin": [
+          -6,
+          0,
+          -6
+        ],
+        "size": [
+          12,
+          16,
+          12
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:replaceable": {},
+      "minecraft:loot": "loot_tables/empty.json",
+      "decayed:tall_grass": {},
+      "minecraft:random_ticking": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('decayed:half') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_tall_grass_top",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      }
+    ]
+  }
+}

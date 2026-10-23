@@ -1748,5 +1748,14 @@
 	},
 	"decayed:watcher_flower": {
 		"sound": "grass"
+	},
+	"decayed:solidified_decadence": {
+		"sound": "mud"
+	},
+	"decayed:withered_short_grass": {
+		"sound": "grass"
+	},
+	"decayed:withered_tall_grass": {
+		"sound": "grass"
 	}
 }

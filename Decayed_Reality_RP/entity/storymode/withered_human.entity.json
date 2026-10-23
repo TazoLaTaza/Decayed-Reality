@@ -4,7 +4,7 @@
     "description": {
       "identifier": "decayed:withered_human",
       "materials": {
-        "default": "entity_alphatest"
+        "default": "entity_emissive_alpha"
       },
       "textures": {
         "mummy_0": "textures/entity/human/withered/mummy_spots",

@@ -3,6 +3,9 @@
   "minecraft:block": {
     "description": {
       "identifier": "decayed:rotted_vine",
+      "menu_category": {
+        "category": "nature"
+      },
       "traits": {
         "minecraft:placement_position": {
           "enabled_states": [

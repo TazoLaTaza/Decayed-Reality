@@ -3,6 +3,9 @@
   "minecraft:block": {
     "description": {
       "identifier": "decayed:withered_flesh_veins",
+      "menu_category": {
+        "category": "nature"
+      },
       "traits": {
         "minecraft:placement_position": {
           "enabled_states": [
@@ -34,7 +37,13 @@
         "decayed:west": [
           0,
           1
-        ]
+        ],
+        "decayed:style": {
+          "values": {
+            "min": 0,
+            "max": 11
+          }
+        }
       }
     },
     "components": {
@@ -224,6 +233,294 @@
               16,
               16
             ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 0",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.decayed_content.withered_flesh_veins",
+            "bone_visibility": {
+              "down": "(q.block_state('decayed:down') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'up'))",
+              "up": "(q.block_state('decayed:up') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'down'))",
+              "north": "(q.block_state('decayed:north') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'south'))",
+              "south": "(q.block_state('decayed:south') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'north'))",
+              "east": "(q.block_state('decayed:east') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'west'))",
+              "west": "(q.block_state('decayed:west') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'east'))"
+            }
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 1",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.decayed_content.withered_flesh_veins_mirror_1",
+            "bone_visibility": {
+              "down": "(q.block_state('decayed:down') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'up'))",
+              "up": "(q.block_state('decayed:up') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'down'))",
+              "north": "(q.block_state('decayed:north') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'south'))",
+              "south": "(q.block_state('decayed:south') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'north'))",
+              "east": "(q.block_state('decayed:east') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'west'))",
+              "west": "(q.block_state('decayed:west') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'east'))"
+            }
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 2",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.decayed_content.withered_flesh_veins_mirror_2",
+            "bone_visibility": {
+              "down": "(q.block_state('decayed:down') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'up'))",
+              "up": "(q.block_state('decayed:up') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'down'))",
+              "north": "(q.block_state('decayed:north') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'south'))",
+              "south": "(q.block_state('decayed:south') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'north'))",
+              "east": "(q.block_state('decayed:east') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'west'))",
+              "west": "(q.block_state('decayed:west') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'east'))"
+            }
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 3",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.decayed_content.withered_flesh_veins_mirror_3",
+            "bone_visibility": {
+              "down": "(q.block_state('decayed:down') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'up'))",
+              "up": "(q.block_state('decayed:up') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'down'))",
+              "north": "(q.block_state('decayed:north') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'south'))",
+              "south": "(q.block_state('decayed:south') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'north'))",
+              "east": "(q.block_state('decayed:east') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'west'))",
+              "west": "(q.block_state('decayed:west') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'east'))"
+            }
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 4",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.decayed_content.withered_flesh_veins",
+            "bone_visibility": {
+              "down": "(q.block_state('decayed:down') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'up'))",
+              "up": "(q.block_state('decayed:up') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'down'))",
+              "north": "(q.block_state('decayed:north') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'south'))",
+              "south": "(q.block_state('decayed:south') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'north'))",
+              "east": "(q.block_state('decayed:east') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'west'))",
+              "west": "(q.block_state('decayed:west') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'east'))"
+            }
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.decayed_content.withered_flesh_veins_mirror_1",
+            "bone_visibility": {
+              "down": "(q.block_state('decayed:down') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'up'))",
+              "up": "(q.block_state('decayed:up') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'down'))",
+              "north": "(q.block_state('decayed:north') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'south'))",
+              "south": "(q.block_state('decayed:south') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'north'))",
+              "east": "(q.block_state('decayed:east') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'west'))",
+              "west": "(q.block_state('decayed:west') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'east'))"
+            }
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 6",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.decayed_content.withered_flesh_veins_mirror_2",
+            "bone_visibility": {
+              "down": "(q.block_state('decayed:down') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'up'))",
+              "up": "(q.block_state('decayed:up') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'down'))",
+              "north": "(q.block_state('decayed:north') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'south'))",
+              "south": "(q.block_state('decayed:south') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'north'))",
+              "east": "(q.block_state('decayed:east') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'west'))",
+              "west": "(q.block_state('decayed:west') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'east'))"
+            }
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.decayed_content.withered_flesh_veins_mirror_3",
+            "bone_visibility": {
+              "down": "(q.block_state('decayed:down') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'up'))",
+              "up": "(q.block_state('decayed:up') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'down'))",
+              "north": "(q.block_state('decayed:north') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'south'))",
+              "south": "(q.block_state('decayed:south') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'north'))",
+              "east": "(q.block_state('decayed:east') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'west'))",
+              "west": "(q.block_state('decayed:west') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'east'))"
+            }
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 8",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.decayed_content.withered_flesh_veins",
+            "bone_visibility": {
+              "down": "(q.block_state('decayed:down') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'up'))",
+              "up": "(q.block_state('decayed:up') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'down'))",
+              "north": "(q.block_state('decayed:north') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'south'))",
+              "south": "(q.block_state('decayed:south') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'north'))",
+              "east": "(q.block_state('decayed:east') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'west'))",
+              "west": "(q.block_state('decayed:west') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'east'))"
+            }
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 9",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.decayed_content.withered_flesh_veins_mirror_1",
+            "bone_visibility": {
+              "down": "(q.block_state('decayed:down') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'up'))",
+              "up": "(q.block_state('decayed:up') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'down'))",
+              "north": "(q.block_state('decayed:north') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'south'))",
+              "south": "(q.block_state('decayed:south') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'north'))",
+              "east": "(q.block_state('decayed:east') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'west'))",
+              "west": "(q.block_state('decayed:west') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'east'))"
+            }
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 10",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.decayed_content.withered_flesh_veins_mirror_2",
+            "bone_visibility": {
+              "down": "(q.block_state('decayed:down') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'up'))",
+              "up": "(q.block_state('decayed:up') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'down'))",
+              "north": "(q.block_state('decayed:north') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'south'))",
+              "south": "(q.block_state('decayed:south') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'north'))",
+              "east": "(q.block_state('decayed:east') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'west'))",
+              "west": "(q.block_state('decayed:west') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'east'))"
+            }
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 11",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.decayed_content.withered_flesh_veins_mirror_3",
+            "bone_visibility": {
+              "down": "(q.block_state('decayed:down') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'up'))",
+              "up": "(q.block_state('decayed:up') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'down'))",
+              "north": "(q.block_state('decayed:north') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'south'))",
+              "south": "(q.block_state('decayed:south') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'north'))",
+              "east": "(q.block_state('decayed:east') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'west'))",
+              "west": "(q.block_state('decayed:west') == 1 || ((q.block_state('decayed:down') + q.block_state('decayed:up') + q.block_state('decayed:north') + q.block_state('decayed:south') + q.block_state('decayed:east') + q.block_state('decayed:west')) == 0 && q.block_state('minecraft:block_face') == 'east'))"
+            }
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
           }
         }
       }
