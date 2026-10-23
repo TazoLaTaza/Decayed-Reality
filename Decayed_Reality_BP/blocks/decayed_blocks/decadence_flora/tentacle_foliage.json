@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.40",
+  "format_version": "1.21.90",
   "minecraft:block": {
     "description": {
       "identifier": "decayed:tentacle_foliage",
@@ -49,9 +49,90 @@
           {
             "allowed_faces": [
               "up"
+            ],
+            "block_filter": [
+              "minecraft:grass_block",
+              "minecraft:dirt",
+              "minecraft:coarse_dirt",
+              "minecraft:rooted_dirt",
+              "minecraft:podzol",
+              "minecraft:mycelium",
+              "minecraft:farmland",
+              "minecraft:mud",
+              "minecraft:moss_block",
+              "decayed:bleeding_storm_flesh",
+              "decayed:burned_storm_flesh",
+              "decayed:chiseled_withered_tiles",
+              "decayed:decayed_cobblestone",
+              "decayed:decayed_dirt",
+              "decayed:decayed_eye",
+              "decayed:decayed_grass",
+              "decayed:decayed_leaves",
+              "decayed:decayed_planks",
+              "decayed:decayed_sand",
+              "decayed:decayed_sandstone",
+              "decayed:decayed_smooth_sandstone",
+              "decayed:decayed_stone",
+              "decayed:hardened_storm_flesh",
+              "decayed:runic_withered_brick",
+              "decayed:solidified_decadence",
+              "decayed:storm_flesh_a",
+              "decayed:storm_flesh_b",
+              "decayed:storm_flesh_c",
+              "decayed:storm_flesh_d",
+              "decayed:storm_flesh_e",
+              "decayed:storm_flesh_f",
+              "decayed:storm_flesh_g",
+              "decayed:stripped_withered_log",
+              "decayed:stripped_withered_wood",
+              "decayed:withered_bone_block",
+              "decayed:withered_carved_pumpkin",
+              "decayed:withered_chiseled_sandstone",
+              "decayed:withered_clay",
+              "decayed:withered_cobblestone",
+              "decayed:withered_compressed_cobblestone",
+              "decayed:withered_compressed_sand",
+              "decayed:withered_compressed_wood",
+              "decayed:withered_cut_sandstone",
+              "decayed:withered_dirt",
+              "decayed:withered_dust_block",
+              "decayed:withered_flesh_block",
+              "decayed:withered_glass",
+              "decayed:withered_grass",
+              "decayed:withered_gravel",
+              "decayed:withered_jack_o_lantern",
+              "decayed:withered_jukebox",
+              "decayed:withered_log",
+              "decayed:withered_moss_block",
+              "decayed:withered_mud",
+              "decayed:withered_mushroom_block",
+              "decayed:withered_planks",
+              "decayed:withered_pumpkin",
+              "decayed:withered_sandstone",
+              "decayed:withered_smooth_sandstone",
+              "decayed:withered_stone",
+              "decayed:withered_tiles",
+              "decayed:withered_wood"
             ]
           }
         ]
+      },
+      "decayed:plant_support": {},
+      "minecraft:movable": {
+        "movement_type": "popped"
+      },
+      "minecraft:liquid_detection": {
+        "detection_rules": [
+          {
+            "can_contain_liquid": false,
+            "on_liquid_touches": "popped"
+          }
+        ]
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:flammable": {
+        "catch_chance_modifier": 30,
+        "destroy_chance_modifier": 100
       }
     },
     "permutations": [

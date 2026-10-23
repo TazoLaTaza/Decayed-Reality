@@ -28,6 +28,12 @@ export const DECADENCE_VEGETATION=[
         0,
         1
       ],
+      "decayed:variant": [
+        0,
+        1,
+        2,
+        3
+      ],
       "minecraft:block_face": [
         "up",
         "down",
@@ -77,6 +83,12 @@ export const DECADENCE_VEGETATION=[
         0,
         1
       ],
+      "decayed:variant": [
+        0,
+        1,
+        2,
+        3
+      ],
       "minecraft:block_face": [
         "up",
         "down",
@@ -94,6 +106,68 @@ export const DECADENCE_VEGETATION=[
       "south",
       "east",
       "west"
+    ],
+    "support": "cube"
+  },
+  {
+    "id": "decayed:twisted_withered_mushroom",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/twisted_withered_mushroon.json",
+    "category": "nature",
+    "states": {
+      "minecraft:block_face": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false,
+    "faces": [
+      "up"
+    ],
+    "support": "soil"
+  },
+  {
+    "id": "decayed:withered_mushroom",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_mushroom.json",
+    "category": "none",
+    "states": {},
+    "waterloggable": false,
+    "faces": [
+      "up"
+    ],
+    "support": "soil"
+  },
+  {
+    "id": "decayed:twisted_withered_mushroom",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/twisted_withered_mushroon.json",
+    "category": "nature",
+    "states": {
+      "minecraft:block_face": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false,
+    "faces": [
+      "up"
+    ],
+    "support": "cube"
+  },
+  {
+    "id": "decayed:withered_mushroom",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_mushroom.json",
+    "category": "none",
+    "states": {},
+    "waterloggable": false,
+    "faces": [
+      "up"
     ],
     "support": "cube"
   },

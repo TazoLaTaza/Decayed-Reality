@@ -7,6 +7,7 @@ import { jukeboxManager } from "../jukebox/jukeboxManager.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import {fleshVeinsComponent,witheredVineComponent,rottedVineComponent} from "./fleshVeins.js";
 import {solidifiedDecadenceComponent} from "../decadence/surfaceHazards.js";
+import {plantSupportComponent,leavesSupportComponent,grassVariantsComponent} from "./connectedBlocks.js";
 import {witheredTallGrassComponent} from "./witheredGrass.js";
 type FireTimer={timer:number;dimension:Dimension;location:Vector3;typeId:string};
 const fireTimers=new Map<string,FireTimer>();
@@ -32,6 +33,9 @@ const blockComponents:Array<{id:string;data:BlockCustomComponent}> = [
     {id:"decayed:flesh_veins",data:fleshVeinsComponent},
     {id:"decayed:withered_vine_layer",data:witheredVineComponent},
     {id:"decayed:rotted_vine_layer",data:rottedVineComponent},
+    {id:"decayed:plant_support",data:plantSupportComponent},
+    {id:"decayed:leaves_support",data:leavesSupportComponent},
+    {id:"decayed:grass_variants",data:grassVariantsComponent},
     {
         id: "moremusicdiscs:jukebox",
         data: {

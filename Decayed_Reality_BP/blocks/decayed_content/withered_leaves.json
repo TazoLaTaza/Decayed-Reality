@@ -17,6 +17,23 @@
         "decayed:should_decay": [
           true,
           false
+        ],
+        "decayed:persistent": [
+          false,
+          true
+        ],
+        "decayed:leaf_distance": [
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "decayed:leaf_checked": [
+          false,
+          true
         ]
       }
     },
@@ -69,7 +86,8 @@
       "minecraft:destructible_by_mining": {
         "seconds_to_destroy": 0.3
       },
-      "minecraft:map_color": "#71507f"
+      "minecraft:map_color": "#71507f",
+      "decayed:leaves_support": {}
     }
   }
 }

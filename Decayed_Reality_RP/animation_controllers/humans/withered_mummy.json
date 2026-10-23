@@ -2,7 +2,7 @@
   "format_version": "1.10.0",
   "animation_controllers": {
     "controller.animation.decayed.withered_human.mummy": {
-      "initial_state": "idle",
+      "initial_state": "restored",
       "states": {
         "sit_down": {
           "animations": [
@@ -61,7 +61,7 @@
           ],
           "transitions": [
             {
-              "rise": "query.property('decayed:human_pose')!=2"
+              "rise": "query.property('decayed:human_awake') != 0"
             }
           ],
           "blend_transition": 0.25,
@@ -73,10 +73,7 @@
           ],
           "transitions": [
             {
-              "walk": "query.all_animations_finished && query.modified_move_speed >= 0.055"
-            },
-            {
-              "idle": "query.all_animations_finished"
+              "idle": "query.all_animations_finished && query.property('decayed:human_awake') == 2"
             }
           ],
           "blend_transition": 0.18,
@@ -267,6 +264,69 @@
             }
           ],
           "blend_via_shortest_path": true
+        },
+        "restored": {
+          "transitions": [
+            {
+              "lying_butcher": "query.property('decayed:human_awake') == 0 && query.property('decayed:human_identity') == 9"
+            },
+            {
+              "rise_butcher": "query.property('decayed:human_awake') == 1 && query.property('decayed:human_identity') == 9"
+            },
+            {
+              "lying": "query.property('decayed:human_awake') == 0"
+            },
+            {
+              "rise": "query.property('decayed:human_awake') == 1"
+            },
+            {
+              "idle": "query.property('decayed:human_awake') == 2"
+            }
+          ]
+        },
+        "lying_butcher": {
+          "animations": [
+            "lying_butcher"
+          ],
+          "transitions": [
+            {
+              "rise_butcher": "query.property('decayed:human_awake') != 0"
+            }
+          ]
+        },
+        "rise_butcher": {
+          "animations": [
+            "rise_butcher"
+          ],
+          "blend_transition": 0.18,
+          "transitions": [
+            {
+              "idle": "query.all_animations_finished && query.property('decayed:human_awake') == 2"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.decayed.withered_human.speech": {
+      "initial_state": "quiet",
+      "states": {
+        "quiet": {
+          "transitions": [
+            {
+              "talk": "query.property('human:activity') > 0 && query.property('human:activity') <= 7 && query.property('decayed:human_awake') == 2 && !query.has_target"
+            }
+          ]
+        },
+        "talk": {
+          "animations": [
+            "talk"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "quiet": "query.property('human:activity') == 0 || query.property('human:activity') > 7 || query.property('decayed:human_awake') != 2 || query.has_target || query.hurt_time > 0"
+            }
+          ]
         }
       }
     }

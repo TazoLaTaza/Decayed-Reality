@@ -1,3 +1,4 @@
+import {DECADENCE_NATURAL_SOURCE_IDS} from "./palette.js";
 import type {Position} from "./network.js";
 import {VEIN_OFFSETS} from "./fleshVeins.js";
 export const SOLIDIFIED_DECADENCE="decayed:solidified_decadence";
@@ -23,14 +24,17 @@ export class DecadenceEcology{
   if(!Array.isArray(jobs)||jobs.length>96||jobs.some(job=>!job||typeof job.dimension!=="string"||!/^[-a-zA-Z0-9_:.]{1,128}$/.test(job.dimension)||!position(job.pos)||!position(job.anchor)||!Number.isSafeInteger(job.owner)||job.owner<1||!Number.isInteger(job.depth)||job.depth<1||job.depth>3||!Number.isInteger(job.tries)||job.tries<0||job.tries>=120||Math.abs(job.pos.x-job.anchor.x)+Math.abs(job.pos.y-job.anchor.y)+Math.abs(job.pos.z-job.anchor.z)>job.depth))throw new Error("Malformed Decadence ecology queue");
   const next=new Map<string,Job>();for(const job of jobs){const key=job.dimension+":"+job.pos.x+","+job.pos.y+","+job.pos.z;if(next.has(key))throw new Error("Duplicate Decadence ecology job");next.set(key,job)}this.jobs=next;this.dirty=false;
  }
+ canSeed(dimension:string,pos:Position):boolean{return this.jobs.size+VEIN_OFFSETS.filter(offset=>!this.jobs.has(dimension+":"+(pos.x+offset.x)+","+(pos.y+offset.y)+","+(pos.z+offset.z))).length<=96}
  seed(dimension:string,pos:Position,owner:number):void{for(const offset of VEIN_OFFSETS)this.enqueue({dimension,pos:{x:pos.x+offset.x,y:pos.y+offset.y,z:pos.z+offset.z},anchor:{...pos},owner,depth:1,tries:0})}
  step(env:EcologyEnvironment,fluidDepth=2):void{
   for(let n=0;n<4&&this.jobs.size;n++){
    const [key,job]=this.jobs.entries().next().value!;this.jobs.delete(key);this.dirty=true;const valid=env.valid(job.owner);if(valid==="defer"){this.enqueue(job);continue}if(!valid)continue;
-   const retry=()=>{if(++job.tries<120)this.enqueue(job)},cell=env.read(job.dimension,job.pos);if(cell==="defer"){retry();continue}if(!cell||!isCorruptibleFluid(cell.type)&&!vegetationKind(cell.type,cell.states))continue;
+   const retry=()=>{if(++job.tries<120)this.enqueue(job)},cell=env.read(job.dimension,job.pos);if(cell==="defer"){retry();continue}if(!cell)continue;const soil=DECADENCE_NATURAL_SOURCE_IDS.has(cell.type)&&job.pos.x===job.anchor.x&&job.pos.z===job.anchor.z&&job.pos.y<job.anchor.y&&job.depth<=2;if(!soil&&!isCorruptibleFluid(cell.type)&&!vegetationKind(cell.type,cell.states))continue;
    if(isCorruptibleFluid(cell.type)&&job.depth>fluidDepth)continue;
    const anchor=env.read(job.dimension,job.anchor);if(anchor==="defer"){retry();continue}if(!anchor||anchor.owner!==job.owner||anchor.type===SOLIDIFIED_DECADENCE)continue;
+   if(isCorruptibleFluid(cell.type)&&job.depth<fluidDepth&&!this.canSeed(job.dimension,job.pos)){retry();continue}
    const result=env.convert(job,cell);if(result==="defer"){retry();continue}
+   if(result==="placed"&&soil&&job.depth<2)this.enqueue({...job,pos:{...job.pos,y:job.pos.y-1},depth:job.depth+1,tries:0});
    if(result==="placed"&&isCorruptibleFluid(cell.type)&&job.depth<fluidDepth)for(const offset of VEIN_OFFSETS)this.enqueue({...job,pos:{x:job.pos.x+offset.x,y:job.pos.y+offset.y,z:job.pos.z+offset.z},depth:job.depth+1,tries:0});
   }
  }

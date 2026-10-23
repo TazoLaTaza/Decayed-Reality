@@ -1775,7 +1775,7 @@
 			"textures": "textures/blocks/decayed_blocks/decayed_ground/decayed_dirt"
 		},
 		"rotted_vine": {
-			"textures": "textures/blocks/decayed_blocks/decayed_foliage/rotted_vine"
+			"textures": "textures/blocks/decayed_blocks/decayed_foliage/rotted_vine_a"
 		},
 		"storm_flesh_blood": {
 			"textures": "textures/blocks/decayed_blocks/decayed_storm_flesh_blood"
@@ -4022,137 +4022,130 @@
 		  "textures": "textures/blocks/decayed_blocks/withered_slime/withered_phlegm_block"
 		},
 		"decadence_eye_closed": {
-			"textures": "textures/blocks/decadence/eye_closed"
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/eye_closed"
 		},
 		"decadence_eye_half": {
-			"textures": "textures/blocks/decadence/eye_half"
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/eye_half"
 		},
 		"decadence_eye_open": {
-			"textures": "textures/blocks/decadence/eye_open"
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/eye_open"
 		},
 		"decadence_tentacle_foliage": {
-			"textures": "textures/blocks/decadence/tentacle_foliage"
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/tentacle_foliage"
 		},
 		"decadence_flesh_sprout": {
-			"textures": "textures/blocks/decadence/flesh_sprout"
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_sprout"
 		},
 		"decadence_decayed_root_grass": {
-			"textures": "textures/blocks/decadence/decayed_root_grass"
+			"textures": "textures/blocks/decayed_blocks/decayed_foliage/decayed_root_grass"
 		},
 		"decadence_watcher_flower": {
-			"textures": "textures/blocks/decadence/watcher_flower"
+			"textures": "textures/blocks/decayed_blocks/decayed_foliage/watcher_flower"
 		},
 		"decadence_vein_center": {
-			"textures": {
-				"variations": [
-					{
-						"path": "textures/blocks/decadence_frontier/flesh_veins_center_a",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/decadence_frontier/flesh_veins_center_b",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/decadence_frontier/flesh_veins_center_c",
-						"weight": 1
-					}
-				]
-			}
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_veins_center_a"
 		},
 		"decadence_vein_border": {
-			"textures": {
-				"variations": [
-					{
-						"path": "textures/blocks/decadence_frontier/flesh_veins_border_a",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/decadence_frontier/flesh_veins_border_b",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/decadence_frontier/flesh_veins_border_c",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/decadence_frontier/flesh_veins_border_d",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/decadence_frontier/flesh_veins_border_e",
-						"weight": 1
-					}
-				]
-			}
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_veins_border_a"
 		},
 		"decadence_vein_fade": {
-			"textures": {
-				"variations": [
-					{
-						"path": "textures/blocks/decadence_frontier/flesh_veins_fade_a",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/decadence_frontier/flesh_veins_fade_b",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/decadence_frontier/flesh_veins_fade_c",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/decadence_frontier/flesh_veins_fade_d",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/decadence_frontier/flesh_veins_fade_e",
-						"weight": 1
-					}
-				]
-			}
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_veins_fade_a"
 		},
 		"decadence_vines": {
-			"textures": {
-				"variations": [
-					{
-						"path": "textures/blocks/decadence_frontier/withered_vines_a",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/decadence_frontier/withered_vines_b",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/decadence_frontier/withered_vines_c",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/decadence_frontier/withered_vines_d",
-						"weight": 1
-					}
-				]
-			}
+			"textures": "textures/blocks/decayed_blocks/decayed_foliage/rotted_vine_a"
 		},
 		"decadence_short_grass": {
-			"textures": {
-				"variations": [
-					{
-						"path": "textures/blocks/decadence_frontier/withered_grass_b",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/decadence_frontier/withered_grass_c",
-						"weight": 1
-					}
-				]
-			}
+			"textures": "textures/blocks/decayed_blocks/withered_foliage/withered_grass_b"
 		},
 		"decadence_tall_grass_bottom": {
-			"textures": "textures/blocks/decadence_frontier/withered_tall_grass_bottom"
+			"textures": "textures/blocks/decayed_blocks/withered_foliage/withered_tall_grass_bottom"
 		},
 		"decadence_tall_grass_top": {
-			"textures": "textures/blocks/decadence_frontier/withered_tall_grass_top"
+			"textures": "textures/blocks/decayed_blocks/withered_foliage/withered_tall_grass_top"
+		},
+		"decadence_vein_center_0": {
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_veins_center_a"
+		},
+		"decadence_vein_center_1": {
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_veins_center_b"
+		},
+		"decadence_vein_center_2": {
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_veins_center_c"
+		},
+		"decadence_vein_border_0": {
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_veins_border_a"
+		},
+		"decadence_vein_border_1": {
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_veins_border_b"
+		},
+		"decadence_vein_border_2": {
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_veins_border_c"
+		},
+		"decadence_vein_border_3": {
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_veins_border_d"
+		},
+		"decadence_vein_border_4": {
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_veins_border_e"
+		},
+		"decadence_vein_fade_0": {
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_veins_fade_a"
+		},
+		"decadence_vein_fade_1": {
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_veins_fade_b"
+		},
+		"decadence_vein_fade_2": {
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_veins_fade_c"
+		},
+		"decadence_vein_fade_3": {
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_veins_fade_d"
+		},
+		"decadence_vein_fade_4": {
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_veins_fade_e"
+		},
+		"decadence_rotted_vine_0": {
+			"textures": "textures/blocks/decayed_blocks/decayed_foliage/rotted_vine_a"
+		},
+		"decadence_withered_vine_0": {
+			"textures": "textures/blocks/decayed_blocks/withered_foliage/withered_vine_a"
+		},
+		"decadence_rotted_vine_1": {
+			"textures": "textures/blocks/decayed_blocks/decayed_foliage/rotted_vine_b"
+		},
+		"decadence_withered_vine_1": {
+			"textures": "textures/blocks/decayed_blocks/withered_foliage/withered_vine_b"
+		},
+		"decadence_rotted_vine_2": {
+			"textures": "textures/blocks/decayed_blocks/decayed_foliage/rotted_vine_c"
+		},
+		"decadence_withered_vine_2": {
+			"textures": "textures/blocks/decayed_blocks/withered_foliage/withered_vine_c"
+		},
+		"decadence_rotted_vine_3": {
+			"textures": "textures/blocks/decayed_blocks/decayed_foliage/rotted_vine_d"
+		},
+		"decadence_withered_vine_3": {
+			"textures": "textures/blocks/decayed_blocks/withered_foliage/withered_vine_d"
+		},
+		"decadence_short_grass_0": {
+			"textures": "textures/blocks/decayed_blocks/withered_foliage/withered_grass_b"
+		},
+		"decadence_short_grass_1": {
+			"textures": "textures/blocks/decayed_blocks/withered_foliage/withered_grass_c"
+		},
+		"decayed_grass_up_a": {
+			"textures": "textures/blocks/decayed_blocks/decayed_ground/decayed_grass_up_a"
+		},
+		"decayed_grass_up_b": {
+			"textures": "textures/blocks/decayed_blocks/decayed_ground/decayed_grass_up_b"
+		},
+		"decayed_grass_up_c": {
+			"textures": "textures/blocks/decayed_blocks/decayed_ground/decayed_grass_up_c"
+		},
+		"decayed_grass_up_d": {
+			"textures": "textures/blocks/decayed_blocks/decayed_ground/decayed_grass_up_d"
+		},
+		"decayed_grass_up_e": {
+			"textures": "textures/blocks/decayed_blocks/decayed_ground/decayed_grass_up_e"
 		}
 	}
 }

@@ -1,7 +1,0 @@
-{
-	"format_version": "1.16.100",
-	"minecraft:texture_set": {
-		"color": "rotted_vine",
-		"metalness_emissive_roughness": "rotted_vine_mer"
-	}
-}

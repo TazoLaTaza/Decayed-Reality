@@ -4,7 +4,7 @@
     "description": {
       "identifier": "decayed:withered_stone",
       "menu_category": {
-        "category": "nature"
+        "category": "construction"
       }
     },
     "components": {

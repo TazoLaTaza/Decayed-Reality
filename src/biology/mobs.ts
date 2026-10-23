@@ -15,9 +15,10 @@ const sick=new Map<string,Entity>();
 const susceptible=new Map<string,Entity>(),lastSickness=new WeakMap<Entity,number>();
 const aggressionEntities=new Map<string,Entity>();
 let cursor=0,particleCursor=0,mobCursor=0,discoveryCursor=0;
-const enroll=(e:Entity):void=>{if(types.has(e.typeId)){if(susceptible.size>=256){const oldest=susceptible.keys().next().value;if(oldest)susceptible.delete(oldest)}if(susceptible.size<256){susceptible.set(e.id,e);if(!lastSickness.has(e))lastSickness.set(e,system.currentTick)}return}if(!witheredMobs.has(e.typeId))return;if(sick.size<256)sick.set(e.id,e);if(aggressionEntities.size<1024)aggressionEntities.set(e.id,e)};
+const enroll=(e:Entity):void=>{if(!e.isValid)return;if(types.has(e.typeId)){if(susceptible.size>=256){const oldest=susceptible.keys().next().value;if(oldest)susceptible.delete(oldest)}if(susceptible.size<256){susceptible.set(e.id,e);if(!lastSickness.has(e))lastSickness.set(e,system.currentTick)}return}if(!witheredMobs.has(e.typeId))return;if(sick.size<256)sick.set(e.id,e);if(aggressionEntities.size<1024)aggressionEntities.set(e.id,e)};
 world.afterEvents.entitySpawn.subscribe(profileCallback("biology/mobs/event:EntitySpawnAfterEventSignal",({entity})=>enroll(entity)));
 world.afterEvents.entityLoad.subscribe(profileCallback("biology/mobs/event:EntityLoadAfterEventSignal",({entity})=>enroll(entity)));
+const sicknessParticle=(entity:Entity):void=>{try{if(!entity.isValid)return;const dimension=entity.dimension,p=entity.location,location={x:p.x,y:p.y+.6,z:p.z};if(dimension.isChunkLoaded(location))dimension.spawnParticle("decayed:wither_sickness",location)}catch(error){if(entity.isValid&&!(error instanceof Error&&error.name==="LocationInUnloadedChunkError"))reportCaughtError("biology/mobs","sickness particle",error)}};
 const convert=(entity:Entity):boolean=>{
   const target=types.get(entity.typeId);
   if(!target||!canSickenMob(entity))return false;
@@ -31,11 +32,14 @@ const convert=(entity:Entity):boolean=>{
     replacement.setRotation(entity.getRotation());
     const babyEvents:Record<string,string>={"minecraft:cat":"minecraft:as_baby","minecraft:chicken":"minecraft:entity_born","minecraft:cow":"minecraft:as_baby","minecraft:pig":"minecraft:entity_born","minecraft:sheep":"minecraft:as_baby"};
     const adultEvents:Record<string,string>={"minecraft:cat":"minecraft:as_adult","minecraft:chicken":"minecraft:spawn_adult","minecraft:cow":"minecraft:as_adult","minecraft:pig":"minecraft:spawn_adult","minecraft:sheep":"minecraft:as_adult"};
-    replacement.triggerEvent((baby?babyEvents:adultEvents)[entity.typeId]);
-    replacement.setProperty("decayed:appearance",typeof variant==="number"&&entity.typeId==="minecraft:cat"?Math.abs(variant)%2:Math.random()<0.5?0:1);
-    replacement.setProperty("decayed:transform_anim",true);
-    const spawned=replacement;
-    scheduleTimeout("biology/animal-transform","background",()=>{if(spawned.isValid)try{spawned.setProperty("decayed:transform_anim",false)}catch{}},16);
+    const animalEvent=(baby?babyEvents:adultEvents)[entity.typeId];
+    if(animalEvent){
+      replacement.triggerEvent(animalEvent);
+      replacement.setProperty("decayed:appearance",typeof variant==="number"&&entity.typeId==="minecraft:cat"?Math.abs(variant)%2:Math.random()<0.5?0:1);
+      replacement.setProperty("decayed:transform_anim",true);
+      const spawned=replacement;
+      scheduleTimeout("biology/animal-transform","background",()=>{if(spawned.isValid)try{spawned.setProperty("decayed:transform_anim",false)}catch{}},16);
+    }
     const nextHealth=replacement.getComponent("minecraft:health");if(health&&nextHealth)nextHealth.setCurrentValue(Math.max(1,nextHealth.effectiveMax*health.currentValue/health.effectiveMax));
     const nextEquipment=replacement.getComponent("minecraft:equippable");for(const {slot,item} of items)if(item){if(!nextEquipment?.setEquipment(slot,item))throw new Error("Unable to preserve equipment")}
     const owner=entity.getDynamicProperty(SICKNESS_OWNER);if(typeof owner==="string")replacement.setDynamicProperty(SICKNESS_OWNER,owner);
@@ -46,7 +50,7 @@ const convert=(entity:Entity):boolean=>{
 scheduleInterval("biology/mobs","background",()=>{
   for(const [id,e] of sick)if(!e.isValid)sick.delete(id);
   if(!sicknessEnabled()||getSchedulerHealth().pressure>=2)return;
-  const tracked=[...sick.values()];for(let i=0;i<Math.min(4,tracked.length);i++){const e=tracked[particleCursor++%tracked.length];try{e.dimension.spawnParticle("decayed:wither_sickness",{...e.location,y:e.location.y+0.6})}catch(error){reportCaughtError("biology/mobs","sickness particle",error)}}
+  const tracked=[...sick.values()];for(let i=0;i<Math.min(4,tracked.length);i++){const e=tracked[particleCursor++%tracked.length];sicknessParticle(e)}
   const players=cache.players??[],player=players.length?players[cursor++%players.length]:undefined;
   if(!player?.isValid)return;
   try{
@@ -69,7 +73,7 @@ scheduleInterval("biology/mobSickness","gameplay",()=>{
       const duration=typeof configured==="number"&&Number.isFinite(configured)&&configured>0?configured:3600;
       if(typeof age==="number"&&age>=duration)convert(entity);
       else if(typeof age==="number"&&age>duration*.7&&getSchedulerHealth().pressure<2&&Math.random()<.08){
-        entity.dimension.spawnParticle("decayed:wither_sickness",{...entity.location,y:entity.location.y+.7});
+        sicknessParticle(entity);
         if(Math.random()<.08)entity.dimension.playSound("mob.zombie.say",entity.location,{pitch:.7,volume:.25});
       }
     }catch(error){reportCaughtError("biology/mobs","update persistent mob sickness",error)}

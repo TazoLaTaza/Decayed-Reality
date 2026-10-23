@@ -133,7 +133,9 @@
 					"look_at_target",
 					"expression_random",
 					"social",
-					{"wither_shake": "query.property('decayed:human_shaking')"}
+					{
+						"wither_shake": "query.property('decayed:human_shaking')"
+					}
 				]
 			},
 			"animations": {

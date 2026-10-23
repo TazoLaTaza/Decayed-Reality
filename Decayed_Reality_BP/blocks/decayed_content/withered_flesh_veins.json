@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.80",
+  "format_version": "1.21.90",
   "minecraft:block": {
     "description": {
       "identifier": "decayed:withered_flesh_veins",
@@ -37,6 +37,13 @@
         "decayed:west": [
           0,
           1
+        ],
+        "decayed:variant": [
+          0,
+          1,
+          2,
+          3,
+          4
         ],
         "decayed:style": {
           "values": {
@@ -252,7 +259,7 @@
           },
           "minecraft:material_instances": {
             "*": {
-              "texture": "decadence_vein_center",
+              "texture": "decadence_vein_center_0",
               "render_method": "alpha_test",
               "ambient_occlusion": true,
               "face_dimming": true
@@ -276,7 +283,7 @@
           },
           "minecraft:material_instances": {
             "*": {
-              "texture": "decadence_vein_center",
+              "texture": "decadence_vein_center_0",
               "render_method": "alpha_test",
               "ambient_occlusion": true,
               "face_dimming": true
@@ -300,7 +307,7 @@
           },
           "minecraft:material_instances": {
             "*": {
-              "texture": "decadence_vein_center",
+              "texture": "decadence_vein_center_0",
               "render_method": "alpha_test",
               "ambient_occlusion": true,
               "face_dimming": true
@@ -324,7 +331,7 @@
           },
           "minecraft:material_instances": {
             "*": {
-              "texture": "decadence_vein_center",
+              "texture": "decadence_vein_center_0",
               "render_method": "alpha_test",
               "ambient_occlusion": true,
               "face_dimming": true
@@ -348,7 +355,7 @@
           },
           "minecraft:material_instances": {
             "*": {
-              "texture": "decadence_vein_border",
+              "texture": "decadence_vein_border_0",
               "render_method": "alpha_test",
               "ambient_occlusion": true,
               "face_dimming": true
@@ -372,7 +379,7 @@
           },
           "minecraft:material_instances": {
             "*": {
-              "texture": "decadence_vein_border",
+              "texture": "decadence_vein_border_0",
               "render_method": "alpha_test",
               "ambient_occlusion": true,
               "face_dimming": true
@@ -396,7 +403,7 @@
           },
           "minecraft:material_instances": {
             "*": {
-              "texture": "decadence_vein_border",
+              "texture": "decadence_vein_border_0",
               "render_method": "alpha_test",
               "ambient_occlusion": true,
               "face_dimming": true
@@ -420,7 +427,7 @@
           },
           "minecraft:material_instances": {
             "*": {
-              "texture": "decadence_vein_border",
+              "texture": "decadence_vein_border_0",
               "render_method": "alpha_test",
               "ambient_occlusion": true,
               "face_dimming": true
@@ -444,7 +451,7 @@
           },
           "minecraft:material_instances": {
             "*": {
-              "texture": "decadence_vein_fade",
+              "texture": "decadence_vein_fade_0",
               "render_method": "alpha_test",
               "ambient_occlusion": true,
               "face_dimming": true
@@ -468,7 +475,7 @@
           },
           "minecraft:material_instances": {
             "*": {
-              "texture": "decadence_vein_fade",
+              "texture": "decadence_vein_fade_0",
               "render_method": "alpha_test",
               "ambient_occlusion": true,
               "face_dimming": true
@@ -492,7 +499,7 @@
           },
           "minecraft:material_instances": {
             "*": {
-              "texture": "decadence_vein_fade",
+              "texture": "decadence_vein_fade_0",
               "render_method": "alpha_test",
               "ambient_occlusion": true,
               "face_dimming": true
@@ -516,7 +523,787 @@
           },
           "minecraft:material_instances": {
             "*": {
-              "texture": "decadence_vein_fade",
+              "texture": "decadence_vein_fade_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 0 && q.block_state('decayed:variant') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 0 && q.block_state('decayed:variant') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 0 && q.block_state('decayed:variant') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 0 && q.block_state('decayed:variant') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 0 && q.block_state('decayed:variant') == 4",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 1 && q.block_state('decayed:variant') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 1 && q.block_state('decayed:variant') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 1 && q.block_state('decayed:variant') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 1 && q.block_state('decayed:variant') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 1 && q.block_state('decayed:variant') == 4",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 2 && q.block_state('decayed:variant') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 2 && q.block_state('decayed:variant') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 2 && q.block_state('decayed:variant') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 2 && q.block_state('decayed:variant') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 2 && q.block_state('decayed:variant') == 4",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 3 && q.block_state('decayed:variant') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 3 && q.block_state('decayed:variant') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 3 && q.block_state('decayed:variant') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 3 && q.block_state('decayed:variant') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 3 && q.block_state('decayed:variant') == 4",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_center_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 4 && q.block_state('decayed:variant') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 4 && q.block_state('decayed:variant') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 4 && q.block_state('decayed:variant') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 4 && q.block_state('decayed:variant') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border_3",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 4 && q.block_state('decayed:variant') == 4",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border_4",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 5 && q.block_state('decayed:variant') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 5 && q.block_state('decayed:variant') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 5 && q.block_state('decayed:variant') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 5 && q.block_state('decayed:variant') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border_3",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 5 && q.block_state('decayed:variant') == 4",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border_4",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 6 && q.block_state('decayed:variant') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 6 && q.block_state('decayed:variant') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 6 && q.block_state('decayed:variant') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 6 && q.block_state('decayed:variant') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border_3",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 6 && q.block_state('decayed:variant') == 4",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border_4",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 7 && q.block_state('decayed:variant') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 7 && q.block_state('decayed:variant') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 7 && q.block_state('decayed:variant') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 7 && q.block_state('decayed:variant') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border_3",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 7 && q.block_state('decayed:variant') == 4",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_border_4",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 8 && q.block_state('decayed:variant') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 8 && q.block_state('decayed:variant') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 8 && q.block_state('decayed:variant') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 8 && q.block_state('decayed:variant') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade_3",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 8 && q.block_state('decayed:variant') == 4",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade_4",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 9 && q.block_state('decayed:variant') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 9 && q.block_state('decayed:variant') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 9 && q.block_state('decayed:variant') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 9 && q.block_state('decayed:variant') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade_3",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 9 && q.block_state('decayed:variant') == 4",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade_4",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 10 && q.block_state('decayed:variant') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 10 && q.block_state('decayed:variant') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 10 && q.block_state('decayed:variant') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 10 && q.block_state('decayed:variant') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade_3",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 10 && q.block_state('decayed:variant') == 4",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade_4",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 11 && q.block_state('decayed:variant') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 11 && q.block_state('decayed:variant') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 11 && q.block_state('decayed:variant') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 11 && q.block_state('decayed:variant') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade_3",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "face_dimming": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:style') == 11 && q.block_state('decayed:variant') == 4",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decadence_vein_fade_4",
               "render_method": "alpha_test",
               "ambient_occlusion": true,
               "face_dimming": true

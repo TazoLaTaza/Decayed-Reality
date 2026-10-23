@@ -4,6 +4,7 @@ import { profileCallback } from "../core/RuntimePerformance.js";
 import { scheduleInterval } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { canSickenMob, sicknessEnabled, updateSickness } from "./sickness.js";
+import {Config} from "../customComponents/config.js";
 
 const HUMAN = "decayed:endertown_human", WITHERED = "decayed:withered_human";
 const SICKNESS_AGE = "decayed:sickness_age", DURATION = 3600, SHAKE_START = 3400;
@@ -17,10 +18,14 @@ let humanCursor = 0;
 
 const nearPlayer = (entity: Entity, distance: number): boolean => entity.dimension.getPlayers({ location: entity.location, maxDistance: distance, closest: 1 }).length > 0;
 const register = (entity: Entity): void => {
+  if(!entity.isValid)return;
   if (entity.typeId === HUMAN && canSickenMob(entity)) {
     if (humans.size < 256) humans.set(entity.id, entity);
     if (!last.has(entity)) last.set(entity, system.currentTick);
   } else if (entity.typeId === WITHERED) {
+    const awake=entity.getProperty("decayed:human_awake");
+    if(awake===0){const configured=Number(Config.get("humans.withered_wake_radius",8)),radius=configured<=4?4:configured>=12?12:8;entity.triggerEvent("decayed:sleep_sensor_"+radius)}
+    else if(awake===1)entity.triggerEvent("decayed:resume_waking");
     if (entity.getDynamicProperty("decayed:human_initialized") !== true) {
       if (entity.getProperty("decayed:spawn_variant_ready") === true) entity.setDynamicProperty("decayed:human_initialized", true);
       else initialize(entity);

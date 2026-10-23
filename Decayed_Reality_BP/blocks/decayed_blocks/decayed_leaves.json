@@ -1,10 +1,29 @@
 {
-	"format_version": "1.21.40",
+	"format_version": "1.21.90",
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:decayed_leaves",
 			"menu_category": {
 				"category": "nature"
+			},
+			"states": {
+				"decayed:persistent": [
+					false,
+					true
+				],
+				"decayed:leaf_distance": [
+					7,
+					6,
+					5,
+					4,
+					3,
+					2,
+					1
+				],
+				"decayed:leaf_checked": [
+					false,
+					true
+				]
 			}
 		},
 		"components": {
@@ -51,7 +70,8 @@
 					"render_method": "alpha_test_to_opaque"
 				}
 			},
-			"tag:leaves": {}
+			"tag:leaves": {},
+			"decayed:leaves_support": {}
 		}
 	}
 }

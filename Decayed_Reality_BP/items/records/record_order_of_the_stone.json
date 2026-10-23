@@ -5,7 +5,7 @@
 			"identifier": "decayed:record_order_of_the_stone",
 			"menu_category": {
 				"category": "items",
-				"group": "itemGroup.name.record"
+				"group": "decayed:itemGroup.relics"
 			}
 		},
 		"components": {

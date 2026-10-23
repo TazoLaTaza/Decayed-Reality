@@ -7,7 +7,11 @@
 			"is_summonable": true,
 			"is_experimental": false,
 			"properties": {
-				"decayed:human_shaking": {"type": "bool", "default": false, "client_sync": true},
+				"decayed:human_shaking": {
+					"type": "bool",
+					"default": false,
+					"client_sync": true
+				},
 				"human:personality": {
 					"type": "enum",
 					"client_sync": true,
@@ -1242,6 +1246,17 @@
 						]
 					}
 				]
+			},
+			"minecraft:interact": {
+				"interactions": [
+					{
+						"on_interact": {
+							"event": "human:greet",
+							"target": "self"
+						},
+						"interact_text": "Talk"
+					}
+				]
 			}
 		},
 		"events": {
@@ -2450,7 +2465,8 @@
 						}
 					}
 				]
-			}
+			},
+			"human:greet": {}
 		}
 	}
 }

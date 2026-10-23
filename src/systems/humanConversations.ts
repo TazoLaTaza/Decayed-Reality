@@ -5,34 +5,27 @@ import { reportCaughtError } from "../core/diagnostics.js";
 type Category="greeting"|"casual"|"question"|"monster"|"storm"|"explosion";
 type Session={first:Entity;second:Entity;until:number;cue:number;turn:number;category:Category};
 export const HUMAN_CONVERSATION_CFG={maxSessions:8,discoveryTicks:20,nearbyHumans:6,dialogueDistance:18,partnerDistance:6};
-const lines:Record<Category,readonly string[]>={
- greeting:["Good to see you. Stay safe out there.","Welcome. Have you come from far away?","Hello! How is your journey going?"],
- casual:["The town feels quieter today.","A warm meal sounds good after all that walking.","We should check the supplies before sunset.","Someone has to keep this place standing."],
- question:["Have you heard anything from the next town?","Do you think the builders will return?","Where would you go if you could travel anywhere?"],
- monster:["Keep your weapon close. Something is nearby.","Stay together. This is no time to wander."],
- storm:["The Wither Storm is coming. Find shelter!","Get everyone inside. We have to move!"],
- explosion:["Did you hear that? Keep away from the blast!","Is everyone all right? Watch for falling debris!"]
-};
 const sessions=new Map<string,Session>(),reserved=new Map<string,string>(),cooldowns=new Map<string,number>(),idles=new Map<string,{entity:Entity;until:number}>(),danger=new Map<string,{point:Vector3;until:number}>();
-const responses:Record<Category,readonly string[]>={greeting:["Good to see you too.","Safe travels. Come back when you can."],casual:["I know. We will manage if we work together.","That sounds like a good plan."],question:["Not yet. We should ask the next travelers.","I would start with somewhere peaceful."],monster:["I will warn the others.","Keep close. We can get through this."],storm:["I will help everyone get inside!","We have to leave together!"],explosion:["I am all right. Check on the others.","We should find somewhere safer."]};
 let playerCursor=0,nextDiscovery=0;
-const human=(e:Entity)=>e.typeId==="decayed:endertown_human";
+const human=(e:Entity)=>e.typeId==="decayed:endertown_human"||e.typeId==="decayed:withered_human";
+const awake=(e:Entity)=>e.typeId!=="decayed:withered_human"||e.getProperty("decayed:human_awake")===2;
+const busy=(e:Entity)=>e.typeId==="decayed:withered_human"&&e.getProperty("decayed:human_combat")===true;
 const distance=(a:Vector3,b:Vector3)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
-const available=(e:Entity)=>e.isValid&&human(e)&&cooldowns.size+reserved.size<256&&!reserved.has(e.id)&&!idles.has(e.id)&&system.currentTick>=(cooldowns.get(e.id)??0)&&(e.getComponent("minecraft:health")?.currentValue??0)>0&&!e.isSleeping&&!e.isInWater;
+const available=(e:Entity)=>e.isValid&&human(e)&&awake(e)&&!busy(e)&&cooldowns.size+reserved.size<256&&!reserved.has(e.id)&&!idles.has(e.id)&&system.currentTick>=(cooldowns.get(e.id)??0)&&(e.getComponent("minecraft:health")?.currentValue??0)>0&&!e.isSleeping&&!e.isInWater;
 const activity=(e:Entity,value:number)=>{if(e.isValid&&e.getProperty("human:activity")!==value)e.setProperty("human:activity",value)};
 const end=(id:string)=>{const s=sessions.get(id);if(!s)return;for(const e of [s.first,s.second]){reserved.delete(e.id);if(human(e)){activity(e,0);cooldowns.set(e.id,system.currentTick+600+Math.floor(Math.random()*1000))}}sessions.delete(id)};
 const context=(e:Entity):Category=>{
+ if(e.typeId==="decayed:withered_human")return "casual";
  const blast=danger.get(e.dimension.id);if(blast&&blast.until>system.currentTick&&distance(blast.point,e.location)<32)return "explosion";
  if(e.dimension.getEntities({location:e.location,maxDistance:100,closest:1,families:["wither_storm"]}).length)return "storm";
  if(e.dimension.getEntities({location:e.location,maxDistance:18,closest:1,families:["monster"]}).length)return "monster";
  return e.getProperty("human:personality")==="bookworm"||Math.random()<.3?"question":"casual";
 };
-const say=(speaker:Entity,category:Category,respond=false)=>{
+const say=(speaker:Entity,category:Category,_respond=false)=>{
  const point={x:speaker.location.x,y:speaker.location.y+1.8,z:speaker.location.z},audience=speaker.dimension.getPlayers({location:point,maxDistance:HUMAN_CONVERSATION_CFG.dialogueDistance}).slice(0,4);
  if(!audience.length)return;
  activity(speaker,category==="storm"||category==="monster"||category==="explosion"?5:1+Math.floor(Math.random()*7));
- const choices=respond?responses[category]:lines[category],text=(speaker.nameTag||"Townsperson")+": "+choices[Math.floor(Math.random()*choices.length)];
- let visible=false;for(const player of audience){const eye=player.getHeadLocation(),length=distance(eye,point),direction={x:(point.x-eye.x)/Math.max(.01,length),y:(point.y-eye.y)/Math.max(.01,length),z:(point.z-eye.z)/Math.max(.01,length)};if(length>.1&&speaker.dimension.getBlockFromRay(eye,direction,{maxDistance:Math.max(.01,length-.2),includeLiquidBlocks:false,includePassableBlocks:false}))continue;player.sendMessage(text);visible=true;}
+ let visible=false;for(const player of audience){const eye=player.getHeadLocation(),length=distance(eye,point),direction={x:(point.x-eye.x)/Math.max(.01,length),y:(point.y-eye.y)/Math.max(.01,length),z:(point.z-eye.z)/Math.max(.01,length)};if(length>.1&&speaker.dimension.getBlockFromRay(eye,direction,{maxDistance:Math.max(.01,length-.2),includeLiquidBlocks:false,includePassableBlocks:false}))continue;visible=true;}
  if(visible&&speaker.dimension.isChunkLoaded(point))speaker.dimension.spawnParticle("decayed:human_speech",point);
 };
 export const beginHumanConversation=(first:Entity,second:Entity,category?:Category):boolean=>{
@@ -43,13 +36,13 @@ export const beginHumanConversation=(first:Entity,second:Entity,category?:Catego
 };
 const face=(e:Entity,other:Entity)=>{if(!human(e)||!e.isValid)return;const velocity=e.getVelocity();if(Math.hypot(velocity.x,velocity.z)>.06)return;const rotation=e.getRotation(),target=-Math.atan2(other.location.x-e.location.x,other.location.z-e.location.z)*180/Math.PI,delta=((target-rotation.y+540)%360)-180;e.setRotation({x:rotation.x,y:rotation.y+Math.max(-12,Math.min(12,delta))})};
 export const tickHumanConversations=():void=>{
- for(const [id,s] of sessions)try{if(!s.first.isValid||!s.second.isValid||s.first.dimension.id!==s.second.dimension.id||distance(s.first.location,s.second.location)>8||system.currentTick>=s.until||s.first.isSleeping||s.first.isInWater){end(id);continue}face(s.first,s.second);face(s.second,s.first);if(system.currentTick>=s.cue){s.turn++;s.cue=system.currentTick+40+Math.floor(Math.random()*25);const speaker=s.turn%2&&human(s.second)?s.second:s.first,listener=speaker===s.first?s.second:s.first;if(human(listener))activity(listener,["monster","storm","explosion"].includes(s.category)?9:8);say(speaker,s.category,speaker===s.second)}}catch(error){end(id);reportCaughtError("systems/humanConversations","advance bounded conversation",error)}
+ for(const [id,s] of sessions)try{if(!s.first.isValid||!s.second.isValid||!awake(s.first)||!awake(s.second)||busy(s.first)||busy(s.second)||s.first.dimension.id!==s.second.dimension.id||distance(s.first.location,s.second.location)>8||system.currentTick>=s.until||s.first.isSleeping||s.first.isInWater){end(id);continue}face(s.first,s.second);face(s.second,s.first);if(system.currentTick>=s.cue){s.turn++;s.cue=system.currentTick+40+Math.floor(Math.random()*25);const speaker=s.turn%2&&human(s.second)?s.second:s.first,listener=speaker===s.first?s.second:s.first;if(human(listener))activity(listener,["monster","storm","explosion"].includes(s.category)?9:8);say(speaker,s.category,speaker===s.second)}}catch(error){end(id);reportCaughtError("systems/humanConversations","advance bounded conversation",error)}
  for(const [id,idle] of idles)if(!idle.entity.isValid||system.currentTick>=idle.until){activity(idle.entity,0);idles.delete(id)}
  for(const [id,until] of cooldowns)if(until<=system.currentTick)cooldowns.delete(id);
  for(const [id,event] of danger)if(event.until<=system.currentTick)danger.delete(id);
  if(system.currentTick<nextDiscovery||sessions.size>=HUMAN_CONVERSATION_CFG.maxSessions)return;nextDiscovery=system.currentTick+HUMAN_CONVERSATION_CFG.discoveryTicks;
- const players=world.getPlayers();if(!players.length)return;const player=players[playerCursor++%players.length],nearby=player.dimension.getEntities({type:"decayed:endertown_human",location:player.location,maxDistance:32,closest:HUMAN_CONVERSATION_CFG.nearbyHumans});
- for(const e of nearby){if(!available(e))continue;try{const category=context(e);if(["monster","storm","explosion"].includes(category)){beginHumanConversation(e,player,category);break}if(distance(e.location,player.location)<4&&Math.random()<.2){beginHumanConversation(e,player,"greeting");break}const candidates=nearby.filter(other=>other.id!==e.id&&available(other)&&distance(other.location,e.location)<=6),partner=candidates[Math.floor(Math.random()*candidates.length)];if(partner&&Math.random()<.18){beginHumanConversation(e,partner,category);break}if(idles.size<16&&Math.random()<.12){const choices=[10,10,10,10,11,11,12,13,14,15],pose=choices[Math.floor(Math.random()*choices.length)];activity(e,pose);idles.set(e.id,{entity:e,until:system.currentTick+40+(pose-10)*8});cooldowns.set(e.id,system.currentTick+300+(pose-10)*100)}break}catch(error){reportCaughtError("systems/humanConversations","discover nearby humans",error,{cooldownTicks:100})}}
+ const players=world.getPlayers();if(!players.length)return;const player=players[playerCursor++%players.length],nearby=player.dimension.getEntities({families:["human"],location:player.location,maxDistance:32,closest:HUMAN_CONVERSATION_CFG.nearbyHumans});
+ for(const e of nearby){if(!available(e))continue;try{const category=context(e);if(["monster","storm","explosion"].includes(category)){beginHumanConversation(e,player,category);break}if(distance(e.location,player.location)<4&&Math.random()<.2){beginHumanConversation(e,player,"greeting");break}const candidates=nearby.filter(other=>other.id!==e.id&&available(other)&&distance(other.location,e.location)<=6),partner=candidates[Math.floor(Math.random()*candidates.length)];if(partner&&Math.random()<.18){beginHumanConversation(e,partner,category);break}if(e.typeId!=="decayed:withered_human"&&idles.size<16&&Math.random()<.12){const choices=[10,10,10,10,11,11,12,13,14,15],pose=choices[Math.floor(Math.random()*choices.length)];activity(e,pose);idles.set(e.id,{entity:e,until:system.currentTick+40+(pose-10)*8});cooldowns.set(e.id,system.currentTick+300+(pose-10)*100)}break}catch(error){reportCaughtError("systems/humanConversations","discover nearby humans",error,{cooldownTicks:100})}}
 };
 world.afterEvents.playerInteractWithEntity.subscribe(({player,target})=>{if(!human(target))return;const idle=idles.get(target.id);if(idle){activity(target,0);idles.delete(target.id)}cooldowns.delete(target.id);beginHumanConversation(target,player,"greeting")});
 world.afterEvents.entityHurt.subscribe(({hurtEntity})=>{if(!human(hurtEntity))return;const id=reserved.get(hurtEntity.id);if(id)end(id);activity(hurtEntity,0);idles.delete(hurtEntity.id);cooldowns.set(hurtEntity.id,system.currentTick+200)});

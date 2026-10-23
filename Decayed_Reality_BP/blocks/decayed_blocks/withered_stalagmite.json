@@ -18,6 +18,9 @@
           "base",
           "merge"
         ]
+      },
+      "menu_category": {
+        "category": "nature"
       }
     },
     "permutations": [

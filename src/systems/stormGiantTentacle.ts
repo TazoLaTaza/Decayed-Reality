@@ -44,7 +44,7 @@ import { GIANT_DIAGNOSTIC_VERSION,beginGiantProfile,endGiantProfile,giantCount,g
 import { giantBoneTransform,GIANT_BODY_CACHE_METRICS } from "./stormGiantRig.js";
 type Chain=ReturnType<typeof giantArticulation>;
 import {configureGiantContact,setGiantContactDebug,giantContactDebugEnabled,readGiantContactDebug,clearGiantContactDebug} from "./stormGiantContact.js";
-type State={gripState?:string;gripHistory?:{tick:number;state:string;target?:string}[];severed?:"left"|"right";lastPublicationTick?:number;devour:boolean;dimensionId:string;attackStats?:{since:number;starts:number;completed:number;cancelled:number;cancelledTicks:number;lastStart:number;retryGap:number;terrainRays:number};jointProfile?:"smack"|"slam"|"stab";attackSource?:"targeted"|"terrain"|"autonomous";autonomous?:{windup:GiantPose;strike:GiantPose;follow:GiantPose;direction:Vector3};nextAutonomous?:number;lastAutonomous?:number;lastRandom?:number;autonomousCount?:number;harmlessMisses?:number;terrainCollisions?:number;entityCollisions?:number;stabExtending?:boolean;grabWeight?:number;extension?:number;collisionContact?:unknown;terrainCache?:{tick:number;surface?:StormAttackSurface;stab?:StormAttackSurface};generation:number;velocity:GiantPose;tickGap:number;updateCount:number;stage?:string;stageSince?:number;solveTick?:number;lastBendDirection?:number;searchAt?:number;failedSince?:number;bestError?:number;retry?:{target?:string;position?:Vector3;origin?:Vector3;block?:Vector3;until:number};lastAttack?:StormAttack;lastCompletedAttack?:StormAttack;lastCancelledAttack?:StormAttack;baseline?:{tick:number;planned?:Chain;live?:Chain};jointAngles?:number[][];previousJointAngles?:number[][];jointVelocity?:number[][];largestJointDelta?:number;previousPose?:GiantPose;key:string;storm:Entity;owner:number;mode:"idle"|"reaching"|"holding"|"attack"|"recovery";entered:number;tick:number;nextScan:number;nextAttack:number;weight:number;extra:number;command:GiantPose;motion:GiantPose;sampled:GiantPose;chain?:Chain;previous?:Vector3[];surface?:StormAttackSurface;target?:Entity;victim?:Entity;attack?:StormAttack;effort:number;struggle:number;jump:boolean;nextDamage:number;lastAnchor?:Vector3;capture?:ReturnType<typeof stormCaptureContact>;capturePrevious?:{points:Vector3[];bounds:ReturnType<Entity["getAABB"]>};closing:number;reason:string;ikError:number;collision:string;executionMs:number;debug:boolean;hitbox?:Entity;hitTick:number;hits:number;damage:number;plans?:Map<string,{tick:number;result:ReturnType<typeof solveGiant>}>;planFrame?:string;poseOrigin?:Vector3;hitEntities:Set<string>};
+type State={gripState?:string;gripHistory?:{tick:number;state:string;target?:string}[];severed?:"left"|"right";lastPublicationTick?:number;devour:boolean;dimensionId:string;attackStats?:{since:number;starts:number;completed:number;cancelled:number;cancelledTicks:number;lastStart:number;retryGap:number;terrainRays:number};jointProfile?:"smack"|"slam"|"stab";attackSource?:"targeted"|"terrain"|"autonomous";autonomous?:{windup:GiantPose;strike:GiantPose;follow:GiantPose;direction:Vector3};nextAutonomous?:number;lastAutonomous?:number;lastRandom?:number;autonomousCount?:number;harmlessMisses?:number;terrainCollisions?:number;entityCollisions?:number;stabExtending?:boolean;grabWeight?:number;extension?:number;collisionContact?:unknown;terrainCache?:{tick:number;surface?:StormAttackSurface;stab?:StormAttackSurface};generation:number;velocity:GiantPose;tickGap:number;updateCount:number;stage?:string;stageSince?:number;solveTick?:number;lastBendDirection?:number;searchAt?:number;failedSince?:number;bestError?:number;detour?:{point:Vector3;until:number};retry?:{target?:string;position?:Vector3;origin?:Vector3;block?:Vector3;until:number};lastAttack?:StormAttack;lastCompletedAttack?:StormAttack;lastCancelledAttack?:StormAttack;baseline?:{tick:number;planned?:Chain;live?:Chain};jointAngles?:number[][];previousJointAngles?:number[][];jointVelocity?:number[][];largestJointDelta?:number;previousPose?:GiantPose;key:string;storm:Entity;owner:number;mode:"idle"|"reaching"|"holding"|"attack"|"recovery";entered:number;tick:number;nextScan:number;nextAttack:number;weight:number;extra:number;command:GiantPose;motion:GiantPose;sampled:GiantPose;chain?:Chain;previous?:Vector3[];surface?:StormAttackSurface;target?:Entity;victim?:Entity;attack?:StormAttack;effort:number;struggle:number;jump:boolean;nextDamage:number;lastAnchor?:Vector3;capture?:ReturnType<typeof stormCaptureContact>;capturePrevious?:{points:Vector3[];bounds:ReturnType<Entity["getAABB"]>};closing:number;reason:string;ikError:number;collision:string;executionMs:number;debug:boolean;hitbox?:Entity;hitTick:number;hits:number;damage:number;plans?:Map<string,{tick:number;result:ReturnType<typeof solveGiant>}>;planFrame?:string;poseOrigin?:Vector3;hitEntities:Set<string>};
 const states=new Map<string,State>(),hitboxes=new Map<string,State>(),escaped=new Map<string,number>(),contexts=new Map<string,{tick:number;origin:Vector3;rotation:{x:number;y:number};scale:number;tilt:ReturnType<typeof stormTiltFrame>;growth?:[number,number,number];signature:string}>();
 export const STORM_GIANT_METRICS={diagnosticsMs:0,ticks:0,updates:0,solves:0,evaluations:0,rays:0,writes:0,totalMs:0,peakMs:0,duplicateUpdates:0,invalidSolves:0,solverFailures:0,reusedPlans:0,cancellations:0,staleResults:0,discontinuities:0,currentMs:0,maxOwnerMs:0,currentSolvers:0,currentSolverCalls:0,propertySyncMs:0,effectMs:0};
 let lastTick=-1,debugRemaining=0;
@@ -70,9 +70,9 @@ const fk=(s:State,pose=s.motion,planned=false,lookAhead=0,c=context(s)):Chain=>{
 };
 const radius=(s:State)=>rig(s).radius*context(s).scale;
 const gripRange=(s:State,chain:Chain)=>rig(s).terminalGrip?radius(s)+1.5:chain.points.slice(-4).reduce((sum,p,i,points)=>sum+(i?tentacleDistance(p,points[i-1]):0),radius(s));
-const strikeContact=(s:State,chain:Chain,bounds:ReturnType<Entity["getAABB"]>,priorBounds?:ReturnType<Entity["getAABB"]>,terminal=false)=>{
+const strikeContact=(s:State,chain:Chain,bounds:ReturnType<Entity["getAABB"]>,priorBounds?:ReturnType<Entity["getAABB"]>,terminal=false,swept=true)=>{
  let best={swept:false,clearance:Infinity,distance:Infinity,point:chain.tip,surface:bounds.center,segment:chain.points.length-1};
- for(let i=terminal?chain.points.length-1:Math.max(2,chain.points.length-5);i<chain.points.length;i++){const points=[chain.points[i-1],chain.points[i]],previous=s.previous?{points:[s.previous[i-1],s.previous[i]],bounds:priorBounds??bounds}:undefined,contact=stormCaptureContact(points,bounds,1,previous,12),clearance=contact.distance-(rig(s).radii[i-1]??rig(s).radius)*context(s).scale;if(clearance<best.clearance)best={...contact,clearance,segment:i};}return best;
+ for(let i=terminal?chain.points.length-1:Math.max(2,chain.points.length-5);i<chain.points.length;i++){const points=[chain.points[i-1],chain.points[i]],previous=swept&&s.previous?{points:[s.previous[i-1],s.previous[i]],bounds:priorBounds??bounds}:undefined,contact=stormCaptureContact(points,bounds,1,previous,12),clearance=contact.distance-(rig(s).radii[i-1]??rig(s).radius)*context(s).scale;if(clearance<best.clearance)best={...contact,clearance,segment:i};}return best;
 };
 const validTarget=(s:State,e:Entity|undefined):e is Entity=>!!e?.isValid&&e.dimension.id===s.storm.dimension.id&&giantLoaded(s.storm,e.location)&&!stormInternalTargetReason(e,s.storm)&&(e.getComponent("minecraft:health")?.currentValue??0)>0&&(!(e instanceof Player)||e.getGameMode()!==GameMode.Spectator);
 const claimed=(s:State,e:Entity)=>stormTentacleClaimed(stormTentacleVictims,e.id,s.key)||!(e instanceof Player)&&stormTentacleClaimed(stormTentacleMobClaims.get(s.storm.id),e.id,s.key);
@@ -86,7 +86,7 @@ const sync=(s:State)=>syncOwners(s.storm,[s]);
 const gripState=(s:State,state:string)=>{if(s.gripState===state)return;s.gripState=state;const history=s.gripHistory??=[];if(history.length===64)history.shift();history.push({tick:system.currentTick,state,target:s.target?.id});};
 const dropHitbox=(s:State)=>{if(s.hitbox?.isValid)s.hitbox.remove();if(s.hitbox)hitboxes.delete(s.hitbox.id);s.hitbox=undefined;};
 const release=(s:State,reason:string)=>{
- dropHitbox(s);s.terrainCache=undefined;
+ dropHitbox(s);s.terrainCache=s.detour=undefined;
  if(s.mode==="recovery"&&!s.target&&!s.victim&&!s.attack)return;
  gripState(s,"RELEASE");
  if(s.attack){finishStormGiantTrajectory(s.attack);s.attack.ended=system.currentTick;s.attack.completion=reason==="strike recovery"?"completed":reason==="strike missed"?"missed":"cancelled";if(s.attack.completion==="cancelled"){s.attack.cancelReason=reason;s.lastCancelledAttack=s.attack;if(s.attackStats){s.attackStats.cancelled++;s.attackStats.cancelledTicks+=system.currentTick-s.attack.started;}}else{s.lastCompletedAttack=s.attack;if(s.attackStats)s.attackStats.completed++;}}
@@ -102,7 +102,7 @@ const forget=(s:State,reason:string)=>{clearGiantContactDebug(s.storm.id);
  release(s,reason);if(s.hitbox?.isValid)s.hitbox.remove();if(s.hitbox)hitboxes.delete(s.hitbox.id);registerStormTentacleReservation(s.key);if(s.storm.isValid){if(!isTentacleDebugActive(s.storm))setTentacleActions(s.storm,{[channel(s)]:"auto"});manageTentacle(s.storm,channel(s),false);}states.delete(s.key);clearGiantProfile(s.key);if(s.storm.isValid&&![...states.values()].some(other=>other.storm.id===s.storm.id))for(const [key,value]of [["decayed:tentacle_attack",0],["decayed:head_skull_shot",0],["decayed:head_scale",1]] as const)if(s.storm.getProperty(key)!==value)(countRuntimeOperation("propertyWrites"),s.storm.setProperty(key,value));
 };
 const solve=(s:State,point:Vector3,tipOnly=true,bend?:number,tracking=false)=>{
- const c=context(s),frame=c.signature+"/"+s.damage+"/"+(s.jointProfile??"idle")+"/"+(s.extension??1)+"/"+(s.grabWeight??0)+"/"+JSON.stringify(authoredSmack(s));if(s.planFrame!==frame){s.planFrame=frame;s.plans=new Map();}
+ const c=context(s),frame=c.signature+"/"+(s.severed?playbackTime(s,c.tick):0)+"/"+(rig(s).attachment55?s.extra:0)+"/"+s.damage+"/"+(s.jointProfile??"idle")+"/"+(s.extension??1)+"/"+(s.grabWeight??0)+"/"+JSON.stringify(authoredSmack(s));if(s.planFrame!==frame){s.planFrame=frame;s.plans=new Map();}
  if(!tipOnly&&bend===undefined&&s.mode==="reaching"){if(s.searchAt===undefined||system.currentTick>=s.searchAt&&s.ikError>radius(s)+1)s.searchAt=system.currentTick+20;else{bend=s.command.bend;tracking=true;}}
  const key=JSON.stringify([point,tipOnly,bend,tracking]),cached=s.plans?.get(key);if(cached&&system.currentTick-cached.tick<(!cached.result.valid?20:cached.result.error<radius(s)+1?Infinity:s.failedSince!==undefined?5:0)){s.ikError=cached.result.error;STORM_GIANT_METRICS.reusedPlans++;giantCount(s.key,"reusedPlans");return cached.result;}
  s.solveTick=system.currentTick;STORM_GIANT_METRICS.solves++;const result=measureGiant(s.key,"ik",()=>solveGiant(rigIndex(s),point,rig(s).terminalGrip?s.motion:s.command,p=>fk(s,p,true,tracking&&rig(s).side&&s.attack?.kind==="smack"?3:0,c),tipOnly,tracking?STORM_GIANT.trackingSteps:STORM_GIANT.solveSteps,bend));STORM_GIANT_METRICS.evaluations+=result.evaluations;giantCount(s.key,"ikEvaluations",result.evaluations);giantCount(s.key,"ikIterations",result.iterations);s.ikError=result.error;
@@ -194,11 +194,11 @@ const candidates=(s:State,root:Vector3,length:number):Entity[]=>{
  countRuntimeOperation("entityQueries");const entities=s.storm.dimension.getEntities({location:s.storm.location,maxDistance:reach,closest:STORM_GIANT.targetLimit,excludeFamilies:[...STORM_INTERNAL_FAMILIES],excludeTypes:[...STORM_INTERNAL_TYPES]});devourCandidates.set(s.storm.id,{tick:system.currentTick,entities});return entities;
 };
 const findTarget=(s:State)=>measureGiant(s.key,"target",()=>{
- const chain=s.chain??fk(s),length=chain.points.slice(1).reduce((sum,p,i)=>sum+tentacleDistance(p,chain.points[i]),0);let best:Entity|undefined,player:Entity|undefined,distance=Infinity,playerDistance=Infinity;
+ const chain=s.chain??fk(s),length=chain.points.slice(1).reduce((sum,p,i)=>sum+tentacleDistance(p,chain.points[i]),0);let best:Entity|undefined,player:Entity|undefined,grip:Vector3|undefined,distance=Infinity,playerDistance=Infinity;
  for(const e of candidates(s,chain.root,length)){
   if(!validTarget(s,e)||claimed(s,e)||(escaped.get(e.id)??0)>system.currentTick||s.retry?.target===e.id&&system.currentTick<s.retry.until&&(!s.devour&&!s.severed||!s.retry.position||tentacleDistance(e.location,s.retry.position)<2&&(!s.retry.origin||tentacleDistance(s.storm.location,s.retry.origin)<2)))continue;
   const bounds=e.getAABB();if((s.devour||s.severed)&&tentacleDistance(bounds.center,chain.root)>length+Math.hypot(bounds.extent.x,bounds.extent.y,bounds.extent.z)+radius(s))continue;
-  const d=tentacleDistance(bounds.center,chain.grip);if(e instanceof Player&&d<playerDistance){playerDistance=d;player=e;}if(d<distance){distance=d;best=e;}
+  grip??=rig(s).terminalGrip?fk(s,GIANT_REST,true).grip:chain.grip;const d=tentacleDistance(bounds.center,grip);if(e instanceof Player&&d<playerDistance){playerDistance=d;player=e;}if(d<distance){distance=d;best=e;}
  }return player??best;
 });
 const acquire=(s:State)=>{
@@ -216,18 +216,28 @@ const tryCapture=(s:State,target:Entity)=>{
  if(s.weight<.99||contact.clearance>0){s.closing=0;return;}
  const clear=giantSweepClear(s.storm,[bounds.center,bounds.center,bounds.center],[bounds.center,contact.point,chain.grip]);STORM_GIANT_METRICS.rays+=clear.rays;giantCount(s.key,"raycasts",clear.rays);
  if(!clear.clear||stormBodyPenalty(chain,fk(s,GIANT_REST))>.01){s.closing=0;s.collision=clear.reason;return;}
- if(!s.closing)s.closing=system.currentTick;
+ if(!s.closing){s.closing=system.currentTick;s.detour=undefined;}
  gripState(s,"CONTACT");
  if(system.currentTick-s.closing<12||Math.abs(s.motion.bend-s.command.bend)>.05||tentacleDistance(chain.grip,bounds.center)>gripRange(s,chain))return;
- if(s.attack){if(!s.attack.committed){s.attack.cancelledBeforeImpact=1;s.attack.failure="validated capture preempted attack";}s.lastAttack=s.attack;s.attack=undefined;}s.generation++;s.target=s.victim=target;s.lastAnchor={...chain.grip};s.extension=1;claim(s,target,true);s.mode="holding";s.reason="validated capture capsule";s.entered=system.currentTick;s.effort=0;s.nextDamage=system.currentTick+20;renewTentacleGrabShake(target);sicknessExposure.add(target,100,"tentacle",s.storm);if(rig(s).terminalGrip)hold(s);
+ if(s.attack){if(!s.attack.committed){s.attack.cancelledBeforeImpact=1;s.attack.failure="validated capture preempted attack";}s.lastAttack=s.attack;s.attack=undefined;}s.detour=undefined;s.generation++;s.target=s.victim=target;s.lastAnchor={...chain.grip};s.extension=1;claim(s,target,true);s.mode="holding";s.reason="validated capture capsule";s.entered=system.currentTick;s.effort=0;s.nextDamage=system.currentTick+20;renewTentacleGrabShake(target);sicknessExposure.add(target,100,"tentacle",s.storm);if(rig(s).terminalGrip)hold(s);
 };
 const reach=(s:State)=>{
  if(!s.closing)gripState(s,"REACH");
  const target=s.target;if(!validTarget(s,target)||claimed(s,target)||system.currentTick-s.entered>STORM_GIANT.reachTimeout){release(s,"target invalid or reach timed out");return;}
- const chain=s.chain??fk(s),bounds=target.getAABB(),contact=strikeContact(s,chain,bounds,s.capturePrevious?.bounds,!!rig(s).terminalGrip);s.capture=contact;s.capturePrevious={points:chain.points,bounds};
+ const chain=s.chain??fk(s),bounds=target.getAABB(),previous=s.capturePrevious,contact=strikeContact(s,chain,bounds,previous?.bounds,!!rig(s).terminalGrip);s.capture=contact;s.capturePrevious={points:chain.points,bounds};
  const length=chain.points.slice(1).reduce((sum,p,i)=>sum+tentacleDistance(p,chain.points[i]),0);if(tentacleDistance(chain.root,bounds.center)>length+Math.hypot(bounds.extent.x,bounds.extent.y,bounds.extent.z)+radius(s)){release(s,"target beyond chain length");return;}
- if(rig(s).terminalGrip&&contact.clearance<=0&&tentacleDistance(chain.grip,bounds.center)<=gripRange(s,chain)){tryCapture(s,target);if(s.mode!=="reaching")return;if(s.weight<.99||s.closing){s.command={...s.motion};s.failedSince=undefined;return;}}
- const solvePoint=bounds.center,result=solve(s,solvePoint,false,s.closing?s.command.bend:undefined);if(!result.valid){release(s,"invalid reach solve");return;}if(s.bestError===undefined||result.error<s.bestError-.1){s.bestError=result.error;s.failedSince=undefined;}else if(result.error>radius(s)*2+1){s.failedSince??=system.currentTick;if(system.currentTick-s.failedSince>=40){release(s,"reach made no progress");return;}}s.command=result.pose;
+ if(s.detour&&system.currentTick>=s.detour.until){release(s,"blocked reach timed out");return;}
+ if(rig(s).terminalGrip&&contact.clearance<=0&&tentacleDistance(chain.grip,bounds.center)<=gripRange(s,chain)){
+  tryCapture(s,target);if(s.mode!=="reaching")return;
+  const tip=previous?.points[previous.points.length-1],settled=!previous||!tip||Math.hypot(bounds.center.x-chain.grip.x-previous.bounds.center.x+tip.x,bounds.center.y-chain.grip.y-previous.bounds.center.y+tip.y,bounds.center.z-chain.grip.z-previous.bounds.center.z+tip.z)<.02;
+  if(s.weight<.99||s.closing&&settled){const pose=quantizeGiantPose(s.motion),packed=fk(s,pose);if(strikeContact(s,packed,bounds,undefined,true,false).clearance<=0&&tentacleDistance(packed.grip,bounds.center)<=gripRange(s,packed)){s.command=pose;s.failedSince=undefined;return;}}
+ }
+ if(s.detour&&tentacleDistance(chain.grip,s.detour.point)<=radius(s)+2){s.detour=undefined;s.bestError=s.failedSince=undefined;}
+ const point=s.detour?.point??bounds.center;let solvePoint=point;
+ if(rig(s).terminalGrip&&!s.detour){const v=target.getVelocity(),lead=Math.min(4,2/Math.max(.001,Math.hypot(v.x,v.y,v.z))),predicted={x:point.x+v.x*lead,y:point.y+v.y*lead,z:point.z+v.z*lead};if(tentacleDistance(chain.root,predicted)<=length+radius(s))solvePoint=predicted;}
+ const result=solve(s,solvePoint,false,s.closing?s.command.bend:undefined);if(!result.valid){release(s,"invalid reach solve");return;}
+ const error=rig(s).terminalGrip?tentacleDistance(chain.grip,point):result.error;
+ if(s.bestError===undefined||error<s.bestError-(rig(s).terminalGrip?0:.1)){s.bestError=error;s.failedSince=undefined;}else if(error>radius(s)*2+1){s.failedSince??=system.currentTick;if(system.currentTick-s.failedSince>=40){release(s,"reach made no progress");return;}}if(rig(s).terminalGrip)s.bestError=error;s.command=result.pose;
  tryCapture(s,target);
 };
 const hold=(s:State)=>{
@@ -248,7 +258,7 @@ const update=(s:State)=>{
  if(!giantChainVisible(rigIndex(s),s.damage)){if(s.mode!=="idle"||s.target||s.victim)release(s,"damaged attacking segments hidden");s.weight=0;s.mode="idle";if(s.hitbox){if(s.hitbox.isValid)s.hitbox.remove();hitboxes.delete(s.hitbox.id);s.hitbox=undefined;}return;}
  if(rig(s).side&&s.nextAutonomous===undefined)autonomousTimer(s);
  const extra=(s.devour||s.severed?(s.storm.getComponent("minecraft:health")?.currentValue??0)<900:s.storm.getComponent("minecraft:variant")?.value===12)?1:0;s.extra+=clamp(extra-s.extra,-1/60,1/60);
- const active=["reaching","holding","attack"].includes(s.mode);s.weight+=clamp((active?1:0)-s.weight,-1/STORM_GIANT.recoveryTicks,1/STORM_GIANT.idleFadeTicks);
+ const previousWeight=s.weight,active=["reaching","holding","attack"].includes(s.mode);s.weight+=clamp((active?1:0)-s.weight,-1/STORM_GIANT.recoveryTicks,1/STORM_GIANT.idleFadeTicks);
  s.previousPose={...s.motion};if(active)stepGiantMotion(s.motion,s.velocity,s.sampled,STORM_GIANT.movementAlpha);s.sampled={...s.command};
  if(s.tickGap>20&&active)release(s,"large simulation tick gap");
  if(!active&&s.weight<=0&&system.currentTick<s.nextScan)return;
@@ -271,7 +281,15 @@ const update=(s:State)=>{
  if(smack&&contact?.destructible&&contact.normal&&contact.segment>=s.chain!.points.length-5){
   s.surface={point:contact.point,normal:contact.normal,block:contact.block,distance:0};s.terrainCollisions=(s.terrainCollisions??0)+1;a!.terrainCollisions=(a!.terrainCollisions??0)+1;
   if(rig(s).side)smackImpact(s,contact.point,contact.normal,true,s.chain!);else if(!a!.committed){a!.point={...contact.point};a!.normal={...contact.normal};impact(s,s.chain!);}
- }else if(!(rig(s).side&&a?.kind==="smack"&&(clear.reason.includes("unloaded")||contact?.destructible&&contact.segment>=s.chain!.points.length-5&&system.currentTick-a.started<profile(s).windupTicks))){s.motion={...s.previousPose!};s.chain=fk(s);release(s,clear.reason);}
+ }else if(!(rig(s).side&&a?.kind==="smack"&&(clear.reason.includes("unloaded")||contact?.destructible&&contact.segment>=s.chain!.points.length-5&&system.currentTick-a.started<profile(s).windupTicks))){
+  const target=s.target,detouring=s.mode==="reaching"&&rig(s).terminalGrip&&contact?.destructible&&contact.normal&&validTarget(s,target);
+  s.motion={...s.previousPose!};if(detouring)s.weight=previousWeight;s.chain=fk(s);s.sampled={...s.motion};s.velocity={...GIANT_REST};
+  if(detouring){
+   // shortcut: one bounded face detour, not navigation through enclosed terrain.
+   if(!s.detour){const center=target!.getAABB().center,n=contact!.normal!,span=Math.hypot(s.chain.grip.x-center.x,s.chain.grip.z-center.z)||1,direction=Math.abs(n.y)>.8?{x:(s.chain.grip.x-center.x)/span,y:0,z:(s.chain.grip.z-center.z)/span}:n,point=giantOffset(Math.abs(n.y)>.8?center:contact!.point,direction,radius(s)+4);point.y=Math.max(point.y,center.y,contact!.point.y)+radius(s)+2;s.detour={point,until:system.currentTick+40};s.bestError=s.failedSince=s.searchAt=undefined;}
+   s.closing=0;s.reason="blocked reach detour";
+  }else release(s,clear.reason);
+ }
 }}
  if(s.mode==="attack"&&s.attack&&system.currentTick-s.attack.started>=profile(s).windupTicks){
   if(s.attack.stage==="preparing")s.attack.stage="extending";

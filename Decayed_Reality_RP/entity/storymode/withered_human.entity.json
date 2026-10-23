@@ -90,14 +90,19 @@
         "flat": "animation.decayed.withered_human.mummy_lay_down1",
         "awaken": "animation.decayed.withered_human.mummy_awaken_1",
         "awaken2": "animation.decayed.withered_human.mummy_awaken_2",
-        "mummy_controller": "controller.animation.decayed.withered_human.mummy"
+        "mummy_controller": "controller.animation.decayed.withered_human.mummy",
+        "talk": "animation.human.social.casual",
+        "speech": "controller.animation.decayed.withered_human.speech",
+        "lying_butcher": "animation.decayed.withered_human.lying_butcher",
+        "rise_butcher": "animation.decayed.withered_human.rise_butcher"
       },
       "scripts": {
         "animate": [
-          "mummy_controller"
+          "mummy_controller",
+          "speech"
         ],
         "pre_animation": [
-          "variable.withered_combat = query.property('decayed:human_combat');"
+          "variable.withered_combat = query.has_target;"
         ]
       },
       "render_controllers": [

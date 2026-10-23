@@ -3,7 +3,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:acacia_button": {
     "id": "decayed:withered_button",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:placed_down": [
         false,
@@ -91,13 +91,31 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
     "id": "decayed:decayed_leaves",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_leaves.json",
     "category": "nature",
-    "states": {},
+    "states": {
+      "decayed:persistent": [
+        false,
+        true
+      ],
+      "decayed:leaf_distance": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "decayed:leaf_checked": [
+        false,
+        true
+      ]
+    },
     "waterloggable": false
   },
   "minecraft:acacia_log": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -120,7 +138,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:acacia_pressure_plate": {
     "id": "decayed:withered_pressure_plate",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pressure_plate.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:powered_bit": [
         false,
@@ -211,7 +229,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:acacia_wood": {
     "id": "decayed:decayed_wood",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -227,14 +245,14 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:andesite": {
     "id": "decayed:withered_stone",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
-    "category": "nature",
+    "category": "construction",
     "states": {},
     "waterloggable": false
   },
   "minecraft:bamboo_block": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -250,7 +268,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:bamboo_button": {
     "id": "decayed:withered_button",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:placed_down": [
         false,
@@ -344,7 +362,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:bamboo_pressure_plate": {
     "id": "decayed:withered_pressure_plate",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pressure_plate.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:powered_bit": [
         false,
@@ -435,14 +453,14 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:basalt": {
     "id": "decayed:withered_stone",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
-    "category": "nature",
+    "category": "construction",
     "states": {},
     "waterloggable": false
   },
   "minecraft:birch_button": {
     "id": "decayed:withered_button",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:placed_down": [
         false,
@@ -530,13 +548,31 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
     "id": "decayed:decayed_leaves",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_leaves.json",
     "category": "nature",
-    "states": {},
+    "states": {
+      "decayed:persistent": [
+        false,
+        true
+      ],
+      "decayed:leaf_distance": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "decayed:leaf_checked": [
+        false,
+        true
+      ]
+    },
     "waterloggable": false
   },
   "minecraft:birch_log": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -559,7 +595,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:birch_pressure_plate": {
     "id": "decayed:withered_pressure_plate",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pressure_plate.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:powered_bit": [
         false,
@@ -650,7 +686,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:birch_wood": {
     "id": "decayed:decayed_wood",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -666,7 +702,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:blackstone": {
     "id": "decayed:withered_stone",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
-    "category": "nature",
+    "category": "construction",
     "states": {},
     "waterloggable": false
   },
@@ -689,7 +725,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:calcite": {
     "id": "decayed:withered_stone",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
-    "category": "nature",
+    "category": "construction",
     "states": {},
     "waterloggable": false
   },
@@ -710,7 +746,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:cherry_button": {
     "id": "decayed:withered_button",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:placed_down": [
         false,
@@ -798,13 +834,31 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
     "id": "decayed:decayed_leaves",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_leaves.json",
     "category": "nature",
-    "states": {},
+    "states": {
+      "decayed:persistent": [
+        false,
+        true
+      ],
+      "decayed:leaf_distance": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "decayed:leaf_checked": [
+        false,
+        true
+      ]
+    },
     "waterloggable": false
   },
   "minecraft:cherry_log": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -827,7 +881,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:cherry_pressure_plate": {
     "id": "decayed:withered_pressure_plate",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pressure_plate.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:powered_bit": [
         false,
@@ -918,7 +972,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:cherry_wood": {
     "id": "decayed:decayed_wood",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -1030,7 +1084,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:crimson_button": {
     "id": "decayed:withered_button",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:placed_down": [
         false,
@@ -1117,7 +1171,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:crimson_hyphae": {
     "id": "decayed:decayed_wood",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -1140,7 +1194,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:crimson_pressure_plate": {
     "id": "decayed:withered_pressure_plate",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pressure_plate.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:powered_bit": [
         false,
@@ -1205,7 +1259,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:crimson_stem": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -1286,7 +1340,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:dark_oak_button": {
     "id": "decayed:withered_button",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:placed_down": [
         false,
@@ -1374,13 +1428,31 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
     "id": "decayed:decayed_leaves",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_leaves.json",
     "category": "nature",
-    "states": {},
+    "states": {
+      "decayed:persistent": [
+        false,
+        true
+      ],
+      "decayed:leaf_distance": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "decayed:leaf_checked": [
+        false,
+        true
+      ]
+    },
     "waterloggable": false
   },
   "minecraft:dark_oak_log": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -1403,7 +1475,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:dark_oak_pressure_plate": {
     "id": "decayed:withered_pressure_plate",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pressure_plate.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:powered_bit": [
         false,
@@ -1494,7 +1566,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:dark_oak_wood": {
     "id": "decayed:decayed_wood",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -1510,14 +1582,14 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:deepslate": {
     "id": "decayed:withered_stone",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
-    "category": "nature",
+    "category": "construction",
     "states": {},
     "waterloggable": false
   },
   "minecraft:diorite": {
     "id": "decayed:withered_stone",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
-    "category": "nature",
+    "category": "construction",
     "states": {},
     "waterloggable": false
   },
@@ -1531,14 +1603,14 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:dripstone_block": {
     "id": "decayed:withered_stone",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
-    "category": "nature",
+    "category": "construction",
     "states": {},
     "waterloggable": false
   },
   "minecraft:end_stone": {
     "id": "decayed:withered_stone",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
-    "category": "nature",
+    "category": "construction",
     "states": {},
     "waterloggable": false
   },
@@ -1603,7 +1675,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:granite": {
     "id": "decayed:withered_stone",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
-    "category": "nature",
+    "category": "construction",
     "states": {},
     "waterloggable": false
   },
@@ -1611,7 +1683,15 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
     "id": "decayed:decayed_grass",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_grass.json",
     "category": "nature",
-    "states": {},
+    "states": {
+      "decayed:variant": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
     "waterloggable": false
   },
   "minecraft:gravel": {
@@ -1678,7 +1758,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:jungle_button": {
     "id": "decayed:withered_button",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:placed_down": [
         false,
@@ -1766,13 +1846,31 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
     "id": "decayed:decayed_leaves",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_leaves.json",
     "category": "nature",
-    "states": {},
+    "states": {
+      "decayed:persistent": [
+        false,
+        true
+      ],
+      "decayed:leaf_distance": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "decayed:leaf_checked": [
+        false,
+        true
+      ]
+    },
     "waterloggable": false
   },
   "minecraft:jungle_log": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -1795,7 +1893,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:jungle_pressure_plate": {
     "id": "decayed:withered_pressure_plate",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pressure_plate.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:powered_bit": [
         false,
@@ -1886,7 +1984,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:jungle_wood": {
     "id": "decayed:decayed_wood",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -1902,7 +2000,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:mangrove_button": {
     "id": "decayed:withered_button",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:placed_down": [
         false,
@@ -1990,13 +2088,31 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
     "id": "decayed:decayed_leaves",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_leaves.json",
     "category": "nature",
-    "states": {},
+    "states": {
+      "decayed:persistent": [
+        false,
+        true
+      ],
+      "decayed:leaf_distance": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "decayed:leaf_checked": [
+        false,
+        true
+      ]
+    },
     "waterloggable": false
   },
   "minecraft:mangrove_log": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -2019,7 +2135,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:mangrove_pressure_plate": {
     "id": "decayed:withered_pressure_plate",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pressure_plate.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:powered_bit": [
         false,
@@ -2110,7 +2226,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:mangrove_wood": {
     "id": "decayed:decayed_wood",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -2154,7 +2270,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:netherrack": {
     "id": "decayed:withered_stone",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
-    "category": "nature",
+    "category": "construction",
     "states": {},
     "waterloggable": false
   },
@@ -2263,13 +2379,31 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
     "id": "decayed:decayed_leaves",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_leaves.json",
     "category": "nature",
-    "states": {},
+    "states": {
+      "decayed:persistent": [
+        false,
+        true
+      ],
+      "decayed:leaf_distance": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "decayed:leaf_checked": [
+        false,
+        true
+      ]
+    },
     "waterloggable": false
   },
   "minecraft:oak_log": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -2345,7 +2479,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:oak_wood": {
     "id": "decayed:decayed_wood",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -2361,7 +2495,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:pale_oak_button": {
     "id": "decayed:withered_button",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:placed_down": [
         false,
@@ -2449,13 +2583,31 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
     "id": "decayed:decayed_leaves",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_leaves.json",
     "category": "nature",
-    "states": {},
+    "states": {
+      "decayed:persistent": [
+        false,
+        true
+      ],
+      "decayed:leaf_distance": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "decayed:leaf_checked": [
+        false,
+        true
+      ]
+    },
     "waterloggable": false
   },
   "minecraft:pale_oak_log": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -2478,7 +2630,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:pale_oak_pressure_plate": {
     "id": "decayed:withered_pressure_plate",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pressure_plate.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:powered_bit": [
         false,
@@ -2569,7 +2721,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:pale_oak_wood": {
     "id": "decayed:decayed_wood",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -2722,7 +2874,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:smooth_basalt": {
     "id": "decayed:withered_stone",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
-    "category": "nature",
+    "category": "construction",
     "states": {},
     "waterloggable": false
   },
@@ -2801,7 +2953,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:spruce_button": {
     "id": "decayed:withered_button",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:placed_down": [
         false,
@@ -2889,13 +3041,31 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
     "id": "decayed:decayed_leaves",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_leaves.json",
     "category": "nature",
-    "states": {},
+    "states": {
+      "decayed:persistent": [
+        false,
+        true
+      ],
+      "decayed:leaf_distance": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "decayed:leaf_checked": [
+        false,
+        true
+      ]
+    },
     "waterloggable": false
   },
   "minecraft:spruce_log": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -2918,7 +3088,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:spruce_pressure_plate": {
     "id": "decayed:withered_pressure_plate",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pressure_plate.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:powered_bit": [
         false,
@@ -3009,7 +3179,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:spruce_wood": {
     "id": "decayed:decayed_wood",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3025,14 +3195,14 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stone": {
     "id": "decayed:decayed_stone",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_stone.json",
-    "category": "nature",
+    "category": "construction",
     "states": {},
     "waterloggable": false
   },
   "minecraft:stone_button": {
     "id": "decayed:withered_stone_button",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone_button.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:placed_down": [
         false,
@@ -3056,7 +3226,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stone_pressure_plate": {
     "id": "decayed:withered_stone_pressure_plate",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone_pressure_plate.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:powered_bit": [
         false,
@@ -3109,7 +3279,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_acacia_log": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3125,7 +3295,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_acacia_wood": {
     "id": "decayed:decayed_wood",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3141,7 +3311,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_bamboo_block": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3157,7 +3327,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_birch_log": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3173,7 +3343,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_birch_wood": {
     "id": "decayed:decayed_wood",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3189,7 +3359,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_cherry_log": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3205,7 +3375,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_cherry_wood": {
     "id": "decayed:decayed_wood",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3221,7 +3391,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_crimson_hyphae": {
     "id": "decayed:decayed_wood",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3237,7 +3407,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_crimson_stem": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3253,7 +3423,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_dark_oak_log": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3269,7 +3439,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_dark_oak_wood": {
     "id": "decayed:decayed_wood",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3285,7 +3455,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_jungle_log": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3301,7 +3471,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_jungle_wood": {
     "id": "decayed:decayed_wood",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3317,7 +3487,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_mangrove_log": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3333,7 +3503,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_mangrove_wood": {
     "id": "decayed:decayed_wood",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3349,7 +3519,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_oak_log": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3365,7 +3535,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_oak_wood": {
     "id": "decayed:decayed_wood",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3381,7 +3551,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_pale_oak_log": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3397,7 +3567,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_pale_oak_wood": {
     "id": "decayed:decayed_wood",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3413,7 +3583,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_spruce_log": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3429,7 +3599,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_spruce_wood": {
     "id": "decayed:decayed_wood",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3445,7 +3615,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_warped_hyphae": {
     "id": "decayed:decayed_wood",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3461,7 +3631,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:stripped_warped_stem": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3519,7 +3689,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:tuff": {
     "id": "decayed:withered_stone",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
-    "category": "nature",
+    "category": "construction",
     "states": {},
     "waterloggable": false
   },
@@ -3552,6 +3722,12 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
         0,
         1
       ],
+      "decayed:variant": [
+        0,
+        1,
+        2,
+        3
+      ],
       "minecraft:block_face": [
         "up",
         "down",
@@ -3566,7 +3742,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:warped_button": {
     "id": "decayed:withered_button",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:placed_down": [
         false,
@@ -3653,7 +3829,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:warped_hyphae": {
     "id": "decayed:decayed_wood",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3676,7 +3852,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:warped_pressure_plate": {
     "id": "decayed:withered_pressure_plate",
     "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pressure_plate.json",
-    "category": "items",
+    "category": "construction",
     "states": {
       "decayed:powered_bit": [
         false,
@@ -3741,7 +3917,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:warped_stem": {
     "id": "decayed:decayed_log",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
-    "category": "nature",
+    "category": "construction",
     "states": {
       "minecraft:facing_direction": [
         "up",
@@ -3871,7 +4047,15 @@ export const DECADENCE_BIOME_PALETTES:Readonly<Record<DecadenceBiome,readonly {e
         "id": "decayed:decayed_grass",
         "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_grass.json",
         "category": "nature",
-        "states": {},
+        "states": {
+          "decayed:variant": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
         "waterloggable": false
       },
       "weight": 5
@@ -3912,7 +4096,7 @@ export const DECADENCE_BIOME_PALETTES:Readonly<Record<DecadenceBiome,readonly {e
       "entry": {
         "id": "decayed:decayed_stone",
         "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_stone.json",
-        "category": "nature",
+        "category": "construction",
         "states": {},
         "waterloggable": false
       },
@@ -3922,7 +4106,7 @@ export const DECADENCE_BIOME_PALETTES:Readonly<Record<DecadenceBiome,readonly {e
       "entry": {
         "id": "decayed:withered_stone",
         "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
-        "category": "nature",
+        "category": "construction",
         "states": {},
         "waterloggable": false
       },
@@ -3987,7 +4171,15 @@ export const DECADENCE_BIOME_PALETTES:Readonly<Record<DecadenceBiome,readonly {e
         "id": "decayed:decayed_grass",
         "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_grass.json",
         "category": "nature",
-        "states": {},
+        "states": {
+          "decayed:variant": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
         "waterloggable": false
       },
       "weight": 2
@@ -4030,7 +4222,7 @@ export const DECADENCE_BIOME_PALETTES:Readonly<Record<DecadenceBiome,readonly {e
       "entry": {
         "id": "decayed:withered_stone",
         "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone.json",
-        "category": "nature",
+        "category": "construction",
         "states": {},
         "waterloggable": false
       },
@@ -4063,7 +4255,15 @@ export const DECADENCE_BIOME_PALETTES:Readonly<Record<DecadenceBiome,readonly {e
         "id": "decayed:decayed_grass",
         "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_grass.json",
         "category": "nature",
-        "states": {},
+        "states": {
+          "decayed:variant": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
         "waterloggable": false
       },
       "weight": 3

@@ -9,7 +9,7 @@ export const planDecadenceConversion=(type:string,source:BlockStates,waterlogged
  if(/(?:^|_)(?:log|wood|leaves|stem|hyphae)(?:_|$)/.test(type.split(":")[1]??""))return;
  let entry:DecadencePaletteEntry|undefined=DECADENCE_PALETTE[type];
  if(entry&&forbiddenDecadenceTerrain(entry.id))return;
- if(entry&&region&&!waterlogged&&DECADENCE_NATURAL_SOURCE_IDS.has(type)&&!Object.keys(entry.states).length)entry=selectDecadenceMaterial(type,region.pos,region.seed)?.entry;
+ if(entry&&region&&!waterlogged&&DECADENCE_NATURAL_SOURCE_IDS.has(type)&&Object.keys(entry.states).every(key=>key==="decayed:variant"))entry=selectDecadenceMaterial(type,region.pos,region.seed)?.entry;
  const legacy=Object.keys(source).find(key=>/^stone_slab_type/.test(key));
  if(legacy&&/^minecraft:(double_)?stone_block_slab[234]?$/.test(type)){const family=String(source[legacy]);entry=DECADENCE_SLABS[family==="stone"?"stone_slab":family==="cobblestone"?"cobblestone_slab":family==="sandstone"?"sandstone_slab":family==="smooth_sandstone"?"smooth_sandstone_slab":family==="cut_sandstone"?"cut_sandstone_slab":""]}
  if(!entry||waterlogged&&!entry.waterloggable)return;

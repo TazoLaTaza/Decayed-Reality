@@ -1,10 +1,19 @@
 {
-	"format_version": "1.21.40",
+	"format_version": "1.21.90",
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:decayed_grass",
 			"menu_category": {
 				"category": "nature"
+			},
+			"states": {
+				"decayed:variant": [
+					0,
+					1,
+					2,
+					3,
+					4
+				]
 			}
 		},
 		"components": {
@@ -89,7 +98,105 @@
 					"render_method": "opaque"
 				}
 			},
-			"tag:dirt": {}
-		}
+			"tag:dirt": {},
+			"decayed:grass_variants": {}
+		},
+		"permutations": [
+			{
+				"condition": "q.block_state('decayed:variant') == 0",
+				"components": {
+					"minecraft:material_instances": {
+						"*": {
+							"texture": "decayed_grass_side",
+							"render_method": "opaque"
+						},
+						"up": {
+							"texture": "decayed_grass_up_a",
+							"render_method": "opaque"
+						},
+						"down": {
+							"texture": "decayed_grass_down",
+							"render_method": "opaque"
+						}
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('decayed:variant') == 1",
+				"components": {
+					"minecraft:material_instances": {
+						"*": {
+							"texture": "decayed_grass_side",
+							"render_method": "opaque"
+						},
+						"up": {
+							"texture": "decayed_grass_up_b",
+							"render_method": "opaque"
+						},
+						"down": {
+							"texture": "decayed_grass_down",
+							"render_method": "opaque"
+						}
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('decayed:variant') == 2",
+				"components": {
+					"minecraft:material_instances": {
+						"*": {
+							"texture": "decayed_grass_side",
+							"render_method": "opaque"
+						},
+						"up": {
+							"texture": "decayed_grass_up_c",
+							"render_method": "opaque"
+						},
+						"down": {
+							"texture": "decayed_grass_down",
+							"render_method": "opaque"
+						}
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('decayed:variant') == 3",
+				"components": {
+					"minecraft:material_instances": {
+						"*": {
+							"texture": "decayed_grass_side",
+							"render_method": "opaque"
+						},
+						"up": {
+							"texture": "decayed_grass_up_d",
+							"render_method": "opaque"
+						},
+						"down": {
+							"texture": "decayed_grass_down",
+							"render_method": "opaque"
+						}
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('decayed:variant') == 4",
+				"components": {
+					"minecraft:material_instances": {
+						"*": {
+							"texture": "decayed_grass_side",
+							"render_method": "opaque"
+						},
+						"up": {
+							"texture": "decayed_grass_up_e",
+							"render_method": "opaque"
+						},
+						"down": {
+							"texture": "decayed_grass_down",
+							"render_method": "opaque"
+						}
+					}
+				}
+			}
+		]
 	}
 }

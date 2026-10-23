@@ -1,7 +1,9 @@
 import type {BlockCustomComponent} from "@minecraft/server";
 import {FLESH_VEINS,WITHERED_VINE,ROTTED_VINE,VEIN_FACES,veinMask,veinOffset,veinStates,veinSupport} from "../decadence/fleshVeins.js";
+import {connectedBlocks} from "../content/connectedBlocks.js";
+import {corruptionHash} from "../decadence/stamps.js";
 import {reportCaughtError} from "../core/diagnostics.js";
-const surfaceLayerComponent=(type:string):BlockCustomComponent=>({beforeOnPlayerPlace:event=>{
+const surfaceLayerComponent=(type:string):BlockCustomComponent=>({onPlace:({block})=>connectedBlocks.changed(block.dimension.id,block.location),onBreak:({block})=>connectedBlocks.changed(block.dimension.id,block.location),onRandomTick:({block})=>connectedBlocks.enqueue(block.dimension.id,block.location),beforeOnPlayerPlace:event=>{
  try{
  // Kaioga's Block Templates: a replaceable layer reports Up; recover the clicked support through it.
  const hit=event.block.typeId===type&&event.player?event.player.getBlockFromViewDirection({excludeTypes:[FLESH_VEINS,WITHERED_VINE,ROTTED_VINE],maxDistance:8}):undefined;
@@ -14,6 +16,7 @@ const surfaceLayerComponent=(type:string):BlockCustomComponent=>({beforeOnPlayer
  if(existing&mask){event.cancel=true;return}
  let permutation=event.permutationToPlace;
  for(const [name,value]of Object.entries(veinStates(existing|mask)))permutation=permutation.withState(name as Parameters<typeof permutation.withState>[0],value);
+ const p=event.block.location;permutation=permutation.withState("decayed:variant" as Parameters<typeof permutation.withState>[0],corruptionHash(p.x,p.y,p.z,0)%(type===FLESH_VEINS?5:4));
  event.permutationToPlace=permutation;
  }catch(error){event.cancel=true;reportCaughtError("decadence/veins","resolve manual attachment",error)}
 }});

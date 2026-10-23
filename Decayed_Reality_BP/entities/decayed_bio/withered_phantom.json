@@ -720,6 +720,112 @@
           20,
           40
         ]
+      },
+      "minecraft:behavior.hurt_by_target": {
+        "priority": 1,
+        "alert_same_type": true,
+        "entity_types": [
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "all_of": [
+                    {
+                      "test": "has_component",
+                      "subject": "other",
+                      "value": "minecraft:health"
+                    },
+                    {
+                      "test": "actor_health",
+                      "subject": "other",
+                      "operator": ">",
+                      "value": 0
+                    },
+                    {
+                      "any_of": [
+                        {
+                          "test": "is_family",
+                          "subject": "other",
+                          "value": "mob"
+                        },
+                        {
+                          "test": "is_family",
+                          "subject": "other",
+                          "value": "player"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "operator": "!=",
+                  "value": "withered"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 2,
+        "must_see": true,
+        "reselect_targets": false,
+        "within_radius": 3.5,
+        "entity_types": [
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "all_of": [
+                    {
+                      "all_of": [
+                        {
+                          "test": "has_component",
+                          "subject": "other",
+                          "value": "minecraft:health"
+                        },
+                        {
+                          "test": "actor_health",
+                          "subject": "other",
+                          "operator": ">",
+                          "value": 0
+                        },
+                        {
+                          "any_of": [
+                            {
+                              "test": "is_family",
+                              "subject": "other",
+                              "value": "mob"
+                            },
+                            {
+                              "test": "is_family",
+                              "subject": "other",
+                              "value": "player"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "test": "is_family",
+                      "subject": "other",
+                      "operator": "!=",
+                      "value": "withered"
+                    }
+                  ]
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                }
+              ]
+            },
+            "max_dist": 3.5
+          }
+        ]
       }
     },
     "events": {

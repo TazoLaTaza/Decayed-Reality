@@ -97,7 +97,7 @@ const processCorruptionJobs=(budget:number):number=>{
   }
   return budget;
 };
-scheduleInterval("content/tainted/corruption","background",()=>{
+scheduleInterval("content/tainted/corruption","gameplay",()=>{
   if(!world.gameRules.mobGriefing)return;
   let budget=8;if(corruptionJobs.length)budget-=4-processCorruptionJobs(4);
   for(const storm of cache.mainStormDragons){
