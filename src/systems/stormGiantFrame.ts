@@ -10,11 +10,12 @@ export const quantizeGiantPose=(pose:GiantPose,side=false):GiantPose=>{
  const angle=(n:number)=>Math.round(Math.max(-180,Math.min(180,n))*126/360)*360/126;
  return{yaw:angle(pose.yaw),pitch:angle(pose.pitch),bend:Math.round(Math.max(0,Math.min(1,pose.bend))*(side?1:6))/(side?1:6)};
 };
-export const encodeGiantFrame=(poses:readonly GiantPose[],tick:number,devour=false)=>{
+export const encodeGiantFrame=(poses:readonly GiantPose[],tick:number,devour=false,limitedDevour=false,lifting=false,holding=false)=>{
  if(poses.length!==8||!Number.isFinite(tick))throw new RangeError("Expected eight poses and finite tick");
  const banks=Array(9).fill(0);
  poses.forEach((pose,i)=>{const p=quantizeGiantPose(pose,i>=6),packed=Math.round(p.yaw*126/360+63)+Math.round(p.pitch*126/360+63)*128;writeStormFrameBits(banks,GIANT_FRAME_OFFSETS[i],14,packed,GIANT_FRAME_BITS);});
- const period=devour?300:280;writeStormFrameBits(banks,112,9,((Math.floor(tick)%period)+period)%period,GIANT_FRAME_BITS);return banks;
+ if(limitedDevour&&!devour||(lifting||holding)&&!limitedDevour)throw new RangeError("Limited grab flags require a limited Devour frame");
+ const period=devour?300:280;writeStormFrameBits(banks,112,9,((Math.floor(tick)%period)+period)%period,GIANT_FRAME_BITS);writeStormFrameBits(banks,121,2,limitedDevour?(lifting?2:holding?3:1):0,GIANT_FRAME_BITS);return banks;
 };
 export const decodeGiantFrame=(banks:readonly number[],actions:readonly number[]=[],devour=false)=>{
  if(banks.length!==9||banks.some((v,i)=>!Number.isInteger(v)||v<0||v>=2**GIANT_FRAME_BITS[i]))throw new RangeError("Invalid giant frame");

@@ -181,7 +181,7 @@ const validateOptions=(options:SchedulerTaskOptions):ValidatedOptions=>{
   if(options.replaceExisting!==undefined&&typeof options.replaceExisting!=="boolean")throw new TypeError(`task ${options.id} replaceExisting must be boolean`);
   const lane=options.lane??"gameplay";if(!LANE_SET.has(lane))throw new RangeError(`task ${options.id} has invalid lane ${String(lane)}`);
   if(options.budgetExempt!==undefined&&typeof options.budgetExempt!=="boolean")throw new TypeError(`task ${options.id} budgetExempt must be boolean`);
-  if(options.budgetExempt&&lane!=="visual")throw new RangeError(`task ${options.id} budgetExempt is restricted to visual continuity work`);
+  if(options.budgetExempt&&lane!=="visual"&&!(lane==="background"&&options.scope==="decadence/simulation"&&options.id==="decadence/simulation"))throw new RangeError(`task ${options.id} budgetExempt is restricted to visual continuity or bounded Decadence simulation`);
   const priority=integerInRange("priority",options.priority??50,-MAX_PRIORITY,MAX_PRIORITY),interval=resolveInterval(options.interval);
   const offset=integerInRange("offset",options.offset??interval,0,MAX_INTERVAL_TICKS);
   if(options.failurePolicy!==undefined&&!(["backoff","disable","remove"] as const).includes(options.failurePolicy))throw new RangeError(`task ${options.id} has invalid failure policy ${String(options.failurePolicy)}`);

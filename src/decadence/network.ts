@@ -1,14 +1,16 @@
 import {DECADENCE_CONFIG as C} from "./config.js";
 import {corruptionHash,stampArea,stampOffset} from "./stamps.js";
 import type {CorruptionStamp} from "./stamps.js";
+import {validVirtualCore} from "./cores.js";
+import type {VirtualCore} from "./cores.js";
 export type Position={x:number;y:number;z:number};
 export type FrontStatus="active"|"queued"|"unloaded"|"dormant";
 export type NetworkNode={id:number;pos:Position;parent:number;cost:number;strength:number;dormant:boolean;links:number[];widened:number;pulse?:boolean;pendingJunction?:boolean;mature?:boolean};
-export type Front={id:number;pos:Position;previous:Position;node:number;cost:number;heading:Position;status:FrontStatus;failures:number;steps:number;nextTick:number;surfaceTravel?:number;terrain?:Terrain;target?:Position;planned?:Position;realized?:Position;launch?:Position;bearing?:Position};
+export type Front={id:number;pos:Position;previous:Position;node:number;cost:number;heading:Position;status:FrontStatus;failures:number;steps:number;nextTick:number;surfaceTravel?:number;terrain?:Terrain;target?:Position;planned?:Position;realized?:Position;launch?:Position;bearing?:Position;core?:VirtualCore};
 export type ResourceSignal={pos:Position;value:number;expires:number;kind:"death"|"prey"|"xp"};
 export type MemoryCell={key:string;seen:number;value:number;state:"explored"|"rich"|"depleted"|"dead"|"reinforced"|"dormant"};
 export type Colony={id:number;dimension:string;origin:Position;energy:number;paused:boolean;seed:number;nextId:number;nodes:NetworkNode[];fronts:Front[];signals:ResourceSignal[];memory:MemoryCell[];anchored?:boolean;bootstrapCursor?:number;bootstrapNextTick?:number;starterMass?:boolean;dissipating?:boolean;surgeUntil?:number;macro?:boolean;parked?:{jobs:ConversionJob[];stamps:CorruptionStamp[]}};
-export type ConversionJob={colony:number;front:number;pos:Position;kind:"grow"|"widen";node:number;terrain?:Terrain;massCenter?:Position};
+export type ConversionJob={queuedAt?:number;colony:number;front:number;pos:Position;kind:"grow"|"widen";node:number;terrain?:Terrain;massCenter?:Position};
 export type Terrain="surface"|"top"|"side"|"ceiling"|"interior";
 export const isDecadenceTerrain=(sample:Sample):sample is Terrain=>["surface","top","side","ceiling","interior"].includes(sample);
 export const isDecadenceExposed=(sample:Sample):boolean=>["surface","top","side","ceiling"].includes(sample);
@@ -18,6 +20,7 @@ export type DecadenceWork="forward"|"fill"|"widening"|"underground"|"relief"|"de
 export interface DecadenceEnvironment{settings?:()=>{speed:number;fronts:number;width:number;reach:number};sample:(dimension:string,pos:Position)=>Sample;convert:(dimension:string,pos:Position,colony?:number,kind?:number,work?:DecadenceWork,lead?:Position)=>ConversionResult;nearPlayer:(dimension:string,pos:Position)=>boolean;enabled:()=>boolean;anchor?:(dimension:string,origin:Position,cursor:number)=>{pos?:Position;cursor:number;done:boolean};decorate?:(dimension:string,pos:Position,strength:number,colony?:number,heading?:Position,kind?:string)=>void;infected?:(dimension:string,pos:Position)=>boolean|"budget"|"unloaded";surface?:(dimension:string,pos:Position)=>{pos:Position;terrain:Terrain}|"blocked"|"budget"|"unloaded";}
 export type NetworkSave={version:1;ordering?:2;nextColony:number;colonies:Colony[];jobs:ConversionJob[];stamps?:CorruptionStamp[];cursors?:number[]};
 const directions:Position[]=[{x:1,y:0,z:0},{x:-1,y:0,z:0},{x:0,y:0,z:1},{x:0,y:0,z:-1},{x:0,y:1,z:0},{x:0,y:-1,z:0},...[-1,1].flatMap(a=>[-1,1].flatMap(b=>[{x:a,y:b,z:0},{x:a,y:0,z:b},{x:0,y:a,z:b}]))];
+const growthDirections=[...directions].sort((a,b)=>Math.abs(a.y)-Math.abs(b.y));
 export const distanceSquared=(a:Position,b:Position):number=>(a.x-b.x)**2+(a.y-b.y)**2+(a.z-b.z)**2;
 const add=(a:Position,b:Position):Position=>({x:a.x+b.x,y:a.y+b.y,z:a.z+b.z});
 const cell=(p:Position):string=>`${Math.floor(p.x/C.memoryCellSize)},${Math.floor(p.y/C.memoryCellSize)},${Math.floor(p.z/C.memoryCellSize)}`;
@@ -25,6 +28,7 @@ const finitePosition=(p:unknown):p is Position=>!!p&&typeof p==="object"&&["x","
 const natural=(n:unknown):n is number=>Number.isSafeInteger(n)&&Number(n)>=0;
 export class DecadenceNetwork{
  private speed=1;
+ private tickNumber=0;
  private activeLimit:number=C.maxActiveFronts;
  private width=1;
  private reach:number=C.maxHorizontalReach;
@@ -35,7 +39,7 @@ export class DecadenceNetwork{
  dirty=false;
  readonly patches=new Map<string,{terrain:Terrain;center:Position;cells:Set<string>;min:Position;max:Position}>();
  massDiagnostics=()=>{const patches=[...this.patches.values()],width=(p:typeof patches[number])=>{const spans=[p.max.x-p.min.x+1,p.max.y-p.min.y+1,p.max.z-p.min.z+1].sort((a,b)=>b-a);return spans[1]};return{surfaceMassDebt:this.jobs.filter(j=>j.kind==="widen"&&j.massCenter).length,averagePatchWidth:patches.length?patches.reduce((n,p)=>n+width(p),0)/patches.length:0,patchMeasurement:"bounded last 64 patches; width is second largest converted bounding span",trackedPatches:patches.length}};
- fieldDiagnostics=()=>{const fields=this.stamps.filter(s=>s.kind==="field"),fronts=[...this.colonies.values()].flatMap(c=>c.fronts),backlog=(kind:string)=>this.stamps.filter(s=>s.kind===kind).reduce((n,s)=>n+stampArea(s)-s.cursor,0);return{plannedSurfaceMassWidth:fields.length?fields.reduce((n,s)=>n+s.width,0)/fields.length:0,surfaceMassDebt:fields.length,massCandidateDebt:fields.reduce((n,s)=>n+stampArea(s)-s.cursor,0),maximumMassDistance:Math.max(0,...fronts.filter(f=>f.realized).map(f=>Math.hypot(f.pos.x-f.realized!.x,f.pos.z-f.realized!.z))),workBacklog:{forward:backlog("vein"),fill:backlog("gap")+backlog("starter")+backlog("feeding")+backlog("junction"),widening:backlog("field"),underground:this.jobs.filter(j=>j.terrain==="interior").length},stampCommitments:this.stamps.length+this.stamps.filter(s=>s.kind==="vein"&&s.front!==undefined).length}};
+ fieldDiagnostics=()=>{const fields=this.stamps.filter(s=>s.kind==="field"),fronts=[...this.colonies.values()].flatMap(c=>c.fronts),backlog=(kind:string)=>this.stamps.filter(s=>s.kind===kind).reduce((n,s)=>n+stampArea(s)-s.cursor,0);return{oldestTerrainJobAge:Math.max(0,...[...this.jobs,...this.stamps].map(job=>this.tickNumber-(job.queuedAt??this.tickNumber))),terrainJobCapacity:C.maxJobs,terrainStampCapacity:C.maxStamps,plannedSurfaceMassWidth:fields.length?fields.reduce((n,s)=>n+s.width,0)/fields.length:0,surfaceMassDebt:fields.length,massCandidateDebt:fields.reduce((n,s)=>n+stampArea(s)-s.cursor,0),maximumMassDistance:Math.max(0,...fronts.filter(f=>f.realized).map(f=>Math.hypot(f.pos.x-f.realized!.x,f.pos.z-f.realized!.z))),workBacklog:{forward:backlog("vein"),fill:backlog("gap")+backlog("starter")+backlog("feeding")+backlog("junction"),widening:backlog("field"),underground:this.jobs.filter(j=>j.terrain==="interior").length},stampCommitments:this.stamps.length+this.stamps.filter(s=>s.kind==="vein"&&s.front!==undefined).length}};
  private nextColony=1;
  private cursor=0;
  private maintenanceCursor=0;
@@ -98,7 +102,7 @@ export class DecadenceNetwork{
   const key=cell(pos),previous=colony.memory.find(m=>m.key===key);if(previous){previous.seen=tick;previous.state=state;previous.value=value;return}
   if(colony.memory.length>=C.maxMemoryCells)colony.memory.shift();colony.memory.push({key,seen:tick,state,value});
  };
- private queue=(job:ConversionJob):boolean=>{if(this.jobs.length>=C.maxJobs){this.metrics.queueRefusals++;return false}if(this.jobs.some(j=>j.colony===job.colony&&distanceSquared(j.pos,job.pos)===0))return false;this.jobs.push(job);this.dirty=true;return true};
+ private queue=(job:ConversionJob):boolean=>{if(this.jobs.length>=C.maxJobs){this.metrics.queueRefusals++;return false}if(this.jobs.some(j=>j.colony===job.colony&&distanceSquared(j.pos,job.pos)===0))return false;job.queuedAt??=this.tickNumber;this.jobs.push(job);this.dirty=true;return true};
  private mass=(colony:Colony,pos:Position,node:number,terrain:Terrain,radius=1):void=>{
   if(terrain==="surface"||terrain==="interior")return;
   const offsets:Position[]=[];for(let x=-radius;x<=radius;x++)for(let y=-radius;y<=radius;y++)for(let z=-radius;z<=radius;z++)if(Math.abs(x)+Math.abs(y)+Math.abs(z)<=radius){if(Math.abs(x)+Math.abs(y)+Math.abs(z)===radius&&radius>1&&this.random(colony)<.18)continue;offsets.push({x,y,z})}
@@ -143,13 +147,13 @@ export class DecadenceNetwork{
   let unknown=false,budget=false;
   const candidates:{pos:Position;heading:Position;score:number;terrain:Terrain}[]=[],signal=colony.signals.filter(s=>s.expires>=tick).sort((a,b)=>b.value/(1+distanceSquared(a.pos,front.pos))-a.value/(1+distanceSquared(b.pos,front.pos)))[0];
   front.target=signal?.pos;
-  for(const heading of directions){const pos=add(front.pos,heading);if(distanceSquared(pos,front.previous)===0)continue;const sample=env.sample(colony.dimension,pos);if(sample==="budget"){budget=true;break}if(sample==="unloaded"){unknown=true;continue}if(!isDecadenceTerrain(sample))continue;
+  for(const heading of growthDirections){const pos=add(front.pos,heading);if(distanceSquared(pos,front.previous)===0)continue;const sample=env.sample(colony.dimension,pos);if(sample==="budget"){budget=true;break}if(sample==="unloaded"){unknown=true;continue}if(!isDecadenceTerrain(sample))continue;
    if(heading.x&&heading.y||heading.x&&heading.z||heading.y&&heading.z){const bridges=[{x:heading.x,y:0,z:0},{x:0,y:heading.y,z:0},{x:0,y:0,z:heading.z}].filter(p=>p.x||p.y||p.z);if(!bridges.some(p=>isDecadenceTerrain(env.sample(colony.dimension,add(front.pos,p)))))continue}
    const memory=colony.memory.find(m=>m.key===cell(pos)&&tick-m.seen<C.memoryDuration),node=colony.nodes.find(n=>n.id===front.node)!,alignment=heading.x*front.heading.x+heading.y*front.heading.y+heading.z*front.heading.z;
    const attraction=signal?C.deathAttraction*signal.value*(Math.sqrt(distanceSquared(front.pos,signal.pos))-Math.sqrt(distanceSquared(pos,signal.pos)))/(1+Math.sqrt(distanceSquared(pos,signal.pos))):0;
    const crowded=colony.fronts.some(f=>f.id!==front.id&&f.status!=="dormant"&&distanceSquared(f.pos,pos)<2);
    const penalty=memory?(memory.state==="dead"?C.deadEndPenalty:memory.state==="depleted"?C.depletedPenalty:C.exploredPenalty):0;
-   candidates.push({pos,heading,terrain:sample,score:(sample==="top"?6.0:sample==="side"?5.8:sample==="ceiling"?5.5:sample==="interior"?(front.id%6===4?7:-2):0)+attraction+alignment*C.headingBias*(sample!=="surface"&&isDecadenceExposed(sample)?1.8:1)+this.random(colony)*C.variation-penalty-(crowded?C.crowdingPenalty:0)-Math.abs(heading.y)*C.verticalPenalty+node.strength*C.strengthBias});
+   candidates.push({pos,heading,terrain:sample,score:(sample==="top"?6.0:sample==="side"?5.8:sample==="ceiling"?5.5:sample==="interior"?(front.id%6===4?7:-2):0)+attraction+alignment*C.headingBias*(sample!=="surface"&&isDecadenceExposed(sample)?1.8:1)+this.random(colony)*C.variation-penalty-(crowded?C.crowdingPenalty:0)-Math.abs(heading.y)*(C.verticalPenalty+2)+node.strength*C.strengthBias});
   }
   candidates.sort((a,b)=>b.score-a.score);
   if(!candidates.length){if(unknown||budget){front.status=unknown?"unloaded":"active";front.nextTick=tick+(unknown?C.chunkRetryInterval:C.explorationInterval)}else if(++front.failures>=C.maxFailures){front.status="dormant";this.metrics.pruned++;this.remember(colony,front.pos,tick,"dead")}this.dirty=true;return}
@@ -287,6 +291,7 @@ export class DecadenceNetwork{
   }
  };
  tick=(tick:number,env:DecadenceEnvironment,pressure=0):void=>{
+  this.tickNumber=tick;for(const stamp of this.stamps)if(stamp.queuedAt===undefined){stamp.queuedAt=tick;this.dirty=true}
   const settings=env.settings?.();this.speed=settings?.speed??1;this.activeLimit=settings?.fronts??C.maxActiveFronts;this.width=settings?.width??1;this.reach=settings?.reach??C.maxHorizontalReach;
   this.processResources(tick);
   if(tick%C.maintenanceInterval===0)this.maintain(tick);
@@ -340,12 +345,15 @@ export class DecadenceNetwork{
    for(const n of c.nodes){if(n.parent&&!local.has(n.parent)||n.links.some(id=>!local.has(id)))throw new Error("Broken Decadence route.");let current=n;const visited=new Set<number>();while(current.parent){if(visited.has(current.id))throw new Error("Cyclic Decadence route.");visited.add(current.id);current=c.nodes.find(node=>node.id===current.parent)!}}
    const frontIds=new Set<number>();for(const f of c.fronts){if(f.surfaceTravel!==undefined&&(!natural(f.surfaceTravel)||f.surfaceTravel>C.maxUnrewardedSteps)||f.terrain!==undefined&&!isDecadenceTerrain(f.terrain))throw new Error("Malformed Decadence surface front.");if(!natural(f.id)||f.id<1||f.id>=c.nextId||local.has(f.id)||frontIds.has(f.id)||!local.has(f.node)||!finitePosition(f.pos)||!finitePosition(f.previous)||!finitePosition(f.heading)||!Number.isFinite(f.cost)||f.cost<0||!["active","queued","unloaded","dormant"].includes(f.status)||!natural(f.steps)||!natural(f.failures)||!natural(f.nextTick)||f.target&&!finitePosition(f.target)||f.planned&&!finitePosition(f.planned)||f.realized&&!finitePosition(f.realized)||f.launch!==undefined&&!finitePosition(f.launch)||f.bearing!==undefined&&(!finitePosition(f.bearing)||f.bearing.y!==0||Math.abs(f.bearing.x)+Math.abs(f.bearing.z)!==1))throw new Error("Malformed Decadence front.");frontIds.add(f.id)}
    if(c.fronts.filter(f=>f.status!=="dormant").length>C.maxActiveFronts)throw new Error("Too many active Decadence fronts.");
+   if(c.fronts.some(f=>f.core!==undefined&&(!validVirtualCore(f.core)||f.core.mergedWith===f.id)))throw new Error("Malformed Decadence virtual core.");
    for(const s of c.signals)if(!finitePosition(s.pos)||!Number.isFinite(s.value)||s.value<=0||s.value>C.maxMobXp||!natural(s.expires)||!["death","prey","xp"].includes(s.kind))throw new Error("Malformed Decadence signal.");
    for(const m of c.memory)if(typeof m.key!=="string"||!/^(-?\d+),(-?\d+),(-?\d+)$/.test(m.key)||!natural(m.seen)||!Number.isFinite(m.value)||!["explored","rich","depleted","dead","reinforced","dormant"].includes(m.state))throw new Error("Malformed Decadence memory.");
   }
+  const cores=data.colonies.flatMap(c=>c.fronts.flatMap(f=>f.core?[f.core]:[]));if(cores.length>192||cores.reduce((n,c)=>n+c.path.length,0)>1024)throw new Error("Decadence virtual core storage exceeds its cap.");
   for(const colony of data.colonies)if(colony.parked){const parked=colony.parked;if(!Array.isArray(parked.jobs)||!Array.isArray(parked.stamps)||parked.jobs.length>C.maxJobs||parked.stamps.length>C.maxStamps||parked.jobs.some(job=>job.colony!==colony.id)||parked.stamps.some(stamp=>stamp.colony!==colony.id))throw new Error("Malformed paused Decadence work.")}
   const allJobs=[...data.jobs,...data.colonies.flatMap(c=>c.parked?.jobs??[])],allStamps=[...data.stamps??[],...data.colonies.flatMap(c=>c.parked?.stamps??[])];
   if(data.colonies.filter(c=>!c.paused&&!c.dissipating).length>C.maxColonies)throw new Error("Too many active Decadence colonies.");
+  if([...allJobs,...allStamps].some(job=>job.queuedAt!==undefined&&!natural(job.queuedAt)))throw new Error("Malformed Decadence queued-work timestamp.");
   for(const job of allJobs){if(job.terrain!==undefined&&!isDecadenceTerrain(job.terrain)||job.massCenter!==undefined&&!finitePosition(job.massCenter))throw new Error("Malformed Decadence patch job.");const colony=data.colonies.find(c=>c.id===job.colony);if(!colony||!finitePosition(job.pos)||!["grow","widen"].includes(job.kind)||!colony.nodes.some(n=>n.id===job.node)||job.kind==="grow"&&!colony.fronts.some(f=>f.id===job.front&&f.status==="queued"))throw new Error("Malformed Decadence job.")}
   for(const stamp of allStamps){const colony=data.colonies.find(c=>c.id===stamp.colony),limit=stamp.kind==="gap"?C.gapRange:C.maxVisualDebt;if(!colony||!finitePosition(stamp.center)||!finitePosition(stamp.heading)||Math.abs(stamp.heading.x)+Math.abs(stamp.heading.z)!==1||stamp.heading.y!==0||!natural(stamp.seed)||stamp.seed>4294967295||!natural(stamp.width)||stamp.width<1||stamp.width>48||!natural(stamp.cursor)||stamp.cursor>=stampArea(stamp)||!["vein","field","gap","junction","feeding","starter","surge"].includes(stamp.kind)||!colony.nodes.some(n=>n.id===stamp.node)||stamp.visible&&!finitePosition(stamp.visible)||stamp.end&&!finitePosition(stamp.end)||stamp.length!==undefined&&(!natural(stamp.length)||stamp.length<1||stamp.length>limit)||stamp.bend!==undefined&&(!Number.isInteger(stamp.bend)||Math.abs(stamp.bend)>(stamp.kind==="gap"?C.gapRange:2)||Math.hypot(stamp.length??4,stamp.bend)>limit)||stamp.covered!==undefined&&(!natural(stamp.covered)||stamp.covered>stampArea(stamp))||stamp.blocked!==undefined&&typeof stamp.blocked!=="boolean"||stamp.front!==undefined&&!colony.fronts.some(f=>f.id===stamp.front&&f.status==="queued")||stamp.route!==undefined&&!colony.fronts.some(f=>f.id===stamp.route)||stamp.kind==="field"&&(stamp.route===undefined||!stamp.end||stamp.length===undefined))throw new Error("Malformed Decadence stamp.")}
   for(const colony of data.colonies)for(const front of colony.fronts)if(front.status==="queued"&&!allJobs.some(j=>j.colony===colony.id&&j.front===front.id&&j.kind==="grow")&&!allStamps.some(s=>s.colony===colony.id&&s.front===front.id))throw new Error("Missing queued Decadence job.");

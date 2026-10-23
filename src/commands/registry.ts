@@ -15,6 +15,7 @@ import musicCommands from "./musicCommands.js";
 import debugCommands from "./debugCommands.js";
 import configCommands from "./configCommands.js";
 import decadenceCommands from "./decadenceCommands.js";
+import "./decadenceDiagnostics.js";
 
 const GROUPS = [
   corruptionCommands,

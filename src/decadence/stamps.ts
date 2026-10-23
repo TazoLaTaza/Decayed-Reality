@@ -1,6 +1,6 @@
 import type {Position} from "./network.js";
 export type StampKind="vein"|"field"|"gap"|"junction"|"feeding"|"starter"|"surge";
-export type CorruptionStamp={colony:number;center:Position;heading:Position;width:number;seed:number;kind:StampKind;cursor:number;node:number;front?:number;route?:number;end?:Position;length?:number;bend?:number;visible?:Position;blocked?:boolean;covered?:number};
+export type CorruptionStamp={queuedAt?:number;colony:number;center:Position;heading:Position;width:number;seed:number;kind:StampKind;cursor:number;node:number;front?:number;route?:number;end?:Position;length?:number;bend?:number;visible?:Position;blocked?:boolean;covered?:number};
 export const corruptionHash=(x:number,y:number,z:number,seed=0):number=>(Math.imul(x,73856093)^Math.imul(y,19349663)^Math.imul(z,83492791)^Math.imul(seed,2654435761))>>>0;
 const fieldSize=(stamp:CorruptionStamp)=>{const radius=Math.ceil(stamp.width/2),length=stamp.kind==="field"||stamp.kind==="gap"?stamp.length??0:0,bend=stamp.kind==="field"||stamp.kind==="gap"?stamp.bend??0:0;return{radius,length,bend,along:length+radius*2+1,across:radius*2+Math.abs(bend)+1}};
 const ringOffset=(cursor:number):[number,number]=>{if(!cursor)return[0,0];const radius=Math.ceil((Math.sqrt(cursor+1)-1)/2),slot=(cursor-(2*radius-1)**2+radius)%(radius*8),side=2*radius;return slot<side?[radius,-radius+slot]:slot<side*2?[radius-(slot-side),radius]:slot<side*3?[-radius,radius-(slot-side*2)]:[-radius+(slot-side*3),-radius]};
