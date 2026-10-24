@@ -63,8 +63,7 @@
               "decayed:withered_vine",
               "decayed:withering_root_patch",
               "decayed:root_placer",
-              "decayed:withered_roots",
-              "decayed:withered_vines"
+              "decayed:withered_roots"
             ]
           },
           {
@@ -524,9 +523,7 @@
             },
             "items": [
               "decayed:super_beacon",
-              "decayed:withered_phlegm_block",
-              "decayed:withered_torch",
-              "decayed:withered_dust_block"
+              "decayed:withered_torch"
             ]
           },
           {

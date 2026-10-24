@@ -4,7 +4,7 @@
 		"description": {
 			"identifier": "decayed:withered_vines",
 			"menu_category": {
-				"category": "nature"
+				"category": "none"
 			}
 		},
 		"components": {

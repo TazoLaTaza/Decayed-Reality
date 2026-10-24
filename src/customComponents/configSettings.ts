@@ -1,7 +1,7 @@
 import { CommandPermissionLevel,PlayerPermissionLevel } from "@minecraft/server";
 import type { Player } from "@minecraft/server";
 import { Config } from "./config.js";
-import { CONFIG_SCHEMA,configSetting,validateConfigValue,registerConfigInvalidator } from "./configSchema.js";
+import { CONFIG_SCHEMA,configSetting,validateConfigValue,validateConfigRelations,registerConfigInvalidator } from "./configSchema.js";
 import type { ConfigKey,ConfigSetting,ConfigSettingValue,ConfigValues } from "./configSchema.js";
 import { getSkyboxEnabled,getStormFogEnabled,getSkyboxRenderDistance,RENDER_DISTANCE_PROPERTY } from "./guidebook.js";
 import { invalidateProceduralConfig } from "../procedural/index.js";
@@ -75,6 +75,7 @@ export const applyConfigSettings=(player:Player,values:Readonly<Partial<ConfigVa
     if(setting.permission==="player")visuals.push([key,value as boolean|number]);else worldValues[key]=value as boolean|number;
   }
   const previous=new Map<string,boolean|number|undefined>();let previousRender:number|boolean|string|undefined;
+  if(entries.some(([key])=>key.startsWith("tentacles.proximity."))&&!validateConfigRelations(key=>worldValues[key]??getConfigSetting(key)))return false;
   try{
     for(const [key]of visuals){const value=player.getDynamicProperty(key);previous.set(key,typeof value==="boolean"||typeof value==="number"?value:undefined)}
     if(visuals.some(([key])=>key==="decayed:skybox_render_distance"))previousRender=player.getProperty(RENDER_DISTANCE_PROPERTY);

@@ -381,9 +381,6 @@
 		"enchanted_book_wither_shot": {
 			"textures": "textures/items/book_enchanted"
 		},
-		"decayed_content_phaseometer": {
-		  "textures": "textures/items/tools/phasometer"
-		},
 		"decayed_content_withered_door": {
 		  "textures": "textures/items/withered/withered_door"
 		},
@@ -391,8 +388,7 @@
 		  "textures": "textures/blocks/important_blocks/command_block_block"
 		}
 	,
-"decayed_bio_golden_apple_stew":{"textures":"textures/items/food/golden_apple_stew"},
-    "decayed_content_withered_dust": {"textures":"textures/blocks/decayed_blocks/withered_ground/withered_dust_dot"},
+"decayed_content_withered_dust": {"textures":"textures/blocks/decayed_blocks/withered_ground/withered_dust_dot"},
     "decayed_content_withered_flesh_veins": {"textures":"textures/blocks/decayed_blocks/storm_flesh/withered_flesh_veins"},
     "decayed_content_withered_mushroom": {"textures":"textures/blocks/decayed_blocks/withered_foliage/withered_mushroom"},
     "decayed_content_withered_torch": {"textures":"textures/blocks/decayed_blocks/withered_utility/withered_torch"},
@@ -422,6 +418,18 @@
 		},
 		"liquified_decadence_bucket": {
 			"textures": "textures/items/concentrated_decay_bucket"
+		},
+		"decayed_placer_rotted_vine": {
+			"textures": "textures/blocks/decayed_blocks/decayed_foliage/rotted_vine_a"
+		},
+		"decayed_placer_tentacle_foliage": {
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/tentacle_foliage"
+		},
+		"decayed_placer_flesh_sprout": {
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_sprout"
+		},
+		"decayed_placer_watcher_flower": {
+			"textures": "textures/blocks/decayed_blocks/decayed_foliage/watcher_flower"
 		}
 },
 	"resource_pack_name": "New Project",

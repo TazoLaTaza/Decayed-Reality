@@ -3,7 +3,7 @@ import {DECADENCE_VEGETATION,DECADENCE_VEGETATION_SUPPORT} from "./vegetation.js
 import type {DecadenceBiome} from "./palette.js";
 import {corruptionHash} from "./stamps.js";
 import {isSurfaceLayer,veinStates,VEIN_FACES} from "./fleshVeins.js";
-const weight=(id:string,_biome:DecadenceBiome):number=>id.endsWith("decayed_root_grass")?60:id.endsWith("withered_vine")?24:id.endsWith("rotted_vine")?8:id.endsWith("mushroom")?.6:id.endsWith("tentacle_foliage")?5:id.endsWith("decayed_eye")?1:id.endsWith("watcher_flower")?.5:id.endsWith("flesh_sprout")?2:3;
+const weight=(id:string,_biome:DecadenceBiome):number=>id.endsWith("decayed_root_grass")?40:id.endsWith("withered_vine")?16:id.endsWith("rotted_vine")?8:id.endsWith("mushroom")?12:id.endsWith("tentacle_foliage")?5:id.endsWith("decayed_eye")?1:id.endsWith("watcher_flower")?2:id.endsWith("flesh_sprout")?4:3;
 export const decadenceVegetationFor=(support:string,face:string,waterlogged:boolean,seed?:number,biome:DecadenceBiome="soil")=>{
  if(waterlogged||!DECADENCE_VEGETATION_SUPPORT.has(support))return;
  const soil=/:(decayed|withered)_(dirt|grass|mud|moss_block)$/.test(support);

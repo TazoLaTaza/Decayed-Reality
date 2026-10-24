@@ -35,6 +35,11 @@ export const CONFIG_SCHEMA=[
   booleanSetting("tentacles.devour_grab.enabled","Tentacles","Limited Devour grabber","Use lower2 with three curl poses and limited steering. Other Devour lower tentacles retain attacks and idle animations.",false,false),
   numberSetting("tentacles.devour_grab.scan_ticks","Tentacles","Devour grab scan interval","Ticks between lower2 target searches in limited mode.",20,10,100,5,false),
   numberSetting("tentacles.devour_grab.hold_ticks","Tentacles","Devour grab duration","Ticks from capture until normal release, including the authored curl.",120,60,400,20,false),
+  numberSetting("tentacles.proximity.devour_activation_radius","Tentacles","Devour lower activation radius","3D player distance that activates six lower tentacles. Large tentacles always remain active.",100,1,512,1,false),
+  numberSetting("tentacles.proximity.devour_deactivation_radius","Tentacles","Devour lower deactivation radius","All players must leave this radius. Must exceed the activation radius.",120,2,1024,1,false),
+  numberSetting("tentacles.proximity.severed_activation_radius","Tentacles","Severed activation radius","3D player distance that activates each Severed body's six tentacles independently.",64,1,512,1,false),
+  numberSetting("tentacles.proximity.severed_deactivation_radius","Tentacles","Severed deactivation radius","All players must leave this radius. Must exceed the activation radius.",80,2,1024,1,false),
+  numberSetting("tentacles.proximity.interval_ticks","Tentacles","Tentacle proximity interval","Ticks between shared player proximity evaluations.",20,10,20,1,false),
   booleanSetting("tentacles.contact.enabled","Tentacles","Terrain contact explosions","Enable destructive tentacle contact effects through the existing contact gate."),
   numberSetting("tentacles.explosions.max_per_attack","Tentacles","Destruction per attack","Existing per-attack explosion request allowance; protected-block and global budgets remain enforced.",12,0,24,1),
   booleanSetting("procedural.enabled","Environment","Procedural consequences","Enable pressure-driven weather, destruction, difficulty and environmental feedback."),
@@ -121,6 +126,7 @@ export type ConfigSettingValue<K extends ConfigKey>=Extract<ConfigSetting,{key:K
 export type ConfigValues={[K in ConfigKey]:ConfigSettingValue<K>};
 export const configSetting=(key:string):ConfigSetting|undefined=>CONFIG_SCHEMA.find(setting=>setting.key===key);
 export const validateConfigValue=(setting:ConfigSetting,value:unknown):boolean=>setting.type==="boolean"?typeof value==="boolean":typeof value==="number"&&Number.isFinite(value)&&value>=setting.min&&value<=setting.max&&Math.abs((value-setting.min)/setting.step-Math.round((value-setting.min)/setting.step))<.000001;
+export const validateConfigRelations=(read:(key:ConfigKey)=>unknown)=>["devour","severed"].every(form=>Number(read(`tentacles.proximity.${form}_deactivation_radius` as ConfigKey))>Number(read(`tentacles.proximity.${form}_activation_radius` as ConfigKey)));
 export type PresetName="Balanced"|"Cinematic"|"Performance"|"Apocalypse";
 const balanced=Object.fromEntries(CONFIG_SCHEMA.filter(setting=>setting.preset).map(setting=>[setting.key,setting.default])) as Partial<ConfigValues>;
 export const CONFIG_PRESETS:Readonly<Record<PresetName,Readonly<Partial<ConfigValues>>>>={

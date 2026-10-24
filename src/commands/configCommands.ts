@@ -1,7 +1,7 @@
 import { reportCaughtError } from "../core/diagnostics.js";
 import { ADMIN, commandGroup, stringParam } from "./common.js";
 import { Config } from "../customComponents/config.js";
-import { configSetting,validateConfigValue } from "../customComponents/configSchema.js";
+import { configSetting,validateConfigValue,validateConfigRelations } from "../customComponents/configSchema.js";
 
 function formatValue(value:unknown):string {
   if (value === undefined) return "undefined";
@@ -53,6 +53,7 @@ export default commandGroup({
         if(setting?.permission==="player")return ctx.fail("§cUse your Config Book to change personal visual preferences.");
         const value=parseValue(raw,current);
         if(setting&&!validateConfigValue(setting,value))return ctx.fail(`§cInvalid value for ${setting.displayName}. Use the Config Book for its supported range and step.`);
+        if(path.startsWith("tentacles.proximity.")&&!validateConfigRelations(key=>key===path?value:Config.get(key,configSetting(key)!.default)))return ctx.fail("§cDeactivation radius must exceed activation radius.");
         if(!Config.set(path,value))return ctx.fail("§cConfiguration value was not saved. Check the Content Log.");
         return ctx.ok(`§aSet ${path} = ${formatValue(value)}`);
       },

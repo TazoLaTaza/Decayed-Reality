@@ -9,24 +9,21 @@
           {
             "effect_panel_factory@hud.effect_panel_factory": {}
           },
-					{
-						"outline_screen_beam_a@hud.outline_screen_beam_a": {}
-					},
-					{
-						"outline_screen_beam_b@hud.outline_screen_beam_b": {}
-					},
-					{
-						"outline_screen_beam_c@hud.outline_screen_beam_c": {}
-					}
+          {
+            "outline_screen_beam_a@hud.outline_screen_beam_a": {}
+          },
+          {
+            "outline_screen_beam_b@hud.outline_screen_beam_b": {}
+          },
+          {
+            "outline_screen_beam_c@hud.outline_screen_beam_c": {}
+          }
         ]
       },
       {
         "array_name": "controls",
         "operation": "insert_front",
         "value": [
-          {
-            "decayed_phaseometer@hud.decayed_phaseometer": {}
-          },
           {
             "decayed_sickness@decayed_sickness_hud.factory": {}
           }
@@ -554,38 +551,6 @@
       }
     ]
   },
-  "decayed_phaseometer_screen": {
-    "type": "image",
-    "size": [
-      "100%",
-      "100%"
-    ],
-    "keep_ratio": false,
-    "anchor_to": "center",
-    "anchor_from": "center",
-    "texture": "textures/ui/phasometer/phasometer_scope",
-    "bindings": [
-      {
-        "binding_name": "#hud_title_text_string"
-      },
-      {
-        "source_property_name": "(#hud_title_text_string = '§d§e§c§a§y§e§d§p§h')",
-        "binding_type": "view",
-        "target_property_name": "#visible"
-      }
-    ]
-  },
-  "decayed_phaseometer": {
-    "type": "panel",
-    "factory": {
-      "name": "hud_title_text_factory",
-      "control_ids": {
-        "hud_title_text": "decayed_phaseometer_screen@hud.decayed_phaseometer_screen"
-      }
-    }
-  }
-,
-
   "not_centered_gui_elements": {
     "modifications": [
       {

@@ -4,7 +4,7 @@
     "description": {
       "identifier": "decayed:flesh_sprout",
       "menu_category": {
-        "category": "nature"
+        "category": "none"
       }
     },
     "components": {
@@ -88,7 +88,6 @@
               "decayed:withered_compressed_wood",
               "decayed:withered_cut_sandstone",
               "decayed:withered_dirt",
-              "decayed:withered_dust_block",
               "decayed:withered_flesh_block",
               "decayed:withered_glass",
               "decayed:withered_grass",

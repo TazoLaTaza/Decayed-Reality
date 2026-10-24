@@ -633,7 +633,7 @@
                   "test": "has_equipment",
                   "domain": "hand",
                   "subject": "other",
-                  "value": "decayed:golden_apple_stew"
+                  "value": "minecraft:golden_apple"
                 },
                 {
                   "test": "has_component",

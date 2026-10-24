@@ -1637,9 +1637,6 @@
 	"decayed:withered_door": {
 	  "sound": "wood"
 	},
-	"decayed:withered_dust_block": {
-	  "sound": "glass"
-	},
 	"decayed:withered_fence": {
 	  "sound": "wood"
 	},
@@ -1729,9 +1726,6 @@
 	  "sound": "slime"
 	},
 	"decayed:withered_zombie_wall": {
-	  "sound": "slime"
-	},
-	"decayed:withered_phlegm_block": {
 	  "sound": "slime"
 	},
 	"decayed:decayed_eye": {

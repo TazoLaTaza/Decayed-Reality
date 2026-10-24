@@ -6,7 +6,7 @@ import { cache } from "../clusters/cache.js";
 import { scheduleInterval } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { center, containerOf, dropInventory, ensureInventory, fits } from "./inventory.js";
-const BLOCK="decayed:withered_phlegm_block",ENTITY="decayed:phlegm_container";
+const BLOCK="decayed:wither_slime",ENTITY="decayed:phlegm_container";
 const hitboxStates=new WeakMap<Entity,boolean>();
 world.afterEvents.entityLoad.subscribe(profileCallback("content/phlegm/event:EntityLoadAfterEventSignal",({entity})=>{if(entity.typeId===ENTITY)hitboxStates.delete(entity)}));
 const loot=["diamond","emerald","gold_ingot","redstone","iron_axe","diamond_chestplate","iron_boots","iron_ingot","iron_helmet","carrot","wheat_seeds","wheat","potato","golden_carrot","golden_apple","enchanted_golden_apple","glow_berries","obsidian","slime_ball","arrow","name_tag"];

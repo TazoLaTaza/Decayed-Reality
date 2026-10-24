@@ -22,7 +22,7 @@ import {findDecadenceAnchor} from "./bootstrap.js";
 import {decadenceVegetationFor,decadenceFloraEligible} from "./vegetationPlacement.js";
 import {decadenceBiomeAt,decadenceVegetationDensity} from "./biomes.js";
 import {CorruptionOwnership} from "./ownership.js";
-import {FoliageSupportRepair} from "./foliageSupport.js";
+import {FoliageSupportRepair,groundFoliage} from "./foliageSupport.js";
 import {corruptionHash} from "./stamps.js";
 import {DecadenceBlockTendrils,BLOCK_TENDRIL_JOURNAL} from "./blockTendrils.js";
 import type {TendrilEnvironment,TendrilPlayer} from "./blockTendrils.js";
@@ -141,8 +141,11 @@ const environment:DecadenceEnvironment={settings:()=>({speed:Math.max(.25,Math.m
 }};
 const placeOwned=(dimension:string,pos:Position,colony:number,type:string,kind:number,states:Record<string,string|number|boolean>={},work:DecadenceWork="decoration"):"placed"|"blocked"|"defer"=>{
  if(!verifiedStarters.has(colony))return "defer";
- if(!canWrite(work)||!corruptionOwnership.canClaim(dimension,pos)){workDeferrals[work]++;return "defer"}const block=blockAt(dimension,pos);if(block==="budget"||block==="unloaded")return "defer";if(typeof block==="string"||!block.isAir||corruptionOwnership.get(dimension,pos))return "blocked";
- try{const permutation=BlockPermutation.resolve(type,states);if(!corruptionOwnership.claim(dimension,pos,colony,type,kind))return "blocked";writePermutation(block,permutation);wrote(work);rememberReactiveFlora(dimension,pos,type);return "placed"}catch(error){corruptionOwnership.release(dimension,pos);reportCaughtError("decadence","place owned growth",error);return "blocked"}
+ if(!canWrite(work)||!corruptionOwnership.canClaim(dimension,pos)){workDeferrals[work]++;return "defer"}const block=blockAt(dimension,pos);if(block==="budget"||block==="unloaded")return "defer";if(typeof block==="string")return "blocked";
+ const previous=corruptionOwnership.get(dimension,pos),sprout=kind===1&&(groundFoliage.has(type)||type.endsWith("mushroom"))&&block.typeId===FLESH_VEINS&&previous?.owner===colony&&veinMask(block.permutation.getAllStates())===1&&block.permutation.getState("minecraft:block_face")==="up";
+ if(!sprout&&(!block.isAir||previous))return "blocked";
+ const original=block.permutation;
+ try{const permutation=BlockPermutation.resolve(type,states);if(sprout)corruptionOwnership.release(dimension,pos);if(!corruptionOwnership.claim(dimension,pos,colony,type,kind))throw Error("Unable to claim owned growth");writePermutation(block,permutation);wrote(work);if(sprout){veinProofs.invalidate(dimension,pos);veinCells.clear();fleshVeins.changed(dimension,pos)}rememberReactiveFlora(dimension,pos,type);return "placed"}catch(error){corruptionOwnership.release(dimension,pos);if(sprout&&previous)try{writePermutation(block,original);corruptionOwnership.claim(dimension,pos,previous.owner,previous.type,previous.kind)}catch(rollback){reportCaughtError("decadence","restore replaced vein",rollback,{level:"error"})}reportCaughtError("decadence","place owned growth",error);return "blocked"}
 };
 const readVeinCell=(dimension:string,pos:Position)=>{const block=blockAt(dimension,pos);if(block==="budget"||block==="unloaded")return "defer" as const;if(typeof block==="string")return "blocked" as const;const natural=blockVegetation(block),states=isSurfaceLayer(block.typeId)||natural==="tall"?block.permutation.getAllStates():{};return{type:block.typeId,mask:isSurfaceLayer(block.typeId)?veinMask(states):0,solid:veinSupport(block),corrupted:DECADENCE_CORRUPTED_IDS.has(block.typeId),style:typeof states["decayed:style"]==="number"?Number(states["decayed:style"]):undefined,replaceable:(natural==="short"||natural==="tall")&&!states.upper_block_bit,terrain:DECADENCE_NATURAL_SOURCE_IDS.has(block.typeId),owner:corruptionOwnership.get(dimension,pos)?.owner}};
 const veinCells=new Map<string,ReturnType<typeof readVeinCell>>();
@@ -241,9 +244,9 @@ const decorate=():void=>{
    if(placed)floraPlaced++;if(deferred)vegetation.push(job);else if(index+1<count)vegetation.push({...job,rootIndex:index+1});continue;
   }
   let defer=false;
-  for(const [index,offset]of axial.entries()){
+  for(const index of [2,0,1,4,5,3]){const offset=axial[index];
    const point={x:job.pos.x+offset.x,y:job.pos.y+offset.y,z:job.pos.z+offset.z},target=blockAt(job.dimension,point);
-   if(target==="budget"||target==="unloaded"){defer=true;continue}if(typeof target==="string"||!target.isAir)continue;
+   if(target==="budget"||target==="unloaded"){defer=true;continue}if(typeof target==="string"||!target.isAir&&!(index===2&&target.typeId===FLESH_VEINS&&corruptionOwnership.get(job.dimension,point)?.owner===job.colony))continue;
    const face=["east","west","up","down","south","north"][index],entry=decadenceVegetationFor(support.typeId,face,support.isWaterlogged,hash,biome);if(!entry)continue;
    const placed=placeOwned(job.dimension,point,job.colony,entry.id,1,entry.placementStates);if(placed==="defer"){defer=true;break}if(placed==="placed"){if(isSurfaceLayer(entry.id))fleshVeins.seed(job.dimension,point,job.colony,entry.id);else if(entry.id.endsWith("mushroom")&&hash%8===0&&decorationRoom(job.colony))vegetation.push({...job,kind:"mushroom",mushroom:entry.id});floraPlaced++;defer=false;break}
   }

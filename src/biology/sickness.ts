@@ -25,7 +25,7 @@ const setting=(key:string,fallback=1):number=>{const value=Config.get(key,fallba
 export const sicknessEnabled=():boolean=>Config.get<boolean>("wither_sickness_enabled",true)!==false;
 export const canSickenMob=(entity:Entity):boolean=>{const human=entity.typeId==="decayed:endertown_human";return (human||sicknessMobTypes.has(entity.typeId))&&(human||!entity.nameTag)&&!entity.hasTag("decayed:protected")&&(human||!entity.hasTag("decayed:story"))&&!entity.getComponent("minecraft:type_family")?.hasTypeFamily("boss")&&(!entity.getComponent("minecraft:is_baby")||["minecraft:cat","minecraft:chicken","minecraft:cow","minecraft:pig","minecraft:sheep"].includes(entity.typeId))&&!entity.getComponent("minecraft:tameable")?.isTamed&&!entity.getComponent("minecraft:leashable")?.isLeashed&&(human||!entity.getComponent("minecraft:inventory"))&&!entity.getComponent("minecraft:rideable")?.getRiders().length&&!read(entity,"decayed:sickness_cured");};
 const eligible=(entity:Entity):boolean=>entity.isValid&&(entity.typeId==="minecraft:player"?["Survival","Adventure"].includes((entity as Player).getGameMode()):canSickenMob(entity));
-const hudReserved=(player:Player):boolean=>configBookOpen.has(player.id)||standaloneTentacleVictims.has(player.id)||stormTentacleVictims.has(player.id)||!!read(player,"decayed:phaseometer_active")||["decayed:tractor_locked","storm_debug_overlay","decayed:storm_system_debug","decayed:storm_tilt_debug"].some(tag=>player.hasTag(tag));
+const hudReserved=(player:Player):boolean=>configBookOpen.has(player.id)||standaloneTentacleVictims.has(player.id)||stormTentacleVictims.has(player.id)||["decayed:tractor_locked","storm_debug_overlay","decayed:storm_system_debug","decayed:storm_tilt_debug"].some(tag=>player.hasTag(tag));
 const clearHud=(player:Player):void=>{if(hud.delete(player.id)&&!hudReserved(player))player.onScreenDisplay.setActionBar("")};
 const showHud=(player:Player,stage:number,dose:number):void=>{
   if(hudReserved(player)||player.getEffect("wither")){hud.delete(player.id);return}
@@ -131,7 +131,6 @@ world.afterEvents.entityHurt.subscribe(profileCallback("biology/sickness/event:E
 }));
 world.afterEvents.itemCompleteUse.subscribe(profileCallback("biology/sickness/event:ItemCompleteUseAfterEventSignal",({source,itemStack})=>{
   try{
-    if(itemStack.typeId==="decayed:golden_apple_stew"){source.playSound("mob.zombie.remedy");source.addEffect("regeneration",1200,{amplifier:1});source.addEffect("absorption",300,{amplifier:1})}
     if(itemStack.typeId==="decayed:withered_flesh"){if(Math.random()<.3)source.addEffect("weakness",1300);if(Math.random()<.8)source.addEffect("wither",300)}
     if(itemStack.typeId==="decayed:withered_spider_eye"){if(Math.random()<.3)source.addEffect("poison",400);source.addEffect("wither",160)}
   }catch(error){reportCaughtError("biology/sickness","consume food",error)}

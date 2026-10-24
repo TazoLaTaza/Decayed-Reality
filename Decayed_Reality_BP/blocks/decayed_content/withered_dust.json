@@ -1,18 +1,35 @@
 {
-  "format_version": "1.21.0",
+  "format_version": "1.26.30",
   "minecraft:block": {
     "description": {
       "identifier": "decayed:withered_dust",
       "menu_category": {
-        "category": "nature"
+        "category": "none"
+      },
+      "states": {
+        "decayed:power": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
       }
     },
     "components": {
       "minecraft:movable": {
         "movement_type": "popped"
-      },
-      "minecraft:connection_rule": {
-        "accepts_connections_from": "none"
       },
       "minecraft:map_color": "#71507f",
       "minecraft:destructible_by_mining": true,
@@ -43,32 +60,275 @@
           {
             "allowed_faces": [
               "up"
-            ],
-            "block_filter": [
-              {
-                "tags": "q.any_tag('dirt','metal','grass','stone','wood','log')"
-              },
-              "minecraft:bedrock",
-              "decayed:hardened_storm_flesh",
-              "decayed:withered_flesh_block",
-              "decayed:withered_flesh_block",
-              "decayed:withered_stone",
-              "decayed:decayed_sand",
-              "decayed:withered_dirt",
-              "decayed:withered_wood",
-              "decayed:withered_chiseled_sandstone",
-              "decayed:withered_cut_sandstone",
-              "decayed:withered_log",
-              "decayed:stripped_withered_log",
-              "decayed:stripped_withered_wood",
-              "decayed:withered_sandstone",
-              "decayed:withered_planks",
-              "decayed:withered_cobblestone",
-              "minecraft:observer"
             ]
           }
         ]
+      },
+      "decayed:withered_dust": {},
+      "minecraft:redstone_consumer": {
+        "min_power": 0,
+        "propagates_power": false
+      },
+      "minecraft:redstone_producer": {
+        "power": 0,
+        "connected_faces": [
+          "north",
+          "south",
+          "east",
+          "west",
+          "down"
+        ]
+      },
+      "minecraft:tick": {
+        "interval_range": [
+          20,
+          20
+        ],
+        "looping": true
+      },
+      "minecraft:loot": "loot_tables/blocks_unique_loot/withered_dust.json"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('decayed:power') == 0",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 0,
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west",
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:power') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 1,
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west",
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:power') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 2,
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west",
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:power') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 3,
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west",
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:power') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 4,
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west",
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:power') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 5,
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west",
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:power') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 6,
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west",
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:power') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 7,
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west",
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:power') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 8,
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west",
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:power') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 9,
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west",
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:power') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 10,
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west",
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:power') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 11,
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west",
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:power') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 12,
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west",
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:power') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 13,
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west",
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:power') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 14,
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west",
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:power') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west",
+              "down"
+            ]
+          }
+        }
       }
-    }
+    ]
   }
 }
