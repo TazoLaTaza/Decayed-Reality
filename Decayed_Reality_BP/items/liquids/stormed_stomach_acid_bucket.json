@@ -1,0 +1,20 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:item": {
+    "description": {
+      "identifier": "decayed:stormed_stomach_acid_bucket",
+      "menu_category": {
+        "category": "items",
+        "group": "minecraft:itemGroup.name.bucket"
+      }
+    },
+    "components": {
+      "minecraft:icon": "stormed_stomach_acid_bucket",
+      "minecraft:display_name": {
+        "value": "item.decayed:stormed_stomach_acid_bucket"
+      },
+      "minecraft:max_stack_size": 1,
+      "decayed:fluid_bucket": {}
+    }
+  }
+}

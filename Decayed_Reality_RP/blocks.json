@@ -1757,5 +1757,14 @@
 	},
 	"decayed:withered_tall_grass": {
 		"sound": "grass"
+	},
+	"decayed:stormed_blood": {
+		"sound": "water"
+	},
+	"decayed:liquified_decadence": {
+		"sound": "water"
+	},
+	"decayed:stormed_stomach_acid": {
+		"sound": "water"
 	}
 }

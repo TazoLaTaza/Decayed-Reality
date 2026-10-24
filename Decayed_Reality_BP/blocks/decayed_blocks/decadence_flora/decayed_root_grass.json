@@ -4,7 +4,7 @@
     "description": {
       "identifier": "decayed:decayed_root_grass",
       "menu_category": {
-        "category": "nature"
+        "category": "none"
       }
     },
     "components": {

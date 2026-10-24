@@ -8,7 +8,7 @@ export class ConnectedBlocks{
  private jobs=new Map<string,{dimension:string;pos:Position;decay:boolean}>();
  get pending():number{return this.jobs.size}
  enqueue(dimension:string,pos:Position,decay=false):void{const id=key(dimension,pos),old=this.jobs.get(id);if(old){old.decay||=decay;return}if(this.jobs.size<512)this.jobs.set(id,{dimension,pos:{...pos},decay})}
- changed(dimension:string,pos:Position):void{this.enqueue(dimension,pos);for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++)if(x||y||z)this.enqueue(dimension,{x:pos.x+x,y:pos.y+y,z:pos.z+z})}
+ changed(dimension:string,pos:Position):void{this.enqueue(dimension,pos);for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++)if(x||y||z)this.enqueue(dimension,{x:pos.x+x,y:pos.y+y,z:pos.z+z});for(const offset of VEIN_OFFSETS)this.enqueue(dimension,{x:pos.x+offset.x*2,y:pos.y+offset.y*2,z:pos.z+offset.z*2})}
  step(env:ConnectedEnvironment):{reads:number;writes:number}{
   let reads=0,writes=0;const cache=new Map<string,ConnectedCell|undefined>(),read=(dimension:string,pos:Position)=>{const id=key(dimension,pos);if(cache.has(id))return cache.get(id);if(reads>=64)return;reads++;const cell=env.read(dimension,pos);cache.set(id,cell);return cell};
   for(let n=0,count=Math.min(32,this.jobs.size);n<count&&reads<48&&writes<4;n++){

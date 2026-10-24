@@ -74,7 +74,8 @@
 				"height": 0.15
 			}
 		},
-		"events": {	
+		"events": {
+			"decayed:devour_stab_impact": {"remove":{"component_groups":["minecraft:exploding"]},"add":{"component_groups":["decayed:tentacle_impact"]}},
 			"decayed:contact_effect": {
 				"add": {
 					"component_groups": [

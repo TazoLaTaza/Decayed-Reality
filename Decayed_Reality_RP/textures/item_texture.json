@@ -404,6 +404,24 @@
 		},
 		"broken_mind": {
 			"textures": "textures/items/broken_mind"
+		},
+		"decayed_placer_withered_stalagmite": {
+			"textures": "textures/blocks/decayed_blocks/withered_stalagmites/withered_stalagmitea_top"
+		},
+		"decayed_placer_withered_short_grass": {
+			"textures": "textures/blocks/decayed_blocks/withered_foliage/withered_grass_b"
+		},
+		"decayed_placer_decayed_root_grass": {
+			"textures": "textures/blocks/decayed_blocks/decayed_foliage/decayed_root_grass"
+		},
+		"decayed_placer_withered_tall_grass": {
+			"textures": "textures/blocks/decayed_blocks/withered_foliage/withered_tall_grass_bottom"
+		},
+		"decayed_placer_withered_vine": {
+			"textures": "textures/blocks/decayed_blocks/withered_foliage/withered_vine_a"
+		},
+		"liquified_decadence_bucket": {
+			"textures": "textures/items/concentrated_decay_bucket"
 		}
 },
 	"resource_pack_name": "New Project",

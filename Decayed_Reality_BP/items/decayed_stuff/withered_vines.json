@@ -21,7 +21,7 @@
 			},
 			"minecraft:icon": "decayed:withered_vines",
 			"minecraft:display_name": {
-				"value": "Withered Vines"
+				"value": "tile.decayed:rotted_vine.name"
 			},
 			"tag:minecraft:transform_materials": {},
 			"minecraft:tags": {

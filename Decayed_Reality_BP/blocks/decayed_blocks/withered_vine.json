@@ -4,7 +4,7 @@
     "description": {
       "identifier": "decayed:withered_vine",
       "menu_category": {
-        "category": "nature"
+        "category": "none"
       },
       "traits": {
         "minecraft:placement_position": {

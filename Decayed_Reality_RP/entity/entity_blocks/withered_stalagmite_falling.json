@@ -12,7 +12,7 @@
       "textures": {
         "tip": "textures/blocks/decayed_blocks/withered_stalagmites/withered_stalagmitea_top",
         "frustum": "textures/blocks/decayed_blocks/withered_stalagmites/withered_stalagmitea_bottom",
-        "middle": "textures/blocks/decayed_blocks/withered_stalagmites/withered_stalagmitea_middle",
+        "middle": "textures/blocks/decayed_blocks/withered_stalagmites/withered_stalagmitea_verybottom",
         "base": "textures/blocks/decayed_blocks/withered_stalagmites/withered_stalagmitea_verybottom"
       },
       "render_controllers": [

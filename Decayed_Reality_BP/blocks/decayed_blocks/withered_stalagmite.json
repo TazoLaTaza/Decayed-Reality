@@ -20,7 +20,7 @@
         ]
       },
       "menu_category": {
-        "category": "nature"
+        "category": "none"
       }
     },
     "permutations": [
@@ -149,7 +149,7 @@
         "components": {
           "minecraft:material_instances": {
             "*": {
-              "texture": "withered_stalagmitea_middle",
+              "texture": "decayed_withered_stalagmitea_verybottom",
               "render_method": "alpha_test"
             }
           },
@@ -165,7 +165,7 @@
               4
             ]
           },
-          "minecraft:loot": "loot_tables/blocks/decayed_blocks/withered_stalagmite_middle.json"
+          "minecraft:loot": "loot_tables/blocks/decayed_blocks/withered_stalagmite_verybottom.json"
         }
       },
       {
@@ -197,7 +197,7 @@
         "components": {
           "minecraft:material_instances": {
             "*": {
-              "texture": "withered_stalagmitea_middle",
+              "texture": "decayed_withered_stalagmitea_verybottom",
               "render_method": "alpha_test"
             }
           },
@@ -213,7 +213,7 @@
               4
             ]
           },
-          "minecraft:loot": "loot_tables/blocks/decayed_blocks/withered_stalagmite_middle.json"
+          "minecraft:loot": "loot_tables/blocks/decayed_blocks/withered_stalagmite_verybottom.json"
         }
       }
     ],

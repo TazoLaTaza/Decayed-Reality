@@ -57,7 +57,7 @@ export const DECADENCE_VEGETATION=[
   {
     "id": "decayed:withered_vine",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/withered_vine.json",
-    "category": "nature",
+    "category": "none",
     "states": {
       "decayed:down": [
         0,
@@ -276,7 +276,7 @@ export const DECADENCE_VEGETATION=[
   {
     "id": "decayed:decayed_root_grass",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decadence_flora/decayed_root_grass.json",
-    "category": "nature",
+    "category": "none",
     "states": {},
     "waterloggable": false,
     "faces": [
@@ -287,7 +287,7 @@ export const DECADENCE_VEGETATION=[
   {
     "id": "decayed:decayed_root_grass",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/decadence_flora/decayed_root_grass.json",
-    "category": "nature",
+    "category": "none",
     "states": {},
     "waterloggable": false,
     "faces": [

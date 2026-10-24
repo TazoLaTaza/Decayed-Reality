@@ -3696,7 +3696,7 @@ export const DECADENCE_PALETTE:Readonly<Record<string,DecadencePaletteEntry>>={
   "minecraft:vine": {
     "id": "decayed:withered_vine",
     "file": "Decayed_Reality_BP/blocks/decayed_blocks/withered_vine.json",
-    "category": "nature",
+    "category": "none",
     "states": {
       "decayed:down": [
         0,

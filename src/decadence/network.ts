@@ -260,17 +260,17 @@ export class DecadenceNetwork{
   this.nextColony=Math.max(this.nextColony,nextOwner);this.rebuildIndex();
  };
  private micro=(tick:number,env:DecadenceEnvironment):void=>{
-  const colonies=[...this.colonies.values()].filter(c=>!c.paused&&!c.dissipating);let writes=0,primaryAttempts=0,primaryWrites=0;
+  const colonies=[...this.colonies.values()].filter(c=>!c.paused&&!c.dissipating),deferredStamps=new Set<CorruptionStamp>();let writes=0,primaryAttempts=0,primaryWrites=0;
   for(let attempts=0;attempts<48&&writes<C.conversionsPerTick+C.wideningPerTick&&this.stamps.length;attempts++){
-   let index=-1;if(primaryAttempts<C.primaryAttempts&&primaryWrites<1)for(let i=0;i<colonies.length;i++){const colony=colonies[(this.primaryCursor+i)%colonies.length],front=this.primaryFront(colony);if(!front)continue;index=this.stamps.findIndex(s=>s.colony===colony.id&&s.kind==="field"&&s.route===front.id);if(index<0)index=this.stamps.findIndex(s=>s.colony===colony.id&&s.front===front.id);if(index<0)index=this.stamps.findIndex(s=>s.colony===colony.id&&s.kind==="starter");if(index>=0)break}
-   const primary=index>=0;if(primary)primaryAttempts++;else index=this.stampCursor++%this.stamps.length;
+   let index=-1;if(primaryAttempts<C.primaryAttempts&&primaryWrites<1)for(let i=0;i<colonies.length;i++){const colony=colonies[(this.primaryCursor+i)%colonies.length],front=this.primaryFront(colony);if(!front)continue;index=this.stamps.findIndex(s=>!deferredStamps.has(s)&&s.colony===colony.id&&s.kind==="field"&&s.route===front.id);if(index<0)index=this.stamps.findIndex(s=>!deferredStamps.has(s)&&s.colony===colony.id&&s.front===front.id);if(index<0)index=this.stamps.findIndex(s=>!deferredStamps.has(s)&&s.colony===colony.id&&s.kind==="starter");if(index>=0)break}
+   const primary=index>=0;if(primary)primaryAttempts++;else{for(let n=0;n<this.stamps.length;n++){const candidate=this.stampCursor++%this.stamps.length;if(!deferredStamps.has(this.stamps[candidate])){index=candidate;break}}if(index<0)break}
    const stamp=this.stamps[index],colony=this.colonies.get(stamp.colony);if(!colony||colony.dissipating){this.stamps.splice(index,1);continue}if(colony.paused)continue;
-   const pos=stampOffset(stamp,stamp.cursor);if(pos&&!stamp.blocked){const surface=env.surface!(colony.dimension,pos);if(surface==="budget")break;if(surface==="unloaded")continue;
+   const pos=stampOffset(stamp,stamp.cursor);if(pos&&!stamp.blocked){const surface=env.surface!(colony.dimension,pos);if(surface==="budget")break;if(surface==="unloaded"){deferredStamps.add(stamp);continue}
     const center=stamp.kind==="vein"&&stamp.cursor%(Math.floor(stamp.width/2)*2+1)===0;
     if(surface!=="blocked"){
-     const work:DecadenceWork=stamp.kind==="vein"?"forward":stamp.kind==="field"?"widening":"fill",result=stamp.kind==="vein"?"existing":env.convert(colony.dimension,surface.pos,colony.id,stamp.kind==="starter"?4:0,work);if(result==="budget")break;if(result==="unloaded"||result==="deferred"){if(primary)this.primaryCursor++;continue;}
+     const work:DecadenceWork=stamp.kind==="vein"?"forward":stamp.kind==="field"?"widening":"fill",result=stamp.kind==="vein"?"existing":env.convert(colony.dimension,surface.pos,colony.id,stamp.kind==="starter"?4:0,work);if(result==="budget")break;if(result==="unloaded"||result==="deferred"){deferredStamps.add(stamp);if(primary)this.primaryCursor++;continue;}
      if(result==="converted"||result==="existing")stamp.covered=(stamp.covered??0)+1;
-     if(result==="converted"){colony.energy=Math.max(0,colony.energy-C.growthCost);writes++;if(primary){primaryWrites++;this.primaryCursor++}this.metrics.converted++;if(isDecadenceExposed(surface.terrain))this.metrics.surfaceConversions++;else this.metrics.interiorConversions++;if(!center)this.metrics.surfaceWidening++;if(work==="fill")this.metrics.surfaceFill++;env.decorate?.(colony.dimension,surface.pos,colony.nodes.find(n=>n.id===stamp.node)?.strength??1,colony.id,stamp.heading,stamp.kind)}
+     if(result==="converted"){deferredStamps.clear();colony.energy=Math.max(0,colony.energy-C.growthCost);writes++;if(primary){primaryWrites++;this.primaryCursor++}this.metrics.converted++;if(isDecadenceExposed(surface.terrain))this.metrics.surfaceConversions++;else this.metrics.interiorConversions++;if(!center)this.metrics.surfaceWidening++;if(work==="fill")this.metrics.surfaceFill++;env.decorate?.(colony.dimension,surface.pos,colony.nodes.find(n=>n.id===stamp.node)?.strength??1,colony.id,stamp.heading,stamp.kind)}
      if(center){if(result==="converted"||result==="existing")stamp.visible={...surface.pos};else stamp.blocked=true}
     }else if(center)stamp.blocked=true;
    }

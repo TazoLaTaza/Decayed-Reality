@@ -45,3 +45,20 @@ export const giantSweepClear=(storm:Entity,previous:Vector3[],next:Vector3[],sur
 export const giantPenetration=(tip:Vector3,surface:StormAttackSurface)=>{
  const delta={x:tip.x-surface.point.x,y:tip.y-surface.point.y,z:tip.z-surface.point.z},signed=dot(delta,surface.normal);return{depth:-signed,lateral:Math.sqrt(Math.max(0,dot(delta,delta)-signed*signed))};
 };
+export const devourStabTerrainContact=(storm:Entity,previous:Vector3,tip:Vector3,normal:Vector3,radius:number)=>{
+ const length=tentacleDistance(previous,tip);if(length<.001||length>32)return;
+ const direction={x:(tip.x-previous.x)/length,y:(tip.y-previous.y)/length,z:(tip.z-previous.z)/length};
+ if(dot(direction,normal)>=0)return;
+ let first:StormAttackSurface&{destructible:boolean;blockType:string;speed:number}|undefined,nearest=Infinity;
+ for(const offset of [0,-radius]){
+  const from=giantOffset(previous,normal,offset),to=giantOffset(tip,normal,offset);if(!giantLoaded(storm,from)||!giantLoaded(storm,to))return;
+  const hit=(countRuntimeOperation("raycasts"),storm.dimension.getBlockFromRay(from,direction,{maxDistance:length,includeLiquidBlocks:false,includePassableBlocks:false}));if(!hit)continue;
+  const face=stormSurfaceNormal(hit.face);if(!face||dot(direction,face)>=0)continue;
+  const location={...hit.faceLocation};
+  // Native ray hits wrap positive integer faces to zero.
+  for(const axis of ["x","y","z"] as const)if(face[axis]>0&&location[axis]===0)location[axis]=1;
+  const point={x:hit.block.location.x+location.x,y:hit.block.location.y+location.y,z:hit.block.location.z+location.z},distance=dot({x:point.x-from.x,y:point.y-from.y,z:point.z-from.z},direction);
+  if(distance<nearest){nearest=distance;first={point,normal:face,block:{...hit.block.location},distance:0,destructible:safeStormAttackBlock(hit.block),blockType:hit.block.typeId,speed:length};}
+ }
+ return first;
+};

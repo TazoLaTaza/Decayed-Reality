@@ -4146,6 +4146,15 @@
 		},
 		"decayed_grass_up_e": {
 			"textures": "textures/blocks/decayed_blocks/decayed_ground/decayed_grass_up_e"
+		},
+		"decayed_fluid_stormed_blood": {
+			"textures": "textures/blocks/liquids/stormed_blood"
+		},
+		"decayed_fluid_liquified_decadence": {
+			"textures": "textures/blocks/liquids/concentrated_decay"
+		},
+		"decayed_fluid_stormed_stomach_acid": {
+			"textures": "textures/blocks/liquids/stormed_stomach_acid"
 		}
 	}
 }

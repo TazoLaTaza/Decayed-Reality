@@ -221,5 +221,41 @@
     "flipbook_texture": "textures/blocks/decayed_pulsating_storm_blood",
     "atlas_tile": "ani_decayed_pulsating_storm_blood",
     "ticks_per_frame": 4
+  },
+  {
+    "flipbook_texture": "textures/blocks/liquids/stormed_blood",
+    "atlas_tile": "decayed_fluid_stormed_blood",
+    "ticks_per_frame": 3,
+    "blend_frames": false,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "flipbook_texture": "textures/blocks/liquids/concentrated_decay",
+    "atlas_tile": "decayed_fluid_liquified_decadence",
+    "ticks_per_frame": 3,
+    "blend_frames": false,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "flipbook_texture": "textures/blocks/liquids/stormed_stomach_acid",
+    "atlas_tile": "decayed_fluid_stormed_stomach_acid",
+    "ticks_per_frame": 3,
+    "blend_frames": false,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ]
   }
 ]
