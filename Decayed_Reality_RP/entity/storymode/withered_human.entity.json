@@ -102,7 +102,7 @@
           "speech"
         ],
         "pre_animation": [
-          "variable.withered_combat = query.has_target;"
+          "variable.withered_combat = query.property('decayed:human_attacking');"
         ]
       },
       "render_controllers": [

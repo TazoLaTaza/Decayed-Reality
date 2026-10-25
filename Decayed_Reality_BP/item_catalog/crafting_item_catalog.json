@@ -14,7 +14,6 @@
               "decayed:decayed_grass",
               "decayed:decayed_dirt",
               "decayed:decayed_sand",
-              "decayed:decayed_dust",
               "decayed:decayed_leaves",
               "decayed:decayed_mushroom",
               "decayed:rotted_vine",
@@ -37,7 +36,6 @@
               "decayed:withered_clay",
               "decayed:withered_compressed_sand",
               "decayed:withered_dirt",
-              "decayed:withered_dust",
               "decayed:withered_grass",
               "decayed:withered_gravel",
               "decayed:withered_moss_block",
@@ -61,7 +59,6 @@
               "decayed:withered_mushroom_block",
               "decayed:withered_mushroom_model",
               "decayed:withered_vine",
-              "decayed:withering_root_patch",
               "decayed:root_placer",
               "decayed:withered_roots"
             ]
@@ -198,7 +195,9 @@
               "decayed:house_painting_h",
               "decayed:house_painting_i",
               "decayed:house_painting_j",
-              "decayed:house_painting_storm"
+              "decayed:house_painting_storm",
+              "decayed:huge_house_painting",
+              "decayed:huge_house_painting_landmark"
             ]
           },
           {

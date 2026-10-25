@@ -23,11 +23,15 @@
         "hurt": "animation.decayed.withered.sheep.hurt",
         "death": "animation.decayed.withered.sheep.death",
         "transform": "animation.decayed.withered.sheep.transform",
-        "blend_controller": "controller.animation.decayed.withered_animal.sheep"
+        "blend_controller": "controller.animation.decayed.withered_animal.sheep",
+        "baby_head": "animation.decayed.withered.baby_head"
       },
       "scripts": {
         "animate": [
-          "blend_controller"
+          "blend_controller",
+          {
+            "baby_head": "query.is_baby"
+          }
         ]
       },
       "render_controllers": [

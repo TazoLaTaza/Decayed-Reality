@@ -75,7 +75,7 @@ export const applyConfigSettings=(player:Player,values:Readonly<Partial<ConfigVa
     if(setting.permission==="player")visuals.push([key,value as boolean|number]);else worldValues[key]=value as boolean|number;
   }
   const previous=new Map<string,boolean|number|undefined>();let previousRender:number|boolean|string|undefined;
-  if(entries.some(([key])=>key.startsWith("tentacles.proximity."))&&!validateConfigRelations(key=>worldValues[key]??getConfigSetting(key)))return false;
+  if(entries.some(([key])=>(key.startsWith("tentacles.proximity.")||key.startsWith("sickness.episode_")))&&!validateConfigRelations(key=>worldValues[key]??getConfigSetting(key)))return false;
   try{
     for(const [key]of visuals){const value=player.getDynamicProperty(key);previous.set(key,typeof value==="boolean"||typeof value==="number"?value:undefined)}
     if(visuals.some(([key])=>key==="decayed:skybox_render_distance"))previousRender=player.getProperty(RENDER_DISTANCE_PROPERTY);

@@ -10,6 +10,7 @@ import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import type { Block, Dimension, Entity, Vector3 } from "@minecraft/server";
 import { cache } from "./cache.js";
+import {clearModelHand} from "./modelEquipment.js";
 import { getComponentValue, hasFamily, isReplaceableBlock, validEntity } from "./clusterUtils.js";
 
 /** CWSBP-style native-physics debris. This system never enrolls debris into decayed:cluster mechanics. */
@@ -227,13 +228,15 @@ const pruneFallingBlocks=():void=>{
 const configureFallingBlock=(entity:Entity,forcedBlockType?:string):void=>{
   if(!validEntity(entity)||entity.typeId!==STORM_DEATH_SCATTER_CONFIG.entityType)return;
   if(getComponentValue(entity,"minecraft:mark_variant",0)===4)return;
+  const model=getComponentValue(entity,"minecraft:mark_variant",0)===5;
+  if(model)clearModelHand(entity);
   let configured=false;try{configured=entity.hasTag(CONFIGURED_TAG)}catch(error){reportCaughtError("clusters/stormDeathScatter","configured=entity.hasTag(CONFIGURED_TAG) at source line 217",error);return}
   const stored=String((countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(BLOCK_PROPERTY))??""),blockType=forcedBlockType||stored||randomPayload();
   if(forcedBlockType||!stored){
     try{(countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty(BLOCK_PROPERTY,blockType))}catch(error){reportCaughtError("clusters/stormDeathScatter","entity.setDynamicProperty(BLOCK_PROPERTY,blockType) at source line 220",error);}
-    let equipped=false;
-    try{equipped=entity.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Mainhand,new ItemStack(blockType))===true}catch(error){reportCaughtError("clusters/stormDeathScatter","equipped=entity.getComponent(\"minecraft:equippable\")?.setEquipment(EquipmentSlot.Mainhand,new ItemStack(blockType))===true at source line 222",error);}
-    if(!equipped)deferNextTick("clusters/stormDeathScatter","cluster",()=>{try{if(validEntity(entity))entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${blockType}`)}catch(error){reportCaughtError("clusters/stormDeathScatter","if(validEntity(entity))entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${blockType}`) at source line 223",error);}});
+    let equipped=model;
+    if(!equipped)try{equipped=entity.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Mainhand,new ItemStack(blockType))===true}catch(error){reportCaughtError("clusters/stormDeathScatter","equip single-block debris",error);}
+    if(!equipped)deferNextTick("clusters/stormDeathScatter","cluster",()=>{try{if(validEntity(entity)){if(getComponentValue(entity,"minecraft:mark_variant",0)===5)clearModelHand(entity);else entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${blockType}`)}}catch(error){reportCaughtError("clusters/stormDeathScatter","equip single debris after spawn",error);}});
   }
   liveFallingBlocks.set(entity.id,entity);
   if(configured)return;

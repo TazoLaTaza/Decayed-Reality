@@ -86,6 +86,15 @@ export const CONFIG_SCHEMA=[
   numberSetting("sickness_dose_decay","Sickness","Exposure recovery","Scales exposure decay away from infection and Storm influence.",1,0,4,.25),
   numberSetting("sickness_severity","Sickness","Sickness severity","Scales the progression of existing Wither Sickness.",1,.25,4,.25),
   numberSetting("sickness.stage_duration","Sickness","Sickness stage duration","Ticks between disease stages. Existing effective-health pressure is preserved.",48000,1200,120000,1200),
+  numberSetting("sickness.episode_min_ticks","Sickness","Minimum sickness episode interval","Minimum inventory disruption cooldown in ticks.",120,40,12000,20,false),
+  numberSetting("sickness.episode_max_ticks","Sickness","Maximum sickness episode interval","Maximum randomized interval. Must not be below the minimum.",2400,40,12000,20,false),
+  booleanSetting("sickness.camera_shake","Sickness","Sickness camera shake","Allow brief camera shake during inventory disruption episodes.",true,false),
+  booleanSetting("sickness.micro_colonies","Sickness","Player-shed spore colonies","Allow sickness episodes to seed small colonies that infect eligible mobs, never players.",true,false),
+  numberSetting("sickness.micro_radius","Sickness","Micro-colony growth radius","Maximum distance from a player-shed seed in blocks.",6,2,8,1,false),
+  numberSetting("sickness.micro_max_cells","Sickness","Micro-colony area limit","Maximum owned vein and terrain cells per small colony.",32,8,64,1,false),
+  numberSetting("sickness.micro_max_colonies","Sickness","Micro-colony count limit","Maximum persistent player-shed colonies.",16,1,16,1,false),
+  numberSetting("sickness.micro_growth_ticks","Sickness","Micro-colony growth interval","Ticks between slow growth steps under a global one-write limit.",200,100,2400,20,false),
+  numberSetting("sickness.spore_exposure_ticks","Sickness","Mob spore exposure duration","Meaningful exposure ticks needed to transform an eligible mob.",3600,1200,24000,20,false),
   booleanSetting("procedural.milestones.enabled","Environment","Procedural milestones","Enable absolute growth milestones and bounded local events."),
   numberSetting("procedural.milestones.sickening_wind.threshold","Environment","Sickening Wind growth","Absolute growth points required for contaminated wind.",1000,0,100000,100),
   numberSetting("procedural.milestones.gravity_scars.threshold","Environment","Gravity Scars growth","Absolute growth points required for gravitational dust.",2500,0,100000,100),
@@ -126,7 +135,7 @@ export type ConfigSettingValue<K extends ConfigKey>=Extract<ConfigSetting,{key:K
 export type ConfigValues={[K in ConfigKey]:ConfigSettingValue<K>};
 export const configSetting=(key:string):ConfigSetting|undefined=>CONFIG_SCHEMA.find(setting=>setting.key===key);
 export const validateConfigValue=(setting:ConfigSetting,value:unknown):boolean=>setting.type==="boolean"?typeof value==="boolean":typeof value==="number"&&Number.isFinite(value)&&value>=setting.min&&value<=setting.max&&Math.abs((value-setting.min)/setting.step-Math.round((value-setting.min)/setting.step))<.000001;
-export const validateConfigRelations=(read:(key:ConfigKey)=>unknown)=>["devour","severed"].every(form=>Number(read(`tentacles.proximity.${form}_deactivation_radius` as ConfigKey))>Number(read(`tentacles.proximity.${form}_activation_radius` as ConfigKey)));
+export const validateConfigRelations=(read:(key:ConfigKey)=>unknown)=>["devour","severed"].every(form=>Number(read(`tentacles.proximity.${form}_deactivation_radius` as ConfigKey))>Number(read(`tentacles.proximity.${form}_activation_radius` as ConfigKey)))&&Number(read("sickness.episode_max_ticks"))>=Number(read("sickness.episode_min_ticks"));
 export type PresetName="Balanced"|"Cinematic"|"Performance"|"Apocalypse";
 const balanced=Object.fromEntries(CONFIG_SCHEMA.filter(setting=>setting.preset).map(setting=>[setting.key,setting.default])) as Partial<ConfigValues>;
 export const CONFIG_PRESETS:Readonly<Record<PresetName,Readonly<Partial<ConfigValues>>>>={

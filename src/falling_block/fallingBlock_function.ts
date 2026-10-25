@@ -15,12 +15,13 @@ type FallingDefinition=(typeof fallingBlocks)[number];
 
 const makeBlockFall=(block:Block,definition:FallingDefinition,fallingEntity:string):void=>{
     const location={...block.location};
-    const original=block.permutation,entity=block.dimension.spawnEntity(fallingEntity,{x:location.x+0.5,y:location.y,z:location.z+0.5});
+    const original=block.permutation;let entity:Entity|undefined;
+    block.setPermutation(BlockPermutation.resolve("minecraft:air"));
     try{
+        entity=block.dimension.spawnEntity(fallingEntity,{x:location.x+0.5,y:location.y,z:location.z+0.5});
         entity.setDynamicProperty("decayed:falling_states",JSON.stringify(original.getAllStates()));
         if(definition.type==="layers"&&definition.layerProperty){const state=original.getState(definition.layerState as never);if(state!==undefined){countRuntimeOperation("propertyWrites");entity.setProperty(definition.layerProperty,state)}}
-        block.setPermutation(BlockPermutation.resolve("minecraft:air"));
-    }catch(error){entity.remove();throw error}
+    }catch(error){if(entity?.isValid)entity.remove();block.setPermutation(original);throw error}
     fallingTerrainChanged(block.dimension.id,location);
 };
 

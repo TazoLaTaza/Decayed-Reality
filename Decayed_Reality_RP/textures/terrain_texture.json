@@ -4072,6 +4072,12 @@
 		"decadence_vein_center_2": {
 			"textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_veins_center_c"
 		},
+	    "decadence_vein_center_3": {
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_veins_center_d"
+		},
+	    "decadence_vein_center_4": {
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_veins_center_e"
+		},
 		"decadence_vein_border_0": {
 			"textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_veins_border_a"
 		},
@@ -4155,6 +4161,15 @@
 		},
 		"decayed_fluid_stormed_stomach_acid": {
 			"textures": "textures/blocks/liquids/stormed_stomach_acid"
+		},
+		"decayed_content_withered_dust_line": {
+			"textures": "textures/blocks/decayed_blocks/withered_ground/withered_dust_a"
+		},
+		"huge_house_painting": {
+			"textures": "textures/blocks/storymode/huge_storymode_house_painting"
+		},
+		"huge_house_painting_landmark": {
+			"textures": "textures/blocks/storymode/huge_storymode_house_painting_Landmark"
 		}
 	}
 }

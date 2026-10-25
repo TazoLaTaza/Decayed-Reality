@@ -19,7 +19,7 @@ const enroll=(e:Entity):void=>{if(!e.isValid)return;if(types.has(e.typeId)){if(s
 world.afterEvents.entitySpawn.subscribe(profileCallback("biology/mobs/event:EntitySpawnAfterEventSignal",({entity})=>enroll(entity)));
 world.afterEvents.entityLoad.subscribe(profileCallback("biology/mobs/event:EntityLoadAfterEventSignal",({entity})=>enroll(entity)));
 const sicknessParticle=(entity:Entity):void=>{try{if(!entity.isValid)return;const dimension=entity.dimension,p=entity.location,location={x:p.x,y:p.y+.6,z:p.z};if(dimension.isChunkLoaded(location))dimension.spawnParticle("decayed:wither_sickness",location)}catch(error){if(entity.isValid&&!(error instanceof Error&&error.name==="LocationInUnloadedChunkError"))reportCaughtError("biology/mobs","sickness particle",error)}};
-const convert=(entity:Entity):boolean=>{
+const convert=(entity:Entity,spores=false):boolean=>{
   const target=types.get(entity.typeId);
   if(!target||!canSickenMob(entity))return false;
   const baby=!!entity.getComponent("minecraft:is_baby");
@@ -43,10 +43,11 @@ const convert=(entity:Entity):boolean=>{
     const nextHealth=replacement.getComponent("minecraft:health");if(health&&nextHealth)nextHealth.setCurrentValue(Math.max(1,nextHealth.effectiveMax*health.currentValue/health.effectiveMax));
     const nextEquipment=replacement.getComponent("minecraft:equippable");for(const {slot,item} of items)if(item){if(!nextEquipment?.setEquipment(slot,item))throw new Error("Unable to preserve equipment")}
     const owner=entity.getDynamicProperty(SICKNESS_OWNER);if(typeof owner==="string")replacement.setDynamicProperty(SICKNESS_OWNER,owner);
-    replacement.addTag("decayed:natural_sickness");entity.remove();committed=true;susceptible.delete(entity.id);enroll(replacement);
+    replacement.addTag("decayed:natural_sickness");if(spores)replacement.addTag("decayed:spore_origin");entity.remove();committed=true;susceptible.delete(entity.id);enroll(replacement);
     replacement.dimension.spawnParticle("decayed:withered_smoke",replacement.location);return true;
   }catch(error){if(!committed&&replacement?.isValid)replacement.remove();reportCaughtError("biology/mobs","convert eligible wild mob",error);return committed}
 };
+export {convert as convertWitheredMob};
 scheduleInterval("biology/mobs","background",()=>{
   for(const [id,e] of sick)if(!e.isValid)sick.delete(id);
   if(!sicknessEnabled()||getSchedulerHealth().pressure>=2)return;
@@ -81,6 +82,7 @@ scheduleInterval("biology/mobSickness","gameplay",()=>{
 },20);
 world.afterEvents.entityHurt.subscribe(profileCallback("biology/mobs/event:EntityHurtAfterEventSignal",({hurtEntity,damageSource})=>{
   const attacker=damageSource.damagingEntity;if(!attacker||!witheredMobs.has(attacker.typeId))return;
+  if(hurtEntity.typeId==="minecraft:player"&&attacker.hasTag("decayed:spore_origin"))return;
   try{addSicknessExposure(hurtEntity,100,"sickened-attack",attacker);if(attacker.typeId==="decayed:withered_phantom")hurtEntity.addEffect("wither",100)}
   catch(error){reportCaughtError("biology/mobs","infectious attack",error)}
 }));

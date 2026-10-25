@@ -62,6 +62,11 @@
           ],
           "default": 0,
           "client_sync": true
+        },
+        "decayed:human_attacking": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
         }
       }
     },
@@ -558,9 +563,6 @@
         }
       },
       "decayed:awake": {
-        "minecraft:movement": {
-          "value": 0.28
-        },
         "minecraft:pushable": {
           "is_pushable": true,
           "is_pushable_by_piston": true
@@ -571,11 +573,11 @@
         "minecraft:behavior.melee_attack": {
           "priority": 3,
           "speed_multiplier": 1.2,
-          "track_target": true
-        },
-        "minecraft:behavior.random_stroll": {
-          "priority": 7,
-          "speed_multiplier": 0.8
+          "track_target": true,
+          "on_attack": {
+            "event": "decayed:attack_begin",
+            "target": "self"
+          }
         },
         "minecraft:behavior.look_at_player": {
           "priority": 8,
@@ -717,6 +719,10 @@
               "event": "decayed:combat_off"
             }
           ]
+        },
+        "minecraft:on_hurt": {
+          "event": "decayed:attack_end",
+          "target": "self"
         }
       },
       "decayed:dormant": {
@@ -817,6 +823,12 @@
                         "value": "player"
                       }
                     ]
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "withered"
                   }
                 ]
               },
@@ -862,6 +874,12 @@
                         "value": "player"
                       }
                     ]
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "withered"
                   }
                 ]
               },
@@ -907,12 +925,40 @@
                         "value": "player"
                       }
                     ]
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "withered"
                   }
                 ]
               },
               "event": "decayed:wake"
             }
           ]
+        }
+      },
+      "decayed:mobile": {
+        "minecraft:movement": {
+          "value": 0.28
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 7,
+          "speed_multiplier": 0.8
+        }
+      },
+      "decayed:striking": {
+        "minecraft:movement": {
+          "value": 0
+        },
+        "minecraft:timer": {
+          "looping": false,
+          "time": 1.5,
+          "time_down_event": {
+            "event": "decayed:attack_end",
+            "target": "self"
+          }
         }
       }
     },
@@ -1908,7 +1954,8 @@
             },
             "add": {
               "component_groups": [
-                "decayed:awake"
+                "decayed:awake",
+                "decayed:mobile"
               ]
             },
             "set_property": {
@@ -1925,9 +1972,74 @@
         }
       },
       "decayed:combat_off": {
-        "set_property": {
-          "decayed:human_combat": false
-        }
+        "sequence": [
+          {
+            "set_property": {
+              "decayed:human_combat": false
+            }
+          },
+          {
+            "trigger": "decayed:attack_end"
+          }
+        ]
+      },
+      "decayed:attack_begin": {
+        "sequence": [
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "int_property",
+                  "domain": "decayed:human_awake",
+                  "value": 2
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "decayed:human_attacking",
+                  "value": false
+                }
+              ]
+            },
+            "remove": {
+              "component_groups": [
+                "decayed:mobile"
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "decayed:striking"
+              ]
+            },
+            "set_property": {
+              "decayed:human_attacking": true,
+              "human:activity": 0
+            }
+          }
+        ]
+      },
+      "decayed:attack_end": {
+        "sequence": [
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "decayed:human_awake",
+              "value": 2
+            },
+            "remove": {
+              "component_groups": [
+                "decayed:striking"
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "decayed:mobile"
+              ]
+            },
+            "set_property": {
+              "decayed:human_attacking": false
+            }
+          }
+        ]
       }
     }
   }

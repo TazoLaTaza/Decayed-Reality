@@ -1,7 +1,8 @@
 import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
+import {proceduralAttachmentGrowth} from "../procedural/attachmentGrowth.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { commandedHeadSeats,clampCommandedLook } from "./config.js";
-import { STORM_HEAD_OWNER,STORM_HEAD_SLOT,stormHeadOwner,COMMANDED_SLOTS,commandedStage,commandedHeadSlot,commandedHeadOwner,isCommandedHead,stormHeadProgressionRemaining } from "./commandedHeads.js";
+import { STORM_HEAD_OWNER,STORM_HEAD_SLOT,stormHeadOwner,COMMANDED_SLOTS,commandedStage,commandedHeadSlot,commandedHeadOwner,isCommandedHead,stormHeadProgressionRemaining,cleanupDeadHead,removeStormBodyHeads } from "./commandedHeads.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { system } from "@minecraft/server";
 import type { Entity, Vector2, Vector3 } from "@minecraft/server";
@@ -190,10 +191,13 @@ export const tickHeadController=():number=>{
   const headsById=new Map(heads.map(head=>[head.id,head])),byStorm=new Map<string,string[]>(),reserved=new Set<string>();for(const [headId,stormId] of headBindings){if(!headsById.has(headId))continue;const list=byStorm.get(stormId)??[];list.push(headId);byStorm.set(stormId,list)}
   for(const storm of storms)try{
     if(!valid(storm))continue;
+    if(storm.getProperty("decayed:death")||(storm.getComponent("minecraft:health")?.currentValue??1)<=0){removeStormBodyHeads(storm);continue;}
     const phase=phaseOf(storm),severed=isSeveredPhase(phase),anchor=anchorFor(storm,phase);if(!valid(anchor)||anchor.dimension.id!==storm.dimension.id)continue;
-    const side=stormGroup(storm)!=="main",carrier=carrierFor(storm,anchor,side,tick),frame=updateStormOrientation(storm,anchor.location,carrier.raw,carrier.rotation,tick),ids=byStorm.get(storm.id)??[],seats=phase==="commanded"?commandedHeadSeats(commandedStage(storm)):seatsFor(phase),assignments=stableSeats(storm,frame,ids,headsById,seats);
+    const forward=proceduralAttachmentGrowth(storm).forward;
+    const side=stormGroup(storm)!=="main",carrier=carrierFor(storm,anchor,side,tick),frame=updateStormOrientation(storm,anchor.location,carrier.raw,carrier.rotation,tick),ids=byStorm.get(storm.id)??[],seats=phase==="commanded"?commandedHeadSeats(commandedStage(storm)):seatsFor(phase).map(seat=>[seat[0],seat[1],seat[2]+forward] as const),assignments=stableSeats(storm,frame,ids,headsById,seats);
     for(const {head,seatIndex} of assignments)try{
       if(!valid(head))continue;
+      if((head.getComponent("minecraft:health")?.currentValue??1)<=0||head.getProperty("decayed:death")){cleanupDeadHead(head);continue;}
       const bomb=formidibombTarget(head);if(bomb)pauseHeadStructureSession(head);
       const locked=attackTargets.get(head.id);if(valid(locked)&&locked.typeId!=="decayed:cluster")reserved.add(locked.id);else if(!bomb&&!clusterAimTargets.has(head.id)&&!isHeadStructureAttackActive(head))refreshAttackCandidate(head,carrier.rotation.y,severed,reserved);
       const resolved=desiredMode(head,storm),modeSeat=seatForMode(seats[seatIndex],resolved.mode),baseSeat=attachmentPoint(frame,modeSeat);let state=headStates.get(head.id);if(!state||state.stormId&&state.stormId!==storm.id){state=makeHeadState(head,baseSeat,tick);headStates.set(head.id,state)}
@@ -207,7 +211,8 @@ export const tickHeadController=():number=>{
         if(state.angularVelocity){if(limited.x!==rotation.x)state.angularVelocity.x=0;if(limited.y!==rotation.y)state.angularVelocity.y=0}
         rotation.x=limited.x;rotation.y=limited.y;
       }
-      state.roll=frame.active?decodeHeadRoll(encodeHeadRoll(inheritedHeadRoll(frame.basis,rotation))):0;
+      const sideRoll=seatIndex===0?0:(seatIndex===1?-25:25)*(severed?2:1);
+      state.roll=decodeHeadRoll(encodeHeadRoll(wrap180((frame.active?inheritedHeadRoll(frame.basis,rotation):0)+sideRoll)));
       head.teleport(position,{dimension:storm.dimension,checkForBlocks:false,keepVelocity:false,rotation});syncHeadAim(head,rotation);
       syncOrientationProperty(head,isSkin10Dragon(head)?HEAD_ROLL_PROPERTY:"decayed:head_tilt_roll",isSkin10Dragon(head)?encodeHeadRoll(state.roll):state.roll,0);
       pullFormidibomb(head);

@@ -254,7 +254,8 @@
 				"terrain_absorb": "animation.terrain_cluster_absorb",
 				"terrain_death": "animation.terrain_cluster_death",
 		    	"death": "animation.cluster_death",
-				"always": "animation.cluster_always"
+				"always": "animation.cluster_always",
+				"hide_multiblock_item": "animation.cluster.hide_multiblock_item"
 			},
 			"sound_effects": {
 				"cluster_spawn": "block.cluster",
@@ -297,6 +298,9 @@
 					},
 					{
 						"terrain_locomotion_c": "query.property('decayed:terrain_cluster')"
+					},
+					{
+						"hide_multiblock_item": "q.property('decayed:terrain_cluster')"
 					}
 				],
 				"should_update_bones_and_effects_offscreen": true

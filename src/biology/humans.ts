@@ -26,6 +26,7 @@ const register = (entity: Entity): void => {
     const awake=entity.getProperty("decayed:human_awake");
     if(awake===0){const configured=Number(Config.get("humans.withered_wake_radius",8)),radius=configured<=4?4:configured>=12?12:8;entity.triggerEvent("decayed:sleep_sensor_"+radius)}
     else if(awake===1)entity.triggerEvent("decayed:resume_waking");
+    else if(awake===2)entity.triggerEvent("decayed:attack_end");
     if (entity.getDynamicProperty("decayed:human_initialized") !== true) {
       if (entity.getProperty("decayed:spawn_variant_ready") === true) entity.setDynamicProperty("decayed:human_initialized", true);
       else initialize(entity);
@@ -47,7 +48,7 @@ const sourceIdentity = (entity: Entity): number => {
   const id = entity.getComponent("minecraft:skin_id")?.value;
   return typeof id === "number" ? HUMAN_SKIN_TO_VARIANT.get(id) ?? 0 : 0;
 };
-const convert = (entity: Entity): void => {
+const convert = (entity: Entity,spores=false): void => {
   let spawned: Entity | undefined;
   try {
     const identity = sourceIdentity(entity), location = entity.location, rotation = entity.getRotation();
@@ -59,6 +60,7 @@ const convert = (entity: Entity): void => {
     const health = spawned.getComponent("minecraft:health");
     if (health && oldHealth && oldHealth.effectiveMax > 0) health.setCurrentValue(Math.max(1, Math.min(health.effectiveMax, health.effectiveMax * oldHealth.currentValue / oldHealth.effectiveMax)));
     spawned.addTag("decayed:natural_sickness");
+    if(spores)spawned.addTag("decayed:spore_origin");
     entity.remove();
     humans.delete(entity.id);
     last.delete(entity);
@@ -68,6 +70,7 @@ const convert = (entity: Entity): void => {
     reportCaughtError("biology/humans", "convert Endertown human", error);
   }
 };
+export {convert as convertWitheredHuman};
 for (const signal of [world.afterEvents.entitySpawn, world.afterEvents.entityLoad]) signal.subscribe(profileCallback("biology/humans/register", ({ entity }) => {
   try { register(entity); } catch (error) { reportCaughtError("biology/humans", "register", error); }
 }));

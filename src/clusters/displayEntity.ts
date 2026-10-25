@@ -13,13 +13,14 @@ export type BlockStateData=Record<string,boolean|number|string>;
 const valid=(entity:Entity):boolean=>{try{return entity.isValid}catch(error){reportCaughtError("clusters/displayEntity","return entity.isValid at source line 9",error);return false}};
 
 const equipBlock=(entity:Entity,typeId:string,itemStack?:ItemStack):void=>{
+  if(entity.getProperty?.(CLUSTER_PROPERTIES.terrain)===true)return;
   let stack=itemStack;
   if(!stack)try{stack=new ItemStack(typeId)}catch(error){reportCaughtError("clusters/displayEntity","stack=new ItemStack(typeId) at source line 13",error);}
   if(stack)try{
     const equippable=entity.getComponent("minecraft:equippable");
     if(equippable?.setEquipment(EquipmentSlot.Mainhand,stack))return;
   }catch(error){reportCaughtError("clusters/displayEntity","const equippable=entity.getComponent(\"minecraft:equippable\"); if(equippable?.setEquipment(EquipmentSlot.Mainhand,stack))return; at source line 17",error);}
-  deferNextTick("clusters/displayEntity","cluster",()=>{try{if(valid(entity))entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${typeId}`)}catch(error){reportCaughtError("clusters/displayEntity","if(valid(entity))entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${typeId}`) at source line 18",error);}});
+  deferNextTick("clusters/displayEntity","cluster",()=>{try{if(valid(entity)&&entity.getProperty?.(CLUSTER_PROPERTIES.terrain)!==true)entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${typeId}`)}catch(error){reportCaughtError("clusters/displayEntity","equip single-block display",error);}});
 };
 
 const configureVisual=(entity:Entity,typeId:string,itemStack?:ItemStack,states?:BlockStateData):Entity=>{

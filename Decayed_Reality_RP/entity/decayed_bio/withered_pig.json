@@ -24,11 +24,15 @@
         "hurt": "animation.decayed.withered.pig.hurt",
         "death": "animation.decayed.withered.pig.death",
         "transform": "animation.decayed.withered.pig.transform",
-        "blend_controller": "controller.animation.decayed.withered_animal.pig"
+        "blend_controller": "controller.animation.decayed.withered_animal.pig",
+        "baby_head": "animation.decayed.withered.baby_head"
       },
       "scripts": {
         "animate": [
-          "blend_controller"
+          "blend_controller",
+          {
+            "baby_head": "query.is_baby"
+          }
         ]
       },
       "spawn_egg": {

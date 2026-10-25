@@ -23,7 +23,8 @@
         "hurt": "animation.decayed.withered.cat.hurt",
         "death": "animation.decayed.withered.cat.death",
         "transform": "animation.decayed.withered.cat.transform",
-        "blend_controller": "controller.animation.decayed.withered_animal.cat"
+        "blend_controller": "controller.animation.decayed.withered_animal.cat",
+        "baby_head": "animation.decayed.withered.baby_head"
       },
       "spawn_egg": {
         "base_color": "#1A0F24",
@@ -34,7 +35,10 @@
       ],
       "scripts": {
         "animate": [
-          "blend_controller"
+          "blend_controller",
+          {
+            "baby_head": "query.is_baby"
+          }
         ]
       }
     }

@@ -24,6 +24,26 @@
           13,
           14,
           15
+        ],
+        "decayed:north": [
+          0,
+          1,
+          2
+        ],
+        "decayed:south": [
+          0,
+          1,
+          2
+        ],
+        "decayed:east": [
+          0,
+          1,
+          2
+        ],
+        "decayed:west": [
+          0,
+          1,
+          2
         ]
       }
     },
@@ -34,7 +54,19 @@
       "minecraft:map_color": "#71507f",
       "minecraft:destructible_by_mining": true,
       "minecraft:geometry": {
-        "identifier": "geometry.decayed_content.withered_dust"
+        "identifier": "geometry.decayed_content.withered_dust",
+        "bone_visibility": {
+          "dot": "!(q.block_state('decayed:north') != 0 || q.block_state('decayed:south') != 0 || q.block_state('decayed:east') != 0 || q.block_state('decayed:west') != 0)",
+          "center": "q.block_state('decayed:north') != 0 || q.block_state('decayed:south') != 0 || q.block_state('decayed:east') != 0 || q.block_state('decayed:west') != 0",
+          "north": "q.block_state('decayed:north') != 0",
+          "north_up": "q.block_state('decayed:north') == 2",
+          "south": "q.block_state('decayed:south') != 0",
+          "south_up": "q.block_state('decayed:south') == 2",
+          "east": "q.block_state('decayed:east') != 0",
+          "east_up": "q.block_state('decayed:east') == 2",
+          "west": "q.block_state('decayed:west') != 0",
+          "west_up": "q.block_state('decayed:west') == 2"
+        }
       },
       "minecraft:selection_box": {
         "origin": [
@@ -53,6 +85,14 @@
         "*": {
           "render_method": "alpha_test",
           "texture": "decayed_content_withered_dust"
+        },
+        "dot": {
+          "render_method": "alpha_test",
+          "texture": "decayed_content_withered_dust"
+        },
+        "line": {
+          "render_method": "alpha_test",
+          "texture": "decayed_content_withered_dust_line"
         }
       },
       "minecraft:placement_filter": {
@@ -65,10 +105,6 @@
         ]
       },
       "decayed:withered_dust": {},
-      "minecraft:redstone_consumer": {
-        "min_power": 0,
-        "propagates_power": false
-      },
       "minecraft:redstone_producer": {
         "power": 0,
         "connected_faces": [

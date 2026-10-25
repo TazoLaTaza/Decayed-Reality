@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.80",
+  "format_version": "1.21.120",
   "minecraft:block": {
     "description": {
       "identifier": "decayed:super_beacon",
@@ -7,10 +7,11 @@
         "decayed:active": [
           false,
           true
+        ],
+        "decayed:assembled": [
+          false,
+          true
         ]
-      },
-      "menu_category": {
-        "category": "items"
       }
     },
     "components": {
@@ -21,7 +22,10 @@
       "minecraft:light_emission": 15,
       "minecraft:light_dampening": 0,
       "minecraft:geometry": {
-        "identifier": "geometry.decayed_content.super_beacon"
+        "identifier": "geometry.decayed_content.catalyst_invisible",
+        "bone_visibility": {
+          "root": false
+        }
       },
       "minecraft:destruction_particles": {
         "texture": "decayed_content_withered_glass"
@@ -42,6 +46,34 @@
           20
         ],
         "looping": true
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          16,
+          16
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          16,
+          16
+        ]
+      },
+      "minecraft:loot": "loot_tables/blocks/decayed_content/empty.json",
+      "minecraft:movable": {
+        "movement_type": "immovable"
       }
     }
   }

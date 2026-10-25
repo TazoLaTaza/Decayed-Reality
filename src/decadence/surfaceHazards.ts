@@ -8,8 +8,19 @@ import {reportCaughtError} from "../core/diagnostics.js";
 import {DecadenceContactLimits,SOLIDIFIED_DECADENCE} from "./ecology.js";
 const limits=new DecadenceContactLimits(),contacts=new Map<string,Entity>();
 let playerCursor=0;
+export const conversionParticles={commits:0,attempts:0,emitted:0,distanceCulled:0,budgetSuppressed:0,unavailable:0,nativeFailures:0};
+let conversionTick=-1,conversionEmitted=0,emitted=0;
 export const emitDecadenceParticle=(dimension:Dimension,pos:Vector3,id:string):void=>{
- try{if(getSchedulerHealth().pressure>=2||!cache.players.some(player=>player.isValid&&player.dimension.id===dimension.id&&(player.location.x-pos.x)**2+(player.location.y-pos.y)**2+(player.location.z-pos.z)**2<=4096)||!limits.particle(gameplayTick(),Number(Config.get("decadence.particle_limit",4))))return;if(dimension.isChunkLoaded(pos))dimension.spawnParticle(id,pos)}catch(error){reportCaughtError("decadence/feedback","emit surface effect",error)}
+ const conversion=id==="decayed:block_decay";if(conversion){conversionParticles.commits++;conversionParticles.attempts++;}
+ try{
+  if(!cache.players.some(player=>player.isValid&&player.dimension.id===dimension.id&&(player.location.x-pos.x)**2+(player.location.y-pos.y)**2+(player.location.z-pos.z)**2<=4096)){if(conversion)conversionParticles.distanceCulled++;return;}
+  const tick=gameplayTick(),pressure=getSchedulerHealth().pressure,limit=Math.max(1,Math.min(16,Number(Config.get("decadence.particle_limit",4))||4));
+  if(conversionTick!==tick){conversionTick=tick;conversionEmitted=0;emitted=0;}
+  if(conversion?emitted>=limit||pressure>=2&&conversionEmitted>=1:pressure>=2||emitted>=limit-1){if(conversion)conversionParticles.budgetSuppressed++;return;}
+  if(!dimension.isChunkLoaded(pos)){if(conversion)conversionParticles.unavailable++;return;}
+  // The authored block-decay emitter offsets its shape one block downward.
+  dimension.spawnParticle(id,conversion?{...pos,y:pos.y+1}:pos);emitted++;if(conversion){conversionEmitted++;conversionParticles.emitted++;}
+ }catch(error){if(conversion)conversionParticles.nativeFailures++;reportCaughtError("decadence/feedback","emit surface effect",error);}
 };
 export const solidifiedDecadenceComponent:BlockCustomComponent={onStepOn:({entity})=>{if(!entity?.isValid)return;contacts.delete(entity.id);if(contacts.size>=128)contacts.delete(contacts.keys().next().value!);contacts.set(entity.id,entity)}};
 scheduleInterval("decadence/surface-contact","gameplay",()=>{

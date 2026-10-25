@@ -24,7 +24,8 @@
         "setup": "animation.mooshroom.setup",
         "walk": "animation.quadruped.walk",
         "look_at_target": "animation.common.look_at_target",
-        "baby_transform": "animation.mooshroom.baby_transform"
+        "baby_transform": "animation.mooshroom.baby_transform",
+        "baby_head": "animation.decayed.withered.baby_head"
       },
       "animation_controllers": [
         {
@@ -40,7 +41,14 @@
       "render_controllers": [
         "controller.render.default",
         "controller.render.decayed_bio.withered_mushroom"
-      ]
+      ],
+      "scripts": {
+        "animate": [
+          {
+            "baby_head": "query.is_baby"
+          }
+        ]
+      }
     }
   }
 }

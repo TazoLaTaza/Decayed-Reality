@@ -1760,5 +1760,11 @@
 	},
 	"decayed:stormed_stomach_acid": {
 		"sound": "water"
+	},
+	"decayed:huge_house_painting": {
+		"sound": "wood"
+	},
+	"decayed:huge_house_painting_landmark": {
+		"sound": "wood"
 	}
 }

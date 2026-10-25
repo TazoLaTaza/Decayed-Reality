@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:item": {
+    "description": {
+      "identifier": "decayed:storm_catalyst_collision",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:icon": "decayed:invisible_block",
+      "minecraft:display_name": {
+        "value": "tile.decayed:storm_catalyst_collision.name"
+      },
+      "minecraft:block_placer": {
+        "block": "decayed:storm_catalyst_collision",
+        "replace_block_item": true
+      }
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.decayed_content.storm_catalyst.body": {
+      "initial_state": "closed",
+      "states": {
+        "closed": {
+          "transitions": [
+            {
+              "opening": "q.property('decayed:powered')"
+            }
+          ]
+        },
+        "opening": {
+          "animations": [
+            "open"
+          ],
+          "transitions": [
+            {
+              "closing": "!q.property('decayed:powered')"
+            },
+            {
+              "opened": "q.all_animations_finished"
+            }
+          ]
+        },
+        "opened": {
+          "animations": [
+            "idle"
+          ],
+          "transitions": [
+            {
+              "closing": "!q.property('decayed:powered')"
+            }
+          ]
+        },
+        "closing": {
+          "animations": [
+            "close"
+          ],
+          "transitions": [
+            {
+              "opening": "q.property('decayed:powered')"
+            },
+            {
+              "closed": "q.all_animations_finished"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.decayed_content.storm_catalyst.lever": {
+      "initial_state": "off",
+      "states": {
+        "off": {
+          "animations": [
+            "lever_off_hold"
+          ],
+          "transitions": [
+            {
+              "switch_on": "q.property('decayed:lever_on')"
+            }
+          ]
+        },
+        "switch_on": {
+          "animations": [
+            "lever_on"
+          ],
+          "transitions": [
+            {
+              "switch_off": "!q.property('decayed:lever_on')"
+            },
+            {
+              "on": "q.all_animations_finished"
+            }
+          ]
+        },
+        "on": {
+          "animations": [
+            "lever_on_hold"
+          ],
+          "transitions": [
+            {
+              "switch_off": "!q.property('decayed:lever_on')"
+            }
+          ]
+        },
+        "switch_off": {
+          "animations": [
+            "lever_off"
+          ],
+          "transitions": [
+            {
+              "switch_on": "q.property('decayed:lever_on')"
+            },
+            {
+              "off": "q.all_animations_finished"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

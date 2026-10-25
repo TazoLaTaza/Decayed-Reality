@@ -200,6 +200,9 @@
           "blend_transition": 0.13,
           "transitions": [
             {
+              "idle": "!variable.withered_combat || query.hurt_time > 0"
+            },
+            {
               "sit_down": "query.property('decayed:human_pose') == 1"
             },
             {
@@ -224,6 +227,9 @@
           "blend_transition": 0.13,
           "transitions": [
             {
+              "idle": "!variable.withered_combat || query.hurt_time > 0"
+            },
+            {
               "sit_down": "query.property('decayed:human_pose') == 1"
             },
             {
@@ -247,6 +253,9 @@
           ],
           "blend_transition": 0.13,
           "transitions": [
+            {
+              "idle": "!variable.withered_combat || query.hurt_time > 0"
+            },
             {
               "sit_down": "query.property('decayed:human_pose') == 1"
             },

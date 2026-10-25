@@ -3,6 +3,7 @@ import { isGrassTerrain } from "./variantSelection.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { CLUSTER_WATCHDOG_LIMITS_ENABLED, clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
+import {clearModelHand} from "./modelEquipment.js";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { CLUSTER_DYNAMIC, CLUSTER_PROPERTIES, CLUSTER_TAGS, LIFECYCLE_CONFIG, TERRAIN_CLUSTER_CONFIG } from "./clusterConfig.js";
 import { validEntity } from "./clusterUtils.js";
@@ -176,6 +177,7 @@ export const primeClusterState=(entity:Entity,activationTick=system.currentTick)
   let state=clusterStates.get(leader.id);
   const tick=system.currentTick;
   if(!state){
+    if(hasTag(leader,CLUSTER_TAGS.terrain))clearModelHand(leader);
     const activated=isClusterPullable(leader);
     state={leader,createdTick:tick,activationTick:Math.max(tick,activationTick),activated,lastPullTick:tick,falling:hasTag(leader,CLUSTER_TAGS.falling),fallSpeed:0};
     clusterStates.set(leader.id,state);
@@ -225,6 +227,7 @@ export const markTerrainCluster=(entity:Entity,variant:number,sourceType:string,
   setDynamic(leader,CLUSTER_DYNAMIC.terrainVariant,visualVariant);
   try{
     (countRuntimeOperation("propertyWrites"),leader.setProperty(CLUSTER_PROPERTIES.terrain,true));
+    clearModelHand(leader);
     (countRuntimeOperation("propertyWrites"),leader.setProperty(CLUSTER_PROPERTIES.terrainShape,visualVariant));
     (countRuntimeOperation("propertyWrites"),leader.setProperty(CLUSTER_PROPERTIES.flatVariant,Math.max(0,Math.min(13,Math.floor(flatVariant)))));
     (countRuntimeOperation("propertyWrites"),leader.setProperty(CLUSTER_PROPERTIES.terrainMaterial,visual.material));

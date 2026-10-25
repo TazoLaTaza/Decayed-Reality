@@ -11,6 +11,21 @@
           "type": "bool",
           "default": false,
           "client_sync": true
+        },
+        "decayed:lever_on": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "decayed:removed": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "decayed:powered": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
         }
       }
     },

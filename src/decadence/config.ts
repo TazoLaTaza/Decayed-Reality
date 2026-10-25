@@ -9,5 +9,6 @@ export const DECADENCE_CONFIG={
  headingBias:1.25,variation:1.5,exploredPenalty:0.7,deadEndPenalty:5,depletedPenalty:3,crowdingPenalty:3,verticalPenalty:0.08,strengthBias:0.03,
  reinforcedSpeedDivisor:4,resourceBranchMultiplier:1.5,junctionReward:0.5,monsterXp:5,animalXp:2,healthPerXp:10,
  bootstrapRadius:3,bootstrapProbesPerTick:8,bootstrapRetryInterval:100,vegetationChance:0.12,vegetationJobs:32,vegetationPerTick:1,
+ patchWidth:16,patchMinWidth:8,patchMaxWidth:24,patchRetries:64,
  macroSegment:2,macroInterval:8,maxHorizontalReach:1536,macroWidth:7,matureWidth:23,strongWidth:31,centerWidth:31,gapRange:30,primaryAttempts:4,maxStamps:24,macroVerticalBias:.5,macroSurfaceBias:8,maxVisualDebt:8,cleanupPerTick:3,accentSeedModulus:47
 } as const;

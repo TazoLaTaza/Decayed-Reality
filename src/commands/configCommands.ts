@@ -53,7 +53,7 @@ export default commandGroup({
         if(setting?.permission==="player")return ctx.fail("§cUse your Config Book to change personal visual preferences.");
         const value=parseValue(raw,current);
         if(setting&&!validateConfigValue(setting,value))return ctx.fail(`§cInvalid value for ${setting.displayName}. Use the Config Book for its supported range and step.`);
-        if(path.startsWith("tentacles.proximity.")&&!validateConfigRelations(key=>key===path?value:Config.get(key,configSetting(key)!.default)))return ctx.fail("§cDeactivation radius must exceed activation radius.");
+        if((path.startsWith("tentacles.proximity.")||path.startsWith("sickness.episode_"))&&!validateConfigRelations(key=>key===path?value:Config.get(key,configSetting(key)!.default)))return ctx.fail("§cExit radius must exceed entry radius; episode maximum must be at least the minimum.");
         if(!Config.set(path,value))return ctx.fail("§cConfiguration value was not saved. Check the Content Log.");
         return ctx.ok(`§aSet ${path} = ${formatValue(value)}`);
       },

@@ -5,7 +5,7 @@ export const useStormCatalystControls=(block:Block,entity:Entity,player:Player,a
  if(!player.isValid||!entity.isValid||!block.isValid||block.typeId!=="decayed:super_beacon"||player.dimension.id!==entity.dimension.id||Math.hypot(player.location.x-block.x,player.location.y-block.y,player.location.z-block.z)>12)return;
  const current=stormCatalystStatus(entity),controls=current.controls;
  if(action==="power"){
-  if(!current.available){player.onScreenDisplay.setActionBar("Storm Catalyst Beacon: inactive. Activate its beam with a complete 3×3 lapis or mineral-block base first.");return}
+  if(!current.available){player.onScreenDisplay.setActionBar("Storm Catalyst Beacon: inactive. Activate its beam with eight stone bricks around a central gold block.");return}
   configureStormCatalyst(entity,{enabled:!controls.enabled});
  }
  else if(action==="range")configureStormCatalyst(entity,{radius:controls.radius===0?1024:0});
@@ -13,5 +13,5 @@ export const useStormCatalystControls=(block:Block,entity:Entity,player:Player,a
  else if(controls.lockedId)configureStormCatalyst(entity,{},"release");
  else if(current.bodyId)configureStormCatalyst(entity,{},"lock");
  const status=stormCatalystStatus(entity);
- player.onScreenDisplay.setActionBar("Storm Catalyst Beacon: "+(status.active?"Enabled":status.controls.enabled?"Inactive":"Disabled")+" | "+(status.controls.radius===0?"Unlimited":"1024 blocks")+" | "+modes[CATALYST_TARGET_MODES.indexOf(status.controls.mode)]+(status.controls.lockedId?" | Locked":""));
+ player.onScreenDisplay.setActionBar("Target: "+modes[CATALYST_TARGET_MODES.indexOf(status.controls.mode)]+(status.controls.lockedId?" | Locked":""));
 };

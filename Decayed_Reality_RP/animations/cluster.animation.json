@@ -390,6 +390,13 @@
 					"scale": 0
 				}
 			}
+		},
+		"animation.cluster.hide_multiblock_item": {
+			"loop": true,
+			"bones": {
+				"rightitem": {"scale": 0, "position": [0, -9999, 0]},
+				"invisibility": {"scale": 0}
+			}
 		}
 	}
 }

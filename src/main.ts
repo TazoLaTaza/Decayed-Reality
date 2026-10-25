@@ -1,4 +1,6 @@
 import "./systems/stormReload.js";
+import "./systems/skyProjectileGuard.js";
+import "./systems/stormExplosionProtection.js";
 import { countRuntimeOperation } from "./core/RuntimePerformance.js";
 import { profileCallback } from "./core/RuntimePerformance.js";
 import { reportCaughtError } from "./core/diagnostics.js";

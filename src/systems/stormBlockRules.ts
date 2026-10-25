@@ -1,4 +1,5 @@
 import { system } from "@minecraft/server";
+import {isDecadenceCorruptionBlock} from "../decadence/palette.js";
 import type { Block } from "@minecraft/server";
 import { Config } from "../customComponents/config.js";
 
@@ -24,5 +25,5 @@ export const excludedStormBlocks=(filters:StormBlockFilters):string[]=>{
 };
 export const canStormDestroy=(block:Block|undefined,filters:StormBlockFilters=getStormBlockFilters()):boolean=>{
  if(!block)return false;
- const id=block.typeId;return id!=="minecraft:air"&&!excludedStormBlocks(filters).includes(id);
+ const id=block.typeId;return id!=="minecraft:air"&&!isDecadenceCorruptionBlock(id)&&!excludedStormBlocks(filters).includes(id);
 };

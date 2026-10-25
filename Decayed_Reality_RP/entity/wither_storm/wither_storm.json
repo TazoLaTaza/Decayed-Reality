@@ -1002,12 +1002,6 @@
             "t_giant_attachment": "v.g_enabled"
           },
           {
-            "storm_tilt": "(!q.property('decayed:catalyst') && (q.skin_id == 1 || q.skin_id == 3 || (q.skin_id == 2 && (q.variant == 14 || q.variant == 15)))) || (q.property('decayed:catalyst') && q.skin_id == 4)"
-          },
-          {
-            "head_tilt": "q.skin_id == 10"
-          },
-          {
             "t_severed_left_lower1_controller": "v.s_enabled && q.variant == 14"
           },
           {
@@ -1054,6 +1048,12 @@
           },
           {
             "severed_right_agitated_body": "v.s_enabled && q.variant == 15 ? v.s_0_extra : 0.0"
+          },
+          {
+            "storm_tilt": "(!q.property('decayed:catalyst') && (q.skin_id == 1 || q.skin_id == 3 || (q.skin_id == 2 && (q.variant == 14 || q.variant == 15)))) || (q.property('decayed:catalyst') && q.skin_id == 4)"
+          },
+          {
+            "head_tilt": "q.skin_id == 10"
           }
         ],
         "should_update_bones_and_effects_offscreen": true,

@@ -40,6 +40,28 @@
         "b": 0,
         "a": 0
       }
+    },
+    "controller.render.decayed_content.storm_catalyst": {
+      "geometry": "Geometry.body",
+      "materials": [
+        {
+          "*": "Material.body"
+        }
+      ],
+      "textures": [
+        "Texture.body"
+      ]
+    },
+    "controller.render.decayed_content.storm_catalyst_item": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ]
     }
   }
 }

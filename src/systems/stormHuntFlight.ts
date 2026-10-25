@@ -3,6 +3,8 @@ import { reportCaughtError } from "../core/diagnostics.js";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { isStormHuntEligible } from "./stormHuntEligibility.js";
+import {earlyDestroyerLowFlight} from "./stormLowFlight.js";
+import {proceduralAttachmentGrowth} from "../procedural/attachmentGrowth.js";
 
 const TAU=Math.PI*2;
 const clamp=(v:number,a:number,b:number):number=>v<a?a:v>b?b:v;
@@ -109,7 +111,7 @@ export const resolveTerrainFlight=(e:Entity,state:FlightCarrierState,opts:Resolv
   const dist=Number.isFinite(opts.distance)?Math.max(0,opts.distance!):opts.anchor?Math.hypot(opts.anchor.x-loc.x,opts.anchor.z-loc.z):Infinity;
   const mode=opts.mode??"roam",phase=phaseOf(e),profile=profileOf(e,mode);
   const cycle=(tick+fs.seed*c.dipPeriod)%c.dipPeriod,dip=cycle<c.dipDuration?Math.sin(Math.PI*cycle/c.dipDuration)**2*c.dipDepth:0;
-  const clearance=Math.max(c.minClearance,clearanceFor(mode,dist,c,phase,profile)-dip);
+  const normalClearance=Math.max(c.minClearance,clearanceFor(mode,dist,c,phase,profile)-dip),lowPass=earlyDestroyerLowFlight(e,tick),clearance=lerp(normalClearance,Math.min(normalClearance,12),lowPass)+proceduralAttachmentGrowth(e).clearance;
   const phaseMul=phase==="devour"?1.55:phase==="huge"?1.3:1,hover=Math.sin((tick+fs.seed*991)*TAU/(c.hoverPeriod*phaseMul))*c.hoverAmplitude*phaseMul;
   const range=e.dimension.heightRange,ceiling=range.max-16,floor=range.min+8;
   const aheadLift=Math.max(0,fs.aheadY-fs.groundY)*0.68,raw=clamp(fs.groundY+clearance+aheadLift+hover,floor,ceiling);

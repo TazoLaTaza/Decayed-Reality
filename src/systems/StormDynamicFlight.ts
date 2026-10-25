@@ -10,6 +10,8 @@ import { cache } from "../clusters/cache.js";
 import { Config } from "../customComponents/config.js";
 import { STORM_MOTION_OWNER, claimStormMotionOwner, isCommandedWitherBody, isMainStormBody, isSideStormBody } from "./stormMotionOwnership.js";
 import { stormCatalystDestination } from "./stormCatalystAttraction.js";
+import {earlyDestroyerLowFlight} from "./stormLowFlight.js";
+import {proceduralAttachmentGrowth} from "../procedural/attachmentGrowth.js";
 
 const DEF={
   enabled:true, // Master switch for this secondary storm flight/drift helper.
@@ -325,7 +327,7 @@ function applyFlight(e,s,c,tick){
   const phase=detectPhase(e);
   const aiMul=getActionMul(e,c),rawMark=phase==="commanded"?(compVal(e,"minecraft:mark_variant",0)|0):-1,mark=rawMark>=101&&rawMark<=104?10:rawMark,earlyCommanded=phase==="commanded"&&mark<16;
   const clearanceBase=earlyCommanded?Math.min(c.desiredClearanceCommanded,mark<=10?2.5:3.5):getClearanceByPhase(phase,c);
-  const targetClearance=earlyCommanded?Math.max(2,clearanceBase):Math.max(c.minClearance,clearanceBase*aiMul);
+  const normalClearance=earlyCommanded?Math.max(2,clearanceBase):Math.max(c.minClearance,clearanceBase*aiMul),targetClearance=lerp(normalClearance,Math.min(normalClearance,12),earlyDestroyerLowFlight(e,tick))+proceduralAttachmentGrowth(e).clearance;
   s.clearance=loc.y-s.groundY;
 
   const omega=(Math.PI*2)/c.hoverPeriodTicks;
@@ -333,7 +335,7 @@ function applyFlight(e,s,c,tick){
   const t=(tick+s.phaseOffset)*wobble;
   const hoverY=(Math.sin(t*omega)*0.64+Math.sin(t*omega*2.61+s.wobbleA)*0.36)*c.hoverAmplitude;
 
-  s.targetY=s.groundY+targetClearance+hoverY;
+  s.targetY=Math.min(e.dimension.heightRange.max-16,s.groundY+targetClearance+hoverY);
   const dy=s.targetY-loc.y;
   const clearance=loc.y-s.groundY;
   const hardCeiling=targetClearance*5;

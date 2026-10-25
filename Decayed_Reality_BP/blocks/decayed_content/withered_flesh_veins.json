@@ -575,7 +575,7 @@
         "components": {
           "minecraft:material_instances": {
             "*": {
-              "texture": "decadence_vein_center_0",
+              "texture": "decadence_vein_center_3",
               "render_method": "alpha_test",
               "ambient_occlusion": true,
               "face_dimming": true
@@ -588,7 +588,7 @@
         "components": {
           "minecraft:material_instances": {
             "*": {
-              "texture": "decadence_vein_center_1",
+              "texture": "decadence_vein_center_4",
               "render_method": "alpha_test",
               "ambient_occlusion": true,
               "face_dimming": true
@@ -640,7 +640,7 @@
         "components": {
           "minecraft:material_instances": {
             "*": {
-              "texture": "decadence_vein_center_0",
+              "texture": "decadence_vein_center_3",
               "render_method": "alpha_test",
               "ambient_occlusion": true,
               "face_dimming": true
@@ -653,7 +653,7 @@
         "components": {
           "minecraft:material_instances": {
             "*": {
-              "texture": "decadence_vein_center_1",
+              "texture": "decadence_vein_center_4",
               "render_method": "alpha_test",
               "ambient_occlusion": true,
               "face_dimming": true
@@ -705,7 +705,7 @@
         "components": {
           "minecraft:material_instances": {
             "*": {
-              "texture": "decadence_vein_center_0",
+              "texture": "decadence_vein_center_3",
               "render_method": "alpha_test",
               "ambient_occlusion": true,
               "face_dimming": true
@@ -718,7 +718,7 @@
         "components": {
           "minecraft:material_instances": {
             "*": {
-              "texture": "decadence_vein_center_1",
+              "texture": "decadence_vein_center_4",
               "render_method": "alpha_test",
               "ambient_occlusion": true,
               "face_dimming": true
@@ -770,7 +770,7 @@
         "components": {
           "minecraft:material_instances": {
             "*": {
-              "texture": "decadence_vein_center_0",
+              "texture": "decadence_vein_center_3",
               "render_method": "alpha_test",
               "ambient_occlusion": true,
               "face_dimming": true
@@ -783,7 +783,7 @@
         "components": {
           "minecraft:material_instances": {
             "*": {
-              "texture": "decadence_vein_center_1",
+              "texture": "decadence_vein_center_4",
               "render_method": "alpha_test",
               "ambient_occlusion": true,
               "face_dimming": true

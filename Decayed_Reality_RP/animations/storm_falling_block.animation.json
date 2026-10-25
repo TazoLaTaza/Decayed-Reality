@@ -6,7 +6,8 @@
       "bones":{
         "cluster":{
           "rotation":["query.life_time * 95","query.life_time * 135","query.life_time * 110"]
-        }
+        },
+        "rightitem":{"scale":"q.mark_variant == 5 ? 0 : 1"}
       }
     }
   }

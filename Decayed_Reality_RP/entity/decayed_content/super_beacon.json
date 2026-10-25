@@ -5,36 +5,50 @@
       "identifier": "decayed:super_beacon_inventory",
       "materials": {
         "default": "entity_emissive_alpha",
-        "outside": "entity_alphablend"
+        "outside": "entity_alphablend",
+        "body": "entity_alphatest"
       },
       "textures": {
-        "crystal": "textures/entity/super_beacon/crystal",
-        "beam": "textures/entity/super_beacon/beam_lapis"
+        "beam": "textures/entity/super_beacon/beam_lapis",
+        "body": "textures/entity/decayed_content/storm_catalyst_beacon"
       },
       "geometry": {
-        "crystal": "geometry.decayed_content.crystal",
-        "beam": "geometry.decayed_content.beam"
+        "beam": "geometry.decayed_content.beam",
+        "body": "geometry.decayed_content.storm_catalyst"
       },
       "animations": {
-        "bob": "animation.decayed_content.withered_beacon.bob",
-        "ambient": "animation.decayed_content.beam.sound"
+        "ambient": "animation.decayed_content.beam.sound",
+        "lever_on": "animation.decayed_content.storm_catalyst.lever_on",
+        "lever_off": "animation.decayed_content.storm_catalyst.lever_off",
+        "open": "animation.decayed_content.storm_catalyst.open",
+        "close": "animation.decayed_content.storm_catalyst.close",
+        "idle": "animation.decayed_content.storm_catalyst.idle",
+        "lever_on_hold": "animation.decayed_content.storm_catalyst.lever_on_hold",
+        "lever_off_hold": "animation.decayed_content.storm_catalyst.lever_off_hold",
+        "beam_motion": "animation.decayed_content.storm_catalyst.beam_motion",
+        "body": "controller.animation.decayed_content.storm_catalyst.body",
+        "lever": "controller.animation.decayed_content.storm_catalyst.lever"
       },
       "sound_effects": {
         "ambient": "decayed:ambient.super_beacon"
       },
       "scripts": {
         "animate": [
-          "bob",
+          "body",
+          "lever",
+          "beam_motion",
           {
-            "ambient": "q.property('decayed:active')"
+            "ambient": "q.property('decayed:powered')"
           }
         ],
         "should_update_bones_and_effects_offscreen": true
       },
       "render_controllers": [
-        "controller.render.decayed_content.crystal",
         {
-          "controller.render.decayed_content.beacon_beam": "q.property('decayed:active')"
+          "controller.render.decayed_content.storm_catalyst": "!q.property('decayed:removed')"
+        },
+        {
+          "controller.render.decayed_content.beacon_beam": "q.property('decayed:powered') && !q.property('decayed:removed')"
         }
       ]
     }

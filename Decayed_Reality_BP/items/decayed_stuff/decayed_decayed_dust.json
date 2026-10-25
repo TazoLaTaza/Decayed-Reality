@@ -1,20 +1,21 @@
 {
-	"format_version": "1.20.70",
+	"format_version": "1.21.90",
 	"minecraft:item": {
 		"description": {
 			"identifier": "decayed:decayed_dust",
 			"menu_category": {
-				"category": "nature"
+				"category": "none"
 			}
 		},
 		"components": {
 			"minecraft:block_placer": {
-				"block": "decayed:decayed_dust"
+				"block": "decayed:withered_dust"
 			},
-			"minecraft:icon": "decayed:decayed_dust",
+			"minecraft:icon": "decayed_content_withered_dust",
 			"minecraft:display_name": {
 				"value": "Withered Dust"
-			}
+			},
+			"decayed:withered_dust": {}
 		}
 	}
 }
