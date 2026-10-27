@@ -1,8 +1,5 @@
 {
 	"format_version": "1.21.10",
-	"decayed:withered_window": {
-		"sound": "glass"
-	},
 	"decayed:decayed_sandstone": {
 		"sound": "stone"
 	},

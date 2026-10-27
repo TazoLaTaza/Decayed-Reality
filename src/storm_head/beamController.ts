@@ -16,6 +16,7 @@ import { add, clamp, clampMagnitude, closestRayT, cross, dist, dot, lerp, mag, m
 import { attackTargets, beamLocks, escapeCooldowns, headBindings, headStates } from "./state.js";
 import type { BeamLock } from "./state.js";
 import { sicknessExposure } from "../biology/exposure.js";
+import {withSicknessOverlay} from "../biology/sicknessOverlay.js";
 import { canBeamTarget, collectBeamSources, isSurvival, makeBeamSource, targetPoint } from "./source.js";
 import type { BeamSourceData } from "./source.js";
 
@@ -133,7 +134,7 @@ const playerOverride=(player:Player):boolean=>{
 const feedbackPlayer=(player:Player,state:BeamLock):void=>{
   if(system.currentTick-state.lastFeedbackTick<BEAM_CFG.playerFeedbackInterval)return;state.lastFeedbackTick=system.currentTick;
   const progress=clamp(state.manualTicks/Math.max(1,BEAM_CFG.manualEscapeTicks),0,1);
-  try{player.onScreenDisplay.setActionBar(BEAM_CFG.playerFeedbackText)}catch(error){reportCaughtError("storm_head/beamController","player.onScreenDisplay.setActionBar(BEAM_CFG.playerFeedbackText) at source line 73",error);}
+  try{player.onScreenDisplay.setActionBar(withSicknessOverlay(player,BEAM_CFG.playerFeedbackText))}catch(error){reportCaughtError("storm_head/beamController","show beam feedback and sickness overlay",error);}
   try{player.runCommand(`camerashake add @s ${(0.025+progress*0.085).toFixed(3)} 2.45 positional`)}catch(error){reportCaughtError("storm_head/beamController","player.runCommand(`camerashake add @s ${(0.025+progress*0.085).toFixed(3)} 2.45 positional`) at source line 74",error);}
 };
 

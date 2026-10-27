@@ -333,7 +333,7 @@ function applyFlight(e,s,c,tick){
   const omega=(Math.PI*2)/c.hoverPeriodTicks;
   const wobble=1+Math.sin(tick*0.027+s.wobbleA)*0.2+Math.sin(tick*0.011+s.wobbleB)*0.1;
   const t=(tick+s.phaseOffset)*wobble;
-  const hoverY=(Math.sin(t*omega)*0.64+Math.sin(t*omega*2.61+s.wobbleA)*0.36)*c.hoverAmplitude;
+  const hoverY=(Math.sin(t*omega)*0.64+Math.sin(t*omega*2.61+s.wobbleA)*0.36)*c.hoverAmplitude*1.5;
 
   s.targetY=Math.min(e.dimension.heightRange.max-16,s.groundY+targetClearance+hoverY);
   const dy=s.targetY-loc.y;
@@ -357,9 +357,9 @@ function applyFlight(e,s,c,tick){
   s.impulseY=clamp(s.impulseY,-maxDown,maxUp);
 
   const swayT=((tick+s.phaseOffset)/Math.max(1,c.idleSwayPeriodTicks))*TAU;
-  const swayX=((Math.sin(swayT+s.phaseOffset*0.17)*0.54)+(Math.sin(swayT*1.93+s.wobbleA)*0.46))*c.idleSwayAmplitude;
-  const swayZ=((Math.cos(swayT*1.13+s.phaseOffset*0.31)*0.5)+(Math.sin(swayT*2.47+s.wobbleB)*0.5))*c.idleSwayAmplitude;
-  const swayY=((Math.sin(swayT*2.31+s.phaseOffset*0.23)*0.58)+(Math.cos(swayT*2.89+s.wobbleA)*0.42))*c.idleSwayVerticalAmplitude;
+  const swayX=((Math.sin(swayT+s.phaseOffset*0.17)*0.54)+(Math.sin(swayT*1.93+s.wobbleA)*0.46))*c.idleSwayAmplitude*1.5;
+  const swayZ=((Math.cos(swayT*1.13+s.phaseOffset*0.31)*0.5)+(Math.sin(swayT*2.47+s.wobbleB)*0.5))*c.idleSwayAmplitude*1.5;
+  const swayY=((Math.sin(swayT*2.31+s.phaseOffset*0.23)*0.58)+(Math.cos(swayT*2.89+s.wobbleA)*0.42))*c.idleSwayVerticalAmplitude*1.5;
   s.swayX=lerp(s.swayX,swayX,0.09);
   s.swayY=lerp(s.swayY,swayY,0.09);
   s.swayZ=lerp(s.swayZ,swayZ,0.09);

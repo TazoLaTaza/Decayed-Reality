@@ -30,7 +30,7 @@
       }
     },
     "animation.wither_storm.storm_birth": {
-      "animation_length": 16.3,
+      "animation_length": 16.75,
       "loop": false,
       "timeline": {
         "0.0": [
@@ -47,7 +47,7 @@
         "16.1": [
           "/camera @a[rm=70] clear"
         ],
-        "16.3": [
+        "16.7": [
           "/scriptevent decayed:storm_birth_complete"
         ]
       }

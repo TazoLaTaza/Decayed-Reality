@@ -8,6 +8,7 @@ import { Config } from "../customComponents/config.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { distanceSquared,sicknessMobTypes } from "./rules.js";
 import {SICKNESS_OWNER} from "../core/stormEncounterIdentity.js";
+import {enrollWitheredTerrain,witheredTerrainHurt} from "./witheredTerrain.js";
 import { addSicknessExposure,canSickenMob,sicknessEnabled,updateSickness } from "./sickness.js";
 const types=sicknessMobTypes;
 const witheredMobs=new Set(types.values());
@@ -15,7 +16,7 @@ const sick=new Map<string,Entity>();
 const susceptible=new Map<string,Entity>(),lastSickness=new WeakMap<Entity,number>();
 const aggressionEntities=new Map<string,Entity>();
 let cursor=0,particleCursor=0,mobCursor=0,discoveryCursor=0;
-const enroll=(e:Entity):void=>{if(!e.isValid)return;if(types.has(e.typeId)){if(susceptible.size>=256){const oldest=susceptible.keys().next().value;if(oldest)susceptible.delete(oldest)}if(susceptible.size<256){susceptible.set(e.id,e);if(!lastSickness.has(e))lastSickness.set(e,system.currentTick)}return}if(!witheredMobs.has(e.typeId))return;if(sick.size<256)sick.set(e.id,e);if(aggressionEntities.size<1024)aggressionEntities.set(e.id,e)};
+const enroll=(e:Entity):void=>{if(!e.isValid)return;enrollWitheredTerrain(e);if(types.has(e.typeId)){if(susceptible.size>=256){const oldest=susceptible.keys().next().value;if(oldest)susceptible.delete(oldest)}if(susceptible.size<256){susceptible.set(e.id,e);if(!lastSickness.has(e))lastSickness.set(e,system.currentTick)}return}if(!witheredMobs.has(e.typeId))return;if(sick.size<256)sick.set(e.id,e);if(aggressionEntities.size<1024)aggressionEntities.set(e.id,e)};
 world.afterEvents.entitySpawn.subscribe(profileCallback("biology/mobs/event:EntitySpawnAfterEventSignal",({entity})=>enroll(entity)));
 world.afterEvents.entityLoad.subscribe(profileCallback("biology/mobs/event:EntityLoadAfterEventSignal",({entity})=>enroll(entity)));
 const sicknessParticle=(entity:Entity):void=>{try{if(!entity.isValid)return;const dimension=entity.dimension,p=entity.location,location={x:p.x,y:p.y+.6,z:p.z};if(dimension.isChunkLoaded(location))dimension.spawnParticle("decayed:wither_sickness",location)}catch(error){if(entity.isValid&&!(error instanceof Error&&error.name==="LocationInUnloadedChunkError"))reportCaughtError("biology/mobs","sickness particle",error)}};
@@ -81,6 +82,7 @@ scheduleInterval("biology/mobSickness","gameplay",()=>{
   }
 },20);
 world.afterEvents.entityHurt.subscribe(profileCallback("biology/mobs/event:EntityHurtAfterEventSignal",({hurtEntity,damageSource})=>{
+  witheredTerrainHurt(hurtEntity);
   const attacker=damageSource.damagingEntity;if(!attacker||!witheredMobs.has(attacker.typeId))return;
   if(hurtEntity.typeId==="minecraft:player"&&attacker.hasTag("decayed:spore_origin"))return;
   try{addSicknessExposure(hurtEntity,100,"sickened-attack",attacker);if(attacker.typeId==="decayed:withered_phantom")hurtEntity.addEffect("wither",100)}

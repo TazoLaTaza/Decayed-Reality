@@ -1,7 +1,8 @@
 export type StormForm="catalyst"|"destroyer"|"devour";
 export const token=(value:unknown):string=>typeof value==="string"||typeof value==="number"?String(value).trim().toLowerCase():"";
 export const phaseToken=(form:StormForm,value:unknown):string=>{
-  const raw=token(value).replace(/^phase/,"").replace(/_/g,"."),n=Number(raw);
+  const tenth=typeof value==="number"?Math.round(value*10)/10:NaN;
+  const raw=(typeof value==="number"&&(value===tenth||value===Math.fround(tenth))?tenth.toFixed(1):token(value)).replace(/^phase/,"").replace(/_/g,"."),n=Number(raw);
   if(form==="catalyst"&&/^1\.0_covered[1-4]$/.test(token(value)))return token(value);
   if(!/^\d+(\.\d)?$/.test(raw)||!Number.isFinite(n))throw new Error("Phase requires an exact supported number.");
   if(form==="catalyst"&&n>=0&&n<=4)return n===0?"0":n.toFixed(1);

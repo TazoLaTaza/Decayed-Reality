@@ -65,12 +65,6 @@ world.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/even
         world.sendMessage({ rawtext: [{ text: "§a<!>§r The lag has been fixed!" }] });
     }
 }));
-world.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/event:ItemUseAfterEventSignal",(event) => {
-    const { itemStack: item, source } = event;
-    if (item.typeId == "decayed:place_storm_beacon") {
-        source.runCommand("summon decayed:powered_beacon");
-    }
-}));
 ////////////////////////////////////Eatable///////////////////////////////////////
 const { afterEvents } = world;
 afterEvents.itemCompleteUse.subscribe(profileCallback("customComponents/Items/event:ItemCompleteUseAfterEventSignal",(event) => {

@@ -819,7 +819,7 @@
             "c_tractor_beam_sfx": "(q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==10))"
           },
           {
-            "glow": "(q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10))"
+            "glow": "(q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10)) && !q.property('decayed:commanded_head')"
           },
           {
             "look_at_target": "(q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10))"
@@ -997,6 +997,12 @@
           },
           {
             "t_phase_layout_c": "q.skin_id == 1 && !q.property('decayed:catalyst')"
+          },
+          {
+            "catalyst_riding_head_glow": "q.skin_id == 10 && q.property('decayed:commanded_head') && !q.is_chested && q.is_alive"
+          },
+          {
+            "devour_large_visibility": "q.skin_id == 3 && q.variant >= 16 && !q.property('decayed:catalyst')"
           },
           {
             "t_giant_attachment": "v.g_enabled"
@@ -2024,7 +2030,9 @@
         "t_severed_right_lower6_grab": "animation.wither_storm.tentacles.severed_right_lower6.grab",
         "t_severed_right_lower6_controller": "controller.animation.wither_storm.tentacles.severed_right_lower6",
         "severed_right_idle_body": "animation.wither_storm.severed_right.owned_idle_body",
-        "severed_right_agitated_body": "animation.wither_storm.severed_right.owned_agitated_body"
+        "severed_right_agitated_body": "animation.wither_storm.severed_right.owned_agitated_body",
+        "catalyst_riding_head_glow": "animation.catalyst.riding_head_glow",
+        "devour_large_visibility": "animation.decayed.devour_large_visibility"
       },
       "render_controllers": [
         {
@@ -2289,7 +2297,9 @@
         "catalyst_death_beams_admin": "decayed:death_beams_admin",
         "catalyst_implosion_admin": "decayed:implosion_admin",
         "catalyst_death_shockwave": "decayed:command_block_shockwave",
-        "catalyst_death_sparks_admin": "decayed:death_admin_sparks"
+        "catalyst_death_sparks_admin": "decayed:death_admin_sparks",
+        "catalyst_small_storm_eye_glow": "decayed:storm_eye_glow_small",
+        "catalyst_small_storm_teeth_glow": "decayed:storm_teeth_glow_small"
       }
     }
   }

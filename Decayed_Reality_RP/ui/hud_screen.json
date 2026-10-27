@@ -26,6 +26,9 @@
         "value": [
           {
             "decayed_sickness@decayed_sickness_hud.factory": {}
+          },
+          {
+            "decayed_sickness_overlay@decayed_sickness_hud.overlay_factory": {}
           }
         ]
       }
@@ -637,7 +640,8 @@
   },
   "hud_actionbar_text/actionbar_message": {
     "$decayed_sickness_text": "$actionbar_text",
-    "visible": "(not ((('%.4s' * $decayed_sickness_text) = '!ds.') or (('%.4s' * $decayed_sickness_text) = '!sh.')))"
+    "visible": "(not ((('%.4s' * $decayed_sickness_text) = '!ds.') or (('%.4s' * $decayed_sickness_text) = '!sh.')))",
+    "text": "($actionbar_text - '!so.1' - '!so.2' - '!so.3')"
   }
 
 }

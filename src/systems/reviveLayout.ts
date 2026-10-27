@@ -50,7 +50,8 @@ export const beginReviveLayout=(owner:Entity):void=>{
 export const completeReviveLayout=(owner:Entity):boolean=>{
   if(!isStormHostDragon(owner)||isCatalystState(owner)||![2,3].includes(owner.getComponent("minecraft:skin_id")?.value??0))return false;
   (countRuntimeOperation("dynamicWrites"),owner.setDynamicProperty(REVIVE_PENDING,true));
-  const layout=read(owner)??captureReviveLayout(owner);if(layout.complete){(countRuntimeOperation("dynamicWrites"),owner.setDynamicProperty(REVIVE_PENDING,false));return true;}
+  const layout=read(owner)??captureReviveLayout(owner);if(layout.complete&&owner.getProperty("decayed:storm_birth_complete")!==false){(countRuntimeOperation("dynamicWrites"),owner.setDynamicProperty(REVIVE_PENDING,false));return true;}
+  layout.complete=false;
   if(layout.dimension!==owner.dimension.id)throw new Error("Revive dimension changed; refusing to stack segments at the body.");
   const yaw=owner.getRotation().y*Math.PI/180;
   for(const [slot,x,z] of [["left",40,0],["right",-30,40]] as const)if(!layout[slot])layout[slot]={id:"",position:{x:owner.location.x+x*Math.cos(yaw)-z*Math.sin(yaw),y:owner.location.y+40,z:owner.location.z+x*Math.sin(yaw)+z*Math.cos(yaw)},rotation:owner.getRotation()};

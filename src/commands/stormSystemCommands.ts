@@ -19,6 +19,7 @@ import { LEGACY_TENTACLE_EXPLOSIONS } from "../systems/legacyTentacleExplosion.j
 import { terrainImpactDiagnostics } from "../clusters/floatingChunks.js";
 import { clusterGrowthDiagnostics } from "../ticking/WitherStormTick_evolution.js";
 import { reviveLayoutDiagnostics } from "../systems/reviveLayout.js";
+import { STORM_WEATHER } from "../procedural/stormWeather.js";
 import type { BeamForceMode, HeadMode } from "../storm_head/config.js";
 import { setStormSystemDebug } from "../storm_head/debug.js";
 import { clearHeadOverrides, setHeadMode, setHeadTarget } from "../storm_head/headController.js";
@@ -40,7 +41,7 @@ const lookedAt=(player:Player):Entity|undefined=>{try{return (countRuntimeOperat
 const execute=(origin:unknown,actionRaw:unknown,valueRaw:unknown,targetRaw:unknown)=>{
   const action=String(actionRaw??"").trim().toLowerCase(),value=String(valueRaw??"").trim().toLowerCase(),player=sourcePlayer(origin as never);
   if(action==="status")return success(formatStormSystemHealth(getStormSystemHealth()));
-  if(action==="root"&&value==="details")return success(JSON.stringify({humans:humanConversationDiagnostics(),lights:beamLightingDiagnostics(),clusterGrowth:clusterGrowthDiagnostics(),explosions:LEGACY_TENTACLE_EXPLOSIONS,terrain:terrainImpactDiagnostics(),revival:(cache.mainStormDragons??[]).filter(valid).slice(0,4).map(reviveLayoutDiagnostics)}));
+  if(action==="root"&&value==="details"){const details=JSON.stringify({humans:humanConversationDiagnostics(),lights:beamLightingDiagnostics(),clusterGrowth:clusterGrowthDiagnostics(),explosions:LEGACY_TENTACLE_EXPLOSIONS,terrain:terrainImpactDiagnostics(),weather:STORM_WEATHER,revival:(cache.mainStormDragons??[]).filter(valid).slice(0,4).map(reviveLayoutDiagnostics)});console.info("[StormSystemDetails] "+details);return success(details)}
   if(action==="root"){const health=getStormSystemRoute("/");return health?success(formatStormSystemHealth(health)):failure("§cRoot health route unavailable.")}
   if(action==="debug"){
     if(!player)return failure("§cDebug requires a player origin.");const current=player.hasTag("decayed:storm_system_debug"),next=value==="on"?true:value==="off"?false:!current;

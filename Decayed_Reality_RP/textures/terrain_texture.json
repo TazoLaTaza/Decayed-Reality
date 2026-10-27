@@ -1924,9 +1924,6 @@
 		"decayed_withered_stalagmitea_verybottom": {
 			"textures": "textures/blocks/decayed_blocks/withered_stalagmites/withered_stalagmitea_verybottom"
 		},
-		"decayed_withered_window": {
-			"textures": "textures/blocks/decayed_blocks/withered_glass/withered_window"
-		},
 		"withered_gravel": {
 			"textures": "textures/blocks/decayed_blocks/withered_ground/withered_gravel"
 		},

@@ -1,4 +1,5 @@
 import { reportCaughtError } from "../core/diagnostics.js";
+import {isStormAbsorptionProtectedEntity} from "../clusters/sourceEligibility.js";
 import { GameMode, Player } from "@minecraft/server";
 import type { Entity } from "@minecraft/server";
 import { isSkin10Dragon } from "./beam_loc.js";
@@ -63,7 +64,7 @@ export const isBeamSource=(e:Entity):boolean=>{
 };
 
 export const canTractorPullTarget=(target:Entity):boolean=>{
-  if(!valid(target))return false;
+  if(!valid(target)||isStormAbsorptionProtectedEntity(target))return false;
   if(target instanceof Player)return isSurvival(target);
   if(target.typeId==="decayed:cluster"){
     try{return target.getProperty(CLUSTER_PROPERTIES.pullable)===true&&!target.hasTag("cluster_child")&&!target.hasTag("cluster_glued_child")}catch(error){reportCaughtError("beam_functions/beam_filters","return target.getProperty(CLUSTER_PROPERTIES.pullable)===true&&!target.hasTag(\"cluster_child\")&&!target.hasTag(\"cluster_glued_child\") at source line 74",error);return false}

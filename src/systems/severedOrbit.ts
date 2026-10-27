@@ -283,9 +283,9 @@ const targetPosition=(center:Vector3,formation:FormationState,state:SeveredState
   if(state.orbitAngle>TAU)state.orbitAngle-=TAU;
   else if(state.orbitAngle<0)state.orbitAngle+=TAU;
 
-  const radialWobble=Math.sin(tick*0.0075+state.wobbleA)*4.2+Math.sin(tick*0.0034+state.wobbleB)*2.1;
-  const tangentWobble=Math.sin(tick*0.0052+state.wobbleB)*3.2;
-  const verticalWobble=Math.sin(tick*0.0062+state.wobbleA)*4.8+Math.sin(tick*0.0028+state.wobbleB)*2.2;
+  const radialWobble=(Math.sin(tick*0.0075+state.wobbleA)*4.2+Math.sin(tick*0.0034+state.wobbleB)*2.1)*1.5;
+  const tangentWobble=(Math.sin(tick*0.0052+state.wobbleB)*3.2)*1.5;
+  const verticalWobble=(Math.sin(tick*0.0062+state.wobbleA)*4.8+Math.sin(tick*0.0028+state.wobbleB)*2.2)*1.5;
   const radius=clamp(formation.radius+state.lane*LANE_RADIUS_OFFSET+radialWobble,66,194);
   const angle=state.orbitAngle+tangentWobble/Math.max(radius,1);
 

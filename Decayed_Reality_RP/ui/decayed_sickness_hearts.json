@@ -637,7 +637,7 @@
     "anchor_from": "left_middle",
     "anchor_to": "left_middle",
     "texture": "textures/ui/sickness/purple_heart",
-    "visible": "(($atext - ('%.4s' * $atext)) > $i)"
+    "visible": "(($atext - ('%.4s' * $atext) - '!so.1' - '!so.2' - '!so.3') > $i)"
   },
   "render_half": {
     "$i|default": 0,
@@ -651,6 +651,6 @@
     "texture": "textures/ui/sickness/purple_heart",
     "clip_direction": "left",
     "clip_ratio": 0.5,
-    "visible": "(($atext - ('%.4s' * $atext)) > $i)"
+    "visible": "(($atext - ('%.4s' * $atext) - '!so.1' - '!so.2' - '!so.3') > $i)"
   }
 }

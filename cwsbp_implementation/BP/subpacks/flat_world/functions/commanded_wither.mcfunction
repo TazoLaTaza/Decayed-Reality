@@ -1,3 +1,0 @@
-execute as @e[type=witherstormmod:wither_storm,tag=!invulnerable] at @s if block ~~-4~ air run tp ^^^0.3 facing @p[rm=30,m=!spectator,hasitem={item=witherstormmod:amulet,quantity=0}]
-execute as @e[type=witherstormmod:wither_storm,tag=!invulnerable] at @s if block ~~-4~ air run tp ^^^0.45 facing @p[rm=30,m=!spectator,hasitem={item=witherstormmod:amulet,quantity=!0}]
-execute as @e[type=witherstormmod:wither_storm,tag=!invulnerable] at @s unless block ~~-4~ air if entity @p[rm=30,m=!spectator] run tp ~~0.15~

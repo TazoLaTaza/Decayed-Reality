@@ -1,2 +1,0 @@
-execute at @s positioned ~~-2~ unless block ~ ~-1 ~ bedrock unless block ~ ~-1 ~ lava unless block ~ ~-1 ~ command_block unless block ~ ~-1 ~ chain_command_block unless block ~ ~-1 ~ repeating_command_block unless block ~ ~-1 ~ barrier unless block ~ ~-1 ~ structure_block unless block ~ ~-1 ~ structure_void run fill ~1 ~ ~-1 ~-1 ~-1 ~1 air 
-kill @e[type=item,r=4]

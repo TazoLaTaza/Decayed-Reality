@@ -68,7 +68,7 @@ const valid=(entity:Entity|Player|undefined|null):entity is Entity|Player=>{try{
 const floorPosition=(position:Vector3):Vector3=>({x:Math.floor(position.x),y:Math.floor(position.y),z:Math.floor(position.z)});
 
 /** Reads one block without propagating unloaded-chunk or boundary errors. */
-const getBlockSafe=(dimension:Dimension,position:Vector3):Block|null=>{try{return (countRuntimeOperation("blockQueries"),dimension.getBlock(position))??null}catch(error){reportCaughtError("world_mechanics/worldTweaks","return dimension.getBlock(position)??null at source line 63",error);return null}};
+const getBlockSafe=(dimension:Dimension,position:Vector3):Block|null=>{try{if(position.y<dimension.heightRange.min||position.y>=dimension.heightRange.max||!dimension.isChunkLoaded(position))return null;return (countRuntimeOperation("blockQueries"),dimension.getBlock(position))??null}catch(error){reportCaughtError("world_mechanics/worldTweaks","return dimension.getBlock(position)??null at source line 63",error);return null}};
 
 const isReviveCleanupBlock=(typeId:string):boolean=>REVIVE_EXACT_BLOCKS.has(typeId)||typeId.startsWith("decayed:withered_")||typeId.startsWith("decayed:storm_flesh_")||typeId.startsWith("decayed:chiseled_withered_")||typeId.startsWith("decayed:smooth_withered_");
 

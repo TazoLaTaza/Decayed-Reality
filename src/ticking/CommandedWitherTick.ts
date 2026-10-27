@@ -18,6 +18,7 @@ import { moveCommandedWither,clearCommandedMotion,pruneCommandedMotion } from ".
 import { sbGet, sbSet } from "../core/world.js";
 import { registerTickTask, runtimeLog } from "./TickBus.js";
 import { getTickingConfig } from "./TickingConfig.js";
+import {Config} from "../customComponents/config.js";
 import { stormCatalystDestination } from "../systems/stormCatalystAttraction.js";
 
 export type CommandedStage=readonly [limit:number,event:string];
@@ -91,7 +92,11 @@ const queueFromPoints=(wither:Entity):void=>{
 
 export const feedCommandedWither=(wither:Entity,points=1):void=>{
   if(!isCatalystState(wither)||(wither.getComponent("minecraft:health")?.currentValue??0)<=1)return;
-  const amount=Math.max(1,Math.floor(points)),previous=sbGet(wither,O_PTS),next=previous+amount;
+  if(!Number.isFinite(points)||points<=0)return;
+  const configured=Number(Config.get("evolution.catalyst_growth_multiplier",.25)),multiplier=Number.isFinite(configured)?clamp(configured,.1,1):.25;
+  const saved=wither.getDynamicProperty("decayed:catalyst_growth_remainder"),remainder=typeof saved==="number"&&saved>=0&&saved<1?saved:0,total=points*multiplier+remainder,amount=Math.floor(total);
+  wither.setDynamicProperty("decayed:catalyst_growth_remainder",total-amount);if(!amount)return;
+  const previous=sbGet(wither,O_PTS),next=previous+amount;
   sbSet(wither,O_PTS,next);
   queueFromPoints(wither);
 };
@@ -194,7 +199,7 @@ export const setCommandedStage=(wither:Entity,stage:string):void=>{
   if(!isCatalystState(wither))throw new Error("Expected a Catalyst storm host.");
   const id=stage==="0"||stage==="0.0"?"decayed:stage0":"decayed:stage"+stage,entry=STAGES.find(([,event])=>event===id);
   if(id!=="decayed:stage0"&&!entry)throw new Error("Catalyst stage must be 0 through 3.9, or an existing 1.0_covered1..4 stage.");
-  wither.triggerEvent("decayed:admin_catalyst_reset");wither.triggerEvent(id);const points=entry?.[0]??0;sbSet(wither,O_SG,points);sbSet(wither,O_PTS,points);sbSet(wither,O_SV,markVariant(wither));stageQueues.delete(wither.id);mismatch.delete(wither.id);targetCache.delete(wither.id);clearCommandedMotion(wither.id);reconcileCommandedHeads(wither,stageIndexFromEvent(id));
+  wither.setDynamicProperty("decayed:catalyst_growth_remainder",undefined);wither.triggerEvent("decayed:admin_catalyst_reset");wither.triggerEvent(id);const points=entry?.[0]??0;sbSet(wither,O_SG,points);sbSet(wither,O_PTS,points);sbSet(wither,O_SV,markVariant(wither));stageQueues.delete(wither.id);mismatch.delete(wither.id);targetCache.delete(wither.id);clearCommandedMotion(wither.id);reconcileCommandedHeads(wither,stageIndexFromEvent(id));
 };
 
 export const transformCommandedWither=(wither:Entity):Entity=>{

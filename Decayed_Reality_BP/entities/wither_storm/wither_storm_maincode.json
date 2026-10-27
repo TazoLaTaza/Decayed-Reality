@@ -2572,7 +2572,14 @@
       }
     },
     "events": {
-      "decayed:storm_head_death": {"queue_command":{"command":["scriptevent decayed:storm_head_death","tp @s 1000000 64 1000000"]}},
+      "decayed:storm_head_death": {
+        "queue_command": {
+          "command": [
+            "scriptevent decayed:storm_head_death",
+            "tp @s 1000000 64 1000000"
+          ]
+        }
+      },
       "decayed:storm_head_entity": {
         "add": {
           "component_groups": [
@@ -2727,7 +2734,9 @@
         }
       },
       "head_inactive": {
-        "set_property": { "decayed:has_beam": false },
+        "set_property": {
+          "decayed:has_beam": false
+        },
         "remove": {
           "component_groups": [
             "head_active"
@@ -2920,8 +2929,14 @@
         }
       },
       "decayed:storm_birth_finalize": {
-        "remove": {"component_groups": ["decayed:storm_birth"]},
-        "set_property": {"decayed:storm_birth_complete": true}
+        "remove": {
+          "component_groups": [
+            "decayed:storm_birth"
+          ]
+        },
+        "set_property": {
+          "decayed:storm_birth_complete": true
+        }
       },
       "decayed:storm_birth_complete": {
         "remove": {
@@ -3630,7 +3645,8 @@
               ]
             },
             "set_property": {
-              "decayed:storm_cycles": "play_dead"
+              "decayed:storm_cycles": "play_dead",
+              "decayed:storm_birth_complete": false
             },
             "queue_command": {
               "command": [
@@ -3715,6 +3731,9 @@
               "component_groups": [
                 "decayed:play_dead_revive"
               ]
+            },
+            "set_property": {
+              "decayed:storm_birth_complete": false
             }
           }
         ]
@@ -3768,11 +3787,13 @@
             "decayed:wither_storm_entity",
             "decayed:storm_gravity_off",
             "decayed:play_dead_revive_awaken",
-            "decayed:play_dead_revive"
+            "decayed:play_dead_revive",
+            "decayed:phase.severed_left"
           ]
         },
         "set_property": {
-          "decayed:storm_cycles": "play_dead"
+          "decayed:storm_cycles": "play_dead",
+          "decayed:storm_birth_complete": false
         },
         "queue_command": {
           "command": [
@@ -3792,11 +3813,13 @@
             "decayed:wither_storm_entity",
             "decayed:storm_gravity_off",
             "decayed:play_dead_revive",
-            "decayed:play_dead_revive_awaken"
+            "decayed:play_dead_revive_awaken",
+            "decayed:phase.severed_right"
           ]
         },
         "set_property": {
-          "decayed:storm_cycles": "play_dead"
+          "decayed:storm_cycles": "play_dead",
+          "decayed:storm_birth_complete": false
         },
         "queue_command": {
           "command": [
@@ -4140,11 +4163,26 @@
       },
       "decayed:death": {
         "sequence": [
-          {"filters":{"test":"is_skin_id","value":10},"queue_command":{"command":["scriptevent decayed:storm_head_death","tp @s 1000000 64 1000000"]}},
+          {
+            "filters": {
+              "test": "is_skin_id",
+              "value": 10
+            },
+            "queue_command": {
+              "command": [
+                "scriptevent decayed:storm_head_death",
+                "tp @s 1000000 64 1000000"
+              ]
+            }
+          },
           {
             "filters": {
               "all_of": [
-                {"test":"is_skin_id","operator":"!=","value":10},
+                {
+                  "test": "is_skin_id",
+                  "operator": "!=",
+                  "value": 10
+                },
                 {
                   "test": "is_skin_id",
                   "operator": ">=",
@@ -4844,81 +4882,81 @@
       "decayed:tentacle_attack_disable": {
         "set_property": {
           "decayed:tentacle_attack": 0,
-        "decayed:tentacles_0": 0,
-        "decayed:tentacles_1": 0,
-        "decayed:tentacles_2": 0,
-        "decayed:tentacles_3": 0,
-        "decayed:tentacles_4": 0
+          "decayed:tentacles_0": 0,
+          "decayed:tentacles_1": 0,
+          "decayed:tentacles_2": 0,
+          "decayed:tentacles_3": 0,
+          "decayed:tentacles_4": 0
         }
       },
       "decayed:tentacle_attack_a1": {
         "set_property": {
           "decayed:tentacle_attack": 1,
-        "decayed:tentacles_0": 1,
-        "decayed:tentacles_1": 0,
-        "decayed:tentacles_2": 0,
-        "decayed:tentacles_3": 0,
-        "decayed:tentacles_4": 0
+          "decayed:tentacles_0": 1,
+          "decayed:tentacles_1": 0,
+          "decayed:tentacles_2": 0,
+          "decayed:tentacles_3": 0,
+          "decayed:tentacles_4": 0
         }
       },
       "decayed:tentacle_attack_a2": {
         "set_property": {
           "decayed:tentacle_attack": 2,
-        "decayed:tentacles_0": 8,
-        "decayed:tentacles_1": 0,
-        "decayed:tentacles_2": 0,
-        "decayed:tentacles_3": 0,
-        "decayed:tentacles_4": 0
+          "decayed:tentacles_0": 8,
+          "decayed:tentacles_1": 0,
+          "decayed:tentacles_2": 0,
+          "decayed:tentacles_3": 0,
+          "decayed:tentacles_4": 0
         }
       },
       "decayed:tentacle_attack_a3": {
         "set_property": {
           "decayed:tentacle_attack": 3,
-        "decayed:tentacles_0": 64,
-        "decayed:tentacles_1": 0,
-        "decayed:tentacles_2": 0,
-        "decayed:tentacles_3": 0,
-        "decayed:tentacles_4": 0
+          "decayed:tentacles_0": 64,
+          "decayed:tentacles_1": 0,
+          "decayed:tentacles_2": 0,
+          "decayed:tentacles_3": 0,
+          "decayed:tentacles_4": 0
         }
       },
       "decayed:tentacle_attack_a4": {
         "set_property": {
           "decayed:tentacle_attack": 4,
-        "decayed:tentacles_0": 512,
-        "decayed:tentacles_1": 0,
-        "decayed:tentacles_2": 0,
-        "decayed:tentacles_3": 0,
-        "decayed:tentacles_4": 0
+          "decayed:tentacles_0": 512,
+          "decayed:tentacles_1": 0,
+          "decayed:tentacles_2": 0,
+          "decayed:tentacles_3": 0,
+          "decayed:tentacles_4": 0
         }
       },
       "decayed:tentacle_attack_a5": {
         "set_property": {
           "decayed:tentacle_attack": 5,
-        "decayed:tentacles_0": 4096,
-        "decayed:tentacles_1": 0,
-        "decayed:tentacles_2": 0,
-        "decayed:tentacles_3": 0,
-        "decayed:tentacles_4": 0
+          "decayed:tentacles_0": 4096,
+          "decayed:tentacles_1": 0,
+          "decayed:tentacles_2": 0,
+          "decayed:tentacles_3": 0,
+          "decayed:tentacles_4": 0
         }
       },
       "decayed:tentacle_attack_b1": {
         "set_property": {
           "decayed:tentacle_attack": 6,
-        "decayed:tentacles_0": 98304,
-        "decayed:tentacles_1": 112347,
-        "decayed:tentacles_2": 112347,
-        "decayed:tentacles_3": 112347,
-        "decayed:tentacles_4": 1755
+          "decayed:tentacles_0": 98304,
+          "decayed:tentacles_1": 112347,
+          "decayed:tentacles_2": 112347,
+          "decayed:tentacles_3": 112347,
+          "decayed:tentacles_4": 1755
         }
       },
       "decayed:tentacle_attack_b2": {
         "set_property": {
           "decayed:tentacle_attack": 7,
-        "decayed:tentacles_0": 131072,
-        "decayed:tentacles_1": 149796,
-        "decayed:tentacles_2": 149796,
-        "decayed:tentacles_3": 149796,
-        "decayed:tentacles_4": 2340
+          "decayed:tentacles_0": 131072,
+          "decayed:tentacles_1": 149796,
+          "decayed:tentacles_2": 149796,
+          "decayed:tentacles_3": 149796,
+          "decayed:tentacles_4": 2340
         }
       },
       "left_head": {
@@ -5221,7 +5259,7 @@
           "decayed:separate_center": false,
           "decayed:separate_left": false,
           "decayed:separate_right": false,
-          "decayed:storm_birth_time": 0.0
+          "decayed:storm_birth_time": 0
         }
       },
       "decayed:the_start_of_the_storm": {

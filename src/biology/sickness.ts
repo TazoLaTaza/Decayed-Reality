@@ -15,6 +15,7 @@ import {maintainSicknessInventory} from "./sicknessInventory.js";
 import {resetSicknessEpisodes,tickSicknessEpisode} from "./sicknessEpisodes.js";
 import {isMicroCorruption} from "../decadence/microOwnership.js";
 import {sicknessStageProgress} from "./rules.js";
+import {recordSicknessRadiation,resetSicknessOverlay,updateSicknessOverlay,withSicknessOverlay} from "./sicknessOverlay.js";
 import { activeCycle,distanceSquared,SICKNESS_EXPOSURE,SICKNESS_STEP,sicknessCap,sicknessDiseaseStage,sicknessMobTypes } from "./rules.js";
 const AGE="decayed:sickness_age",DOSE="decayed:sickness_exposure",IMMUNE="decayed:sickness_immunity",STAGE="decayed:sickness_stage";
 const last=new WeakMap<Entity,number>(),contact=new WeakMap<Entity,number>(),exposureOwners=new WeakMap<Entity,Entity|undefined>(),dyingOwners=new Map<string,string>(),hud=new Map<string,{text:string;tick:number;stage:number}>();
@@ -30,11 +31,12 @@ const eligible=(entity:Entity):boolean=>entity.isValid&&(entity.typeId==="minecr
 const hudReserved=(player:Player):boolean=>configBookOpen.has(player.id)||standaloneTentacleVictims.has(player.id)||stormTentacleVictims.has(player.id)||["decayed:tractor_locked","storm_debug_overlay","decayed:storm_system_debug","decayed:storm_tilt_debug"].some(tag=>player.hasTag(tag));
 const clearHud=(player:Player):void=>{if(hud.delete(player.id)&&!hudReserved(player))player.onScreenDisplay.setActionBar("")};
 const showHud=(player:Player,stage:number,dose:number):void=>{
-  if(hudReserved(player)||player.getEffect("wither")){hud.delete(player.id);return}
+  if(hudReserved(player)){hud.delete(player.id);return}
   if(stage===0&&dose<=0){clearHud(player);return}
   const duration=Math.max(1,setting("sickness.stage_duration",SICKNESS_STEP*4)),age=number(player,AGE),percent=(value:number):string=>String(Math.max(0,Math.min(100,Math.floor(value)))).padStart(3,"0");
   const health=stage>0?Math.ceil(player.getComponent("minecraft:health")?.currentValue??0):0;
-  const dosePercent=percent(dose/SICKNESS_EXPOSURE*100),text="!sh."+stage+(stage?percent(sicknessStageProgress(age,duration)*100):dosePercent)+dosePercent+"!ds."+health,previous=hud.get(player.id),now=system.currentTick;
+  const dosePercent=percent(dose/SICKNESS_EXPOSURE*100),text=withSicknessOverlay(player,player.getEffect("wither")?"":"!sh."+stage+(stage?percent(sicknessStageProgress(age,duration)*100):dosePercent)+dosePercent+"!ds."+health),previous=hud.get(player.id),now=system.currentTick;
+  if(!text){clearHud(player);return}
   if(previous&&previous.stage===stage&&now-previous.tick<40&&(previous.text===text||now-previous.tick<20))return;
   player.onScreenDisplay.setActionBar(text);hud.set(player.id,{text,tick:now,stage});
 };
@@ -42,7 +44,7 @@ export const cureSickness=(entity:Entity):void=>{
   const immunityUntil=gameplayTick()+1200;
   write(entity,AGE);write(entity,DOSE);write(entity,STAGE);write(entity,IMMUNE,immunityUntil);
   entity.setDynamicProperty(SICKNESS_OWNER);entity.setDynamicProperty("decayed:sickness_causes");
-  if(entity.typeId==="minecraft:player"){maintainSicknessInventory(entity as Player,0,true);resetSicknessEpisodes(entity as Player);clearHud(entity as Player)}
+  if(entity.typeId==="minecraft:player"){resetSicknessOverlay(entity as Player);maintainSicknessInventory(entity as Player,0,true);resetSicknessEpisodes(entity as Player);clearHud(entity as Player)}
 };
 export const setSicknessStage=(player:Player,stage:number):void=>{
   if(!Number.isInteger(stage)||stage<0||stage>5)throw new Error("Sickness stage must be 0 through 5.");
@@ -50,7 +52,7 @@ export const setSicknessStage=(player:Player,stage:number):void=>{
   if(!sicknessEnabled()||!eligible(player))throw new Error("Sickness requires Survival or Adventure and enabled Wither sickness.");
   const owner=read(player,SICKNESS_OWNER);if(typeof owner==="string"&&encounterDefeated(owner)){player.setDynamicProperty(SICKNESS_OWNER);player.setDynamicProperty("decayed:sickness_causes")}
   write(player,IMMUNE);write(player,AGE,(stage-1)*Math.max(1,setting("sickness.stage_duration",SICKNESS_STEP*4)));write(player,DOSE,SICKNESS_EXPOSURE);write(player,STAGE,stage);
-  last.set(player,system.currentTick);hud.delete(player.id);maintainSicknessInventory(player,stage,true);showHud(player,stage,SICKNESS_EXPOSURE);
+  last.set(player,system.currentTick);hud.delete(player.id);maintainSicknessInventory(player,stage,true);updateSicknessOverlay(player,stage,!!exposureOwners.get(player));showHud(player,stage,SICKNESS_EXPOSURE);
 };
 export const addSicknessExposure=(entity:Entity,amount:number,source="exposure",owner?:Entity):boolean=>{
   try{
@@ -66,6 +68,7 @@ export const addSicknessExposure=(entity:Entity,amount:number,source="exposure",
       write(entity,AGE,0);write(entity,STAGE,1);
       if(entity.typeId==="minecraft:player"){const player=entity as Player;player.sendMessage({translate:"decayed.sickness.infected"});player.playSound("mob.zombie.say",{pitch:.6,volume:.5})}
     }
+    if(entity.typeId==="minecraft:player")recordSicknessRadiation(entity,Math.ceil((cache.players?.length??0)/4)*5+10);
     return true;
   }catch(error){reportCaughtError("biology/sickness","apply exposure",error);return false}
 };
@@ -75,7 +78,7 @@ export const sampleSicknessExposure=(entity:Entity,elapsed:number):number|undefi
   const location=entity.location,ground={x:Math.floor(location.x),y:Math.floor(location.y)-1,z:Math.floor(location.z)};
   const infected=(position:typeof ground):boolean=>{countRuntimeOperation("blockQueries");const block=entity.dimension.getBlock(position);return !!block&&DECADENCE_CORRUPTED_IDS.has(block.typeId)&&!isMicroCorruption(entity.dimension.id,position)};
   let groundDose=0;
-  try{groundDose=infected(ground)||infected({...ground,y:ground.y+1}) ? .25 : nearOffsets.some(offset=>infected({x:ground.x+offset.x,y:ground.y,z:ground.z+offset.z})) ? .0625 : 0}catch(error){reportCaughtError("biology/sickness","sample loaded corruption",error,{cooldownTicks:100});return undefined}
+  try{groundDose=infected(ground)||infected({...ground,y:ground.y+1}) ? .25 : nearOffsets.some(offset=>infected({x:ground.x+offset.x,y:ground.y,z:ground.z+offset.z})) ? .0625 : 0}catch(error){exposureOwners.delete(entity);reportCaughtError("biology/sickness","sample loaded corruption",error,{cooldownTicks:100});return undefined}
   let stormDose=0,responsible:Entity|undefined;
   for(const storm of (cache.mainStormDragons??[]).slice(0,16))try{
     if(!storm.isValid||storm.dimension.id!==entity.dimension.id||!activeCycle(String(storm.getProperty("decayed:storm_cycles")))||(storm.getComponent("minecraft:health")?.currentValue??0)<=0)continue;
@@ -117,8 +120,8 @@ export const updateSickness=(entity:Entity,elapsed:number):number=>{
 const tickPlayer=(player:Player):void=>{
   const elapsed=Math.min(1200,Math.max(0,system.currentTick-(last.get(player)??system.currentTick)));last.set(player,system.currentTick);
   const owner=read(player,SICKNESS_OWNER);if(typeof owner==="string"&&encounterDefeated(owner))cureSickness(player);
-  if(!sicknessEnabled()||!["Survival","Adventure"].includes(player.getGameMode())){maintainSicknessInventory(player,number(player,STAGE));resetSicknessEpisodes(player);clearHud(player);return}
-  const stage=updateSickness(player,elapsed)||number(player,STAGE),dose=number(player,DOSE);maintainSicknessInventory(player,stage);tickSicknessEpisode(player,stage);showHud(player,stage,dose);
+  if(!sicknessEnabled()||!["Survival","Adventure"].includes(player.getGameMode())){resetSicknessOverlay(player);maintainSicknessInventory(player,number(player,STAGE));resetSicknessEpisodes(player);clearHud(player);return}
+  const stage=updateSickness(player,elapsed)||number(player,STAGE),dose=number(player,DOSE);updateSicknessOverlay(player,stage,!!exposureOwners.get(player));maintainSicknessInventory(player,stage);tickSicknessEpisode(player,stage);showHud(player,stage,dose);
 };
 scheduleInterval("biology/sickness","gameplay",()=>{
   const players=cache.players??[];for(let n=0;n<Math.min(4,players.length);n++){const player=players[cursor++%players.length];if(player?.isValid)try{tickPlayer(player)}catch(error){reportCaughtError("biology/sickness","update player",error)}}
@@ -126,7 +129,7 @@ scheduleInterval("biology/sickness","gameplay",()=>{
 world.afterEvents.playerLeave.subscribe(profileCallback("biology/sickness/event:PlayerLeaveAfterEventSignal",({playerId})=>{hud.delete(playerId)}));
 world.afterEvents.entityHealthChanged.subscribe(profileCallback("biology/sickness/capture-defeat",({entity,newValue})=>{if(newValue>0){dyingOwners.delete(entity.id);return}if(isPermanentStormDefeat(entity)){const id=stormEncounterId(entity);if(id)dyingOwners.set(entity.id,id)}}),{entityTypes:["minecraft:ender_dragon"]});
 world.afterEvents.entityDie.subscribe(profileCallback("biology/sickness/permanent-defeat",({deadEntity})=>{const captured=dyingOwners.get(deadEntity.id);dyingOwners.delete(deadEntity.id);if(deadEntity.isValid?!isPermanentStormDefeat(deadEntity):!captured)return;const id=captured??stormEncounterId(deadEntity);if(id)recordEncounterDefeat(id)}),{entityTypes:["minecraft:ender_dragon"]});
-world.afterEvents.playerSpawn.subscribe(profileCallback("biology/sickness/event:PlayerSpawnAfterEventSignal",({player})=>{last.set(player,system.currentTick);resetSicknessEpisodes(player);maintainSicknessInventory(player,number(player,STAGE),true)}));
+world.afterEvents.playerSpawn.subscribe(profileCallback("biology/sickness/event:PlayerSpawnAfterEventSignal",({player})=>{last.set(player,system.currentTick);resetSicknessOverlay(player);resetSicknessEpisodes(player);maintainSicknessInventory(player,number(player,STAGE),true)}));
 world.afterEvents.entityHurt.subscribe(profileCallback("biology/sickness/event:EntityHurtAfterEventSignal",({hurtEntity,damageSource})=>{
   const attacker=damageSource.damagingEntity;if(!attacker?.isValid)return;
   if(cache.mainStormDragons?.some(storm=>storm.id===attacker.id)||["decayed:commanded_wither","decayed:storm_head","decayed:tentacle"].includes(attacker.typeId)||typeof attacker.getDynamicProperty("decayed:storm_owner")==="string"||typeof attacker.getDynamicProperty("decayed:commanded_owner")==="string")addSicknessExposure(hurtEntity,100,"storm-contact",attacker);

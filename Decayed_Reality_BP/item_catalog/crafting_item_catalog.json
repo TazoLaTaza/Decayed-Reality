@@ -388,7 +388,9 @@
               "decayed:withered_trapdoor",
               "decayed:withered_button",
               "decayed:withered_pressure_plate",
-              "decayed:withered_compressed_wood"
+              "decayed:withered_compressed_wood",
+              "decayed:withered_torch",
+              "decayed:withered_dust"
             ]
           }
         ]
@@ -464,7 +466,6 @@
             "items": [
               "decayed:tp_storm",
               "decayed:resolve_lag",
-              "decayed:place_storm_beacon",
               "decayed:config_book"
             ]
           },
@@ -521,8 +522,7 @@
               "name": "decayed:itemGroup.wither_storm_utilities"
             },
             "items": [
-              "decayed:super_beacon",
-              "decayed:withered_torch"
+              "decayed:super_beacon"
             ]
           },
           {

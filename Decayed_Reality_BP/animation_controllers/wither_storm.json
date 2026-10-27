@@ -25,12 +25,15 @@
 				"default": {
 					"transitions": [
 						{
-							"dead": "query.skin_id>=1&&query.variant==13"
+							"dead": "query.skin_id == 2 && query.variant == 13"
 						}
 					]
 				},
 				"dead": {
 					"transitions": [
+						{
+							"default": "query.skin_id != 2 || query.variant != 13"
+						},
 						{
 							"detect": "query.all_animations_finished"
 						}
@@ -42,10 +45,13 @@
 				"detect": {
 					"transitions": [
 						{
-							"wakeup": "(query.life_time-query.property('decayed:storm_birth_time'))>580||query.is_sheared"
+							"default": "query.skin_id != 2 || query.variant != 13"
 						},
 						{
-							"detect2": "(query.life_time-query.property('decayed:storm_birth_time'))<=580&&!query.is_sheared"
+							"wakeup": "((query.life_time-query.property('decayed:storm_birth_time'))>580||query.is_sheared) || query.is_chested"
+						},
+						{
+							"detect2": "((query.life_time-query.property('decayed:storm_birth_time'))<=580&&!query.is_sheared) && !query.is_chested"
 						}
 					],
 					"on_entry": [
@@ -55,6 +61,9 @@
 				"detect2": {
 					"transitions": [
 						{
+							"default": "query.skin_id != 2 || query.variant != 13"
+						},
+						{
 							"detect": "1"
 						}
 					]
@@ -62,6 +71,11 @@
 				"wakeup": {
 					"animations": [
 						"wakeup"
+					],
+					"transitions": [
+						{
+							"default": "query.all_animations_finished && query.skin_id != 2"
+						}
 					]
 				}
 			}

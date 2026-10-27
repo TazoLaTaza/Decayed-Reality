@@ -81,9 +81,7 @@
           "render_method": "opaque"
         }
       },
-      "tag:stone": {},
-      "tag:isFallingBlock": {},
-      "falling_block:custom_component": {}
+      "tag:stone": {}
     },
     "permutations": []
   }

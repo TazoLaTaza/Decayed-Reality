@@ -93,7 +93,7 @@ const clearanceFor=(mode:string,dist:number,c:TerrainConfig,phase:Phase,profile:
 
 export const sampleFlightOffsets=(state:FlightCarrierState,tick:number,style:Partial<FlightStyle>=FLIGHT_STYLE_DEFAULTS)=>{
   const s={...FLIGHT_STYLE_DEFAULTS,...style},a=(state.seedA??0.37)*TAU,b=(state.seedB??0.71)*TAU;
-  const t=tick*s.wobbleSpeed*(1+Math.sin(tick*0.013+a)*0.14),I=s.motionStyleIntensity;
+  const t=tick*s.wobbleSpeed*(1+Math.sin(tick*0.013+a)*0.14),I=s.motionStyleIntensity*1.5;
   const vertical=(Math.sin(t+a)*0.72+Math.sin(t*2.17+b)*0.28)*s.verticalBreathAmp*I;
   const swayX=(Math.cos(t*0.91+a)*0.62+Math.sin(t*1.83+b)*0.38)*s.horizontalSwayAmp*I;
   const swayZ=(Math.sin(t*0.86+b)*0.6+Math.cos(t*1.91+a)*0.4)*s.horizontalSwayAmp*I;

@@ -1,7 +1,8 @@
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { profileBlockComponent, profileCallback } from "../core/RuntimePerformance.js";
 import { state, withState } from "./blockState.js";
-import { Direction, GameMode, system, world } from "@minecraft/server";
+import { BlockPermutation,Direction, GameMode, system, world } from "@minecraft/server";
+import {FLESH_VEINS,veinStates} from "../decadence/fleshVeins.js";
 import type { Block, BlockCustomComponent, Dimension, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { scheduleInterval, scheduleNextTick } from "../core/Scheduler.js";
@@ -76,24 +77,31 @@ export const corruptionMap:Readonly<Record<string,string>>={
   "minecraft:stone":"decayed:withered_stone","minecraft:cobblestone":"decayed:withered_cobblestone","minecraft:dirt":"decayed:withered_dirt","minecraft:sand":"decayed:decayed_sand","minecraft:oak_planks":"decayed:withered_planks","minecraft:glass":"decayed:withered_glass","minecraft:sandstone":"decayed:withered_sandstone"
 };
 
-type CorruptionJob={dimension:Dimension;center:Vector3;radius:number;cursor:number};
+const witheredGround:Readonly<Record<string,string>>={"minecraft:grass":"decayed:withered_grass","minecraft:grass_block":"decayed:withered_grass","minecraft:dirt":"decayed:withered_dirt","minecraft:coarse_dirt":"decayed:withered_dirt","minecraft:rooted_dirt":"decayed:withered_dirt","minecraft:podzol":"decayed:withered_dirt","minecraft:mycelium":"decayed:withered_grass","minecraft:stone":"decayed:withered_stone","minecraft:cobblestone":"decayed:withered_cobblestone","minecraft:sand":"decayed:withered_sand_block","minecraft:red_sand":"decayed:withered_sand_block","minecraft:gravel":"decayed:withered_gravel","minecraft:clay":"decayed:withered_clay","minecraft:mud":"decayed:withered_mud","minecraft:moss_block":"decayed:withered_moss_block","minecraft:sandstone":"decayed:withered_sandstone"};
+type CorruptionJob={dimension:Dimension;center:Vector3;radius:number;cursor:number;withered:boolean};
 const corruptionJobs:CorruptionJob[]=[];
 export const corruptTerrainBlock=(block:Block):boolean=>{
   if(!world.gameRules.mobGriefing)return false;
   const target=corruptionMap[block.typeId];if(!target)return false;block.setType(target);return true;
 };
-export const queueTerrainCorruption=(dimension:Dimension,location:Vector3,radius=3):boolean=>{
+export const queueTerrainCorruption=(dimension:Dimension,location:Vector3,radius=3,withered=false):boolean=>{
   if(!world.gameRules.mobGriefing||corruptionJobs.length>=8||!Number.isInteger(radius)||radius<0||radius>8)return false;
   if(![location.x,location.y,location.z].every(Number.isFinite))return false;
-  corruptionJobs.push({dimension,center:{x:Math.floor(location.x),y:Math.floor(location.y),z:Math.floor(location.z)},radius,cursor:0});return true;
+  const center={x:Math.floor(location.x),y:Math.floor(location.y),z:Math.floor(location.z)};
+  if(withered&&corruptionJobs.some(job=>job.withered&&job.dimension.id===dimension.id&&job.center.x===center.x&&job.center.y===center.y&&job.center.z===center.z))return false;
+  corruptionJobs.push({dimension,center,radius,cursor:0,withered});return true;
 };
 const processCorruptionJobs=(budget:number):number=>{
   while(budget>0&&corruptionJobs.length){
-    const job=corruptionJobs.shift()!,width=job.radius*2+1,index=job.cursor++,x=index%width-job.radius,y=Math.floor(index/width)%width-job.radius,z=Math.floor(index/(width*width))-job.radius;
+    const job=corruptionJobs.shift()!,width=job.radius*2+1,index=job.cursor++,x=index%width-job.radius,y=job.withered?0:Math.floor(index/width)%width-job.radius,z=Math.floor(index/(job.withered?width:width*width))-job.radius;
     budget--;
     const pos={x:job.center.x+x,y:job.center.y+y,z:job.center.z+z};
-    if(x*x+y*y+z*z<=job.radius*job.radius&&pos.y>=job.dimension.heightRange.min&&pos.y<job.dimension.heightRange.max&&job.dimension.isChunkLoaded(pos))try{const block=(countRuntimeOperation("blockQueries"),job.dimension.getBlock(pos));if(block)corruptTerrainBlock(block)}catch(error){reportCaughtError("content/tainted","process requested terrain corruption",error)}
-    if(job.cursor<width**3)corruptionJobs.push(job);
+    if(x*x+y*y+z*z<=job.radius*job.radius&&pos.y>=job.dimension.heightRange.min&&pos.y<job.dimension.heightRange.max&&job.dimension.isChunkLoaded(pos))try{
+      const block=(countRuntimeOperation("blockQueries"),job.dimension.getBlock(pos));
+      if(block&&job.withered){const target=witheredGround[block.typeId],above={...pos,y:pos.y+1};if(target&&!block.isWaterlogged&&!block.getComponent("minecraft:inventory")&&above.y<job.dimension.heightRange.max&&job.dimension.isChunkLoaded(above)){const layer=(countRuntimeOperation("blockQueries"),job.dimension.getBlock(above));if(layer&&(layer.isAir||["minecraft:short_grass","minecraft:tallgrass","minecraft:fern"].includes(layer.typeId))){block.setType(target);if(budget>0){budget--;layer.setPermutation(BlockPermutation.resolve(FLESH_VEINS,veinStates(1)));}}}}
+      else if(block)corruptTerrainBlock(block);
+    }catch(error){reportCaughtError("content/tainted","process requested terrain corruption",error)}
+    if(job.cursor<width**(job.withered?2:3))corruptionJobs.push(job);
   }
   return budget;
 };

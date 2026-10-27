@@ -18,8 +18,8 @@ export const HEAD_SEATS={
 
 // Stage values use tenths: 16 = Catalyst 1.6. Offsets are local X/Y/Z.
 export const COMMANDED_HEAD_RIDES:readonly {stage:number;center:readonly [number,number,number];left:readonly [number,number,number];right:readonly [number,number,number]}[]=[
-  {stage:16,center:[0,3.2,0.5],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
-  {stage:19,center:[0,3.2,0.5],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
+  {stage:16,center:[0,3.2,42.5],left:[-1.8,-93,0.4],right:[1.8,-93.2,0.4]},
+  {stage:19,center:[0,3.2,120.5],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
   {stage:22,center:[0,3.2,0.5],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
   {stage:25,center:[0,3.2,0.5],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
   {stage:28,center:[0,3.2,0.5],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},

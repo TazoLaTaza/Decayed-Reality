@@ -1,7 +1,7 @@
 import { system } from "@minecraft/server";
 import type { BlockCustomComponent, ItemCustomComponent } from "@minecraft/server";
 
-export type RuntimeCounter="entityQueries"|"blockQueries"|"raycasts"|"dynamicReads"|"dynamicWrites"|"propertyWrites"|"deferredJobs"|"failedOperations"|"allocatedObjects"|"entityCandidates"|"cacheHits"|"cacheMisses"|"entityEvents"|"inventoryReads";
+export type RuntimeCounter="entityQueries"|"blockQueries"|"raycasts"|"dynamicReads"|"dynamicWrites"|"propertyWrites"|"deferredJobs"|"failedOperations"|"allocatedObjects"|"entityCandidates"|"cacheHits"|"cacheMisses"|"entityEvents"|"inventoryReads"|"particleSpawns"|"explosions";
 export type RuntimeGauge="activeEntities"|"queueDepth"|"retainedEntries";
 export interface RuntimeDistribution{samples:number;retainedSamples:number;totalMs:number;averageMs:number;p50Ms:number;p95Ms:number;p99Ms:number;maxMs:number;}
 interface DistributionState{values:number[];cursor:number;count:number;total:number;max:number;}

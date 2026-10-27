@@ -3,7 +3,7 @@ import type {Dimension,Entity} from "@minecraft/server";
 import {restoreEntity} from "../core/entitySnapshot.js";
 import {forgetStormReload,guardStormReload,isStormRehydrating,releaseStormReload,remapStormReload,resumeStormReload,stageStormReload} from "../core/stormReloadGuard.js";
 import {reportCaughtError} from "../core/diagnostics.js";
-import {scheduleInterval,clearScheduledRun} from "../core/Scheduler.js";
+import {scheduleInterval,scheduleNextTick,clearScheduledRun} from "../core/Scheduler.js";
 import {dimensions as loadedDimensions} from "../core/world.js";
 import {snapshotStormEncounter,stormReloadRole,remapStormValue} from "./stormEncounterSnapshot.js";
 import type {StormNode} from "./stormEncounterSnapshot.js";
@@ -21,7 +21,11 @@ const copied=(node:StormNode,ids:ReadonlyMap<string,string>):StormNode=>({...nod
 export const recreateStormEncounter=async(owner:Entity,loaded:readonly Entity[]):Promise<ReadonlyMap<string,string>>=>{
  const record:ReloadRecord=records.get(owner.id)??{owner:owner.id,roles:[],oldIds:[],oldBodyIds:[],ids:{},phase:"snapshot",status:"pending",removed:[],remaining:[],phases:[]};records.set(owner.id,record);
  if(records.size>32)for(const [id,entry]of records)if(!pending.has(id)&&entry!==record){records.delete(id);break}
- const snapshot=(()=>{try{const value=snapshotStormEncounter(owner,loaded);record.roles=value.nodes.map(node=>node.role);record.oldIds=value.nodes.map(node=>node.id);record.oldBodyIds=value.nodes.filter(node=>!node.role.endsWith("head")).map(node=>node.id);phase(record,"snapshot","captured");return value}catch(error){if(record.error!==String(error))phase(record,"snapshot","deferred",error);throw error}})(),originals=snapshot.nodes.map(node=>world.getEntity(node.id)!);
+ const snapshot=(()=>{try{const value=snapshotStormEncounter(owner,loaded);record.roles=value.nodes.map(node=>node.role);record.oldIds=value.nodes.map(node=>node.id);record.oldBodyIds=value.nodes.filter(node=>!node.role.endsWith("head")).map(node=>node.id);phase(record,"snapshot","captured");return value}catch(error){
+  const dragons=loaded.filter(entity=>entity.isValid&&entity.typeId==="minecraft:ender_dragon"),bodyIds=new Set([owner.id,...dragons.filter(entity=>entity.getDynamicProperty("decayed:revive_owner")===owner.id).map(entity=>entity.id)]);
+  releaseStormReload(owner);for(const entity of dragons)if(bodyIds.has(entity.id)||bodyIds.has(String(entity.getDynamicProperty("decayed:storm_owner")))||bodyIds.has(String(entity.getDynamicProperty("decayed:commanded_owner"))))releaseStormReload(entity);
+  if(record.error!==String(error))phase(record,"snapshot","deferred",error);throw error;
+ }})(),originals=snapshot.nodes.map(node=>world.getEntity(node.id)!);
  const replacements:Entity[]=[],ids=new Map<string,string>(),external:{entity:Entity;key:string;before:ReturnType<Entity["getDynamicProperty"]>}[]=[],worldChanges:{key:string;before:ReturnType<typeof world.getDynamicProperty>}[]=[];
  let committed=false;
  const finish=():void=>{
@@ -135,6 +139,14 @@ export const remapLoadedStormLinks=(entity:Entity):void=>{
 };
 world.afterEvents.entityLoad.subscribe(({entity})=>{remapLoadedStormLinks(entity);enqueue(entity)});
 world.afterEvents.entitySpawn.subscribe(({entity})=>{if(entity.typeId==="minecraft:ender_dragon"&&!isStormRehydrating(entity))completed.add(entity.id)});
+scheduleNextTick("systems/stormReload/interrupted","critical",()=>{
+ started=true;
+ for(const dimension of loadedDimensions()){
+  const interrupted=dimension.getEntities({type:"minecraft:ender_dragon",tags:["decayed:reload_rehydrating"]});
+  if(!interrupted.length)continue;
+  for(const entity of interrupted)enqueue(entity);void run(dimension);
+ }
+});
 scheduleInterval("systems/stormReload/deferred","critical",()=>{
  for(const finish of recovering.values()){try{finish()}catch(error){reportCaughtError("systems/stormReload","retry guarded removal commit",error,{level:"error",cooldownTicks:200})}break}
  if(!started||!pending.size)return;

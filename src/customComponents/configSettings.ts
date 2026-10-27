@@ -29,7 +29,7 @@ export const readConfigSetting=(setting:ConfigSetting,player:Player):boolean|num
   if(setting.type==="boolean"&&typeof stored==="boolean"||setting.type==="number"&&typeof stored==="number"&&Number.isFinite(stored))return stored as boolean|number;
   return setting.default;
 };
-const beamDefaults={...BEAM_CFG},groundDefaults={...GROUND_BEAM_CFG},spawnDefaults={...SPAWN_CONFIG},combatDefaults={...STORM_TENTACLE_COMBAT},giantLowerDefaults={...STORM_GIANT.lower},giantSideDefaults={...STORM_GIANT.side},decadenceInterval=DECADENCE_CONFIG.explorationInterval;
+const beamDefaults={...BEAM_CFG},groundDefaults={...GROUND_BEAM_CFG},spawnDefaults={...SPAWN_CONFIG},combatDefaults={...STORM_TENTACLE_COMBAT},giantLowerDefaults={...STORM_GIANT.lower},giantSideDefaults={...STORM_GIANT.side},decadenceDefaults={...DECADENCE_CONFIG};
 const setNumber=(object:object,key:string,value:number):void=>{(object as Record<string,unknown>)[key]=value};
 const applyRuntimeTuning=():void=>{
   const beam=getConfigSetting("beam.pull_multiplier"),frequency=getConfigSetting("tentacles.attack_frequency"),sideFrequency=frequency*getConfigSetting("tentacles.giant.side_attack_frequency");
@@ -48,13 +48,9 @@ const applyRuntimeTuning=():void=>{
   STORM_GIANT.side.cooldownTicks=Math.max(1,Math.round(giantSideDefaults.cooldownTicks/sideFrequency));
   STORM_GIANT.side.autonomousMinTicks=Math.max(1,Math.round(giantSideDefaults.autonomousMinTicks/sideFrequency));
   STORM_GIANT.side.autonomousMaxTicks=Math.max(STORM_GIANT.side.autonomousMinTicks,Math.round(giantSideDefaults.autonomousMaxTicks/sideFrequency));
-  setNumber(DECADENCE_CONFIG,"explorationInterval",Math.max(2,Math.round(decadenceInterval/getConfigSetting("decadence.spread_multiplier"))));
-  setNumber(DECADENCE_CONFIG,"macroInterval",Math.max(40,Math.round(80/getConfigSetting("decadence.spread_multiplier"))));
-  setNumber(DECADENCE_CONFIG,"maxHorizontalReach",getConfigSetting("decadence.max_horizontal_reach"));
-  setNumber(DECADENCE_CONFIG,"macroVerticalBias",getConfigSetting("decadence.vertical_bias"));
-  setNumber(DECADENCE_CONFIG,"macroSurfaceBias",getConfigSetting("decadence.surface_bias"));
-  setNumber(DECADENCE_CONFIG,"macroWidth",Math.max(2,Math.round(3*getConfigSetting("decadence.width_multiplier"))));
-  setNumber(DECADENCE_CONFIG,"cleanupPerTick",getConfigSetting("decadence.cleanup_rate"));
+  setNumber(DECADENCE_CONFIG,"macroVerticalBias",Config.has("decadence.vertical_bias")?getConfigSetting("decadence.vertical_bias"):decadenceDefaults.macroVerticalBias);
+  setNumber(DECADENCE_CONFIG,"macroSurfaceBias",Config.has("decadence.surface_bias")?getConfigSetting("decadence.surface_bias"):decadenceDefaults.macroSurfaceBias);
+  setNumber(DECADENCE_CONFIG,"cleanupPerTick",Config.has("decadence.cleanup_rate")?getConfigSetting("decadence.cleanup_rate"):decadenceDefaults.cleanupPerTick);
   invalidateClusterPullConfig();
 };
 registerConfigInvalidator("procedural",invalidateProceduralConfig);

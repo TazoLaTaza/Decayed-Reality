@@ -9,7 +9,8 @@
             {
               "opening": "q.property('decayed:powered')"
             }
-          ]
+          ],
+          "blend_transition": 0.15
         },
         "opening": {
           "animations": [
@@ -22,7 +23,8 @@
             {
               "opened": "q.all_animations_finished"
             }
-          ]
+          ],
+          "blend_transition": 0.15
         },
         "opened": {
           "animations": [
@@ -32,7 +34,8 @@
             {
               "closing": "!q.property('decayed:powered')"
             }
-          ]
+          ],
+          "blend_transition": 0.15
         },
         "closing": {
           "animations": [
@@ -45,7 +48,8 @@
             {
               "closed": "q.all_animations_finished"
             }
-          ]
+          ],
+          "blend_transition": 0.15
         }
       }
     },
@@ -60,7 +64,8 @@
             {
               "switch_on": "q.property('decayed:lever_on')"
             }
-          ]
+          ],
+          "blend_transition": 0.15
         },
         "switch_on": {
           "animations": [
@@ -73,7 +78,8 @@
             {
               "on": "q.all_animations_finished"
             }
-          ]
+          ],
+          "blend_transition": 0.15
         },
         "on": {
           "animations": [
@@ -83,7 +89,8 @@
             {
               "switch_off": "!q.property('decayed:lever_on')"
             }
-          ]
+          ],
+          "blend_transition": 0.15
         },
         "switch_off": {
           "animations": [
@@ -96,7 +103,8 @@
             {
               "off": "q.all_animations_finished"
             }
-          ]
+          ],
+          "blend_transition": 0.15
         }
       }
     }

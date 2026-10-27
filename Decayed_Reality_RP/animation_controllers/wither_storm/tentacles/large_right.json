@@ -430,7 +430,7 @@
         "default": {
           "transitions": [
             {
-              "devour_control": "v.d_enabled"
+              "devour_control": "v.d_enabled && q.property('decayed:proc_active')"
             },
             {
               "devour_phase_idle": "!q.property('decayed:catalyst') && q.skin_id == 3 && q.variant >= 16"
@@ -447,7 +447,7 @@
           ],
           "transitions": [
             {
-              "devour_control": "v.d_enabled"
+              "devour_control": "v.d_enabled && q.property('decayed:proc_active')"
             },
             {
               "attack": "v.t_large_right==1"
@@ -466,7 +466,7 @@
           ],
           "transitions": [
             {
-              "devour_control": "v.d_enabled"
+              "devour_control": "v.d_enabled && q.property('decayed:proc_active')"
             },
             {
               "attack": "v.t_large_right==1"
@@ -486,7 +486,7 @@
           ],
           "transitions": [
             {
-              "devour_control": "v.d_enabled"
+              "devour_control": "v.d_enabled && q.property('decayed:proc_active')"
             },
             {
               "devour_phase_idle": "v.t_large_right!=1"
@@ -500,7 +500,7 @@
           ],
           "transitions": [
             {
-              "devour_control": "v.d_enabled"
+              "devour_control": "v.d_enabled && q.property('decayed:proc_active')"
             },
             {
               "devour_phase_idle": "v.t_large_right!=2"
@@ -526,7 +526,7 @@
           ],
           "transitions": [
             {
-              "default": "!v.d_enabled"
+              "default": "!(v.d_enabled && q.property('decayed:proc_active'))"
             }
           ],
           "blend_transition": 0

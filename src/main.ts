@@ -95,6 +95,7 @@ import "./content/index.js";
 import "./biology/index.js";
 
 import "./systems/reviveLayout.js";
+import "./procedural/stormWeather.js";
 import "./systems/bowels.js";
 import "./systems/stormDeathSky.js";
 import "./systems/stormDeathDeposits.js";
