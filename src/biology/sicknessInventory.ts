@@ -7,7 +7,7 @@ export const WEAKNESS_ITEM="decayed:weakness",BROKEN_MIND_ITEM="decayed:broken_m
 const OWNER="decayed:sickness_item_owner",SLOT="decayed:sickness_item_slot",states=new WeakMap<Player,{stage:number;dirty:Set<number>}>();
 const systemItem=(item:ItemStack|undefined):boolean=>!!item&&[WEAKNESS_ITEM,BROKEN_MIND_ITEM].includes(item.typeId)&&typeof item.getDynamicProperty(OWNER)==="string";
 const owned=(item:ItemStack|undefined,player:Player):boolean=>systemItem(item)&&item!.getDynamicProperty(OWNER)===player.id;
-const placeholder=(player:Player,slot:number|"head"):ItemStack=>{const item=new ItemStack(slot==="head"?BROKEN_MIND_ITEM:WEAKNESS_ITEM);item.lockMode=ItemLockMode.slot;item.keepOnDeath=true;item.setDynamicProperty(OWNER,player.id);item.setDynamicProperty(SLOT,String(slot));return item};
+const slotLockItem=(player:Player,slot:number|"head"):ItemStack=>{const item=new ItemStack(slot==="head"?BROKEN_MIND_ITEM:WEAKNESS_ITEM);item.lockMode=ItemLockMode.slot;item.keepOnDeath=true;item.setDynamicProperty(OWNER,player.id);item.setDynamicProperty(SLOT,String(slot));return item};
 const replace=(player:Player,item:ItemStack|undefined,write:(item:ItemStack)=>void,next:ItemStack):void=>{
  let dropped:ReturnType<Player["dimension"]["spawnItem"]>|undefined;
  try{if(item&&!systemItem(item)){dropped=player.dimension.spawnItem(item,{...player.location,y:player.location.y+.5});if(!dropped?.isValid)throw new Error("Item ejection returned no valid drop")}write(next)}
@@ -21,7 +21,7 @@ export const maintainSicknessInventory=(player:Player,stage:number,force=false):
   if(owned(item,player)&&item!.typeId===WEAKNESS_ITEM)inventory.setItem(slot);state.dirty.delete(slot);
  }
  const equipment=player.getComponent("minecraft:equippable"),head=equipment?.getEquipment(EquipmentSlot.Head);
- if(stage===5&&equipment){if(!owned(head,player)||head!.typeId!==BROKEN_MIND_ITEM||head!.lockMode!==ItemLockMode.slot||!head!.keepOnDeath)replace(player,head,item=>{if(!equipment.setEquipment(EquipmentSlot.Head,item))throw new Error("Broken Mind equip rejected")},placeholder(player,"head"))}
+ if(stage===5&&equipment){if(!owned(head,player)||head!.typeId!==BROKEN_MIND_ITEM||head!.lockMode!==ItemLockMode.slot||!head!.keepOnDeath)replace(player,head,item=>{if(!equipment.setEquipment(EquipmentSlot.Head,item))throw new Error("Broken Mind equip rejected")},slotLockItem(player,"head"))}
  else if(equipment&&systemItem(head)&&head!.typeId===BROKEN_MIND_ITEM)equipment.setEquipment(EquipmentSlot.Head,undefined);
  state.stage=stage;
 };
