@@ -1,6 +1,720 @@
 {
 	"format_version": "1.20.0",
 	"sound_definitions": {
+"decayed.withered_wolf_hurt": {
+  "category": "hostile",
+  "min_distance": 1,
+  "max_distance": 32,
+  "sounds": [
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_hurt1",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_hurt1",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_hurt1",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_hurt2",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_hurt2",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_hurt2",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_hurt3",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_hurt3",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_hurt3",
+      "pitch": 1.08
+    }
+  ]
+},
+"decayed.withered_wolf_growl": {
+  "category": "hostile",
+  "min_distance": 1,
+  "max_distance": 32,
+  "sounds": [
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_growl1",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_growl1",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_growl1",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_growl2",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_growl2",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_growl2",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_growl3",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_growl3",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_growl3",
+      "pitch": 1.08
+    }
+  ]
+},
+"decayed.withered_wolf_bark": {
+  "category": "hostile",
+  "min_distance": 1,
+  "max_distance": 32,
+  "sounds": [
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_bark1",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_bark1",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_bark1",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_bark2",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_bark2",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_bark2",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_bark3",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_bark3",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_wolf_bark3",
+      "pitch": 1.08
+    }
+  ]
+},
+"decayed.withered_sheep_say": {
+  "category": "hostile",
+  "min_distance": 1,
+  "max_distance": 32,
+  "sounds": [
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_sheep_say1",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_sheep_say1",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_sheep_say1",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_sheep_say2",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_sheep_say2",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_sheep_say2",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_sheep_say3",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_sheep_say3",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_sheep_say3",
+      "pitch": 1.08
+    }
+  ]
+},
+"decayed.withered_pig_say": {
+  "category": "hostile",
+  "min_distance": 1,
+  "max_distance": 32,
+  "sounds": [
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_pig_say1",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_pig_say1",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_pig_say1",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_pig_say2",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_pig_say2",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_pig_say2",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_pig_say3",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_pig_say3",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_pig_say3",
+      "pitch": 1.08
+    }
+  ]
+},
+"decayed.withered_pig_death": {
+  "category": "hostile",
+  "min_distance": 1,
+  "max_distance": 32,
+  "sounds": [
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_pig_death",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_pig_death",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_pig_death",
+      "pitch": 1.08
+    }
+  ]
+},
+"decayed.withered_human_say_annoyed": {
+  "category": "hostile",
+  "min_distance": 1,
+  "max_distance": 32,
+  "sounds": [
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_say_annoyed",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_say_annoyed",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_say_annoyed",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_say_annoyed2",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_say_annoyed2",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_say_annoyed2",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_say_annoyed3",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_say_annoyed3",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_say_annoyed3",
+      "pitch": 1.08
+    }
+  ]
+},
+"decayed.withered_human_hurt": {
+  "category": "hostile",
+  "min_distance": 1,
+  "max_distance": 32,
+  "sounds": [
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_hurt1",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_hurt1",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_hurt1",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_hurt2",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_hurt2",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_hurt2",
+      "pitch": 1.08
+    }
+  ]
+},
+"decayed.withered_human_death": {
+  "category": "hostile",
+  "min_distance": 1,
+  "max_distance": 32,
+  "sounds": [
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_death",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_death",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_death",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_death2",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_death2",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_death2",
+      "pitch": 1.08
+    }
+  ]
+},
+"decayed.withered_human_say_calm": {
+  "category": "hostile",
+  "min_distance": 1,
+  "max_distance": 32,
+  "sounds": [
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_calm2",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_calm2",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_calm2",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_say_calm1",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_say_calm1",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_say_calm1",
+      "pitch": 1.08
+    }
+  ]
+},
+"decayed.withered_human_attack": {
+  "category": "hostile",
+  "min_distance": 1,
+  "max_distance": 32,
+  "sounds": [
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_attack",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_attack",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_attack",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_attack2",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_attack2",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_attack2",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_attack3",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_attack3",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_attack3",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_attack4",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_attack4",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_human_attack4",
+      "pitch": 1.08
+    }
+  ]
+},
+"decayed.withered_cow_say": {
+  "category": "hostile",
+  "min_distance": 1,
+  "max_distance": 32,
+  "sounds": [
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cow_say1",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cow_say1",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cow_say1",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cow_say2",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cow_say2",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cow_say2",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cow_say3",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cow_say3",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cow_say3",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cow_say4",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cow_say4",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cow_say4",
+      "pitch": 1.08
+    }
+  ]
+},
+"decayed.withered_cow_hurt": {
+  "category": "hostile",
+  "min_distance": 1,
+  "max_distance": 32,
+  "sounds": [
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cow_hurt1",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cow_hurt1",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cow_hurt1",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cow_hurt2",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cow_hurt2",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cow_hurt2",
+      "pitch": 1.08
+    }
+  ]
+},
+"decayed.withered_chicken_say": {
+  "category": "hostile",
+  "min_distance": 1,
+  "max_distance": 32,
+  "sounds": [
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_chicken_say1",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_chicken_say1",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_chicken_say1",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_chicken_say2",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_chicken_say2",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_chicken_say2",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_chicken_say3",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_chicken_say3",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_chicken_say3",
+      "pitch": 1.08
+    }
+  ]
+},
+"decayed.withered_chicken_hurt": {
+  "category": "hostile",
+  "min_distance": 1,
+  "max_distance": 32,
+  "sounds": [
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_chicken_hurt1",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_chicken_hurt1",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_chicken_hurt1",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_chicken_hurt2",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_chicken_hurt2",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_chicken_hurt2",
+      "pitch": 1.08
+    }
+  ]
+},
+"decayed.withered_cat_meow": {
+  "category": "hostile",
+  "min_distance": 1,
+  "max_distance": 32,
+  "sounds": [
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_meow",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_meow",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_meow",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_meow2",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_meow2",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_meow2",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_meow3",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_meow3",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_meow3",
+      "pitch": 1.08
+    }
+  ]
+},
+"decayed.withered_cat_hit": {
+  "category": "hostile",
+  "min_distance": 1,
+  "max_distance": 32,
+  "sounds": [
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_hit1",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_hit1",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_hit1",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_hit2",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_hit2",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_hit2",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_hit3",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_hit3",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_hit3",
+      "pitch": 1.08
+    }
+  ]
+},
+"decayed.withered_cat_hiss": {
+  "category": "hostile",
+  "min_distance": 1,
+  "max_distance": 32,
+  "sounds": [
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_hiss1",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_hiss1",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_hiss1",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_hiss2",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_hiss2",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_hiss2",
+      "pitch": 1.08
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_hiss3",
+      "pitch": 0.92
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_hiss3",
+      "pitch": 1
+    },
+    {
+      "name": "sounds/decayed_bio/withered_mobs/withered_cat_hiss3",
+      "pitch": 1.08
+    }
+  ]
+},
 	    	"mob.tentacle.death": {
 			"category": "hostile",
 			"min_distance": null,
@@ -2405,7 +3119,403 @@
       "sounds/decayed_bio/wither_storm/whoosh_1",
       "sounds/decayed_bio/wither_storm/whoosh_2"
     ]
-  }
+  },
 
+"decayed.possession.withered_cat_hiss1": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_cat_hiss1",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_cat_hiss2": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_cat_hiss2",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_cat_hiss3": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_cat_hiss3",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_cat_hit1": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_cat_hit1",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_cat_hit2": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_cat_hit2",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_cat_hit3": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_cat_hit3",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_cat_meow": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_cat_meow",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_cat_meow2": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_cat_meow2",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_cat_meow3": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_cat_meow3",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_chicken_hurt1": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_chicken_hurt1",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_chicken_hurt2": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_chicken_hurt2",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_chicken_say1": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_chicken_say1",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_chicken_say2": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_chicken_say2",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_chicken_say3": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_chicken_say3",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_cow_hurt1": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_cow_hurt1",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_cow_hurt2": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_cow_hurt2",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_cow_say1": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_cow_say1",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_cow_say2": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_cow_say2",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_cow_say3": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_cow_say3",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_cow_say4": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_cow_say4",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_pig_death": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_pig_death",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_pig_say1": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_pig_say1",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_pig_say2": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_pig_say2",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_pig_say3": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_pig_say3",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_sheep_say1": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_sheep_say1",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_sheep_say2": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_sheep_say2",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_sheep_say3": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_sheep_say3",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_wolf_bark1": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_wolf_bark1",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_wolf_bark2": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_wolf_bark2",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_wolf_bark3": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_wolf_bark3",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_wolf_growl1": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_wolf_growl1",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_wolf_growl2": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_wolf_growl2",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_wolf_growl3": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_wolf_growl3",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_wolf_hurt1": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_wolf_hurt1",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_wolf_hurt2": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_wolf_hurt2",
+			"pitch": 1
+		}
+	]
+},
+"decayed.possession.withered_wolf_hurt3": {
+	"category": "hostile",
+	"min_distance": 1,
+	"max_distance": 32,
+	"sounds": [
+		{
+			"name": "sounds/decayed_bio/withered_mobs/withered_wolf_hurt3",
+			"pitch": 1
+		}
+	]
+}
 }
 }

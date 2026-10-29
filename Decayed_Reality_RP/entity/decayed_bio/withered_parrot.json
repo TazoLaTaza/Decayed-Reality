@@ -1,5 +1,5 @@
 {
-  "format_version": "1.8.0",
+  "format_version": "1.10.0",
   "minecraft:client_entity": {
     "description": {
       "identifier": "decayed:withered_parrot",
@@ -18,6 +18,11 @@
           "variable.dance.x = Math.cos(query.life_time * 57.3 * 20.0);",
           "variable.dance.y = -Math.sin(query.life_time * 57.3 * 20.0);",
           "variable.wing_flap = ((math.sin(query.wing_flap_position * 57.3) + 1) * query.wing_flap_speed);"
+        ],
+        "animate": [
+          "legacy_setup",
+          "legacy_move",
+          "possession"
         ]
       },
       "animations": {
@@ -27,20 +32,19 @@
         "sitting": "animation.parrot.sitting",
         "flying": "animation.parrot.flying",
         "standing": "animation.parrot.standing",
-        "look_at_target": "animation.common.look_at_target"
+        "look_at_target": "animation.common.look_at_target",
+        "legacy_setup": "controller.animation.parrot.setup",
+        "legacy_move": "controller.animation.parrot.move",
+        "possession": "controller.animation.decayed.possession.parrot",
+        "possesed": "animation.decayed.withered.possesed",
+        "not_possesed": "animation.decayed.withered.not_possesed",
+        "possession_transform": "animation.decayed.withered.possesed",
+        "possession_look": "animation.common.look_at_target"
       },
       "spawn_egg": {
         "base_color": "#624937",
         "overlay_color": "#391F62"
       },
-      "animation_controllers": [
-        {
-          "setup": "controller.animation.parrot.setup"
-        },
-        {
-          "move": "controller.animation.parrot.move"
-        }
-      ],
       "render_controllers": [
         "controller.render.default"
       ]

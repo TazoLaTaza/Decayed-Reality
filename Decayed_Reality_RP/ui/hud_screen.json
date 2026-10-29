@@ -641,7 +641,17 @@
   "hud_actionbar_text/actionbar_message": {
     "$decayed_sickness_text": "$actionbar_text",
     "visible": "(not ((('%.4s' * $decayed_sickness_text) = '!ds.') or (('%.4s' * $decayed_sickness_text) = '!sh.')))",
-    "text": "($actionbar_text - '!so.1' - '!so.2' - '!so.3')"
+    "text": "#decayed_actionbar_text",
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_property_name": "(#decayed_raw_actionbar - '!so.1' - '!so.2' - '!so.3')",
+        "target_property_name": "#decayed_actionbar_text"
+      }
+    ],
+    "property_bag": {
+      "#decayed_raw_actionbar": "$actionbar_text"
+    }
   }
 
 }

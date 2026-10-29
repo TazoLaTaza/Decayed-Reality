@@ -1,5 +1,5 @@
 {
-  "format_version": "1.8.0",
+  "format_version": "1.10.0",
   "minecraft:client_entity": {
     "description": {
       "identifier": "decayed:withered_spider",
@@ -16,19 +16,26 @@
       "animations": {
         "default_leg_pose": "animation.spider.default_leg_pose",
         "look_at_target": "animation.spider.look_at_target",
-        "walk": "animation.spider.walk"
+        "walk": "animation.spider.walk",
+        "legacy_move": "controller.animation.spider.move",
+        "possession": "controller.animation.decayed.possession.spider",
+        "possesed": "animation.decayed.withered.possesed",
+        "not_possesed": "animation.decayed.withered.not_possesed",
+        "possession_transform": "animation.decayed.withered.possesed",
+        "possession_look": "animation.common.look_at_target"
       },
-      "animation_controllers": [
-        {
-          "move": "controller.animation.spider.move"
-        }
-      ],
       "render_controllers": [
         "controller.render.spider"
       ],
       "spawn_egg": {
         "base_color": "#4A3743",
         "overlay_color": "#9B0032"
+      },
+      "scripts": {
+        "animate": [
+          "legacy_move",
+          "possession"
+        ]
       }
     }
   }

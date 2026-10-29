@@ -1,5 +1,5 @@
 {
-  "format_version": "1.8.0",
+  "format_version": "1.10.0",
   "minecraft:client_entity": {
     "description": {
       "identifier": "decayed:withered_snow_golem",
@@ -21,13 +21,14 @@
       },
       "animations": {
         "move": "animation.snowgolem.move.v1.8",
-        "look_at_target": "animation.common.look_at_target"
+        "look_at_target": "animation.common.look_at_target",
+        "legacy_move": "controller.animation.snowgolem.move.v1.8",
+        "possession": "controller.animation.decayed.possession.snow_golem",
+        "possesed": "animation.decayed.withered.possesed",
+        "not_possesed": "animation.decayed.withered.not_possesed",
+        "possession_transform": "animation.decayed.withered.possesed",
+        "possession_look": "animation.common.look_at_target"
       },
-      "animation_controllers": [
-        {
-          "move": "controller.animation.snowgolem.move.v1.8"
-        }
-      ],
       "render_controllers": [
         "controller.render.default",
         "controller.render.decayed_bio.pumpkin.top_bottom",
@@ -37,6 +38,12 @@
       "spawn_egg": {
         "base_color": "#E1CEEC",
         "overlay_color": "#7E6AA9"
+      },
+      "scripts": {
+        "animate": [
+          "legacy_move",
+          "possession"
+        ]
       }
     }
   }

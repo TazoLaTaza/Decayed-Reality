@@ -11,6 +11,7 @@ const booleanSetting=<K extends string>(key:K,category:ConfigCategory,name:strin
 const numberSetting=<K extends string>(key:K,category:ConfigCategory,name:string,description:string,defaultValue:number,min:number,max:number,step:number,preset=true)=>({...metadata(key,category,name,description,preset),key,type:"number" as const,default:defaultValue,min,max,step});
 
 export const CONFIG_SCHEMA=[
+  numberSetting("formidibomb.growth_reduction","Evolution","Growth removed by each Formidibomb","Growth points removed by each hit. A procedural Storm with at least 4,000 points survives that hit; a later hit can finish Phase 5.5 below 4,000.",4000,100,100000,100),
   numberSetting("ticking.passive_evolution_interval","Evolution","Time between passive growth","Time in seconds between growth rewards. Shorter times make the Storm grow faster.",1440,20,36000,20),
   numberSetting("evolution.growth_multiplier","Evolution","Growth from consumed blocks and mobs","100% is normal growth. Higher values make the Storm grow faster when it consumes things.",1,.25,3,.25),
   numberSetting("evolution.catalyst_growth_multiplier","Evolution","Catalyst growth speed","25% is the default slow growth. Higher values make the starting Catalyst form grow faster.",.25,.1,1,.05),
@@ -135,6 +136,7 @@ export type ConfigKey=ConfigSetting["key"];
 export type ConfigSettingValue<K extends ConfigKey>=Extract<ConfigSetting,{key:K}>["type"] extends "boolean"?boolean:number;
 export type ConfigValues={[K in ConfigKey]:ConfigSettingValue<K>};
 const bookKeys:ReadonlySet<ConfigKey>=new Set<ConfigKey>([
+  "formidibomb.growth_reduction",
   "ticking.passive_evolution_interval","evolution.growth_multiplier","evolution.catalyst_growth_multiplier",
   "ticking.storm_ai_enabled","stormBehavior.movement_multiplier","stormBehavior.stormAI.stop_distance","tentacles.attack_frequency",
   "beam.enabled","beam.pull_multiplier","beam.lighting.enabled","beam.player_effects",

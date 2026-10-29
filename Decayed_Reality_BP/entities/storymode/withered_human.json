@@ -99,12 +99,15 @@
         }
       },
       "decayed:group_target_0": {
-        "minecraft:behavior.nearest_attackable_target": {
-          "priority": 2,
-          "must_see": true,
+        "minecraft:follow_range": {
+          "value": 128
+        },
+        "minecraft:behavior.nearest_prioritized_attackable_target": {
+          "priority": 0,
+          "must_see": false,
           "reselect_targets": false,
-          "within_radius": 32,
-          "persist_time": 1,
+          "within_radius": 128,
+          "scan_interval": 1,
           "entity_types": [
             {
               "filters": {
@@ -115,25 +118,34 @@
                     "value": "decayed:aggro_target_0"
                   },
                   {
-                    "test": "is_family",
+                    "test": "has_component",
                     "subject": "other",
-                    "operator": "!=",
-                    "value": "withered"
+                    "value": "minecraft:health"
+                  },
+                  {
+                    "test": "actor_health",
+                    "subject": "other",
+                    "operator": ">",
+                    "value": 0
                   }
                 ]
               },
-              "max_dist": 32
+              "max_dist": 128,
+              "priority": 0
             }
           ]
         }
       },
       "decayed:group_target_1": {
-        "minecraft:behavior.nearest_attackable_target": {
-          "priority": 2,
-          "must_see": true,
+        "minecraft:follow_range": {
+          "value": 128
+        },
+        "minecraft:behavior.nearest_prioritized_attackable_target": {
+          "priority": 0,
+          "must_see": false,
           "reselect_targets": false,
-          "within_radius": 32,
-          "persist_time": 1,
+          "within_radius": 128,
+          "scan_interval": 1,
           "entity_types": [
             {
               "filters": {
@@ -144,25 +156,34 @@
                     "value": "decayed:aggro_target_1"
                   },
                   {
-                    "test": "is_family",
+                    "test": "has_component",
                     "subject": "other",
-                    "operator": "!=",
-                    "value": "withered"
+                    "value": "minecraft:health"
+                  },
+                  {
+                    "test": "actor_health",
+                    "subject": "other",
+                    "operator": ">",
+                    "value": 0
                   }
                 ]
               },
-              "max_dist": 32
+              "max_dist": 128,
+              "priority": 0
             }
           ]
         }
       },
       "decayed:group_target_2": {
-        "minecraft:behavior.nearest_attackable_target": {
-          "priority": 2,
-          "must_see": true,
+        "minecraft:follow_range": {
+          "value": 128
+        },
+        "minecraft:behavior.nearest_prioritized_attackable_target": {
+          "priority": 0,
+          "must_see": false,
           "reselect_targets": false,
-          "within_radius": 32,
-          "persist_time": 1,
+          "within_radius": 128,
+          "scan_interval": 1,
           "entity_types": [
             {
               "filters": {
@@ -173,25 +194,34 @@
                     "value": "decayed:aggro_target_2"
                   },
                   {
-                    "test": "is_family",
+                    "test": "has_component",
                     "subject": "other",
-                    "operator": "!=",
-                    "value": "withered"
+                    "value": "minecraft:health"
+                  },
+                  {
+                    "test": "actor_health",
+                    "subject": "other",
+                    "operator": ">",
+                    "value": 0
                   }
                 ]
               },
-              "max_dist": 32
+              "max_dist": 128,
+              "priority": 0
             }
           ]
         }
       },
       "decayed:group_target_3": {
-        "minecraft:behavior.nearest_attackable_target": {
-          "priority": 2,
-          "must_see": true,
+        "minecraft:follow_range": {
+          "value": 128
+        },
+        "minecraft:behavior.nearest_prioritized_attackable_target": {
+          "priority": 0,
+          "must_see": false,
           "reselect_targets": false,
-          "within_radius": 32,
-          "persist_time": 1,
+          "within_radius": 128,
+          "scan_interval": 1,
           "entity_types": [
             {
               "filters": {
@@ -202,25 +232,34 @@
                     "value": "decayed:aggro_target_3"
                   },
                   {
-                    "test": "is_family",
+                    "test": "has_component",
                     "subject": "other",
-                    "operator": "!=",
-                    "value": "withered"
+                    "value": "minecraft:health"
+                  },
+                  {
+                    "test": "actor_health",
+                    "subject": "other",
+                    "operator": ">",
+                    "value": 0
                   }
                 ]
               },
-              "max_dist": 32
+              "max_dist": 128,
+              "priority": 0
             }
           ]
         }
       },
       "decayed:group_target_4": {
-        "minecraft:behavior.nearest_attackable_target": {
-          "priority": 2,
-          "must_see": true,
+        "minecraft:follow_range": {
+          "value": 128
+        },
+        "minecraft:behavior.nearest_prioritized_attackable_target": {
+          "priority": 0,
+          "must_see": false,
           "reselect_targets": false,
-          "within_radius": 32,
-          "persist_time": 1,
+          "within_radius": 128,
+          "scan_interval": 1,
           "entity_types": [
             {
               "filters": {
@@ -231,25 +270,34 @@
                     "value": "decayed:aggro_target_4"
                   },
                   {
-                    "test": "is_family",
+                    "test": "has_component",
                     "subject": "other",
-                    "operator": "!=",
-                    "value": "withered"
+                    "value": "minecraft:health"
+                  },
+                  {
+                    "test": "actor_health",
+                    "subject": "other",
+                    "operator": ">",
+                    "value": 0
                   }
                 ]
               },
-              "max_dist": 32
+              "max_dist": 128,
+              "priority": 0
             }
           ]
         }
       },
       "decayed:group_target_5": {
-        "minecraft:behavior.nearest_attackable_target": {
-          "priority": 2,
-          "must_see": true,
+        "minecraft:follow_range": {
+          "value": 128
+        },
+        "minecraft:behavior.nearest_prioritized_attackable_target": {
+          "priority": 0,
+          "must_see": false,
           "reselect_targets": false,
-          "within_radius": 32,
-          "persist_time": 1,
+          "within_radius": 128,
+          "scan_interval": 1,
           "entity_types": [
             {
               "filters": {
@@ -260,25 +308,34 @@
                     "value": "decayed:aggro_target_5"
                   },
                   {
-                    "test": "is_family",
+                    "test": "has_component",
                     "subject": "other",
-                    "operator": "!=",
-                    "value": "withered"
+                    "value": "minecraft:health"
+                  },
+                  {
+                    "test": "actor_health",
+                    "subject": "other",
+                    "operator": ">",
+                    "value": 0
                   }
                 ]
               },
-              "max_dist": 32
+              "max_dist": 128,
+              "priority": 0
             }
           ]
         }
       },
       "decayed:group_target_6": {
-        "minecraft:behavior.nearest_attackable_target": {
-          "priority": 2,
-          "must_see": true,
+        "minecraft:follow_range": {
+          "value": 128
+        },
+        "minecraft:behavior.nearest_prioritized_attackable_target": {
+          "priority": 0,
+          "must_see": false,
           "reselect_targets": false,
-          "within_radius": 32,
-          "persist_time": 1,
+          "within_radius": 128,
+          "scan_interval": 1,
           "entity_types": [
             {
               "filters": {
@@ -289,25 +346,34 @@
                     "value": "decayed:aggro_target_6"
                   },
                   {
-                    "test": "is_family",
+                    "test": "has_component",
                     "subject": "other",
-                    "operator": "!=",
-                    "value": "withered"
+                    "value": "minecraft:health"
+                  },
+                  {
+                    "test": "actor_health",
+                    "subject": "other",
+                    "operator": ">",
+                    "value": 0
                   }
                 ]
               },
-              "max_dist": 32
+              "max_dist": 128,
+              "priority": 0
             }
           ]
         }
       },
       "decayed:group_target_7": {
-        "minecraft:behavior.nearest_attackable_target": {
-          "priority": 2,
-          "must_see": true,
+        "minecraft:follow_range": {
+          "value": 128
+        },
+        "minecraft:behavior.nearest_prioritized_attackable_target": {
+          "priority": 0,
+          "must_see": false,
           "reselect_targets": false,
-          "within_radius": 32,
-          "persist_time": 1,
+          "within_radius": 128,
+          "scan_interval": 1,
           "entity_types": [
             {
               "filters": {
@@ -318,25 +384,34 @@
                     "value": "decayed:aggro_target_7"
                   },
                   {
-                    "test": "is_family",
+                    "test": "has_component",
                     "subject": "other",
-                    "operator": "!=",
-                    "value": "withered"
+                    "value": "minecraft:health"
+                  },
+                  {
+                    "test": "actor_health",
+                    "subject": "other",
+                    "operator": ">",
+                    "value": 0
                   }
                 ]
               },
-              "max_dist": 32
+              "max_dist": 128,
+              "priority": 0
             }
           ]
         }
       },
       "decayed:group_target_8": {
-        "minecraft:behavior.nearest_attackable_target": {
-          "priority": 2,
-          "must_see": true,
+        "minecraft:follow_range": {
+          "value": 128
+        },
+        "minecraft:behavior.nearest_prioritized_attackable_target": {
+          "priority": 0,
+          "must_see": false,
           "reselect_targets": false,
-          "within_radius": 32,
-          "persist_time": 1,
+          "within_radius": 128,
+          "scan_interval": 1,
           "entity_types": [
             {
               "filters": {
@@ -347,25 +422,34 @@
                     "value": "decayed:aggro_target_8"
                   },
                   {
-                    "test": "is_family",
+                    "test": "has_component",
                     "subject": "other",
-                    "operator": "!=",
-                    "value": "withered"
+                    "value": "minecraft:health"
+                  },
+                  {
+                    "test": "actor_health",
+                    "subject": "other",
+                    "operator": ">",
+                    "value": 0
                   }
                 ]
               },
-              "max_dist": 32
+              "max_dist": 128,
+              "priority": 0
             }
           ]
         }
       },
       "decayed:group_target_9": {
-        "minecraft:behavior.nearest_attackable_target": {
-          "priority": 2,
-          "must_see": true,
+        "minecraft:follow_range": {
+          "value": 128
+        },
+        "minecraft:behavior.nearest_prioritized_attackable_target": {
+          "priority": 0,
+          "must_see": false,
           "reselect_targets": false,
-          "within_radius": 32,
-          "persist_time": 1,
+          "within_radius": 128,
+          "scan_interval": 1,
           "entity_types": [
             {
               "filters": {
@@ -376,25 +460,34 @@
                     "value": "decayed:aggro_target_9"
                   },
                   {
-                    "test": "is_family",
+                    "test": "has_component",
                     "subject": "other",
-                    "operator": "!=",
-                    "value": "withered"
+                    "value": "minecraft:health"
+                  },
+                  {
+                    "test": "actor_health",
+                    "subject": "other",
+                    "operator": ">",
+                    "value": 0
                   }
                 ]
               },
-              "max_dist": 32
+              "max_dist": 128,
+              "priority": 0
             }
           ]
         }
       },
       "decayed:group_target_10": {
-        "minecraft:behavior.nearest_attackable_target": {
-          "priority": 2,
-          "must_see": true,
+        "minecraft:follow_range": {
+          "value": 128
+        },
+        "minecraft:behavior.nearest_prioritized_attackable_target": {
+          "priority": 0,
+          "must_see": false,
           "reselect_targets": false,
-          "within_radius": 32,
-          "persist_time": 1,
+          "within_radius": 128,
+          "scan_interval": 1,
           "entity_types": [
             {
               "filters": {
@@ -405,25 +498,34 @@
                     "value": "decayed:aggro_target_10"
                   },
                   {
-                    "test": "is_family",
+                    "test": "has_component",
                     "subject": "other",
-                    "operator": "!=",
-                    "value": "withered"
+                    "value": "minecraft:health"
+                  },
+                  {
+                    "test": "actor_health",
+                    "subject": "other",
+                    "operator": ">",
+                    "value": 0
                   }
                 ]
               },
-              "max_dist": 32
+              "max_dist": 128,
+              "priority": 0
             }
           ]
         }
       },
       "decayed:group_target_11": {
-        "minecraft:behavior.nearest_attackable_target": {
-          "priority": 2,
-          "must_see": true,
+        "minecraft:follow_range": {
+          "value": 128
+        },
+        "minecraft:behavior.nearest_prioritized_attackable_target": {
+          "priority": 0,
+          "must_see": false,
           "reselect_targets": false,
-          "within_radius": 32,
-          "persist_time": 1,
+          "within_radius": 128,
+          "scan_interval": 1,
           "entity_types": [
             {
               "filters": {
@@ -434,25 +536,34 @@
                     "value": "decayed:aggro_target_11"
                   },
                   {
-                    "test": "is_family",
+                    "test": "has_component",
                     "subject": "other",
-                    "operator": "!=",
-                    "value": "withered"
+                    "value": "minecraft:health"
+                  },
+                  {
+                    "test": "actor_health",
+                    "subject": "other",
+                    "operator": ">",
+                    "value": 0
                   }
                 ]
               },
-              "max_dist": 32
+              "max_dist": 128,
+              "priority": 0
             }
           ]
         }
       },
       "decayed:group_target_12": {
-        "minecraft:behavior.nearest_attackable_target": {
-          "priority": 2,
-          "must_see": true,
+        "minecraft:follow_range": {
+          "value": 128
+        },
+        "minecraft:behavior.nearest_prioritized_attackable_target": {
+          "priority": 0,
+          "must_see": false,
           "reselect_targets": false,
-          "within_radius": 32,
-          "persist_time": 1,
+          "within_radius": 128,
+          "scan_interval": 1,
           "entity_types": [
             {
               "filters": {
@@ -463,25 +574,34 @@
                     "value": "decayed:aggro_target_12"
                   },
                   {
-                    "test": "is_family",
+                    "test": "has_component",
                     "subject": "other",
-                    "operator": "!=",
-                    "value": "withered"
+                    "value": "minecraft:health"
+                  },
+                  {
+                    "test": "actor_health",
+                    "subject": "other",
+                    "operator": ">",
+                    "value": 0
                   }
                 ]
               },
-              "max_dist": 32
+              "max_dist": 128,
+              "priority": 0
             }
           ]
         }
       },
       "decayed:group_target_13": {
-        "minecraft:behavior.nearest_attackable_target": {
-          "priority": 2,
-          "must_see": true,
+        "minecraft:follow_range": {
+          "value": 128
+        },
+        "minecraft:behavior.nearest_prioritized_attackable_target": {
+          "priority": 0,
+          "must_see": false,
           "reselect_targets": false,
-          "within_radius": 32,
-          "persist_time": 1,
+          "within_radius": 128,
+          "scan_interval": 1,
           "entity_types": [
             {
               "filters": {
@@ -492,25 +612,34 @@
                     "value": "decayed:aggro_target_13"
                   },
                   {
-                    "test": "is_family",
+                    "test": "has_component",
                     "subject": "other",
-                    "operator": "!=",
-                    "value": "withered"
+                    "value": "minecraft:health"
+                  },
+                  {
+                    "test": "actor_health",
+                    "subject": "other",
+                    "operator": ">",
+                    "value": 0
                   }
                 ]
               },
-              "max_dist": 32
+              "max_dist": 128,
+              "priority": 0
             }
           ]
         }
       },
       "decayed:group_target_14": {
-        "minecraft:behavior.nearest_attackable_target": {
-          "priority": 2,
-          "must_see": true,
+        "minecraft:follow_range": {
+          "value": 128
+        },
+        "minecraft:behavior.nearest_prioritized_attackable_target": {
+          "priority": 0,
+          "must_see": false,
           "reselect_targets": false,
-          "within_radius": 32,
-          "persist_time": 1,
+          "within_radius": 128,
+          "scan_interval": 1,
           "entity_types": [
             {
               "filters": {
@@ -521,25 +650,34 @@
                     "value": "decayed:aggro_target_14"
                   },
                   {
-                    "test": "is_family",
+                    "test": "has_component",
                     "subject": "other",
-                    "operator": "!=",
-                    "value": "withered"
+                    "value": "minecraft:health"
+                  },
+                  {
+                    "test": "actor_health",
+                    "subject": "other",
+                    "operator": ">",
+                    "value": 0
                   }
                 ]
               },
-              "max_dist": 32
+              "max_dist": 128,
+              "priority": 0
             }
           ]
         }
       },
       "decayed:group_target_15": {
-        "minecraft:behavior.nearest_attackable_target": {
-          "priority": 2,
-          "must_see": true,
+        "minecraft:follow_range": {
+          "value": 128
+        },
+        "minecraft:behavior.nearest_prioritized_attackable_target": {
+          "priority": 0,
+          "must_see": false,
           "reselect_targets": false,
-          "within_radius": 32,
-          "persist_time": 1,
+          "within_radius": 128,
+          "scan_interval": 1,
           "entity_types": [
             {
               "filters": {
@@ -550,14 +688,20 @@
                     "value": "decayed:aggro_target_15"
                   },
                   {
-                    "test": "is_family",
+                    "test": "has_component",
                     "subject": "other",
-                    "operator": "!=",
-                    "value": "withered"
+                    "value": "minecraft:health"
+                  },
+                  {
+                    "test": "actor_health",
+                    "subject": "other",
+                    "operator": ">",
+                    "value": 0
                   }
                 ]
               },
-              "max_dist": 32
+              "max_dist": 128,
+              "priority": 0
             }
           ]
         }
@@ -941,7 +1085,7 @@
       },
       "decayed:mobile": {
         "minecraft:movement": {
-          "value": 0.28
+          "value": 0.21
         },
         "minecraft:behavior.random_stroll": {
           "priority": 7,
@@ -959,6 +1103,11 @@
             "event": "decayed:attack_end",
             "target": "self"
           }
+        }
+      },
+      "decayed:retaliation_restore": {
+        "minecraft:follow_range": {
+          "value": 24
         }
       }
     },
@@ -997,7 +1146,18 @@
       "minecraft:loot": {
         "table": "loot_tables/decayed_bio/entities/withered.json"
       },
-      "minecraft:persistent": {}
+      "minecraft:persistent": {},
+      "minecraft:ambient_sound_interval": {
+        "value": 6,
+        "range": 8,
+        "event_name": "ambient",
+        "event_names": [
+          {
+            "condition": "query.has_target",
+            "event_name": "ambient.aggressive"
+          }
+        ]
+      }
     },
     "events": {
       "decayed:provoke": {
@@ -1181,6 +1341,7 @@
             },
             "remove": {
               "component_groups": [
+                "decayed:group_target_0",
                 "decayed:group_target_1",
                 "decayed:group_target_2",
                 "decayed:group_target_3",
@@ -1196,8 +1357,7 @@
                 "decayed:group_target_13",
                 "decayed:group_target_14",
                 "decayed:group_target_15",
-                "decayed:provoked",
-                "decayed:storm_aggression"
+                "decayed:retaliation_restore"
               ]
             },
             "add": {
@@ -1219,6 +1379,7 @@
             "remove": {
               "component_groups": [
                 "decayed:group_target_0",
+                "decayed:group_target_1",
                 "decayed:group_target_2",
                 "decayed:group_target_3",
                 "decayed:group_target_4",
@@ -1233,8 +1394,7 @@
                 "decayed:group_target_13",
                 "decayed:group_target_14",
                 "decayed:group_target_15",
-                "decayed:provoked",
-                "decayed:storm_aggression"
+                "decayed:retaliation_restore"
               ]
             },
             "add": {
@@ -1257,6 +1417,7 @@
               "component_groups": [
                 "decayed:group_target_0",
                 "decayed:group_target_1",
+                "decayed:group_target_2",
                 "decayed:group_target_3",
                 "decayed:group_target_4",
                 "decayed:group_target_5",
@@ -1270,8 +1431,7 @@
                 "decayed:group_target_13",
                 "decayed:group_target_14",
                 "decayed:group_target_15",
-                "decayed:provoked",
-                "decayed:storm_aggression"
+                "decayed:retaliation_restore"
               ]
             },
             "add": {
@@ -1295,6 +1455,7 @@
                 "decayed:group_target_0",
                 "decayed:group_target_1",
                 "decayed:group_target_2",
+                "decayed:group_target_3",
                 "decayed:group_target_4",
                 "decayed:group_target_5",
                 "decayed:group_target_6",
@@ -1307,8 +1468,7 @@
                 "decayed:group_target_13",
                 "decayed:group_target_14",
                 "decayed:group_target_15",
-                "decayed:provoked",
-                "decayed:storm_aggression"
+                "decayed:retaliation_restore"
               ]
             },
             "add": {
@@ -1333,6 +1493,7 @@
                 "decayed:group_target_1",
                 "decayed:group_target_2",
                 "decayed:group_target_3",
+                "decayed:group_target_4",
                 "decayed:group_target_5",
                 "decayed:group_target_6",
                 "decayed:group_target_7",
@@ -1344,8 +1505,7 @@
                 "decayed:group_target_13",
                 "decayed:group_target_14",
                 "decayed:group_target_15",
-                "decayed:provoked",
-                "decayed:storm_aggression"
+                "decayed:retaliation_restore"
               ]
             },
             "add": {
@@ -1371,6 +1531,7 @@
                 "decayed:group_target_2",
                 "decayed:group_target_3",
                 "decayed:group_target_4",
+                "decayed:group_target_5",
                 "decayed:group_target_6",
                 "decayed:group_target_7",
                 "decayed:group_target_8",
@@ -1381,8 +1542,7 @@
                 "decayed:group_target_13",
                 "decayed:group_target_14",
                 "decayed:group_target_15",
-                "decayed:provoked",
-                "decayed:storm_aggression"
+                "decayed:retaliation_restore"
               ]
             },
             "add": {
@@ -1409,6 +1569,7 @@
                 "decayed:group_target_3",
                 "decayed:group_target_4",
                 "decayed:group_target_5",
+                "decayed:group_target_6",
                 "decayed:group_target_7",
                 "decayed:group_target_8",
                 "decayed:group_target_9",
@@ -1418,8 +1579,7 @@
                 "decayed:group_target_13",
                 "decayed:group_target_14",
                 "decayed:group_target_15",
-                "decayed:provoked",
-                "decayed:storm_aggression"
+                "decayed:retaliation_restore"
               ]
             },
             "add": {
@@ -1447,6 +1607,7 @@
                 "decayed:group_target_4",
                 "decayed:group_target_5",
                 "decayed:group_target_6",
+                "decayed:group_target_7",
                 "decayed:group_target_8",
                 "decayed:group_target_9",
                 "decayed:group_target_10",
@@ -1455,8 +1616,7 @@
                 "decayed:group_target_13",
                 "decayed:group_target_14",
                 "decayed:group_target_15",
-                "decayed:provoked",
-                "decayed:storm_aggression"
+                "decayed:retaliation_restore"
               ]
             },
             "add": {
@@ -1485,6 +1645,7 @@
                 "decayed:group_target_5",
                 "decayed:group_target_6",
                 "decayed:group_target_7",
+                "decayed:group_target_8",
                 "decayed:group_target_9",
                 "decayed:group_target_10",
                 "decayed:group_target_11",
@@ -1492,8 +1653,7 @@
                 "decayed:group_target_13",
                 "decayed:group_target_14",
                 "decayed:group_target_15",
-                "decayed:provoked",
-                "decayed:storm_aggression"
+                "decayed:retaliation_restore"
               ]
             },
             "add": {
@@ -1523,14 +1683,14 @@
                 "decayed:group_target_6",
                 "decayed:group_target_7",
                 "decayed:group_target_8",
+                "decayed:group_target_9",
                 "decayed:group_target_10",
                 "decayed:group_target_11",
                 "decayed:group_target_12",
                 "decayed:group_target_13",
                 "decayed:group_target_14",
                 "decayed:group_target_15",
-                "decayed:provoked",
-                "decayed:storm_aggression"
+                "decayed:retaliation_restore"
               ]
             },
             "add": {
@@ -1561,13 +1721,13 @@
                 "decayed:group_target_7",
                 "decayed:group_target_8",
                 "decayed:group_target_9",
+                "decayed:group_target_10",
                 "decayed:group_target_11",
                 "decayed:group_target_12",
                 "decayed:group_target_13",
                 "decayed:group_target_14",
                 "decayed:group_target_15",
-                "decayed:provoked",
-                "decayed:storm_aggression"
+                "decayed:retaliation_restore"
               ]
             },
             "add": {
@@ -1599,12 +1759,12 @@
                 "decayed:group_target_8",
                 "decayed:group_target_9",
                 "decayed:group_target_10",
+                "decayed:group_target_11",
                 "decayed:group_target_12",
                 "decayed:group_target_13",
                 "decayed:group_target_14",
                 "decayed:group_target_15",
-                "decayed:provoked",
-                "decayed:storm_aggression"
+                "decayed:retaliation_restore"
               ]
             },
             "add": {
@@ -1637,11 +1797,11 @@
                 "decayed:group_target_9",
                 "decayed:group_target_10",
                 "decayed:group_target_11",
+                "decayed:group_target_12",
                 "decayed:group_target_13",
                 "decayed:group_target_14",
                 "decayed:group_target_15",
-                "decayed:provoked",
-                "decayed:storm_aggression"
+                "decayed:retaliation_restore"
               ]
             },
             "add": {
@@ -1675,10 +1835,10 @@
                 "decayed:group_target_10",
                 "decayed:group_target_11",
                 "decayed:group_target_12",
+                "decayed:group_target_13",
                 "decayed:group_target_14",
                 "decayed:group_target_15",
-                "decayed:provoked",
-                "decayed:storm_aggression"
+                "decayed:retaliation_restore"
               ]
             },
             "add": {
@@ -1713,9 +1873,9 @@
                 "decayed:group_target_11",
                 "decayed:group_target_12",
                 "decayed:group_target_13",
+                "decayed:group_target_14",
                 "decayed:group_target_15",
-                "decayed:provoked",
-                "decayed:storm_aggression"
+                "decayed:retaliation_restore"
               ]
             },
             "add": {
@@ -1751,8 +1911,8 @@
                 "decayed:group_target_12",
                 "decayed:group_target_13",
                 "decayed:group_target_14",
-                "decayed:provoked",
-                "decayed:storm_aggression"
+                "decayed:group_target_15",
+                "decayed:retaliation_restore"
               ]
             },
             "add": {
@@ -2013,6 +2173,9 @@
             "set_property": {
               "decayed:human_attacking": true,
               "human:activity": 0
+            },
+            "queue_command": {
+              "command": "playsound decayed.withered_human_attack @a[r=32] ~ ~ ~"
             }
           }
         ]
@@ -2037,6 +2200,38 @@
             },
             "set_property": {
               "decayed:human_attacking": false
+            }
+          }
+        ]
+      },
+      "decayed:group_target_clear": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "decayed:group_target_0",
+                "decayed:group_target_1",
+                "decayed:group_target_2",
+                "decayed:group_target_3",
+                "decayed:group_target_4",
+                "decayed:group_target_5",
+                "decayed:group_target_6",
+                "decayed:group_target_7",
+                "decayed:group_target_8",
+                "decayed:group_target_9",
+                "decayed:group_target_10",
+                "decayed:group_target_11",
+                "decayed:group_target_12",
+                "decayed:group_target_13",
+                "decayed:group_target_14",
+                "decayed:group_target_15",
+                "decayed:retaliation_restore"
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "decayed:retaliation_restore"
+              ]
             }
           }
         ]

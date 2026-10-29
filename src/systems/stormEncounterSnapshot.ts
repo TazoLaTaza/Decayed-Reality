@@ -47,7 +47,7 @@ const snapshotNode=(entity:Entity,role:StormRole):StormNode=>{
   if(mark===1)events.push("head_devour");if(has("minecraft:is_baby"))events.push("head_left");if(has("minecraft:is_saddled"))events.push("head_right");if(has("minecraft:is_chested"))events.push("head_inactive");
  }else{
   if(mark<0||mark>5)throw new Error("Unsupported Storm debris state");events.push(`debris_${mark}`);
-  if(has("minecraft:is_stunned"))events.push("procedural");
+  if(has("minecraft:is_stunned")||entity.getProperty("decayed:proc_active")===true)events.push("procedural");
   if(skin===2){if(has("minecraft:is_chested"))events.push("reviving");if(has("minecraft:angry"))events.push("awaken")}
   else if(has("minecraft:is_chested"))events.push("birth");
   if(skin!==2&&has("minecraft:angry"))events.push("pulse");

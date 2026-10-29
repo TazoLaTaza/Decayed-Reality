@@ -1,0 +1,1396 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.decayed.native_shell.destroyer": {
+      "geometry": "Geometry.destroyer",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.destroyer"
+      ],
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "proc_shell_region_0_d_p0": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_0/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_0_d_p1": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_0/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_0_d_p2": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_0/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_1_d_p2": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_1/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_1_d_p1": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_1/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_2_d_p2": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_2/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_2_d_p1": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_2/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_2_d_p3": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_2/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_3_d_p3": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_3/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_3_d_p4": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_3/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_4_d_p4": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_4/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_5_d_p4": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_5/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_6_d_p4": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_6/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_6_d_p5": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_6/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_7_d_p5": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_7/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_8_d_p5": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_8/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_8_d_p6": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_8/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_9_d_p6": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_9/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_10_d_p6": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_10/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_10_d_p7": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_10/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_11_d_p7": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_11/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_12_d_p7": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_12/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_12_d_p8": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_12/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_13_d_p8": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_13/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_14_d_p8": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_14/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_14_d_p9": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_14/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_15_d_p9": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_15/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_16_d_p9": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_16/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_16_d_p10": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_16/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_17_d_p10": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_17/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_18_d_p10": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_18/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_18_d_p11": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_18/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_19_d_p11": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_19/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_20_d_p11": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_20/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_20_d_p12": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_20/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_21_d_p12": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_21/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_22_d_p12": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_22/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_23_d_p12": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_23/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_23_d_p13": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_23/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_24_d_p13": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_24/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_25_d_p13": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_25/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_25_d_p14": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_25/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_26_d_p14": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_26/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_27_d_p14": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_27/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_28_d_p14": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_28/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_28_d_p15": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_28/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_29_d_p15": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_29/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_30_d_p15": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_30/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_30_d_p16": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_30/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_31_d_p16": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_31/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_32_d_p16": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_32/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_33_d_p16": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_33/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_33_d_p17": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_33/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_34_d_p17": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_34/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_35_d_p17": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_35/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_35_d_p18": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_35/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_36_d_p18": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_36/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_37_d_p18": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_37/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_37_d_p19": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_37/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_38_d_p19": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_38/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_39_d_p20": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_39/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_39_d_p21": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_39/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_40_d_p21": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_40/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_40_d_p22": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_40/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_40_d_p23": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_40/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_40_d_p24": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_40/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_40_d_p25": "v.ns_front>0&&((v.ns_front-0)/41+0.000001)>=v.ns_rank_d_40/v.ns_end_d_0"
+        },
+        {
+          "proc_shell_region_41_d_n1": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_41/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_41_d_p0": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_41/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_41_d_p1": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_41/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_41_d_p2": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_41/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_41_d_p3": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_41/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_41_d_p4": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_41/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_41_d_p5": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_41/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_42_d_p5": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_42/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_42_d_p6": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_42/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_42_d_p7": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_42/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_43_d_p7": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_43/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_43_d_p8": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_43/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_44_d_p8": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_44/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_44_d_p9": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_44/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_45_d_p9": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_45/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_45_d_p10": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_45/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_45_d_p11": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_45/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_46_d_p11": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_46/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_46_d_p12": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_46/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_46_d_p13": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_46/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_46_d_p14": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_46/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_47_d_p14": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_47/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_47_d_p15": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_47/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_48_d_p15": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_48/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_48_d_p16": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_48/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_48_d_p17": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_48/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_49_d_p17": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_49/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_49_d_p18": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_49/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_50_d_p18": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_50/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_50_d_p19": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_50/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_51_d_p19": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_51/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_51_d_p20": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_51/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_52_d_p20": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_52/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_53_d_p20": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_53/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_53_d_p21": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_53/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_54_d_p21": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_54/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_54_d_p22": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_54/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_55_d_p22": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_55/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_55_d_p23": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_55/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_56_d_p23": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_56/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_56_d_p24": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_56/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_56_d_p25": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_56/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_56_d_p26": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_56/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_56_d_p27": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_56/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_56_d_p28": "v.ns_front>41&&((v.ns_front-41)/16+0.000001)>=v.ns_rank_d_56/v.ns_end_d_1"
+        },
+        {
+          "proc_shell_region_57_d_n1": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_57/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_57_d_p0": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_57/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_57_d_p1": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_57/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_57_d_p2": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_57/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_58_d_p3": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_58/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_58_d_p4": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_58/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_59_d_p4": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_59/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_59_d_p5": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_59/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_60_d_p5": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_60/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_61_d_p5": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_61/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_61_d_p6": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_61/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_62_d_p6": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_62/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_63_d_p6": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_63/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_63_d_p7": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_63/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_64_d_p7": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_64/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_64_d_p8": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_64/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_65_d_p8": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_65/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_66_d_p8": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_66/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_66_d_p9": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_66/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_67_d_p9": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_67/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_68_d_p9": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_68/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_68_d_p10": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_68/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_69_d_p10": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_69/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_70_d_p10": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_70/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_70_d_p11": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_70/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_71_d_p11": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_71/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_72_d_p11": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_72/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_72_d_p12": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_72/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_73_d_p12": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_73/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_74_d_p12": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_74/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_74_d_p13": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_74/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_75_d_p13": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_75/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_75_d_p14": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_75/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_76_d_p14": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_76/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_77_d_p14": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_77/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_77_d_p15": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_77/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_78_d_p15": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_78/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_78_d_p16": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_78/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_79_d_p16": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_79/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_80_d_p16": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_80/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_80_d_p17": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_80/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_81_d_p17": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_81/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_82_d_p17": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_82/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_82_d_p18": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_82/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_83_d_p18": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_83/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_84_d_p18": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_84/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_84_d_p17": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_84/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_84_d_p19": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_84/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_85_d_p19": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_85/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_86_d_p19": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_86/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_87_d_p19": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_87/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_87_d_p20": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_87/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_88_d_p20": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_88/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_89_d_p20": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_89/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_90_d_p20": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_90/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_90_d_p21": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_90/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_91_d_p21": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_91/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_92_d_p21": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_92/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_93_d_p21": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_93/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_93_d_p22": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_93/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_94_d_p22": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_94/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_95_d_p22": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_95/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_96_d_p22": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_96/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_97_d_p22": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_97/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_97_d_p23": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_97/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_98_d_p23": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_98/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_99_d_p23": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_99/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_100_d_p23": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_100/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_101_d_p23": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_101/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_101_d_p24": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_101/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_102_d_p24": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_102/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_103_d_p24": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_103/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_104_d_p24": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_104/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_105_d_p24": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_105/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_106_d_p24": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_106/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_106_d_p25": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_106/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_107_d_p25": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_107/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_108_d_p25": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_108/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_109_d_p25": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_109/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_110_d_p25": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_110/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_110_d_p26": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_110/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_111_d_p26": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_111/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_112_d_p26": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_112/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_113_d_p26": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_113/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_114_d_p26": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_114/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_114_d_p27": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_114/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_115_d_p27": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_115/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_116_d_p27": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_116/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_117_d_p27": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_117/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_118_d_p27": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_118/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_118_d_p28": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_118/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_119_d_p28": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_119/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_120_d_p28": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_120/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_121_d_p28": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_121/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_121_d_p29": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_121/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_122_d_p29": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_122/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_hyper_2": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_122/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_hyper_2_detail": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_122/v.ns_end_d_2&&q.property('decayed:ns_hyper')>0.001"
+        },
+        {
+          "proc_shell_region_123_d_p29": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_123/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_123_d_p30": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_123/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_hyper_1": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_123/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_hyper_1_detail": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_123/v.ns_end_d_2&&q.property('decayed:ns_hyper')>0.001"
+        },
+        {
+          "proc_shell_region_124_d_p30": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_124/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_125_d_p30": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_125/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_125_d_p31": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_125/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_125_d_p32": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_125/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_126_d_p32": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_126/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_126_d_p33": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_126/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_126_d_p34": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_126/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_127_d_p34": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_127/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_127_d_p35": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_127/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_127_d_p36": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_127/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_127_d_p37": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_127/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_region_127_d_p38": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_127/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_hyper_0": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_127/v.ns_end_d_2"
+        },
+        {
+          "proc_shell_hyper_0_detail": "v.ns_front>57&&((v.ns_front-57)/71+0.000001)>=v.ns_rank_d_127/v.ns_end_d_2&&q.property('decayed:ns_hyper')>0.001"
+        }
+      ]
+    },
+    "controller.render.decayed.native_shell.devour": {
+      "geometry": "Geometry.devour",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.devour"
+      ],
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "proc_shell_region_0_v_p0": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_0/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_0_v_n1": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_0/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_0_v_p1": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_0/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_1_v_p1": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_1/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_1_v_p2": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_1/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_2_v_p2": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_2/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_2_v_p3": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_2/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_3_v_p3": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_3/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_4_v_p3": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_4/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_4_v_p4": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_4/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_5_v_p4": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_5/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_6_v_p4": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_6/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_6_v_p5": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_6/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_7_v_p5": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_7/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_8_v_p5": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_8/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_8_v_p6": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_8/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_9_v_p6": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_9/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_10_v_p6": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_10/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_11_v_p6": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_11/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_11_v_p7": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_11/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_12_v_p7": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_12/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_13_v_p7": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_13/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_14_v_p7": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_14/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_14_v_p8": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_14/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_15_v_p8": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_15/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_16_v_p8": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_16/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_16_v_p9": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_16/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_17_v_p9": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_17/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_18_v_p9": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_18/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_19_v_p9": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_19/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_19_v_p10": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_19/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_20_v_p10": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_20/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_21_v_p10": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_21/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_22_v_p10": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_22/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_22_v_p11": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_22/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_23_v_p11": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_23/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_24_v_p11": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_24/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_25_v_p11": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_25/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_25_v_p12": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_25/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_26_v_p12": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_26/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_27_v_p12": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_27/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_28_v_p12": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_28/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_28_v_p13": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_28/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_29_v_p13": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_29/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_30_v_p13": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_30/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_31_v_p13": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_31/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_32_v_p13": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_32/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_32_v_p14": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_32/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_33_v_p14": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_33/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_34_v_p14": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_34/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_35_v_p14": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_35/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_35_v_p15": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_35/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_36_v_p15": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_36/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_37_v_p15": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_37/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_38_v_p15": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_38/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_39_v_p15": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_39/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_39_v_p16": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_39/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_40_v_p16": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_40/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_41_v_p16": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_41/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_42_v_p16": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_42/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_43_v_p16": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_43/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_43_v_p17": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_43/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_44_v_p17": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_44/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_45_v_p17": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_45/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_46_v_p17": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_46/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_47_v_p17": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_47/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_47_v_p18": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_47/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_48_v_p18": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_48/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_49_v_p18": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_49/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_50_v_p18": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_50/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_51_v_p18": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_51/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_51_v_p19": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_51/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_52_v_p19": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_52/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_53_v_p19": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_53/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_54_v_p19": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_54/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_55_v_p19": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_55/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_55_v_p20": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_55/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_56_v_p20": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_56/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_57_v_p20": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_57/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_58_v_p20": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_58/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_58_v_p21": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_58/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_59_v_p21": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_59/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_60_v_p21": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_60/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_61_v_p21": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_61/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_61_v_p22": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_61/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_62_v_p22": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_62/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_63_v_p22": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_63/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_63_v_p23": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_63/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_64_v_p23": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_64/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_65_v_p23": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_65/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_65_v_p24": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_65/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_66_v_p24": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_66/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_66_v_p25": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_66/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_66_v_p26": "v.ns_front>0&&((v.ns_front-0)/67+0.000001)>=v.ns_rank_v_66/v.ns_end_v_0"
+        },
+        {
+          "proc_shell_region_67_v_n1": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_67/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_67_v_p0": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_67/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_67_v_p1": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_67/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_67_v_p2": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_67/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_67_v_p3": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_67/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_67_v_p4": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_67/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_68_v_p4": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_68/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_68_v_p5": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_68/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_68_v_p6": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_68/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_69_v_p6": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_69/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_69_v_p7": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_69/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_69_v_p8": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_69/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_70_v_p8": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_70/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_70_v_p9": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_70/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_70_v_p10": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_70/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_71_v_p10": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_71/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_71_v_p11": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_71/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_72_v_p12": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_72/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_72_v_p13": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_72/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_73_v_p13": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_73/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_73_v_p14": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_73/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_73_v_p15": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_73/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_74_v_p15": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_74/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_74_v_p16": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_74/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_75_v_p16": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_75/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_75_v_p17": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_75/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_76_v_p17": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_76/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_76_v_p18": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_76/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_77_v_p18": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_77/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_77_v_p19": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_77/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_78_v_p19": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_78/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_78_v_p20": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_78/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_79_v_p20": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_79/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_80_v_p20": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_80/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_80_v_p21": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_80/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_81_v_p21": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_81/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_82_v_p21": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_82/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_82_v_p22": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_82/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_83_v_p22": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_83/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_84_v_p22": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_84/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_84_v_p23": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_84/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_85_v_p23": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_85/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_86_v_p23": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_86/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_86_v_p24": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_86/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_87_v_p24": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_87/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_88_v_p24": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_88/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_88_v_p25": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_88/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_89_v_p25": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_89/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_90_v_p25": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_90/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_90_v_p26": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_90/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_91_v_p26": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_91/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_91_v_p27": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_91/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_92_v_p27": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_92/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_93_v_p27": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_93/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_93_v_p28": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_93/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_93_v_p29": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_93/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_93_v_p30": "v.ns_front>67&&((v.ns_front-67)/27+0.000001)>=v.ns_rank_v_93/v.ns_end_v_1"
+        },
+        {
+          "proc_shell_region_94_v_n1": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_94/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_94_v_p0": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_94/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_94_v_p1": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_94/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_94_v_p2": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_94/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_94_v_p3": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_94/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_94_v_p4": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_94/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_95_v_p4": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_95/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_95_v_p5": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_95/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_95_v_p6": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_95/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_96_v_p6": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_96/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_96_v_p7": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_96/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_96_v_p8": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_96/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_97_v_p8": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_97/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_97_v_p9": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_97/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_98_v_p9": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_98/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_98_v_p10": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_98/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_99_v_p10": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_99/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_99_v_p11": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_99/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_99_v_p12": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_99/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_100_v_p12": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_100/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_100_v_p13": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_100/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_100_v_p14": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_100/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_101_v_p14": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_101/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_101_v_p15": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_101/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_101_v_p16": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_101/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_102_v_p16": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_102/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_102_v_p17": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_102/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_103_v_p17": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_103/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_103_v_p18": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_103/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_103_v_p19": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_103/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_104_v_p19": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_104/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_104_v_p20": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_104/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_105_v_p20": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_105/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_105_v_p21": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_105/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_106_v_p21": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_106/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_107_v_p21": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_107/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_107_v_p22": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_107/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_108_v_p22": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_108/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_109_v_p22": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_109/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_109_v_p23": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_109/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_110_v_p23": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_110/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_111_v_p23": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_111/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_111_v_p24": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_111/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_112_v_p24": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_112/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_113_v_p24": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_113/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_114_v_p24": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_114/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_114_v_p25": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_114/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_115_v_p25": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_115/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_116_v_p25": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_116/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_116_v_p26": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_116/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_117_v_p26": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_117/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_118_v_p26": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_118/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_hyper_1": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_118/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_hyper_1_detail": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_118/v.ns_end_v_2&&q.property('decayed:ns_hyper')>0.001"
+        },
+        {
+          "proc_shell_region_118_v_p27": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_118/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_119_v_p27": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_119/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_120_v_p27": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_120/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_120_v_p28": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_120/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_121_v_p28": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_121/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_122_v_p28": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_122/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_123_v_p28": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_123/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_123_v_p29": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_123/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_124_v_p29": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_124/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_125_v_p29": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_125/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_125_v_p30": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_125/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_126_v_p30": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_126/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_hyper_2": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_126/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_hyper_2_detail": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_126/v.ns_end_v_2&&q.property('decayed:ns_hyper')>0.001"
+        },
+        {
+          "proc_shell_region_126_v_p31": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_126/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_127_v_p31": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_127/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_127_v_p32": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_127/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_region_127_v_p33": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_127/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_hyper_0": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_127/v.ns_end_v_2"
+        },
+        {
+          "proc_shell_hyper_0_detail": "v.ns_front>94&&((v.ns_front-94)/34+0.000001)>=v.ns_rank_v_127/v.ns_end_v_2&&q.property('decayed:ns_hyper')>0.001"
+        }
+      ]
+    }
+  }
+}

@@ -2,7 +2,7 @@ import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { canPullCatalystCluster } from "../clusters/clusterPull.js";
 import {clusterVortexOwner} from "../clusters/clusterConsumer.js";
 import { isCatalystState } from "../core/stormIdentity.js";
-import { beamIntersectsBounds } from "./beamShape.js";
+import { beamIntersectsBounds,playerBeamIntersectsBounds } from "./beamShape.js";
 import { STORM_HEAD_OWNER,stormHeadOwner,commandedHeadOwner,isCommandedHead } from "./commandedHeads.js";
 import { feedAbsorbedEntity } from "./absorption.js";
 import { reportCaughtError } from "../core/diagnostics.js";
@@ -13,11 +13,11 @@ import { markClusterActivated, markClusterPulled, setClusterPullOwner, syncGlued
 import { cache } from "../clusters/cache.js";
 import { BEAM_CFG,BEAM_RUNTIME_TUNING } from "./config.js";
 import { add, clamp, clampMagnitude, closestRayT, cross, dist, dot, lerp, mag, mul, normalize, pointOnRay, sub, wrap180 } from "./math.js";
-import { attackTargets, beamLocks, escapeCooldowns, headBindings, headStates } from "./state.js";
+import { attackTargets, beamLocks, beamForceModes,outageStates,escapeCooldowns, headBindings, headStates } from "./state.js";
 import type { BeamLock } from "./state.js";
 import { sicknessExposure } from "../biology/exposure.js";
 import {withSicknessOverlay} from "../biology/sicknessOverlay.js";
-import { canBeamTarget, collectBeamSources, isSurvival, makeBeamSource, targetPoint } from "./source.js";
+import { beamOrigin,beamDirection,isHeadActive,canBeamTarget, collectBeamSources, isSurvival, makeBeamSource, targetPoint } from "./source.js";
 import type { BeamSourceData } from "./source.js";
 
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("storm_head/beamController","return !!entity?.isValid at source line 11",error);return false}};
@@ -36,6 +36,7 @@ export const beamRadiusAt=(source:BeamSourceData,t:number):number=>{
 
 const insideBeam=(source:BeamSourceData,entity:Entity,radiusScale=1,margin=0):{inside:boolean;t:number}=>{
   const point=targetPoint(entity),t=closestRayT(point,source.origin,source.direction),bounds=typeof entity.getAABB==="function"?entity.getAABB():{center:point,extent:{x:0,y:0,z:0}};
+  if(entity instanceof Player)return{inside:playerBeamIntersectsBounds(source,bounds,radiusScale>1),t:clamp(t,0,source.length)};
   return{inside:beamIntersectsBounds(source,{center:bounds.center,extent:{x:bounds.extent.x+margin,y:bounds.extent.y+margin,z:bounds.extent.z+margin}},radiusScale),t:clamp(t,0,source.length)};
 };
 
@@ -62,6 +63,7 @@ const protectPlayer=(player:Player):void=>{
 };
 const releasePlayer=(player:Player,escaped:boolean):void=>{
   const record=playerFalls.get(player.id);if(!record)return;record.releasedTick=system.currentTick;record.until=system.currentTick+BEAM_CFG.playerFallProtectionTicks;
+  if(isSurvival(player))try{player.addEffect("wither",60,{amplifier:0,showParticles:false});}catch(error){reportCaughtError("storm_head/beamController","apply beam release Wither",error);}
   if(escaped&&isSurvival(player)&&system.currentTick>=record.penaltyUntil)try{const health=player.getComponent("minecraft:health");if(health&&health.currentValue>0){health.setCurrentValue(health.currentValue*.5);record.penaltyUntil=system.currentTick+BEAM_CFG.playerFallPenaltyCooldown}}catch(error){reportCaughtError("storm_head/beamController","apply one-time beam escape penalty",error,{cooldownTicks:100})}
 };
 const tickPlayerFalls=():void=>{
@@ -101,7 +103,11 @@ export const captureBeamLock=(entity:Entity,source:Entity,origin?:Vector3,direct
   const o=origin??sourceData.origin,d=normalize(direction??sourceData.direction),point=endPoint??targetPoint(entity),location={...entity.location},lockPoint=entity.typeId==="decayed:cluster"?location:point,rawT=closestRayT(lockPoint,o,d);
   if(entity.typeId==="decayed:cluster"&&!insideBeam(sourceData,entity,1,Math.min(6,Math.max(0,clusterMargin))).inside)return false;
   const t=clamp(rawT,0,sourceData.length);
-  const state:BeamLock={entity,source,ownerId:bodyForBeam(source)?.id,beamT:t,initialBeamT:t,capturedTick:system.currentTick,lastHitTick:system.currentTick,lastMoveTick:system.currentTick,lastLocation:location,lastSource:{...o},manualTicks:0,lastFeedbackTick:0};
+  if(entity instanceof Player&&rawT>sourceData.length){
+    const delta=sub(point,o),distance=mag(delta);
+    try{if(distance>.5&&(countRuntimeOperation("raycasts"),source.dimension.getBlockFromRay(o,normalize(delta),{maxDistance:distance-.5,includePassableBlocks:false,includeLiquidBlocks:false})))return false;}catch(error){reportCaughtError("storm_head/beamController","validate player pickup beyond beam endpoint",error);return false;}
+  }
+  const state:BeamLock={entity,source,beam:entity instanceof Player?sourceData:undefined,ownerId:bodyForBeam(source)?.id,beamT:t,initialBeamT:t,capturedTick:system.currentTick,lastHitTick:system.currentTick,lastMoveTick:system.currentTick,lastLocation:location,lastSource:{...o},manualTicks:0,lastFeedbackTick:0};
   beamLocks.set(entity.id,state);if(entity.typeId==="decayed:cluster")(countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty("decayed:beam_body_owner",state.ownerId));setLockMetadata(entity,source,true);
   sicknessExposure.add(entity,100,"beam",source);
   if(entity instanceof Player&&isSurvival(entity)){protectPlayer(entity);showBeamOverlay(entity);try{entity.playSound("mob.wither_storm.tractor_beam.activate",{volume:.7})}catch(error){reportCaughtError("storm_head/beamController","play capture feedback",error)}}
@@ -236,7 +242,16 @@ const tickBeamLocksFiltered=(clustersOnly:boolean|undefined):void=>{
   for(const [id,state] of work){
     try{
       if(state.lastMoveTick===system.currentTick)continue;
-      const source=byId.get(state.source.id),entity=state.entity;if(!source||!valid(entity)||entity.dimension.id!==source.entity.dimension.id){releaseLock(id);continue}
+      const entity=state.entity;let source=byId.get(state.source.id);
+      if(!valid(entity)||!valid(state.source)||entity.dimension.id!==state.source.dimension.id){releaseLock(id);continue;}
+      if(entity instanceof Player){
+        const disabled=!BEAM_RUNTIME_TUNING.enabled||!isHeadActive(state.source)||state.source.hasTag("disabled_beam")||state.source.hasComponent("minecraft:is_sheared")||beamForceModes.get(state.source.id)==="off"||(outageStates.get(state.source.id)?.disabledUntil??0)>system.currentTick;
+        if(disabled){releaseLock(id,BEAM_CFG.escapeCooldownTicks);continue;}
+        source??=makeBeamSource(state.source);
+        if(source){state.beam=source;state.missingSince=undefined;}
+        else{state.missingSince??=system.currentTick;if(state.beam&&system.currentTick-state.missingSince<8)source={...state.beam,origin:beamOrigin(state.source),direction:beamDirection(state.source)};}
+      }
+      if(!source){releaseLock(id,entity instanceof Player?BEAM_CFG.escapeCooldownTicks:0);continue;}
       const cluster=entity.typeId==="decayed:cluster";if(clustersOnly!==undefined&&cluster!==clustersOnly)continue;
       if((entity instanceof Player&&(entity.getComponent("minecraft:health")?.currentValue??1)<=0)||!canBeamTarget(source.entity,entity)){releaseLock(id);continue}
       if(entity instanceof Player){
@@ -253,7 +268,7 @@ const tickBeamLocksFiltered=(clustersOnly:boolean|undefined):void=>{
       if(handoff){releaseLock(id,80);if(valid(entity)){markClusterActivated(entity);setClusterPullOwner(entity,"vortex",handoff.id)}continue}
       if(!alive){if(valid(entity)&&entity.typeId==="decayed:cluster")releaseLock(id,BEAM_CFG.clusterReleaseCooldownTicks);else releaseLock(id,BEAM_CFG.escapeCooldownTicks,entity instanceof Player&&state.manualTicks>=BEAM_CFG.manualEscapeTicks);continue}
       updateAttackTarget(state);state.lastLocation={...entity.location};state.lastSource={...source.origin};state.lastMoveTick=system.currentTick;
-    }catch(error){reportCaughtError("storm_head/beamController","advance beam lock",error,{cooldownTicks:40,details:{entityId:id,sourceId:state.source.id}});releaseLock(id)}
+    }catch(error){reportCaughtError("storm_head/beamController","advance beam lock",error,{cooldownTicks:40,details:{entityId:id,sourceId:state.source.id}});if(state.entity instanceof Player&&valid(state.entity)&&valid(state.source)){state.missingSince??=system.currentTick;if(system.currentTick-state.missingSince<8)continue;}releaseLock(id,BEAM_CFG.escapeCooldownTicks)}
   }
   if(clustersOnly!==true){
     tickPlayerFalls();

@@ -1,5 +1,5 @@
 import type { Vector2, Vector3 } from "@minecraft/server";
-import { basis, clamp, dot, easedAngularStep, halfLifeAlpha, lerp, wrap180 } from "./math.js";
+import { basis, clamp, dot, easedAngularStep, halfLifeAlpha, lerp, wrap180,rotationFromDirection } from "./math.js";
 import { STORM_TILT_PIVOT } from "./orientationConfig.js";
 import type { TiltConfig } from "./orientationConfig.js";
 export { STORM_TILT_PIVOT, STORM_TILT_DEFAULTS } from "./orientationConfig.js";
@@ -25,6 +25,10 @@ export const attachmentFrame=(origin:Vector3,rotation:Vector2,pitch=0,roll=0,act
 export const attachmentPoint=(frame:AttachmentFrame,offset:readonly [number,number,number]):Vector3=>{
  const delta=basisOffset(frame.basis,[offset[0]-frame.localPivot[0],offset[1]-frame.localPivot[1],offset[2]-frame.localPivot[2]]);
  return{x:frame.pivot.x+delta.x,y:frame.pivot.y+delta.y,z:frame.pivot.z+delta.z};
+};
+export const clampHeadLook=(rotation:Vector2,frame:AttachmentFrame,yawLimit:number,pitchMin:number,pitchMax:number):Vector2=>{
+ const direction=orientationBasis(rotation).forward,left=dot(direction,frame.basis.left),up=dot(direction,frame.basis.up),forward=dot(direction,frame.basis.forward),yaw=clamp(Math.atan2(left,forward)/radians,-yawLimit,yawLimit)*radians,pitch=clamp(-Math.atan2(up,Math.hypot(left,forward))/radians,pitchMin,pitchMax)*radians;
+ return rotationFromDirection(basisOffset(frame.basis,[Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)]));
 };
 export const carryAttachment=(position:Vector3,previous:AttachmentFrame,current:AttachmentFrame):void=>{
  const delta={x:position.x-previous.pivot.x,y:position.y-previous.pivot.y,z:position.z-previous.pivot.z},local:[number,number,number]=[dot(delta,previous.basis.left)+previous.localPivot[0],dot(delta,previous.basis.up)+previous.localPivot[1],dot(delta,previous.basis.forward)+previous.localPivot[2]],next=attachmentPoint(current,local);

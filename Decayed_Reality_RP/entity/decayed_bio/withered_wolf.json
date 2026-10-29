@@ -1,5 +1,5 @@
 {
-  "format_version": "1.8.0",
+  "format_version": "1.10.0",
   "minecraft:client_entity": {
     "description": {
       "identifier": "decayed:withered_wolf",
@@ -7,10 +7,14 @@
         "default": "entity_emissive_alpha"
       },
       "textures": {
-        "default": "textures/entity/withered/wolf/withered_wolf"
+        "default": "textures/entity/withered/wolf/default",
+        "alt": "textures/entity/withered/wolf/alt",
+        "injured": "textures/entity/withered/wolf/injured",
+        "collar": "textures/entity/withered/wolf/collar",
+        "dennis_collar": "textures/entity/withered/wolf/dennis_collar"
       },
       "geometry": {
-        "default": "geometry.wolf"
+        "default": "geometry.decayed.withered.wolf"
       },
       "scripts": {
         "pre_animation": [
@@ -26,54 +30,46 @@
         ],
         "animate": [
           {
+            "wolf_walk": "!query.is_sitting && !query.property('decayed:warning')"
+          },
+          {
+            "wolf_sitting": "query.is_sitting"
+          },
+          {
+            "wolf_shaking": "query.is_shaking_wetness"
+          },
+          {
+            "withered_pose": "!query.is_sitting && (query.modified_move_speed < 0.05 || query.property('decayed:warning'))"
+          },
+          "wolf_look_at",
+          "possession",
+          {
             "baby_head": "query.is_baby"
           }
-        ]
+        ],
+        "scale": 1
       },
       "animations": {
-        "wolf_setup": "animation.wolf.setup",
-        "wolf_baby_scaling": "animation.wolf.baby_scaling",
+        "wolf_walk": "animation.decayed.withered.wolf.walk",
+        "wolf_sitting": "animation.decayed.withered.wolf.sitting",
+        "wolf_shaking": "animation.decayed.withered.wolf.shaking",
+        "withered_pose": "animation.decayed.withered.wolf.pose",
         "wolf_look_at": "animation.common.look_at_target",
-        "wolf_head_rot_z": "animation.wolf.head_rot_z",
-        "wolf_tail_default": "animation.wolf.tail_default",
-        "wolf_angry": "animation.wolf.angry",
-        "wolf_sitting": "animation.wolf.sitting",
-        "wolf_shaking": "animation.wolf.shaking",
-        "wolf_leg_default": "animation.wolf.leg_default",
-        "baby_head": "animation.decayed.withered.baby_head"
+        "baby_head": "animation.decayed.withered.baby_head",
+        "possession": "controller.animation.decayed.possession.wolf",
+        "possesed": "animation.decayed.withered.possesed",
+        "not_possesed": "animation.decayed.withered.not_possesed",
+        "possession_transform": "animation.decayed.withered.possesed",
+        "possession_look": "animation.common.look_at_target"
       },
-      "animation_controllers": [
-        {
-          "wolf_setup": "controller.animation.wolf.setup"
-        },
-        {
-          "wolf_look_at": "controller.animation.wolf.look_at"
-        },
-        {
-          "wolf_baby_scaling": "controller.animation.wolf.baby_scaling"
-        },
-        {
-          "wolf_head_rot_z": "controller.animation.wolf.head_rot_z"
-        },
-        {
-          "wolf_tail_default": "controller.animation.wolf.tail_default"
-        },
-        {
-          "wolf_angry": "controller.animation.wolf.angry"
-        },
-        {
-          "wolf_sitting": "controller.animation.wolf.sitting"
-        },
-        {
-          "wolf_shaking": "controller.animation.wolf.shaking"
-        }
-      ],
       "spawn_egg": {
-        "base_color": "#403A55",
-        "overlay_color": "#555065"
+        "texture": "spawn_egg_decaying_wolf"
       },
       "render_controllers": [
-        "controller.render.default"
+        "controller.render.decayed.withered_wolf",
+        {
+          "controller.render.decayed.withered_wolf.collar": "query.property('decayed:lost_master')"
+        }
       ],
       "enable_attachables": true
     }

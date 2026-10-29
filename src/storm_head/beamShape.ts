@@ -6,6 +6,12 @@ const dot=(a:Vector3,b:Vector3):number=>a.x*b.x+a.y*b.y+a.z*b.z;
 const cross=(a:Vector3,b:Vector3):Vector3=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x});
 const unit=(v:Vector3):Vector3=>{const n=Math.hypot(v.x,v.y,v.z)||1;return{x:v.x/n,y:v.y/n,z:v.z/n}};
 export const beamBasis=(direction:Vector3):{u:Vector3;v:Vector3}=>{const u=unit(cross(Math.abs(direction.y)>.999?{x:0,y:0,z:1}:{x:0,y:1,z:0},direction));return{u,v:unit(cross(direction,u))}};
+export const playerBeamIntersectsBounds=(s:ConeShape,b:Bounds,retaining=false):boolean=>{
+ if(s.length<=0)return false;
+ const {u,v}=beamBasis(s.direction),delta={x:b.center.x-s.origin.x,y:b.center.y-s.origin.y,z:b.center.z-s.origin.z},t=dot(delta,s.direction),fraction=Math.max(0,Math.min(1,t/s.length)),scale=retaining?1.8:1.4,margin=retaining?3:1.2,support=(axis:Vector3)=>Math.abs(axis.x)*b.extent.x+Math.abs(axis.y)*b.extent.y+Math.abs(axis.z)*b.extent.z;
+ const width=(s.radius+(s.endRadius-s.radius)*fraction)*scale+margin+support(u),height=((s.height??s.radius)+((s.endHeight??s.endRadius)-(s.height??s.radius))*fraction)*scale+margin+support(v),extension=Math.min(retaining?12:8,Math.max(retaining?5:3,s.length*.12)),axial=t<0?-t/(2+support(s.direction)):t>s.length?(t-s.length)/(extension+support(s.direction)):0;
+ return (dot(delta,u)/width)**2+(dot(delta,v)/height)**2+axial**2<=1;
+};
 export const beamIntersectsBounds=(s:ConeShape,b:Bounds,scale=1):boolean=>{
   if(s.length<=0)return false;
   const {u,v}=beamBasis(s.direction),d=s.direction,h=(s.height??s.radius)*scale,H=(s.endHeight??s.endRadius)*scale,w=s.radius*scale,W=s.endRadius*scale;

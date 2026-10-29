@@ -119,6 +119,7 @@
           "v.sx3=1.0;",
           "v.sy3=1.0;",
           "v.sz3=1.0;",
+          "v.decayed_native_shell=0;",
           "v.a1_yaw = 0.0;",
           "v.a1_pitch = 0.0;",
           "v.a1_curl = 0.0;",
@@ -2032,7 +2033,9 @@
         "severed_right_idle_body": "animation.wither_storm.severed_right.owned_idle_body",
         "severed_right_agitated_body": "animation.wither_storm.severed_right.owned_agitated_body",
         "catalyst_riding_head_glow": "animation.catalyst.riding_head_glow",
-        "devour_large_visibility": "animation.decayed.devour_large_visibility"
+        "devour_large_visibility": "animation.decayed.devour_large_visibility",
+        "native_shell_gate_on": "animation.decayed.native_shell.gate_on",
+        "native_shell_gate_off": "animation.decayed.native_shell.gate_off"
       },
       "render_controllers": [
         {
@@ -2090,7 +2093,7 @@
           "controller.render.wither_storm_phase5.5": "(!q.property('decayed:catalyst') && q.skin_id != 0) && (query.variant>=12&&query.skin_id==1)"
         },
         {
-          "controller.render.wither_storm_phase_procedural": "(!q.property('decayed:catalyst') && q.skin_id != 0) && ((q.has_property('decayed:proc_active') ? q.property('decayed:proc_active') : 0) && ( query.variant==12 || query.variant==22 ))"
+          "controller.render.wither_storm_phase_procedural": "((!q.property('decayed:catalyst') && q.skin_id != 0) && ((q.has_property('decayed:proc_active') ? q.property('decayed:proc_active') : 0) && ( query.variant==12 || query.variant==22 ))) && !v.decayed_native_shell"
         },
         {
           "controller.render.wither_storm_devour_phases": "(!q.property('decayed:catalyst') && q.skin_id != 0) && (query.variant>=16&&query.skin_id==3)"

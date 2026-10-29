@@ -30,6 +30,7 @@ import "./clusters/index.js";
 import "./storm_head/index.js";
 import "./falling_block/startFalling.js";
 import "./ticking/index.js";
+import "./procedural/nativeShell.js";
 
 import "./commands/registry.js";
 import "./commands/stormSystemCommands.js";

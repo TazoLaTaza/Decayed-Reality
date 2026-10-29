@@ -1016,9 +1016,7 @@
           "emit_swim": false
         }
       },
-      "decayed:procedural_evolve_on": {
-        "minecraft:is_stunned": {}
-      },
+      "decayed:procedural_evolve_on": {},
       "decayed:phase4": {
         "minecraft:boss": {
           "name": "wither_storm",
@@ -3557,6 +3555,9 @@
                 "playsound mob.wither_storm.evolve_important @a",
                 "tag @s add infinite_growth"
               ]
+            },
+            "set_property": {
+              "decayed:proc_active": true
             }
           }
         ]
@@ -3592,6 +3593,9 @@
                 "playsound mob.wither_storm.evolve_important @a",
                 "tag @s remove infinite_growth"
               ]
+            },
+            "set_property": {
+              "decayed:proc_active": false
             }
           }
         ]
@@ -7507,6 +7511,9 @@
           "component_groups": [
             "decayed:procedural_evolve_on"
           ]
+        },
+        "set_property": {
+          "decayed:proc_active": true
         }
       },
       "decayed:reload_birth": {

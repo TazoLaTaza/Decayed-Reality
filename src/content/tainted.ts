@@ -77,19 +77,21 @@ export const corruptionMap:Readonly<Record<string,string>>={
   "minecraft:stone":"decayed:withered_stone","minecraft:cobblestone":"decayed:withered_cobblestone","minecraft:dirt":"decayed:withered_dirt","minecraft:sand":"decayed:decayed_sand","minecraft:oak_planks":"decayed:withered_planks","minecraft:glass":"decayed:withered_glass","minecraft:sandstone":"decayed:withered_sandstone"
 };
 
-const witheredGround:Readonly<Record<string,string>>={"minecraft:grass":"decayed:withered_grass","minecraft:grass_block":"decayed:withered_grass","minecraft:dirt":"decayed:withered_dirt","minecraft:coarse_dirt":"decayed:withered_dirt","minecraft:rooted_dirt":"decayed:withered_dirt","minecraft:podzol":"decayed:withered_dirt","minecraft:mycelium":"decayed:withered_grass","minecraft:stone":"decayed:withered_stone","minecraft:cobblestone":"decayed:withered_cobblestone","minecraft:sand":"decayed:withered_sand_block","minecraft:red_sand":"decayed:withered_sand_block","minecraft:gravel":"decayed:withered_gravel","minecraft:clay":"decayed:withered_clay","minecraft:mud":"decayed:withered_mud","minecraft:moss_block":"decayed:withered_moss_block","minecraft:sandstone":"decayed:withered_sandstone"};
-type CorruptionJob={dimension:Dimension;center:Vector3;radius:number;cursor:number;withered:boolean};
+const decayedGround:Readonly<Record<string,string>>={"minecraft:grass":"decayed:decayed_grass","minecraft:grass_block":"decayed:decayed_grass","minecraft:dirt":"decayed:decayed_dirt","minecraft:coarse_dirt":"decayed:decayed_dirt","minecraft:rooted_dirt":"decayed:decayed_dirt","minecraft:podzol":"decayed:decayed_dirt","minecraft:mycelium":"decayed:decayed_grass","minecraft:stone":"decayed:decayed_stone","minecraft:cobblestone":"decayed:decayed_cobblestone","minecraft:sand":"decayed:decayed_sand","minecraft:red_sand":"decayed:decayed_sand","minecraft:moss_block":"decayed:decayed_grass","minecraft:sandstone":"decayed:decayed_sandstone"};
+const mobGround=new Set([...Object.keys(decayedGround),"minecraft:gravel","minecraft:clay","minecraft:mud"]);
+export type MobTerrainCue="trail"|"hurt"|"death";
+type CorruptionJob={dimension:Dimension;center:Vector3;radius:number;cursor:number;withered:boolean;cue:MobTerrainCue};
 const corruptionJobs:CorruptionJob[]=[];
 export const corruptTerrainBlock=(block:Block):boolean=>{
   if(!world.gameRules.mobGriefing)return false;
   const target=corruptionMap[block.typeId];if(!target)return false;block.setType(target);return true;
 };
-export const queueTerrainCorruption=(dimension:Dimension,location:Vector3,radius=3,withered=false):boolean=>{
+export const queueTerrainCorruption=(dimension:Dimension,location:Vector3,radius=3,withered=false,cue:MobTerrainCue="trail"):boolean=>{
   if(!world.gameRules.mobGriefing||corruptionJobs.length>=8||!Number.isInteger(radius)||radius<0||radius>8)return false;
   if(![location.x,location.y,location.z].every(Number.isFinite))return false;
   const center={x:Math.floor(location.x),y:Math.floor(location.y),z:Math.floor(location.z)};
-  if(withered&&corruptionJobs.some(job=>job.withered&&job.dimension.id===dimension.id&&job.center.x===center.x&&job.center.y===center.y&&job.center.z===center.z))return false;
-  corruptionJobs.push({dimension,center,radius,cursor:0,withered});return true;
+  if(withered&&corruptionJobs.some(job=>job.withered&&job.cue===cue&&job.dimension.id===dimension.id&&job.center.x===center.x&&job.center.y===center.y&&job.center.z===center.z))return false;
+  corruptionJobs.push({dimension,center,radius,cursor:0,withered,cue});return true;
 };
 const processCorruptionJobs=(budget:number):number=>{
   while(budget>0&&corruptionJobs.length){
@@ -98,7 +100,18 @@ const processCorruptionJobs=(budget:number):number=>{
     const pos={x:job.center.x+x,y:job.center.y+y,z:job.center.z+z};
     if(x*x+y*y+z*z<=job.radius*job.radius&&pos.y>=job.dimension.heightRange.min&&pos.y<job.dimension.heightRange.max&&job.dimension.isChunkLoaded(pos))try{
       const block=(countRuntimeOperation("blockQueries"),job.dimension.getBlock(pos));
-      if(block&&job.withered){const target=witheredGround[block.typeId],above={...pos,y:pos.y+1};if(target&&!block.isWaterlogged&&!block.getComponent("minecraft:inventory")&&above.y<job.dimension.heightRange.max&&job.dimension.isChunkLoaded(above)){const layer=(countRuntimeOperation("blockQueries"),job.dimension.getBlock(above));if(layer&&(layer.isAir||["minecraft:short_grass","minecraft:tallgrass","minecraft:fern"].includes(layer.typeId))){block.setType(target);if(budget>0){budget--;layer.setPermutation(BlockPermutation.resolve(FLESH_VEINS,veinStates(1)));}}}}
+      if(block&&job.withered){
+        const target=decayedGround[block.typeId],above={...pos,y:pos.y+1};
+        if(mobGround.has(block.typeId)&&!block.isWaterlogged&&!block.getComponent("minecraft:inventory")&&above.y<job.dimension.heightRange.max&&job.dimension.isChunkLoaded(above)){
+          const layer=(countRuntimeOperation("blockQueries"),job.dimension.getBlock(above));
+          if(layer&&(layer.isAir||layer.typeId===FLESH_VEINS||["minecraft:short_grass","minecraft:tallgrass","minecraft:fern"].includes(layer.typeId))){
+            const convert=!!target&&(job.cue==="death"?x*x+z*z<=1:job.cue==="trail"&&Math.abs(Math.imul(pos.x,73856093)^Math.imul(pos.z,19349663))%5===0),veins=layer.typeId!==FLESH_VEINS;
+            if(convert&&veins&&budget===0){job.cursor--;corruptionJobs.push(job);return budget;}
+            if(convert)block.setType(target);
+            if(veins){if(convert)budget--;layer.setPermutation(BlockPermutation.resolve(FLESH_VEINS,veinStates(1)));}
+          }
+        }
+      }
       else if(block)corruptTerrainBlock(block);
     }catch(error){reportCaughtError("content/tainted","process requested terrain corruption",error)}
     if(job.cursor<width**(job.withered?2:3))corruptionJobs.push(job);

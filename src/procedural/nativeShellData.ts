@@ -1,0 +1,1 @@
+export const NATIVE_SHELL_LAYOUTS={"destroyer":{"reference":10000,"capacityPoints":113906.25,"cap":1.5,"regions":128,"stageCounts":[41,57,128]},"devour":{"reference":10000,"capacityPoints":38146.97265625,"cap":1.25,"regions":128,"stageCounts":[67,94,128]}} as const;

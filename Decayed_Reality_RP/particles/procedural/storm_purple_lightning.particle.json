@@ -4,7 +4,7 @@
     "description": {
       "identifier": "decayed:storm_purple_lightning",
       "basic_render_parameters": {
-        "material": "particles_add",
+        "material": "particles_alpha",
         "texture": "textures/particle/particles"
       }
     },
@@ -21,8 +21,8 @@
       },
       "minecraft:particle_appearance_tinting": {
         "color": [
-          0.72,
-          0.15,
+          0.48,
+          0.025,
           1,
           "1.0 - v.particle_age / v.particle_lifetime"
         ]
@@ -36,8 +36,8 @@
       },
       "minecraft:particle_appearance_billboard": {
         "size": [
-          0.2,
-          "math.max(0.5,math.abs(v.bolt.y) / 48.0 * 0.65)"
+          0.28,
+          "math.max(0.5,math.abs(v.bolt.y) / 48.0 * 1.1)"
         ],
         "facing_camera_mode": "lookat_xyz",
         "uv": {

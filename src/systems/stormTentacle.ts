@@ -1,4 +1,5 @@
 import { isDevourTentacleForm } from "./stormTentacleForms.js";
+import {refreshTentacleWither} from "./tentacleWither.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { isStormRehydrating,onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import { sicknessExposure } from "../biology/exposure.js";
@@ -316,6 +317,7 @@ export const runStormA1Anchors=()=>{
   const passive=state.mode==="idle"||state.mode==="tracking"&&state.blendProgress===0&&state.blendGoal===0;
   if(!passive)state.chain=fk(state,state.motion,state.mode==="attack"?system.currentTick-state.entered-1:undefined);
   if(passive){state.chain=undefined;state.passiveChain=fk(state,STORM_POSE_REST);state.passiveTick=system.currentTick;}syncHitbox(state);
+  const proximityChain=state.chain??state.passiveChain;if(proximityChain)refreshTentacleWither(state.storm,proximityChain.points,STORM_TENTACLE_COMBAT.contactRadius*state.scale);
   if(state.mode==="attack")sampleBreach(state);
   if(state.mode==="holding")anchor(state);
   if(system.currentTick>=state.nextRegen&&state.localHealth<STORM_A1_MAX_HEALTH){state.localHealth=Math.min(STORM_A1_MAX_HEALTH,state.localHealth+1);state.nextRegen=system.currentTick+TENTACLE_DEFENSE.REGEN_INTERVAL;(countRuntimeOperation("dynamicWrites"),state.storm.setDynamicProperty(`decayed:a${state.owner}_health`,state.localHealth));record(state,"regeneration",String(state.localHealth));}

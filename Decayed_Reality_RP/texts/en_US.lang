@@ -1409,3 +1409,6 @@ entity.misc:tentacle_break_portal.name=Tentacle Break Portal
 item.spawn_egg.entity.decayed:withered_human.name=Withered Human Spawn Egg
 item.spawn_egg.entity.decayed:withered_sheep.name=Withered Sheep Spawn Egg
 item.spawn_egg.entity.minecraft:enderman.name=Enderman Spawn Egg
+entity.decayed:procedural_shell.name=Procedural Storm Shell
+item.decayed:withered_chicken_baby_egg.name=Withered Chicken Egg
+entity.decayed:thrown_withered_egg.name=Thrown Withered Egg

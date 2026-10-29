@@ -1,5 +1,5 @@
 {
-  "format_version": "1.8.0",
+  "format_version": "1.10.0",
   "minecraft:client_entity": {
     "description": {
       "identifier": "decayed:withered_mooshroom",
@@ -25,25 +25,27 @@
         "walk": "animation.quadruped.walk",
         "look_at_target": "animation.common.look_at_target",
         "baby_transform": "animation.mooshroom.baby_transform",
-        "baby_head": "animation.decayed.withered.baby_head"
+        "baby_head": "animation.decayed.withered.baby_head",
+        "legacy_setup": "controller.animation.mooshroom.setup",
+        "legacy_move": "controller.animation.mooshroom.move",
+        "legacy_baby": "controller.animation.mooshroom.baby",
+        "possession": "controller.animation.decayed.possession.mooshroom",
+        "possesed": "animation.decayed.withered.possesed",
+        "not_possesed": "animation.decayed.withered.not_possesed",
+        "possession_transform": "animation.decayed.withered.possesed",
+        "possession_baby_transform": "animation.mooshroom.baby_transform",
+        "possession_look": "animation.common.look_at_target"
       },
-      "animation_controllers": [
-        {
-          "setup": "controller.animation.mooshroom.setup"
-        },
-        {
-          "move": "controller.animation.mooshroom.move"
-        },
-        {
-          "baby": "controller.animation.mooshroom.baby"
-        }
-      ],
       "render_controllers": [
         "controller.render.default",
         "controller.render.decayed_bio.withered_mushroom"
       ],
       "scripts": {
         "animate": [
+          "legacy_setup",
+          "legacy_move",
+          "legacy_baby",
+          "possession",
           {
             "baby_head": "query.is_baby"
           }

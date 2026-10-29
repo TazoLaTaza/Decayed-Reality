@@ -24,7 +24,8 @@
           "vindicator_walk",
           "controller_look_at_target",
           "controller_vindicator_base",
-          "controller_riding"
+          "controller_riding",
+          "possession"
         ],
         "pre_animation": [
           "variable.riding_y_offset_with_respect_to_player = 1.25;",
@@ -46,7 +47,12 @@
         "controller_vindicator_base": "controller.animation.vindicator.base",
         "controller_riding": "controller.animation.humanoid.riding",
         "vindicator_hand_attack": "animation.vindicator.hand_attack",
-        "riding.body": "animation.humanoid.riding.body"
+        "riding.body": "animation.humanoid.riding.body",
+        "possession": "controller.animation.decayed.possession.vindicator",
+        "possesed": "animation.decayed.withered.possesed",
+        "not_possesed": "animation.decayed.withered.not_possesed",
+        "possession_transform": "animation.decayed.withered.possesed",
+        "possession_look": "animation.common.look_at_target"
       },
       "render_controllers": [
         "controller.render.vindicator"

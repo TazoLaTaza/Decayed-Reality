@@ -24,18 +24,25 @@
         "death": "animation.decayed.withered.cat.death",
         "transform": "animation.decayed.withered.cat.transform",
         "blend_controller": "controller.animation.decayed.withered_animal.cat",
-        "baby_head": "animation.decayed.withered.baby_head"
+        "baby_head": "animation.decayed.withered.baby_head",
+        "possession": "controller.animation.decayed.possession.cat",
+        "possesed": "animation.decayed.withered.possesed",
+        "not_possesed": "animation.decayed.withered.not_possesed",
+        "possession_transform": "animation.decayed.withered.cat.transform",
+        "possession_look": "animation.common.look_at_target"
       },
       "spawn_egg": {
-        "base_color": "#1A0F24",
-        "overlay_color": "#60485B"
+        "texture": "spawn_egg_decaying_cat"
       },
       "render_controllers": [
         "controller.render.decayed.withered_animal.cat"
       ],
       "scripts": {
         "animate": [
-          "blend_controller",
+          {
+            "blend_controller": "query.property('decayed:possession_phase') != 1"
+          },
+          "possession",
           {
             "baby_head": "query.is_baby"
           }

@@ -7,7 +7,22 @@ import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } fr
 import { clearScheduledRun, scheduleInterval } from "./core/Scheduler.js";
 import { world, system, EquipmentSlot, Player } from "@minecraft/server";
 import { Vec3 } from "./utils/Vec3.js";
+import type {Entity,Player as PlayerType} from "@minecraft/server";
+import {cache} from "./clusters/cache.js";
+import {amuletActionbarUntil,configBookOpen,standaloneTentacleVictims} from "./core/HudPriority.js";
+import {stormTentacleVictims} from "./systems/stormTentacleReservations.js";
+import {withSicknessOverlay} from "./biology/sicknessOverlay.js";
+import {reportCaughtError} from "./core/diagnostics.js";
 const AMULET_ITEM = "decayed:amulet";
+const amuletEntities=new Map<string,{tick:number;seen:number;entities:Entity[];bindings:Map<string,Entity[]>}>();
+const amuletTargets=(player:PlayerType,item:{getDynamicProperty:(key:string)=>unknown}):Entity[]=>{
+ const id=item.getDynamicProperty("decayed:amulet_type");if(typeof id!=="string"||!id)return[];
+ const dimension=player.dimension;let snapshot=amuletEntities.get(dimension.id);
+ if(!snapshot||system.currentTick-snapshot.tick>=20){countRuntimeOperation("entityQueries");snapshot={tick:system.currentTick,seen:system.currentTick,entities:dimension.getEntities(),bindings:new Map()};amuletEntities.set(dimension.id,snapshot);}
+ snapshot.seen=system.currentTick;let targets=snapshot.bindings.get(id);
+ if(!targets){targets=snapshot.entities.filter(entity=>entity.isValid&&["cyan","red","white","green"].some(color=>entity.getDynamicProperty(`decayed:${color}_target_${id}`)===true));snapshot.bindings.set(id,targets);}
+ return targets.filter(entity=>entity.isValid&&entity.dimension.id===dimension.id&&new Vec3(player.location).distanceTo(entity.location)<=99900);
+};
 world.afterEvents.itemUse.subscribe(profileCallback("amulet/event:ItemUseAfterEventSignal",({ source, itemStack }) => {
     if (source.isSneaking &&
         itemStack.typeId === AMULET_ITEM) {
@@ -90,6 +105,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe(profileCallback("amulet/ev
                         break; // green
                 }
                 player.getComponent("equippable").setEquipment(EquipmentSlot.Mainhand, itemStack);
+                amuletEntities.delete(player.dimension.id);
             });
         }
         else {
@@ -144,6 +160,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe(profileCallback("amulet/ev
                         (countRuntimeOperation("dynamicWrites"),target.setDynamicProperty(`decayed:${color}_target_${random}`, undefined));
                     }
                 }
+                amuletEntities.delete(player.dimension.id);
             });
         }
     }
@@ -153,7 +170,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe(profileCallback("amulet/ev
 //amulet functions
 function getNearestEntity(entity, target) {
     if (!target)
-        return 0;
+        return "Not found";
     const eLoc = entity.location, tLoc = target.location;
     let nearestDistance = Infinity;
     const distance = new Vec3(eLoc).distanceTo(tLoc);
@@ -170,7 +187,7 @@ function amuletGlare(itemStack, player, storm, entities) {
     function glare(entity, color) {
         if (!entity) {
             if (equipment === random)
-                player.resetProperty(`decayed:${color}_glare`);
+                if(player.getProperty(`decayed:${color}_glare`)!==0)player.resetProperty(`decayed:${color}_glare`);
         }
         else {
             const eLoc = entity.location;
@@ -185,9 +202,9 @@ function amuletGlare(itemStack, player, storm, entities) {
             const dot = direction.dot(viewDir) / mag;
             if (equipment === random) {
                 if (dot > 0)
-                    player.setProperty(`decayed:${color}_glare`, dot);
+                    {if(player.getProperty(`decayed:${color}_glare`)!==dot)player.setProperty(`decayed:${color}_glare`,dot);}
                 else
-                    player.resetProperty(`decayed:${color}_glare`);
+                    {if(player.getProperty(`decayed:${color}_glare`)!==0)player.resetProperty(`decayed:${color}_glare`);}
             }
         }
     }
@@ -206,7 +223,7 @@ function amuletGlare(itemStack, player, storm, entities) {
         glare(entity, color);
     }
     //action bar
-    if (!player.isSneaking)
+    if (!player.isSneaking||configBookOpen.has(player.id)||standaloneTentacleVictims.has(player.id)||stormTentacleVictims.has(player.id)||["decayed:tractor_locked","storm_debug_overlay","decayed:storm_system_debug","decayed:storm_tilt_debug"].some(tag=>player.hasTag(tag)))
         return;
     const formatColors = {
         cyan: "§3",
@@ -217,38 +234,40 @@ function amuletGlare(itemStack, player, storm, entities) {
     const colorKeys = ["cyan", "red", "white", "green"];
     function getDisplayName(entity, color) {
         if (!entity)
-            return color.charAt(0)
-                .toUpperCase() + color.slice(1);
+            return {text:color.charAt(0).toUpperCase()+color.slice(1)};
         if (entity instanceof Player)
-            return entity.name;
-        return `entity.${entity.typeId.replace("minecraft:", "")}.name`;
+            return {text:entity.name};
+        if(entity.nameTag)return{text:entity.nameTag};
+        return {translate:`entity.${entity.typeId.replace("minecraft:", "")}.name`};
     }
     const stormName = storm ? "Wither Storm" : "Blue";
     const rawtext = [
         { text: "§9" },
-        { translate: stormName },
+        { text: stormName },
         { text: `: ${getNearestEntity(player, storm)}\n` }
     ];
     for (const color of colorKeys) {
-        const entity = getEntityByColor(color);
+        const entity = glareCollection.find(entry=>entry.color===color)?.entity;
         const name = getDisplayName(entity, color);
         const distance = getNearestEntity(player, entity);
         rawtext.push({ text: formatColors[color] });
-        rawtext.push({ translate: name });
+        rawtext.push(name);
         rawtext.push({ text: `: ${distance}${color === "green" ? "" : "\n"}` });
     }
-    player.onScreenDisplay.setActionBar({ rawtext });
+    rawtext.push({text:withSicknessOverlay(player,"")});amuletActionbarUntil.set(player.id,system.currentTick+12);player.onScreenDisplay.setActionBar({rawtext});
 }
 scheduleInterval("amulet","gameplay",() => {
     const players = (countRuntimeOperation("entityQueries"),world.getAllPlayers());
-    players.forEach(player => {
+    const live=new Set(players.map(player=>player.id));for(const id of amuletActionbarUntil.keys())if(!live.has(id))amuletActionbarUntil.delete(id);
+    players.forEach(player => {try{
+        amuletActionbarUntil.delete(player.id);
         //glare
         const itemStack = player.getComponent("equippable").getEquipment(EquipmentSlot.Mainhand);
         if (itemStack?.typeId !== AMULET_ITEM)
             return;
         const pLoc = player.location;
-        const entities = (countRuntimeOperation("entityQueries"),player.dimension.getEntities({ location: pLoc, maxDistance: 99900 }));
-        const storm = entities.find(entity => isStormHostDragon(entity));
+        const entities=amuletTargets(player,itemStack);
+        const storm=[...(cache.mainStormDragons??[]),...(cache.commandedWithers??[])].filter(entity=>entity.isValid&&entity.dimension.id===player.dimension.id&&isStormHostDragon(entity)&&new Vec3(pLoc).distanceTo(entity.location)<=99900).sort((a,b)=>new Vec3(pLoc).distanceTo(a.location)-new Vec3(pLoc).distanceTo(b.location))[0];
         //amulet glare
         amuletGlare(itemStack, player, storm, entities);
         //swapping functions(visual)
@@ -257,6 +276,8 @@ scheduleInterval("amulet","gameplay",() => {
             swapProperty = 0;
         else
             swapProperty = swapProperty + 1;
-        (countRuntimeOperation("propertyWrites"),player.setProperty("decayed:swap", swapProperty));
+        if(player.getProperty("decayed:swap")!==swapProperty)(countRuntimeOperation("propertyWrites"),player.setProperty("decayed:swap",swapProperty));
+    }catch(error){amuletActionbarUntil.delete(player.id);reportCaughtError("amulet","refresh player statistics",error,{cooldownTicks:100});}
     });
-}, 1);
+    for(const [id,snapshot]of amuletEntities)if(snapshot.seen!==system.currentTick)amuletEntities.delete(id);
+},5);

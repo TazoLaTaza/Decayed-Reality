@@ -1,5 +1,5 @@
 {
-  "format_version": "1.8.0",
+  "format_version": "1.10.0",
   "minecraft:client_entity": {
     "description": {
       "identifier": "decayed:withered_villager",
@@ -46,6 +46,25 @@
           "variable.riding_y_offset_on_vehicle_where_other_entites_can_stand = query.is_riding_any_entity_of_type('minecraft:minecart', 'minecraft:boat', 'minecraft:chest_boat') ? -3.0 : 0.0;",
           "variable.unscaled_riding_y_offset = variable.riding_y_offset_with_respect_to_player + variable.riding_y_offset_on_vehicle_where_other_entites_can_stand;",
           "variable.riding_y_offset = variable.riding_y_offset_baby_scaling * math.abs(variable.unscaled_riding_y_offset) + variable.unscaled_riding_y_offset + variable.riding_y_offset_baby_scaling * 0.2f;"
+        ],
+        "animate": [
+          "legacy_humanoid_baby_big_head",
+          "legacy_humanoid_base_pose",
+          "legacy_look_at_target",
+          "legacy_move",
+          "legacy_riding",
+          "legacy_holding",
+          "legacy_brandish_spear",
+          "legacy_charging",
+          "legacy_attack",
+          "legacy_sneaking",
+          "legacy_bob",
+          "legacy_damage_nearby_mobs",
+          "legacy_bow_and_arrow",
+          "legacy_use_item_progress",
+          "legacy_zombie_attack_bare_hand",
+          "legacy_swimming",
+          "possession"
         ]
       },
       "animations": {
@@ -68,58 +87,29 @@
         "use_item_progress": "animation.humanoid.use_item_progress",
         "zombie_attack_bare_hand": "animation.zombie.attack_bare_hand",
         "swimming": "animation.zombie.swimming",
-        "riding.body": "animation.humanoid.riding.body"
+        "riding.body": "animation.humanoid.riding.body",
+        "legacy_humanoid_baby_big_head": "controller.animation.humanoid.baby_big_head",
+        "legacy_humanoid_base_pose": "controller.animation.humanoid.base_pose",
+        "legacy_look_at_target": "controller.animation.humanoid.look_at_target",
+        "legacy_move": "controller.animation.humanoid.move",
+        "legacy_riding": "controller.animation.humanoid.riding",
+        "legacy_holding": "controller.animation.humanoid.holding",
+        "legacy_brandish_spear": "controller.animation.humanoid.brandish_spear",
+        "legacy_charging": "controller.animation.humanoid.charging",
+        "legacy_attack": "controller.animation.humanoid.attack",
+        "legacy_sneaking": "controller.animation.humanoid.sneaking",
+        "legacy_bob": "controller.animation.humanoid.bob",
+        "legacy_damage_nearby_mobs": "controller.animation.humanoid.damage_nearby_mobs",
+        "legacy_bow_and_arrow": "controller.animation.humanoid.bow_and_arrow",
+        "legacy_use_item_progress": "controller.animation.humanoid.use_item_progress",
+        "legacy_zombie_attack_bare_hand": "controller.animation.zombie.attack_bare_hand",
+        "legacy_swimming": "controller.animation.zombie.swimming",
+        "possession": "controller.animation.decayed.possession.villager",
+        "possesed": "animation.decayed.withered.possesed",
+        "not_possesed": "animation.decayed.withered.not_possesed",
+        "possession_transform": "animation.decayed.withered.possesed",
+        "possession_look": "animation.common.look_at_target"
       },
-      "animation_controllers": [
-        {
-          "humanoid_baby_big_head": "controller.animation.humanoid.baby_big_head"
-        },
-        {
-          "humanoid_base_pose": "controller.animation.humanoid.base_pose"
-        },
-        {
-          "look_at_target": "controller.animation.humanoid.look_at_target"
-        },
-        {
-          "move": "controller.animation.humanoid.move"
-        },
-        {
-          "riding": "controller.animation.humanoid.riding"
-        },
-        {
-          "holding": "controller.animation.humanoid.holding"
-        },
-        {
-          "brandish_spear": "controller.animation.humanoid.brandish_spear"
-        },
-        {
-          "charging": "controller.animation.humanoid.charging"
-        },
-        {
-          "attack": "controller.animation.humanoid.attack"
-        },
-        {
-          "sneaking": "controller.animation.humanoid.sneaking"
-        },
-        {
-          "bob": "controller.animation.humanoid.bob"
-        },
-        {
-          "damage_nearby_mobs": "controller.animation.humanoid.damage_nearby_mobs"
-        },
-        {
-          "bow_and_arrow": "controller.animation.humanoid.bow_and_arrow"
-        },
-        {
-          "use_item_progress": "controller.animation.humanoid.use_item_progress"
-        },
-        {
-          "zombie_attack_bare_hand": "controller.animation.zombie.attack_bare_hand"
-        },
-        {
-          "swimming": "controller.animation.zombie.swimming"
-        }
-      ],
       "render_controllers": [
         "controller.render.decayed_bio.withered_villager",
         "controller.render.zombie_villager_v2_masked"

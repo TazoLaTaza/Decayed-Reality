@@ -21,13 +21,19 @@
         ],
         "animate": [
           "phantom_base_pose_controller",
-          "move"
+          "move",
+          "possession"
         ]
       },
       "animations": {
         "phantom_base_pose": "animation.phantom.base_pose",
         "phantom_base_pose_controller": "controller.animation.phantom.base_pose",
-        "move": "animation.phantom.move"
+        "move": "animation.phantom.move",
+        "possession": "controller.animation.decayed.possession.phantom",
+        "possesed": "animation.decayed.withered.possesed",
+        "not_possesed": "animation.decayed.withered.not_possesed",
+        "possession_transform": "animation.decayed.withered.possesed",
+        "possession_look": "animation.common.look_at_target"
       },
       "particle_effects": {
         "wing_dust": "minecraft:phantom_trail_particle"

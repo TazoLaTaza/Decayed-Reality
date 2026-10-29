@@ -30,7 +30,12 @@
         "flower": "animation.iron_golem.flower",
         "look_at_target": "animation.common.look_at_target",
         "move_controller": "controller.animation.iron_golem.move",
-        "arm_controller": "controller.animation.iron_golem.arm_movement"
+        "arm_controller": "controller.animation.iron_golem.arm_movement",
+        "possession": "controller.animation.decayed.possession.iron_golem",
+        "possesed": "animation.decayed.withered.possesed",
+        "not_possesed": "animation.decayed.withered.not_possesed",
+        "possession_transform": "animation.decayed.withered.possesed",
+        "possession_look": "animation.common.look_at_target"
       },
       "scripts": {
         "pre_animation": [
@@ -39,7 +44,8 @@
         "animate": [
           "look_at_target",
           "move_controller",
-          "arm_controller"
+          "arm_controller",
+          "possession"
         ]
       },
       "render_controllers": [

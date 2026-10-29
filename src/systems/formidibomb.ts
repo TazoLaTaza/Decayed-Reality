@@ -6,6 +6,7 @@ import { system, GameMode, BlockPermutation } from "@minecraft/server";
 import type { Block, Container, ItemStack, Player, Vector3 } from "@minecraft/server";
 import { Config } from "../customComponents/config.js";
 import { cache } from "../clusters/cache.js";
+import "./formidibombImpact.js";
 
 const FORMIDIBOMB_ID = "decayed:formidibomb";
 const PRIMED_FORMIDIBOMB_ID = "decayed:primed_formidibomb";

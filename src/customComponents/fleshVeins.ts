@@ -17,6 +17,7 @@ const surfaceLayerComponent=(type:string):BlockCustomComponent=>({onPlace:({bloc
  let permutation=event.permutationToPlace;
  for(const [name,value]of Object.entries(veinStates(existing|mask)))permutation=permutation.withState(name as Parameters<typeof permutation.withState>[0],value);
  const p=event.block.location;permutation=permutation.withState("decayed:variant" as Parameters<typeof permutation.withState>[0],corruptionHash(p.x,p.y,p.z,0)%(type===FLESH_VEINS?5:4));
+ if(type===FLESH_VEINS)permutation=permutation.withState("decayed:style" as Parameters<typeof permutation.withState>[0],8+corruptionHash(p.x,p.y,p.z,97)%4);
  event.permutationToPlace=permutation;
  }catch(error){event.cancel=true;reportCaughtError("decadence/veins","resolve manual attachment",error)}
 }});

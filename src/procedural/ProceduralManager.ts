@@ -9,6 +9,7 @@ import { cache } from "../clusters/cache.js";
 import { isActiveMainStorm } from "../clusters/clusterUtils.js";
 import { Config } from "../customComponents/config.js";
 import { sbGet, sbSet } from "../core/world.js";
+import {gameplayTick} from "../core/GameplayClock.js";
 import { emitStormTrigger, registerTickTask, runtimeLog } from "../ticking/TickBus.js";
 import { forgetProceduralAtmosphere,isProceduralAtmosphereQuiet,retainProceduralAtmosphere,tickProceduralAtmosphere,updateProceduralAtmosphere } from "./atmosphere.js";
 
@@ -168,12 +169,20 @@ const emitLevel=(storm:Entity,previousLevel:number,previousTier:number):void=>{
 };
 
 export const onProceduralLevelChange=(handler:LevelHandler):(()=>void)=>{levelHandlers.add(handler);return()=>levelHandlers.delete(handler)};
+export const isProceduralGrowthHeld=(storm:Entity):boolean=>{const until=storm.getDynamicProperty("decayed:formidibomb_growth_hold_until");return typeof until==="number"&&Number.isFinite(until)&&until>0&&until>gameplayTick();};
+export const setProceduralGrowthState=(storm:Entity,state:Pick<ProceduralState,"level"|"scaleX"|"scaleY"|"scaleZ"|"active">):void=>{
+ if(typeof state.active!=="boolean"||![state.level,state.scaleX,state.scaleY,state.scaleZ].every(value=>Number.isSafeInteger(value)&&value>=0)||Math.max(state.scaleX,state.scaleY,state.scaleZ)>MAX_SCALE)throw new Error("Invalid procedural damage state");
+ const before=getProceduralState(storm);
+ for(const[key,value]of [["decayed:proc_scale_x",state.scaleX],["decayed:proc_scale_y",state.scaleY],["decayed:proc_scale_z",state.scaleZ],["decayed:proc_active",state.active]] as const)if(!setDeclaredProperty(storm,key,value))throw new Error("Cannot restore procedural damage property: "+key);
+ storm.setDynamicProperty(LEVEL_DP,state.level);storm.setDynamicProperty(MASS_DP,state.level);sbSet(storm,O_PP,Math.min(MAX_SCORE,state.level));emitLevel(storm,before.level,before.tier);
+};
 
 export const addProceduralGrowth=(storm:Entity,points=1,bypassTag=false):number=>{
   if(!valid(storm))return 0;
   const amount=Math.max(0,Math.floor(points));
   if(!amount)return readLevel(storm);
   if(!bypassTag&&!hasTag(storm,"infinite_growth"))return readLevel(storm);
+  if(!bypassTag&&isProceduralGrowthHeld(storm))return readLevel(storm);
   const before=getProceduralState(storm);
   const next=Math.min(Number.MAX_SAFE_INTEGER,before.level+amount);
   addScale(storm,amount);

@@ -58,7 +58,8 @@
           },
           {
             "swimming": "variable.swim_amount>0"
-          }
+          },
+          "possession"
         ]
       },
       "animations": {
@@ -82,7 +83,12 @@
         "zombie_attack_bare_hand": "animation.zombie.attack_bare_hand",
         "attack_rotations": "animation.drowned.attack.rotations",
         "swimming": "animation.zombie.swimming",
-        "riding.body": "animation.humanoid.riding.body"
+        "riding.body": "animation.humanoid.riding.body",
+        "possession": "controller.animation.decayed.possession.zombie",
+        "possesed": "animation.decayed.withered.possesed",
+        "not_possesed": "animation.decayed.withered.not_possesed",
+        "possession_transform": "animation.decayed.withered.possesed",
+        "possession_look": "animation.common.look_at_target"
       },
       "render_controllers": [
         "controller.render.zombie"

@@ -3,12 +3,13 @@ import { reportCaughtError } from "../core/diagnostics.js";
 import type { Entity, Vector2, Vector3 } from "@minecraft/server";
 import type { BeamForceMode, HeadMode } from "./config.js";
 import type { AttachmentFrame } from "./orientationMath.js";
+import type {BeamSourceData} from "./source.js";
 
 export type CarrierState={rotation:Vector2;lastAnchor?:Vector3;lastSeen:number};
 export type IdleState={pitch:number;yaw:number;targetPitch:number;targetYaw:number;nextLook:number;a:number;b:number;c:number};
 export type StructureFocus={dimensionId:string;point?:Vector3;block?:Vector3;anchor?:Vector3;expires:number;hardExpires:number;nextCheck:number;cursor:number;acquiredTick?:number;lastContactTick?:number;frontier:Vector3[];queued:Set<string>;tracked:Vector3[]};
-export type HeadState={entity:Entity;stormId?:string;seatIndex?:number;position:Vector3;rotation:Vector2;roll?:number;mountFrame?:AttachmentFrame;attachmentOffset?:readonly [number,number,number];attachmentTarget?:Vector3;angularVelocity?:Vector2;structure?:StructureFocus;idle:IdleState;mode:Exclude<HeadMode,"auto">;lastSeen:number};
-export type BeamLock={entity:Entity;source:Entity;ownerId?:string;beamT:number;initialBeamT:number;capturedTick:number;lastHitTick:number;lastMoveTick:number;lastLocation:Vector3;lastSource:Vector3;manualTicks:number;lastFeedbackTick:number;orbitX?:number;orbitY?:number;orbitRadius?:number;orbitSign?:number;orbitBasisU?:Vector3;outsideSince?:number};
+export type HeadState={visualOnlyTarget?:string;entity:Entity;stormId?:string;seatIndex?:number;position:Vector3;rotation:Vector2;roll?:number;mountFrame?:AttachmentFrame;attachmentOffset?:readonly [number,number,number];attachmentTarget?:Vector3;angularVelocity?:Vector2;structure?:StructureFocus;idle:IdleState;mode:Exclude<HeadMode,"auto">;lastSeen:number};
+export type BeamLock={beam?:BeamSourceData;missingSince?:number;entity:Entity;source:Entity;ownerId?:string;beamT:number;initialBeamT:number;capturedTick:number;lastHitTick:number;lastMoveTick:number;lastLocation:Vector3;lastSource:Vector3;manualTicks:number;lastFeedbackTick:number;orbitX?:number;orbitY?:number;orbitRadius?:number;orbitSign?:number;orbitBasisU?:Vector3;outsideSince?:number};
 export type OutageState={entity:Entity;nextOutage:number;disabledUntil:number;lastSeen:number;applied?:boolean};
 export type RuntimeMetrics={startedTick:number;lastTick:number;tickCount:number;headCount:number;sourceCount:number;lockCount:number;clusterLockCount:number;lastError?:string};
 

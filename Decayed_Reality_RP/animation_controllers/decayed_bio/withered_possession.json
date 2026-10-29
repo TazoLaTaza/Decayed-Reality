@@ -1,0 +1,908 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.decayed.possession.bee": {
+      "initial_state": "normal",
+      "states": {
+        "normal": {
+          "animations": [
+            "not_possesed"
+          ],
+          "transitions": [
+            {
+              "transforming": "query.property('decayed:possesed') && query.property('decayed:possession_phase') == 1"
+            },
+            {
+              "possessed": "query.property('decayed:possesed')"
+            }
+          ]
+        },
+        "possessed": {
+          "animations": [
+            "possesed",
+            {
+              "possession_look": "query.property('decayed:possession_phase') == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "transforming": "query.property('decayed:possession_phase') == 1"
+            }
+          ]
+        },
+        "transforming": {
+          "animations": [
+            "possession_transform"
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "possessed": "query.property('decayed:possession_phase') == 2"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.decayed.possession.cat": {
+      "initial_state": "normal",
+      "states": {
+        "normal": {
+          "animations": [
+            "not_possesed"
+          ],
+          "transitions": [
+            {
+              "transforming": "query.property('decayed:possesed') && query.property('decayed:possession_phase') == 1"
+            },
+            {
+              "possessed": "query.property('decayed:possesed')"
+            }
+          ]
+        },
+        "possessed": {
+          "animations": [
+            "possesed",
+            {
+              "possession_look": "query.property('decayed:possession_phase') == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "transforming": "query.property('decayed:possession_phase') == 1"
+            }
+          ]
+        },
+        "transforming": {
+          "animations": [
+            "possession_transform"
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "possessed": "query.property('decayed:possession_phase') == 2"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.decayed.possession.chicken": {
+      "initial_state": "normal",
+      "states": {
+        "normal": {
+          "animations": [
+            "not_possesed"
+          ],
+          "transitions": [
+            {
+              "transforming": "query.property('decayed:possesed') && query.property('decayed:possession_phase') == 1"
+            },
+            {
+              "possessed": "query.property('decayed:possesed')"
+            }
+          ]
+        },
+        "possessed": {
+          "animations": [
+            "possesed",
+            {
+              "possession_look": "query.property('decayed:possession_phase') == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "transforming": "query.property('decayed:possession_phase') == 1"
+            }
+          ]
+        },
+        "transforming": {
+          "animations": [
+            {
+              "possession_transform": "!query.is_baby"
+            },
+            {
+              "possession_baby_transform": "query.is_baby"
+            }
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "possessed": "query.property('decayed:possession_phase') == 2"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.decayed.possession.cow": {
+      "initial_state": "normal",
+      "states": {
+        "normal": {
+          "animations": [
+            "not_possesed"
+          ],
+          "transitions": [
+            {
+              "transforming": "query.property('decayed:possesed') && query.property('decayed:possession_phase') == 1"
+            },
+            {
+              "possessed": "query.property('decayed:possesed')"
+            }
+          ]
+        },
+        "possessed": {
+          "animations": [
+            "possesed",
+            {
+              "possession_look": "query.property('decayed:possession_phase') == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "transforming": "query.property('decayed:possession_phase') == 1"
+            }
+          ]
+        },
+        "transforming": {
+          "animations": [
+            "possession_transform"
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "possessed": "query.property('decayed:possession_phase') == 2"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.decayed.possession.creeper": {
+      "initial_state": "normal",
+      "states": {
+        "normal": {
+          "animations": [
+            "not_possesed"
+          ],
+          "transitions": [
+            {
+              "transforming": "query.property('decayed:possesed') && query.property('decayed:possession_phase') == 1"
+            },
+            {
+              "possessed": "query.property('decayed:possesed')"
+            }
+          ]
+        },
+        "possessed": {
+          "animations": [
+            "possesed",
+            {
+              "possession_look": "query.property('decayed:possession_phase') == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "transforming": "query.property('decayed:possession_phase') == 1"
+            }
+          ]
+        },
+        "transforming": {
+          "animations": [
+            "possession_transform"
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "possessed": "query.property('decayed:possession_phase') == 2"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.decayed.possession.iron_golem": {
+      "initial_state": "normal",
+      "states": {
+        "normal": {
+          "animations": [
+            "not_possesed"
+          ],
+          "transitions": [
+            {
+              "transforming": "query.property('decayed:possesed') && query.property('decayed:possession_phase') == 1"
+            },
+            {
+              "possessed": "query.property('decayed:possesed')"
+            }
+          ]
+        },
+        "possessed": {
+          "animations": [
+            "possesed",
+            {
+              "possession_look": "query.property('decayed:possession_phase') == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "transforming": "query.property('decayed:possession_phase') == 1"
+            }
+          ]
+        },
+        "transforming": {
+          "animations": [
+            "possession_transform"
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "possessed": "query.property('decayed:possession_phase') == 2"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.decayed.possession.mooshroom": {
+      "initial_state": "normal",
+      "states": {
+        "normal": {
+          "animations": [
+            "not_possesed"
+          ],
+          "transitions": [
+            {
+              "transforming": "query.property('decayed:possesed') && query.property('decayed:possession_phase') == 1"
+            },
+            {
+              "possessed": "query.property('decayed:possesed')"
+            }
+          ]
+        },
+        "possessed": {
+          "animations": [
+            "possesed",
+            {
+              "possession_look": "query.property('decayed:possession_phase') == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "transforming": "query.property('decayed:possession_phase') == 1"
+            }
+          ]
+        },
+        "transforming": {
+          "animations": [
+            {
+              "possession_transform": "!query.is_baby"
+            },
+            {
+              "possession_baby_transform": "query.is_baby"
+            }
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "possessed": "query.property('decayed:possession_phase') == 2"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.decayed.possession.parrot": {
+      "initial_state": "normal",
+      "states": {
+        "normal": {
+          "animations": [
+            "not_possesed"
+          ],
+          "transitions": [
+            {
+              "transforming": "query.property('decayed:possesed') && query.property('decayed:possession_phase') == 1"
+            },
+            {
+              "possessed": "query.property('decayed:possesed')"
+            }
+          ]
+        },
+        "possessed": {
+          "animations": [
+            "possesed",
+            {
+              "possession_look": "query.property('decayed:possession_phase') == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "transforming": "query.property('decayed:possession_phase') == 1"
+            }
+          ]
+        },
+        "transforming": {
+          "animations": [
+            "possession_transform"
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "possessed": "query.property('decayed:possession_phase') == 2"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.decayed.possession.phantom": {
+      "initial_state": "normal",
+      "states": {
+        "normal": {
+          "animations": [
+            "not_possesed"
+          ],
+          "transitions": [
+            {
+              "transforming": "query.property('decayed:possesed') && query.property('decayed:possession_phase') == 1"
+            },
+            {
+              "possessed": "query.property('decayed:possesed')"
+            }
+          ]
+        },
+        "possessed": {
+          "animations": [
+            "possesed",
+            {
+              "possession_look": "query.property('decayed:possession_phase') == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "transforming": "query.property('decayed:possession_phase') == 1"
+            }
+          ]
+        },
+        "transforming": {
+          "animations": [
+            "possession_transform"
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "possessed": "query.property('decayed:possession_phase') == 2"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.decayed.possession.pig": {
+      "initial_state": "normal",
+      "states": {
+        "normal": {
+          "animations": [
+            "not_possesed"
+          ],
+          "transitions": [
+            {
+              "transforming": "query.property('decayed:possesed') && query.property('decayed:possession_phase') == 1"
+            },
+            {
+              "possessed": "query.property('decayed:possesed')"
+            }
+          ]
+        },
+        "possessed": {
+          "animations": [
+            "possesed",
+            {
+              "possession_look": "query.property('decayed:possession_phase') == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "transforming": "query.property('decayed:possession_phase') == 1"
+            }
+          ]
+        },
+        "transforming": {
+          "animations": [
+            "possession_transform"
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "possessed": "query.property('decayed:possession_phase') == 2"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.decayed.possession.pillager": {
+      "initial_state": "normal",
+      "states": {
+        "normal": {
+          "animations": [
+            "not_possesed"
+          ],
+          "transitions": [
+            {
+              "transforming": "query.property('decayed:possesed') && query.property('decayed:possession_phase') == 1"
+            },
+            {
+              "possessed": "query.property('decayed:possesed')"
+            }
+          ]
+        },
+        "possessed": {
+          "animations": [
+            "possesed",
+            {
+              "possession_look": "query.property('decayed:possession_phase') == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "transforming": "query.property('decayed:possession_phase') == 1"
+            }
+          ]
+        },
+        "transforming": {
+          "animations": [
+            "possession_transform"
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "possessed": "query.property('decayed:possession_phase') == 2"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.decayed.possession.sheep": {
+      "initial_state": "normal",
+      "states": {
+        "normal": {
+          "animations": [
+            "not_possesed"
+          ],
+          "transitions": [
+            {
+              "transforming": "query.property('decayed:possesed') && query.property('decayed:possession_phase') == 1"
+            },
+            {
+              "possessed": "query.property('decayed:possesed')"
+            }
+          ]
+        },
+        "possessed": {
+          "animations": [
+            "possesed",
+            {
+              "possession_look": "query.property('decayed:possession_phase') == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "transforming": "query.property('decayed:possession_phase') == 1"
+            }
+          ]
+        },
+        "transforming": {
+          "animations": [
+            "possession_transform"
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "possessed": "query.property('decayed:possession_phase') == 2"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.decayed.possession.skeleton": {
+      "initial_state": "normal",
+      "states": {
+        "normal": {
+          "animations": [
+            "not_possesed"
+          ],
+          "transitions": [
+            {
+              "transforming": "query.property('decayed:possesed') && query.property('decayed:possession_phase') == 1"
+            },
+            {
+              "possessed": "query.property('decayed:possesed')"
+            }
+          ]
+        },
+        "possessed": {
+          "animations": [
+            "possesed",
+            {
+              "possession_look": "query.property('decayed:possession_phase') == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "transforming": "query.property('decayed:possession_phase') == 1"
+            }
+          ]
+        },
+        "transforming": {
+          "animations": [
+            "possession_transform"
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "possessed": "query.property('decayed:possession_phase') == 2"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.decayed.possession.snow_golem": {
+      "initial_state": "normal",
+      "states": {
+        "normal": {
+          "animations": [
+            "not_possesed"
+          ],
+          "transitions": [
+            {
+              "transforming": "query.property('decayed:possesed') && query.property('decayed:possession_phase') == 1"
+            },
+            {
+              "possessed": "query.property('decayed:possesed')"
+            }
+          ]
+        },
+        "possessed": {
+          "animations": [
+            "possesed",
+            {
+              "possession_look": "query.property('decayed:possession_phase') == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "transforming": "query.property('decayed:possession_phase') == 1"
+            }
+          ]
+        },
+        "transforming": {
+          "animations": [
+            "possession_transform"
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "possessed": "query.property('decayed:possession_phase') == 2"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.decayed.possession.spider": {
+      "initial_state": "normal",
+      "states": {
+        "normal": {
+          "animations": [
+            "not_possesed"
+          ],
+          "transitions": [
+            {
+              "transforming": "query.property('decayed:possesed') && query.property('decayed:possession_phase') == 1"
+            },
+            {
+              "possessed": "query.property('decayed:possesed')"
+            }
+          ]
+        },
+        "possessed": {
+          "animations": [
+            "possesed",
+            {
+              "possession_look": "query.property('decayed:possession_phase') == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "transforming": "query.property('decayed:possession_phase') == 1"
+            }
+          ]
+        },
+        "transforming": {
+          "animations": [
+            "possession_transform"
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "possessed": "query.property('decayed:possession_phase') == 2"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.decayed.possession.villager": {
+      "initial_state": "normal",
+      "states": {
+        "normal": {
+          "animations": [
+            "not_possesed"
+          ],
+          "transitions": [
+            {
+              "transforming": "query.property('decayed:possesed') && query.property('decayed:possession_phase') == 1"
+            },
+            {
+              "possessed": "query.property('decayed:possesed')"
+            }
+          ]
+        },
+        "possessed": {
+          "animations": [
+            "possesed",
+            {
+              "possession_look": "query.property('decayed:possession_phase') == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "transforming": "query.property('decayed:possession_phase') == 1"
+            }
+          ]
+        },
+        "transforming": {
+          "animations": [
+            "possession_transform"
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "possessed": "query.property('decayed:possession_phase') == 2"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.decayed.possession.vindicator": {
+      "initial_state": "normal",
+      "states": {
+        "normal": {
+          "animations": [
+            "not_possesed"
+          ],
+          "transitions": [
+            {
+              "transforming": "query.property('decayed:possesed') && query.property('decayed:possession_phase') == 1"
+            },
+            {
+              "possessed": "query.property('decayed:possesed')"
+            }
+          ]
+        },
+        "possessed": {
+          "animations": [
+            "possesed",
+            {
+              "possession_look": "query.property('decayed:possession_phase') == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "transforming": "query.property('decayed:possession_phase') == 1"
+            }
+          ]
+        },
+        "transforming": {
+          "animations": [
+            "possession_transform"
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "possessed": "query.property('decayed:possession_phase') == 2"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.decayed.possession.wolf": {
+      "initial_state": "normal",
+      "states": {
+        "normal": {
+          "animations": [
+            "not_possesed"
+          ],
+          "transitions": [
+            {
+              "transforming": "query.property('decayed:possesed') && query.property('decayed:possession_phase') == 1"
+            },
+            {
+              "possessed": "query.property('decayed:possesed')"
+            }
+          ]
+        },
+        "possessed": {
+          "animations": [
+            "possesed",
+            {
+              "possession_look": "query.property('decayed:possession_phase') == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "transforming": "query.property('decayed:possession_phase') == 1"
+            }
+          ]
+        },
+        "transforming": {
+          "animations": [
+            "possession_transform"
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "possessed": "query.property('decayed:possession_phase') == 2"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.decayed.possession.zombie": {
+      "initial_state": "normal",
+      "states": {
+        "normal": {
+          "animations": [
+            "not_possesed"
+          ],
+          "transitions": [
+            {
+              "transforming": "query.property('decayed:possesed') && query.property('decayed:possession_phase') == 1"
+            },
+            {
+              "possessed": "query.property('decayed:possesed')"
+            }
+          ]
+        },
+        "possessed": {
+          "animations": [
+            "possesed",
+            {
+              "possession_look": "query.property('decayed:possession_phase') == 0"
+            }
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "transforming": "query.property('decayed:possession_phase') == 1"
+            }
+          ]
+        },
+        "transforming": {
+          "animations": [
+            "possession_transform"
+          ],
+          "transitions": [
+            {
+              "normal": "!query.property('decayed:possesed')"
+            },
+            {
+              "possessed": "query.property('decayed:possession_phase') == 2"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

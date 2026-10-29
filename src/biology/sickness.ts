@@ -4,7 +4,7 @@ import type { Entity,Player } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { gameplayTick } from "../core/GameplayClock.js";
-import { configBookOpen,standaloneTentacleVictims } from "../core/HudPriority.js";
+import { amuletActionbarUntil,configBookOpen,standaloneTentacleVictims } from "../core/HudPriority.js";
 import { stormTentacleVictims } from "../systems/stormTentacleReservations.js";
 import { getSchedulerHealth,scheduleInterval } from "../core/Scheduler.js";
 import { Config } from "../customComponents/config.js";
@@ -19,6 +19,12 @@ import {recordSicknessRadiation,resetSicknessOverlay,updateSicknessOverlay,withS
 import { activeCycle,distanceSquared,SICKNESS_EXPOSURE,SICKNESS_STEP,sicknessCap,sicknessDiseaseStage,sicknessMobTypes } from "./rules.js";
 const AGE="decayed:sickness_age",DOSE="decayed:sickness_exposure",IMMUNE="decayed:sickness_immunity",STAGE="decayed:sickness_stage";
 const last=new WeakMap<Entity,number>(),contact=new WeakMap<Entity,number>(),exposureOwners=new WeakMap<Entity,Entity|undefined>(),dyingOwners=new Map<string,string>(),hud=new Map<string,{text:string;tick:number;stage:number}>();
+const onsetShake=new WeakMap<Player,number>();
+const shakeOnset=(player:Player):void=>{
+ if(Config.get("sickness.camera_shake",true)!==true||hudReserved(player)||(onsetShake.get(player)??-Infinity)+200>system.currentTick)return;
+ onsetShake.set(player,system.currentTick);
+ try{player.runCommand("camerashake add @s 0.015 0.35 positional")}catch(error){reportCaughtError("biology/sickness","initial sickness shake",error,{cooldownTicks:100})}
+};
 const nearOffsets=[{x:2,z:0},{x:-2,z:0},{x:0,z:2},{x:0,z:-2}];
 let cursor=0;
 const read=(entity:Entity,key:string)=>{countRuntimeOperation("dynamicReads");return entity.getDynamicProperty(key)};
@@ -28,14 +34,14 @@ const setting=(key:string,fallback=1):number=>{const value=Config.get(key,fallba
 export const sicknessEnabled=():boolean=>Config.get<boolean>("wither_sickness_enabled",true)!==false;
 export const canSickenMob=(entity:Entity):boolean=>{const human=entity.typeId==="decayed:endertown_human";return (human||sicknessMobTypes.has(entity.typeId))&&(human||!entity.nameTag)&&!entity.hasTag("decayed:protected")&&(human||!entity.hasTag("decayed:story"))&&!entity.getComponent("minecraft:type_family")?.hasTypeFamily("boss")&&(!entity.getComponent("minecraft:is_baby")||["minecraft:cat","minecraft:chicken","minecraft:cow","minecraft:pig","minecraft:sheep"].includes(entity.typeId))&&!entity.getComponent("minecraft:tameable")?.isTamed&&!entity.getComponent("minecraft:leashable")?.isLeashed&&(human||!entity.getComponent("minecraft:inventory"))&&!entity.getComponent("minecraft:rideable")?.getRiders().length&&!read(entity,"decayed:sickness_cured");};
 const eligible=(entity:Entity):boolean=>entity.isValid&&(entity.typeId==="minecraft:player"?["Survival","Adventure"].includes((entity as Player).getGameMode()):canSickenMob(entity));
-const hudReserved=(player:Player):boolean=>configBookOpen.has(player.id)||standaloneTentacleVictims.has(player.id)||stormTentacleVictims.has(player.id)||["decayed:tractor_locked","storm_debug_overlay","decayed:storm_system_debug","decayed:storm_tilt_debug"].some(tag=>player.hasTag(tag));
+const hudReserved=(player:Player):boolean=>(amuletActionbarUntil.get(player.id)??0)>system.currentTick||configBookOpen.has(player.id)||standaloneTentacleVictims.has(player.id)||stormTentacleVictims.has(player.id)||["decayed:tractor_locked","storm_debug_overlay","decayed:storm_system_debug","decayed:storm_tilt_debug"].some(tag=>player.hasTag(tag));
 const clearHud=(player:Player):void=>{if(hud.delete(player.id)&&!hudReserved(player))player.onScreenDisplay.setActionBar("")};
 const showHud=(player:Player,stage:number,dose:number):void=>{
   if(hudReserved(player)){hud.delete(player.id);return}
   if(stage===0&&dose<=0){clearHud(player);return}
   const duration=Math.max(1,setting("sickness.stage_duration",SICKNESS_STEP*4)),age=number(player,AGE),percent=(value:number):string=>String(Math.max(0,Math.min(100,Math.floor(value)))).padStart(3,"0");
   const health=stage>0?Math.ceil(player.getComponent("minecraft:health")?.currentValue??0):0;
-  const dosePercent=percent(dose/SICKNESS_EXPOSURE*100),text=withSicknessOverlay(player,player.getEffect("wither")?"":"!sh."+stage+(stage?percent(sicknessStageProgress(age,duration)*100):dosePercent)+dosePercent+"!ds."+health),previous=hud.get(player.id),now=system.currentTick;
+  const dosePercent=percent(dose/SICKNESS_EXPOSURE*100),text=withSicknessOverlay(player,"!sh."+stage+(stage?percent(sicknessStageProgress(age,duration)*100):dosePercent)+dosePercent+"!ds."+health),previous=hud.get(player.id),now=system.currentTick;
   if(!text){clearHud(player);return}
   if(previous&&previous.stage===stage&&now-previous.tick<40&&(previous.text===text||now-previous.tick<20))return;
   player.onScreenDisplay.setActionBar(text);hud.set(player.id,{text,tick:now,stage});
@@ -51,7 +57,9 @@ export const setSicknessStage=(player:Player,stage:number):void=>{
   if(stage===0){cureSickness(player);return}
   if(!sicknessEnabled()||!eligible(player))throw new Error("Sickness requires Survival or Adventure and enabled Wither sickness.");
   const owner=read(player,SICKNESS_OWNER);if(typeof owner==="string"&&encounterDefeated(owner)){player.setDynamicProperty(SICKNESS_OWNER);player.setDynamicProperty("decayed:sickness_causes")}
+  const newlyInfected=read(player,AGE)===undefined;
   write(player,IMMUNE);write(player,AGE,(stage-1)*Math.max(1,setting("sickness.stage_duration",SICKNESS_STEP*4)));write(player,DOSE,SICKNESS_EXPOSURE);write(player,STAGE,stage);
+  if(newlyInfected)shakeOnset(player);
   last.set(player,system.currentTick);hud.delete(player.id);maintainSicknessInventory(player,stage,true);updateSicknessOverlay(player,stage,!!exposureOwners.get(player));showHud(player,stage,SICKNESS_EXPOSURE);
 };
 export const addSicknessExposure=(entity:Entity,amount:number,source="exposure",owner?:Entity):boolean=>{
@@ -66,7 +74,7 @@ export const addSicknessExposure=(entity:Entity,amount:number,source="exposure",
     const dose=Math.min(SICKNESS_EXPOSURE,number(entity,DOSE)+amount);write(entity,DOSE,dose);
     if(dose>=SICKNESS_EXPOSURE&&read(entity,AGE)===undefined){
       write(entity,AGE,0);write(entity,STAGE,1);
-      if(entity.typeId==="minecraft:player"){const player=entity as Player;player.sendMessage({translate:"decayed.sickness.infected"});player.playSound("mob.zombie.say",{pitch:.6,volume:.5})}
+      if(entity.typeId==="minecraft:player"){const player=entity as Player;shakeOnset(player);player.sendMessage({translate:"decayed.sickness.infected"});player.playSound("mob.zombie.say",{pitch:.6,volume:.5})}
     }
     if(entity.typeId==="minecraft:player")recordSicknessRadiation(entity,Math.ceil((cache.players?.length??0)/4)*5+10);
     return true;

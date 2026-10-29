@@ -36320,7 +36320,7 @@
 				},
 				"Devour_Big_tentaclesRight": {
 					"rotation": [-90, 0, 0],
-					"scale": "query.is_stunned == 1"
+					"scale": "q.property('decayed:proc_active')"
 				},
 				"Big_Right3": {
 					"rotation": {
@@ -36593,7 +36593,7 @@
 				},
 				"Devour_Big_tentaclesLeft": {
 					"rotation": [32.5, 0, 0],
-					"scale": "query.is_stunned == 1"
+					"scale": "q.property('decayed:proc_active')"
 				},
 				"skM0_witherstormStageC_tentaclesLeft": {
 					"rotation": {

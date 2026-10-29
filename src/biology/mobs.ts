@@ -31,6 +31,10 @@ const convert=(entity:Entity,spores=false):boolean=>{
   try{
     replacement=entity.dimension.spawnEntity(target,entity.location);
     replacement.setRotation(entity.getRotation());
+    if(entity.typeId==="minecraft:wolf"){
+      replacement.triggerEvent(baby?"minecraft:entity_born":"minecraft:spawn_adult");
+      replacement.setProperty("decayed:appearance",Math.random()<.5?0:1);
+    }
     const babyEvents:Record<string,string>={"minecraft:cat":"minecraft:as_baby","minecraft:chicken":"minecraft:entity_born","minecraft:cow":"minecraft:as_baby","minecraft:pig":"minecraft:entity_born","minecraft:sheep":"minecraft:as_baby"};
     const adultEvents:Record<string,string>={"minecraft:cat":"minecraft:as_adult","minecraft:chicken":"minecraft:spawn_adult","minecraft:cow":"minecraft:as_adult","minecraft:pig":"minecraft:spawn_adult","minecraft:sheep":"minecraft:as_adult"};
     const animalEvent=(baby?babyEvents:adultEvents)[entity.typeId];

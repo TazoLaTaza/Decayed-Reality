@@ -24,7 +24,8 @@
           "variable.riding_y_offset = variable.riding_y_offset_with_respect_to_player + variable.riding_y_offset_on_vehicle_where_other_entites_can_stand;"
         ],
         "animate": [
-          "pillager_root_controller"
+          "pillager_root_controller",
+          "possession"
         ]
       },
       "animations": {
@@ -49,7 +50,12 @@
         "controller_bob": "controller.animation.humanoid.bob",
         "controller_pillager_attack": "controller.animation.pillager.attack",
         "pillager_root_controller": "controller.animation.pillager.root",
-        "riding.body": "animation.humanoid.riding.body"
+        "riding.body": "animation.humanoid.riding.body",
+        "possession": "controller.animation.decayed.possession.pillager",
+        "possesed": "animation.decayed.withered.possesed",
+        "not_possesed": "animation.decayed.withered.not_possesed",
+        "possession_transform": "animation.decayed.withered.possesed",
+        "possession_look": "animation.common.look_at_target"
       },
       "render_controllers": [
         "controller.render.pillager"

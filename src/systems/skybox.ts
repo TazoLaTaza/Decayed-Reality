@@ -8,6 +8,7 @@ import { Player, system, world } from "@minecraft/server";
 import type { Dimension, Entity, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { getSkyboxEnabled, getStormFogEnabled, getSkyboxRenderDistance } from "../customComponents/guidebook.js";
+import {skyboxFollowPosition} from "./skyboxMotion.js";
 
 const UPDATE_INTERVAL=2;
 const FOG_MAX_DISTANCE=290;
@@ -23,6 +24,13 @@ const PLAYER_DOME_STATE="decayed:storm_skybox";
 const DARK_SKY_ENTITY="misc:dark_sky";
 const DARK_SKY_EVENT="dark_sky_ambient";
 const DEBUG=false;
+const followSamples=new Map<string,{position:Vector3;tick:number;entity:string}>();
+const followSkybox=(player:Player,skybox:Entity):void=>{
+ const position=copy(player.location),sample=followSamples.get(player.id),target=skyboxFollowPosition(position,sample?.entity===skybox.id?sample.position:undefined,system.currentTick-(sample?.tick??system.currentTick));
+ followSamples.set(player.id,{position,tick:system.currentTick,entity:skybox.id});
+ const current=skybox.location;if(Math.hypot(current.x-target.x,current.y-target.y,current.z-target.z)<.02)return;
+ skybox.teleport(target,{keepVelocity:false});
+};
 
 export const STORM_FOG={
   commanded:"decayed:phase4_fog",
@@ -81,7 +89,7 @@ const isMainStormBody=(entity:Entity):boolean=>{
 
 const isProceduralEntity=(entity:Entity,variant:number):boolean=>{
   if(variant!==12&&variant<22)return false;
-  try{if(entity.hasComponent("minecraft:is_stunned" as never))return true}catch(error){reportCaughtError("systems/skybox","if(entity.hasComponent(\"minecraft:is_stunned\" as never))return true at source line 79",error);}
+  try{if(entity.getProperty("decayed:proc_active")===true)return true}catch(error){reportCaughtError("systems/skybox","read procedural property",error);}
   try{if(entity.hasTag("procedural_evolve")||entity.hasTag("procedural")||entity.hasTag("infinite_growth"))return true}catch(error){reportCaughtError("systems/skybox","if(entity.hasTag(\"procedural_evolve\")||entity.hasTag(\"procedural\")||entity.hasTag(\"infinite_growth\"))return true at source line 80",error);}
   return false;
 };
@@ -255,10 +263,6 @@ const exitOwnedSkybox=(player:Player):void=>{
 
   const current=propertyNumber(skybox,"decayed:alpha",0.75);
   setEntityProperty(skybox,"decayed:alpha",approach(current,0.75,ALPHA_STEP));
-  try{
-    const location=player.location;
-    skybox.teleport({x:location.x,y:location.y+1,z:location.z},{keepVelocity:false});
-  }catch(error){reportCaughtError("systems/skybox","const location=player.location; skybox.teleport({x:location.x,y:location.y+1,z:location.z},{keepVelocity:false}); at source line 234",error);}
 };
 
 /** Reconcile render-controller variant only when the actual phase band changes. */
@@ -302,7 +306,6 @@ const syncSkybox=(player:Player,mode:SkyboxMode|undefined,stormDistance:number,e
 
   const wanted=targetAlpha(stormDistance),current=propertyNumber(skybox,"decayed:alpha",0.75),next=approach(current,wanted,ALPHA_STEP);
   setEntityProperty(skybox,"decayed:alpha",next);
-  try{skybox.teleport({x:playerLocation.x,y:playerLocation.y+1,z:playerLocation.z},{keepVelocity:false})}catch(error){reportCaughtError("systems/skybox","skybox.teleport({x:playerLocation.x,y:playerLocation.y+1,z:playerLocation.z},{keepVelocity:false}) at source line 276",error);}
 
   if(skyboxModeState.get(player.id)!==mode){
     skyboxModeState.set(player.id,mode);
@@ -416,6 +419,7 @@ const cleanupDuplicates=():void=>{
 };
 
 const tickSkyboxVisualContinuity=():void=>{
+  for(const player of cache.players??[]){const skybox=trackedSkyboxes.get(player.id);if(!valid(player)||!valid(skybox))continue;try{if(skybox.dimension.id===player.dimension.id)followSkybox(player,skybox)}catch(error){reportCaughtError("systems/skybox","follow owner position",error,{cooldownTicks:100})}}
   if(lastFullUpdateTick===system.currentTick)return;
   for(const player of cache.players??[]){
     if(!valid(player))continue;clearPlayerDome(player);
@@ -433,7 +437,6 @@ const tickSkyboxVisualContinuity=():void=>{
       const wasExiting=skyboxModeState.get(player.id)==="exiting";setSkyboxMode(skybox,mode,wasExiting);setEntityProperty(skybox,"decayed:render_distance",getSkyboxRenderDistance(player));
       const current=propertyNumber(skybox,"decayed:alpha",0.75);setEntityProperty(skybox,"decayed:alpha",approach(current,targetAlpha(stormDistance),ALPHA_STEP));skyboxModeState.set(player.id,mode);
     }
-    try{skybox.teleport({x:location.x,y:location.y+1,z:location.z},{keepVelocity:false})}catch(error){reportCaughtError("systems/skybox","continuity skybox teleport",error)}
   }
 };
 
@@ -461,6 +464,7 @@ scheduleInterval("systems/skybox","visual",()=>{
   for(const id of [...fogState.keys()])if(!alive.has(id)){fogState.delete(id);setStormFogPriority(id,false)}
   for(const id of [...skyboxModeState.keys()])if(!alive.has(id))skyboxModeState.delete(id);
   for(const id of [...trackedSkyboxes.keys()])if(!alive.has(id))trackedSkyboxes.delete(id);
+  for(const id of followSamples.keys())if(!alive.has(id)||!trackedSkyboxes.has(id))followSamples.delete(id);
   setRuntimeGauge("systems/skybox","activeEntities",trackedSkyboxes.size);
   }finally{ownerIndexes=undefined}
 },UPDATE_INTERVAL);

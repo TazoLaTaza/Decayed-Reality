@@ -11,7 +11,7 @@ import { clusterAbsorptionTarget,STORM_CLUSTER_ABSORPTION,SEVERED_CLUSTER_ABSORP
 import { cache } from "../clusters/cache.js";
 import { consumeClusterGroup, getClusterPullOwner, isClusterPullable } from "../clusters/clusterData.js";
 import { isActiveMainStorm,isActiveClusterConsumer,isSeveredClusterConsumer } from "../clusters/clusterUtils.js";
-import { addProceduralGrowth, getProceduralState, resetProceduralGrowth } from "../procedural/index.js";
+import { addProceduralGrowth, getProceduralState, resetProceduralGrowth,isProceduralGrowthHeld } from "../procedural/index.js";
 import { sbGet, sbSet } from "./WitherStormTick_utils.js";
 import { getTickingConfig } from "./TickingConfig.js";
 import { Config } from "../customComponents/config.js";
@@ -109,7 +109,7 @@ const snapOnVariantChange=(storm:Entity):void=>{
 };
 
 const applyGrowth=(storm:Entity,amount:number):number=>{
-  if(amount<=0)return 0;
+  if(amount<=0||isProceduralGrowthHeld(storm))return 0;
   try{(countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty("last_fed_tick",system.currentTick))}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","record feeding time",error);}
   const raw=Number(Config.get("evolution.growth_multiplier",1)),multiplier=Number.isFinite(raw)?Math.max(.25,Math.min(3,raw)):1,total=amount*multiplier+(growthRemainders.get(storm.id)??0);
   amount=Math.floor(total);growthRemainders.set(storm.id,total-amount);if(amount<=0)return 0;

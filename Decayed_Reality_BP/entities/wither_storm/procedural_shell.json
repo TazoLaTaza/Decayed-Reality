@@ -1,0 +1,225 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "decayed:procedural_shell",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "properties": {
+        "decayed:ns_form": {
+          "type": "enum",
+          "values": [
+            "destroyer",
+            "devour"
+          ],
+          "default": "destroyer",
+          "client_sync": true
+        },
+        "decayed:ns_enabled": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "decayed:ns_paused": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "decayed:ns_points": {
+          "type": "int",
+          "range": [
+            0,
+            2147483647
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "decayed:ns_front": {
+          "type": "float",
+          "range": [
+            0.0,
+            128.0
+          ],
+          "default": 0.0,
+          "client_sync": true
+        },
+        "decayed:ns_from": {
+          "type": "float",
+          "range": [
+            1.0,
+            64.0
+          ],
+          "default": 1.0,
+          "client_sync": true
+        },
+        "decayed:ns_goal": {
+          "type": "float",
+          "range": [
+            1.0,
+            64.0
+          ],
+          "default": 1.0,
+          "client_sync": true
+        },
+        "decayed:ns_wave": {
+          "type": "float",
+          "range": [
+            0.0,
+            14.0
+          ],
+          "default": 14.0,
+          "client_sync": true
+        },
+        "decayed:ns_epoch": {
+          "type": "int",
+          "range": [
+            0,
+            16777215
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "decayed:ns_stretch_from": {
+          "type": "float",
+          "range": [
+            0.0,
+            0.12
+          ],
+          "default": 0.0,
+          "client_sync": true
+        },
+        "decayed:ns_stretch_goal": {
+          "type": "float",
+          "range": [
+            0.0,
+            0.12
+          ],
+          "default": 0.0,
+          "client_sync": true
+        },
+        "decayed:ns_hyper": {
+          "type": "float",
+          "range": [
+            0.0,
+            1.0
+          ],
+          "default": 0.0,
+          "client_sync": true
+        },
+        "decayed:ns_root_x": {
+          "type": "float",
+          "range": [
+            0.05,
+            20.0
+          ],
+          "default": 1.0,
+          "client_sync": true
+        },
+        "decayed:ns_root_y": {
+          "type": "float",
+          "range": [
+            0.05,
+            20.0
+          ],
+          "default": 1.0,
+          "client_sync": true
+        },
+        "decayed:ns_root_z": {
+          "type": "float",
+          "range": [
+            0.05,
+            20.0
+          ],
+          "default": 1.0,
+          "client_sync": true
+        },
+        "decayed:ns_pitch": {
+          "type": "float",
+          "range": [
+            -180.0,
+            180.0
+          ],
+          "default": 0.0,
+          "client_sync": true
+        },
+        "decayed:ns_roll": {
+          "type": "float",
+          "range": [
+            -180.0,
+            180.0
+          ],
+          "default": 0.0,
+          "client_sync": true
+        },
+        "decayed:ns_scale": {
+          "type": "float",
+          "range": [
+            0.01,
+            16.0
+          ],
+          "default": 1.0,
+          "client_sync": true
+        },
+        "decayed:ns_seed": {
+          "type": "int",
+          "range": [
+            1,
+            65535
+          ],
+          "default": 1,
+          "client_sync": true
+        },
+        "decayed:ns_morph": {
+          "type": "float",
+          "range": [
+            0.0,
+            32.0
+          ],
+          "default": 0.0,
+          "client_sync": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "procedural_shell_visual",
+          "wither_storm",
+          "inanimate"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0,
+        "height": 0
+      },
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": false
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "all",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:health": {
+        "value": 1,
+        "max": 1
+      },
+      "minecraft:persistent": {},
+      "minecraft:conditional_bandwidth_optimization": {
+        "default_values": {
+          "max_optimized_distance": 1000,
+          "max_dropped_ticks": 0,
+          "use_motion_prediction_hints": true
+        }
+      }
+    }
+  }
+}

@@ -34,6 +34,7 @@ import {
 import {
   consumeClusterGroup,
   getClusterMembers,
+  getClusterPullOwner,
   isClusterPullable,
   markClusterPulled,
   resolveClusterLeader,
@@ -171,12 +172,9 @@ const sourceFor = (
   sources: SourceData[],
   byId: Map<string, SourceData>,
 ): SourceData | undefined => {
-  let sourceId: unknown;
-  try {
-    sourceId = (countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId));
-  } catch(error){reportCaughtError("clusters/clusterPull","sourceId = entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId); at source line 167",error);}
-  const savedBody=(countRuntimeOperation("dynamicReads"),entity.getDynamicProperty("decayed:beam_body_owner"));
-  const linked = (typeof sourceId === "string" ? byId.get(sourceId) : undefined)??((countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(CLUSTER_DYNAMIC.pullMode))==="beam"&&typeof savedBody==="string"?byId.get(savedBody):undefined);
+  const {sourceId,mode}=getClusterPullOwner(entity),direct=sourceId?byId.get(sourceId):undefined;
+  const savedBody=direct?undefined:(countRuntimeOperation("dynamicReads"),entity.getDynamicProperty("decayed:beam_body_owner"));
+  const linked = direct??(mode==="beam"&&typeof savedBody==="string"?byId.get(savedBody):undefined);
   const body=linked?.entity??(typeof savedBody==="string"?cache.stormDragonDataById?.get(savedBody)?.entity:typeof sourceId==="string"?cache.stormDragonDataById?.get(sourceId)?.entity:undefined),owner=body&&clusterVortexOwner(body),resolved=owner?byId.get(owner.id):undefined;
   if(typeof sourceId==="string"&&sourceId)return resolved?.dimensionId===entity.dimension.id?resolved:undefined;
   return nearestStorm(entity,sources);
@@ -185,11 +183,7 @@ const sourceFor = (
 /** Migrates legacy beam-owned clusters to explicit vortex ownership once a storm takes control. */
 const ensureVortexOwner = (entity: Entity, source: SourceData): void => {
   if (entity.typeId !== CLUSTER_ENTITY_TYPE) return;
-  let mode: unknown, sourceId: unknown;
-  try {
-    mode = (countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(CLUSTER_DYNAMIC.pullMode));
-    sourceId = (countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId));
-  } catch(error){reportCaughtError("clusters/clusterPull","mode = entity.getDynamicProperty(CLUSTER_DYNAMIC.pullMode); sourceId = entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId); at source line 181",error);}
+  const {mode,sourceId}=getClusterPullOwner(entity);
   if (mode !== "vortex" || sourceId !== source.id)
     setClusterPullOwner(entity, "vortex", source.id);
 };

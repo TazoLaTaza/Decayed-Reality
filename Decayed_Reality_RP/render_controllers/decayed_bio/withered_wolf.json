@@ -1,0 +1,36 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.decayed.withered_wolf": {
+      "arrays": {
+        "textures": {
+          "Array.coats": [
+            "Texture.default",
+            "Texture.alt",
+            "Texture.injured"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.coats[query.health <= query.max_health * 0.5 ? 2 : query.property('decayed:appearance')]"
+      ]
+    },
+    "controller.render.decayed.withered_wolf.collar": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "query.is_name_any('Dennis', 'dennis') ? Texture.dennis_collar : Texture.collar"
+      ]
+    }
+  }
+}

@@ -39,6 +39,7 @@ export const pendingExternalClaims=new Map<string,Entity>();
 const clusterStates=new Map<string,ClusterState>();
 const groupChildren=new Map<string,Set<string>>();
 const consumedGroups=new Map<string,number>();
+const pullOwners=new WeakMap<Entity,{tick:number;owner:ClusterPullOwner}>();
 const ZERO:Vector3={x:0,y:0,z:0};
 let terrainSpawnTick=-1,terrainSpawns=0;
 
@@ -56,7 +57,7 @@ const setTag=(entity:Entity,tag:string,value:boolean):void=>{try{
   if(value&&tag===CLUSTER_TAGS.managed)pendingExternalClaims.delete(entity.id);
 }catch(error){reportCaughtError("clusters/clusterData","if(value&&!entity.hasTag(tag))entity.addTag(tag); else if(!value&&entity.hasTag(tag))entity.removeTag(tag); at source line 42",error);}};
 export const markClusterManaged=(entity:Entity):void=>setTag(entity,CLUSTER_TAGS.managed,true);
-const setDynamic=(entity:Entity,key:string,value:boolean|number|string|Vector3|undefined):void=>{try{(countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty(key,value))}catch(error){reportCaughtError("clusters/clusterData","entity.setDynamicProperty(key,value) at source line 43",error);}};
+const setDynamic=(entity:Entity,key:string,value:boolean|number|string|Vector3|undefined):void=>{if(key===CLUSTER_DYNAMIC.pullMode||key===CLUSTER_DYNAMIC.sourceId)pullOwners.delete(entity);try{(countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty(key,value))}catch(error){reportCaughtError("clusters/clusterData","entity.setDynamicProperty(key,value) at source line 43",error);}};
 
 /** Returns the client-synchronized pull activation property. */
 export const isClusterPullable=(entity:Entity):boolean=>{try{return entity.getProperty(CLUSTER_PROPERTIES.pullable)===true}catch(error){reportCaughtError("clusters/clusterData","return entity.getProperty(CLUSTER_PROPERTIES.pullable)===true at source line 46",error);return false}};
@@ -157,10 +158,11 @@ export const resolveClusterLeader=(entity:Entity):Entity|undefined=>{
 /** Returns the persistent pull owner; legacy beam-tagged clusters are treated as beam-owned. */
 export const getClusterPullOwner=(entity:Entity):ClusterPullOwner=>{
   const leader=resolveClusterLeader(entity)??entity;
+  const cached=pullOwners.get(leader);if(cached&&system.currentTick-cached.tick<20)return cached.owner;
   let mode:unknown,sourceId:unknown;
   try{mode=(countRuntimeOperation("dynamicReads"),leader.getDynamicProperty(CLUSTER_DYNAMIC.pullMode));sourceId=(countRuntimeOperation("dynamicReads"),leader.getDynamicProperty(CLUSTER_DYNAMIC.sourceId))}catch(error){reportCaughtError("clusters/clusterData","mode=leader.getDynamicProperty(CLUSTER_DYNAMIC.pullMode);sourceId=leader.getDynamicProperty(CLUSTER_DYNAMIC.sourceId) at source line 145",error);}
   const resolvedMode:ClusterPullMode=mode==="vortex"?"vortex":mode==="beam"||hasTag(leader,CLUSTER_TAGS.beamOwned)||hasTag(leader,"beam")?"beam":"vortex";
-  return{mode:resolvedMode,sourceId:typeof sourceId==="string"&&sourceId?sourceId:undefined};
+  const owner={mode:resolvedMode,sourceId:typeof sourceId==="string"&&sourceId?sourceId:undefined};pullOwners.set(leader,{tick:system.currentTick,owner});return owner;
 };
 
 /** Assigns one exclusive pull owner to a cluster group and persists it on every member. */

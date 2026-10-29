@@ -109,8 +109,7 @@
         "controller.render.withered_human"
       ],
       "spawn_egg": {
-        "base_color": "#3a3243",
-        "overlay_color": "#9d8aac"
+        "texture": "spawn_egg_decaying_human"
       }
     }
   }

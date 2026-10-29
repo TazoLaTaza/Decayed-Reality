@@ -13,7 +13,7 @@ export const HEAD_SEATS={
   destroyer:[[-2.2,-1.5,13],[-15,5.5,13.5],[7,5.5,22]],
   hugeDestroyer:[[-1.2,-0.5,12],[-11,6,12.5],[9,6.5,20]],
   devour:[[-1.4,0,12.5],[-13,6,11],[11,7,13]],
-  severed:[[-1.4,3,7],[-6,2.4,7],[3,2,5]]
+  severed:[[-1.4,3,10],[-6,2.4,10],[3,2,8]]
 } as const;
 
 // Stage values use tenths: 16 = Catalyst 1.6. Offsets are local X/Y/Z.
@@ -64,6 +64,11 @@ export const HEAD_CFG={
   angularAcceleration:0.12,
   yawLimit:85,
   severedYawLimit:34,
+  playerLookYaw:89,
+  severedPlayerLookYaw:68,
+  playerLookPitchMin:-80,
+  playerLookPitchMax:82,
+  severedPlayerLookPitchMin:-45,
   pitchMin:-68,
   pitchMax:68,
   severedPitchMin:-6,

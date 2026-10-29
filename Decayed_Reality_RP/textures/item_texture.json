@@ -1,5 +1,30 @@
 {
 	"texture_data": {
+"spawn_egg_decaying_cat": {
+  "textures": "textures/items/spawn_egg_decaying_cat"
+},
+"spawn_egg_decaying_human": {
+  "textures": "textures/items/spawn_egg_decaying_human"
+},
+"spawn_egg_decaying_sheep": {
+  "textures": "textures/items/spawn_egg_decaying_sheep"
+},
+"spawn_egg_decaying_wolf": {
+  "textures": "textures/items/spawn_egg_decaying_wolf"
+},
+"spawn_egg_decaying_pig": {
+  "textures": "textures/items/spawn_egg_decaying_pig"
+},
+"spawn_egg_decaying_cow": {
+  "textures": "textures/items/spawn_egg_decaying_cow"
+},
+"spawn_egg_decaying_chicken": {
+  "textures": "textures/items/spawn_egg_decaying_chicken"
+},
+"withered_chicken_baby_egg": {
+  "textures": "textures/items/withered_chicken_baby_egg"
+},
+
 		"withered_brick": {
 			"textures": "textures/items/withered_brick.png"
 		},

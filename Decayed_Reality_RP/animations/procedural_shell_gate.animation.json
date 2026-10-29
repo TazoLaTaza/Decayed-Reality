@@ -1,0 +1,23 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.decayed.native_shell.gate_on": {
+      "loop": true,
+      "animation_length": 1,
+      "timeline": {
+        "0.0": [
+          "v.decayed_native_shell=1;"
+        ]
+      }
+    },
+    "animation.decayed.native_shell.gate_off": {
+      "loop": true,
+      "animation_length": 1,
+      "timeline": {
+        "0.0": [
+          "v.decayed_native_shell=0;"
+        ]
+      }
+    }
+  }
+}

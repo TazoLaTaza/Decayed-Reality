@@ -1,0 +1,56 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "decayed:thrown_withered_egg",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "runtime_identifier": "minecraft:egg"
+    },
+    "components": {
+      "minecraft:collision_box": {
+        "width": 0.25,
+        "height": 0.25
+      },
+      "minecraft:type_family": {
+        "family": [
+          "projectile"
+        ]
+      },
+      "minecraft:physics": {},
+      "minecraft:projectile": {
+        "power": 1.5,
+        "gravity": 0.03,
+        "angle_offset": 0,
+        "on_hit": {
+          "impact_damage": {
+            "damage": 0,
+            "knockback": true,
+            "destroy_on_hit": true
+          },
+          "spawn_chance": {
+            "first_spawn_chance": 8,
+            "first_spawn_count": 1,
+            "second_spawn_chance": 32,
+            "second_spawn_count": 4,
+            "spawn_baby": true,
+            "spawn_definition": "decayed:withered_chicken",
+            "on_spawn": [
+              {
+                "event": "minecraft:entity_born",
+                "target": "self"
+              }
+            ]
+          },
+          "particle_on_hit": {
+            "particle_type": "iconcrack",
+            "num_particles": 6,
+            "on_entity_hit": true,
+            "on_other_hit": true
+          },
+          "remove_on_hit": {}
+        }
+      }
+    }
+  }
+}

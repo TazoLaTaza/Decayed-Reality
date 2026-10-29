@@ -12,7 +12,7 @@
             0,
             0
           ],
-          "scale": "query.is_stunned == 1"
+          "scale": "q.property('decayed:proc_active')"
         },
         "Big_Right3": {
           "rotation": {
@@ -556,7 +556,7 @@
             0,
             0
           ],
-          "scale": "query.is_stunned == 1"
+          "scale": "q.property('decayed:proc_active')"
         },
         "skM0_witherstormStageC_tentaclesLeft": {
           "rotation": {

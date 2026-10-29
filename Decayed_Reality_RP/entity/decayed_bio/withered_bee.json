@@ -18,14 +18,20 @@
         "controller_bee_sting": "controller.animation.bee.sting",
         "bee_sting": "animation.bee.sting",
         "bee_fly_bobbing": "animation.bee.fly.bobbing",
-        "bee_root_controller": "controller.animation.bee.root"
+        "bee_root_controller": "controller.animation.bee.root",
+        "possession": "controller.animation.decayed.possession.bee",
+        "possesed": "animation.decayed.withered.possesed",
+        "not_possesed": "animation.decayed.withered.not_possesed",
+        "possession_transform": "animation.decayed.withered.possesed",
+        "possession_look": "animation.common.look_at_target"
       },
       "particle_effects": {
         "particle": "decayed:withered_bee_particle"
       },
       "scripts": {
         "animate": [
-          "bee_root_controller"
+          "bee_root_controller",
+          "possession"
         ]
       },
       "spawn_egg": {

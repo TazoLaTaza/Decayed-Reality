@@ -47,7 +47,7 @@
 				}
 			],
 			"textures": [
-				"( query.skin_id>=1 || (query.is_stunned&&query.skin_id==1) ) ? array.phases[query.variant]:array.procedural[query.variant]"
+				"( query.skin_id>=1 || (q.property('decayed:proc_active')&&query.skin_id==1) ) ? array.phases[query.variant]:array.procedural[query.variant]"
 			],
 			"overlay_color": {
 				"r": 1,
