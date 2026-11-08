@@ -29,27 +29,27 @@
       },
       "minecraft:particle_motion_parametric": {
         "relative_position": [
-          "v.bolt.x * v.particle_random_1 + math.sin(v.particle_random_1 * 2160.0) * math.sin(v.particle_random_1 * 180.0) * 1.5",
+          "v.bolt.x * v.particle_random_1 + math.sin(v.particle_random_1 * 720.0) * math.sin(v.particle_random_1 * 180.0) * 0.35",
           "v.bolt.y * v.particle_random_1",
-          "v.bolt.z * v.particle_random_1 + math.cos(v.particle_random_1 * 1800.0) * math.sin(v.particle_random_1 * 180.0)"
+          "v.bolt.z * v.particle_random_1 + math.cos(v.particle_random_1 * 720.0) * math.sin(v.particle_random_1 * 180.0) * 0.35"
         ]
       },
       "minecraft:particle_appearance_billboard": {
         "size": [
           0.28,
-          "math.max(0.5,math.abs(v.bolt.y) / 48.0 * 1.1)"
+          "math.max(0.5,math.abs(v.bolt.y) / 48.0 * 3.0)"
         ],
         "facing_camera_mode": "lookat_xyz",
         "uv": {
           "texture_width": 128,
           "texture_height": 128,
           "uv": [
-            32,
-            16
+            48,
+            32
           ],
           "uv_size": [
-            32,
-            32
+            1,
+            1
           ]
         }
       }

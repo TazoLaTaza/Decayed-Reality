@@ -61,6 +61,9 @@ export const CONFIG_SCHEMA=[
   numberSetting("decadence.surface_bias","Decadence","Decadence surface preference","Priority of exposed top terrain over walls and caves.",8,0,16,1),
   numberSetting("decadence.width_multiplier","Decadence","Decadence route width","Width of irregular corruption routes under the same conversion budget.",1,.5,3,.25),
   numberSetting("decadence.cleanup_rate","Decadence","Decadence collapse rate","Maximum owned blocks removed per tick after a starter is destroyed. Shares the terrain write budget.",3,1,3,1),
+  booleanSetting("decadence.natural_collapse","Decadence","Gradual terrain collapse","Allow naturally corrupted unsupported terrain to loosen after a long loaded delay."),
+  numberSetting("decadence.collapse_min_ticks","Decadence","Minimum terrain deterioration time","Minimum sampled loaded ticks before a selected natural block may fall.",12000,1200,72000,1200),
+  numberSetting("decadence.collapse_max_ticks","Decadence","Maximum terrain deterioration time","Maximum initial delay for selected blocks. Must be at least the minimum.",36000,1200,72000,1200),
   numberSetting("decadence.write_budget","Decadence","Corruption block budget","Maximum total colony block writes per tick, including veins and vegetation.",8,3,12,1),
   numberSetting("decadence.probe_budget","Decadence","Corruption probe budget","Maximum colony block reads per tick. Watchdog pressure still defers work.",256,96,384,16),
   numberSetting("decadence.active_frontiers","Decadence","Active growth fronts","Maximum advancing branches per colony.",24,4,24,1),
@@ -151,7 +154,7 @@ export const CONFIG_BOOK_SETTINGS=CONFIG_SCHEMA.filter(setting=>bookKeys.has(set
 export const CONFIG_BOOK_CATEGORIES=CONFIG_CATEGORIES.filter(category=>CONFIG_BOOK_SETTINGS.some(setting=>setting.category===category));
 export const configSetting=(key:string):ConfigSetting|undefined=>CONFIG_SCHEMA.find(setting=>setting.key===key);
 export const validateConfigValue=(setting:ConfigSetting,value:unknown):boolean=>setting.type==="boolean"?typeof value==="boolean":typeof value==="number"&&Number.isFinite(value)&&value>=setting.min&&value<=setting.max&&Math.abs((value-setting.min)/setting.step-Math.round((value-setting.min)/setting.step))<.000001;
-export const validateConfigRelations=(read:(key:ConfigKey)=>unknown)=>["devour","severed"].every(form=>Number(read(`tentacles.proximity.${form}_deactivation_radius` as ConfigKey))>Number(read(`tentacles.proximity.${form}_activation_radius` as ConfigKey)))&&Number(read("sickness.episode_max_ticks"))>=Number(read("sickness.episode_min_ticks"));
+export const validateConfigRelations=(read:(key:ConfigKey)=>unknown)=>["devour","severed"].every(form=>Number(read(`tentacles.proximity.${form}_deactivation_radius` as ConfigKey))>Number(read(`tentacles.proximity.${form}_activation_radius` as ConfigKey)))&&Number(read("sickness.episode_max_ticks"))>=Number(read("sickness.episode_min_ticks"))&&Number(read("decadence.collapse_max_ticks"))>=Number(read("decadence.collapse_min_ticks"));
 export type PresetName="Balanced"|"Cinematic"|"Performance"|"Apocalypse";
 const balanced=Object.fromEntries(CONFIG_BOOK_SETTINGS.filter(setting=>setting.preset).map(setting=>[setting.key,setting.default])) as Partial<ConfigValues>;
 export const CONFIG_PRESETS:Readonly<Record<PresetName,Readonly<Partial<ConfigValues>>>>={

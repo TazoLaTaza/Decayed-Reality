@@ -2,9 +2,11 @@ import {system} from "@minecraft/server";
 import type {Entity,Player,Vector3} from "@minecraft/server";
 import {cache} from "../clusters/cache.js";
 import {reportCaughtError} from "../core/diagnostics.js";
-const refreshed=new WeakMap<Player,number>();
+const refreshed=new WeakMap<Player,number>(),checked=new WeakMap<readonly Vector3[],number>();
+export const tentacleWitherDue=(points:readonly Vector3[]):boolean=>(checked.get(points)??-Infinity)+10<=system.currentTick;
 export const refreshTentacleWither=(owner:Entity,points:readonly Vector3[],radii:number|readonly number[]):void=>{
  if(!owner.isValid||points.length<2)return;
+ if(!tentacleWitherDue(points))return;checked.set(points,system.currentTick);
  for(const player of cache.players??[])try{
   if(!player.isValid||player.dimension.id!==owner.dimension.id||!["Survival","Adventure"].includes(player.getGameMode())||(refreshed.get(player)??-Infinity)+10>system.currentTick)continue;
   const bounds=player.getAABB(),p=bounds.center;

@@ -9,28 +9,29 @@ import type {FluidState,FluidBlock} from "../content/fluidFlow.js";
 
 const ids=["stormed_blood","liquified_decadence","stormed_stomach_acid"],canonical=(id:string):string=>id==="decayed:concentrated_decay"?"decayed:liquified_decadence":id;
 const isFluid=(id:string):boolean=>id==="decayed:concentrated_decay"||ids.some(name=>id===`decayed:${name}`);
-const fluidOf=(block:Block):FluidState|undefined=>isFluid(block.typeId)?{id:canonical(block.typeId),source:state(block.permutation,"decayed:source")===true,level:Number(state(block.permutation,"decayed:level")),falling:state(block.permutation,"decayed:falling")===true,covered:state(block.permutation,"decayed:covered")===true}:undefined;
+const fluidOf=(block:Block):FluidState|undefined=>{const id=block.typeId;if(!isFluid(id))return;const permutation=block.permutation;return{id:canonical(id),source:state(permutation,"decayed:source")===true,level:Number(state(permutation,"decayed:level")),falling:state(permutation,"decayed:falling")===true,covered:state(permutation,"decayed:covered")===true}};
 const permutation=(fluid:FluidState)=>BlockPermutation.resolve(fluid.id,{"decayed:source":fluid.source,"decayed:level":fluid.level,"decayed:falling":fluid.falling,"decayed:covered":!!fluid.covered});
 const pending=new Map<string,{dimension:Dimension;p:Vector3}>(),key=(dimension:Dimension,p:Vector3)=>`${dimension.id}:${p.x},${p.y},${p.z}`;
 // Jittered native ticks retry cells that could not enter the bounded queue.
 const enqueue=(dimension:Dimension,p:Vector3):void=>{if(pending.size<2048)pending.set(key(dimension,p),{dimension,p:{...p}})};
 const wake=(dimension:Dimension,p:Vector3):void=>{enqueue(dimension,p);for(const d of FLUID_NEIGHBORS)enqueue(dimension,offsetFluid(p,d))};
-const lookup=(dimension:Dimension,p:Vector3):Block|undefined=>{
- const range=dimension.heightRange;if(p.y<range.min||p.y>=range.max)return;
+const lookup=(dimension:Dimension,p:Vector3,range=dimension.heightRange):Block|undefined=>{
+ if(p.y<range.min||p.y>=range.max)return;
  try{countRuntimeOperation("blockQueries");return dimension.getBlock(p)}catch(error){if(!/UnloadedChunks|OutOfWorldBoundaries/.test(String(error)))reportCaughtError("content/fluids","read fluid cell",error);return}
 };
-const step=(dimension:Dimension,p:Vector3):void=>{
- const cache=new Map<string,FluidBlock|undefined>(),read=(q:Vector3):FluidBlock|undefined=>{
+const step=(dimension:Dimension,p:Vector3,cache:Map<string,FluidBlock|undefined>):void=>{
+ const range=dimension.heightRange;
+ const read=(q:Vector3):FluidBlock|undefined=>{
   const k=`${q.x},${q.y},${q.z}`;if(cache.has(k))return cache.get(k);
-  const range=dimension.heightRange,block=lookup(dimension,q),value=q.y<range.min||q.y>=range.max?{empty:false}:block?{empty:block.isAir,fluid:fluidOf(block)}:undefined;cache.set(k,value);return value;
+  const block=lookup(dimension,q,range),value=q.y<range.min||q.y>=range.max?{empty:false}:block?{empty:block.isAir,fluid:fluidOf(block)}:undefined;cache.set(k,value);return value;
  },write=(q:Vector3,fluid?:FluidState):void=>{
-  const block=lookup(dimension,q);if(!block||!block.isAir&&!isFluid(block.typeId))return;
+  const block=lookup(dimension,q,range);if(!block||!block.isAir&&!isFluid(block.typeId))return;
   block.setPermutation(fluid?permutation(fluid):BlockPermutation.resolve("minecraft:air"));cache.set(`${q.x},${q.y},${q.z}`,{empty:!fluid,fluid});
  };
  for(const q of advanceFluid({read,write},p))wake(dimension,q);
 };
 scheduleInterval("content/fluids","gameplay",()=>{
- const batch:Array<[string,{dimension:Dimension;p:Vector3}]>=[];for(const entry of pending){batch.push(entry);if(batch.length===64)break}for(const [k,job]of batch){pending.delete(k);try{step(job.dimension,job.p)}catch(error){reportCaughtError("content/fluids","advance fluid",error)}}
+ const batch:Array<[string,{dimension:Dimension;p:Vector3}]>=[],reads=new Map<Dimension,Map<string,FluidBlock|undefined>>();for(const entry of pending){batch.push(entry);if(batch.length===64)break}for(const [k,job]of batch){pending.delete(k);let cache=reads.get(job.dimension);if(!cache){cache=new Map();reads.set(job.dimension,cache)}try{step(job.dimension,job.p,cache)}catch(error){cache.clear();reportCaughtError("content/fluids","advance fluid",error)}}
  setRuntimeGauge("content/fluids","retainedEntries",pending.size);
 },2);
 system.beforeEvents.startup.subscribe(({blockComponentRegistry,itemComponentRegistry})=>{

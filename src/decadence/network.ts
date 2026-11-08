@@ -319,11 +319,13 @@ export class DecadenceNetwork{
   if(tick%C.maintenanceInterval===0)this.maintain(tick);
   if(!env.enabled()||pressure>=3)return;
   this.restoreWork();
-  if(env.anchor)for(const colony of this.colonies.values())if(!colony.paused&&colony.anchored!==true){
-   if(colony.nodes.length>1||colony.fronts.some(f=>f.steps>0)){colony.anchored=true;continue}
+  if(env.anchor)for(const colony of this.colonies.values())if(!colony.paused){
+   const stale=colony.anchored===true&&colony.nodes.length===1&&tick%C.maintenanceInterval===0&&env.sample(colony.dimension,colony.nodes[0].pos)==="obstacle";
+   if(colony.anchored===true&&!stale)continue;
+   if(!stale&&(colony.nodes.length>1||colony.fronts.some(f=>f.steps>0))){colony.anchored=true;continue}
    if(tick<(colony.bootstrapNextTick??0))continue;
    const result=env.anchor(colony.dimension,colony.origin,colony.bootstrapCursor??0);colony.bootstrapCursor=result.done?0:result.cursor;colony.bootstrapNextTick=result.done?tick+C.bootstrapRetryInterval:tick+1;
-   if(result.pos){colony.nodes[0].pos={...result.pos};for(const front of colony.fronts){front.pos={...result.pos};front.previous={...result.pos};front.status="active";front.failures=0}colony.anchored=true;this.rebuildIndex()}
+   if(result.pos){colony.nodes[0].pos={...result.pos};for(const front of colony.fronts){front.pos={...result.pos};front.previous={...result.pos};front.status="active";front.failures=0;if(stale)front.steps=0}colony.anchored=true;if(stale)colony.starterMass=false;this.rebuildIndex()}
    this.dirty=true;break;
   }
   for(const colony of this.colonies.values())if(!colony.paused&&!colony.starterMass&&(!env.anchor||colony.anchored)){const pos=colony.nodes[0].pos,terrain=env.sample(colony.dimension,pos);if(terrain==="budget"||terrain==="unloaded")continue;if(isDecadenceTerrain(terrain)){if(env.surface){if(!this.stampRoom(1,true))continue;this.stamps.push({colony:colony.id,center:{...pos},heading:{x:1,y:0,z:0},width:C.centerWidth,seed:colony.seed,kind:"starter",cursor:0,node:colony.nodes[0].id})}else this.mass(colony,pos,colony.nodes[0].id,terrain,2)}colony.starterMass=true;this.dirty=true}

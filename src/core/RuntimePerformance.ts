@@ -1,5 +1,6 @@
 import { system } from "@minecraft/server";
 import type { BlockCustomComponent, ItemCustomComponent } from "@minecraft/server";
+declare global{const __DECAYED_DEVELOPMENT__:boolean;}
 
 export type RuntimeCounter="entityQueries"|"blockQueries"|"raycasts"|"dynamicReads"|"dynamicWrites"|"propertyWrites"|"deferredJobs"|"failedOperations"|"allocatedObjects"|"entityCandidates"|"cacheHits"|"cacheMisses"|"entityEvents"|"inventoryReads"|"particleSpawns"|"explosions";
 export type RuntimeGauge="activeEntities"|"queueDepth"|"retainedEntries";
@@ -51,9 +52,10 @@ const advanceTick=():boolean=>{
   current={tick,totalMs:0,driftMs:lastSampleTick<0?0:Math.max(0,wall-lastWall-(tick-lastSampleTick)*50),scopes:Object.create(null) as Record<string,number>};
   lastWall=wall;lastSampleTick=tick;return true;
 };
-export const isRuntimeProfileEnabled=():boolean=>enabled;
+export const isRuntimeProfileEnabled=():boolean=>(typeof __DECAYED_DEVELOPMENT__==="undefined"||__DECAYED_DEVELOPMENT__)&&enabled;
 export const startRuntimeProfile=(name="capture"):void=>{
   if(typeof name!=="string"||name.length>160)throw new RangeError("profile label must be at most 160 characters");
+  if(typeof __DECAYED_DEVELOPMENT__!=="undefined"&&!__DECAYED_DEVELOPMENT__)return;
   enabled=true;generation++;label=name;startedTick=system.currentTick+1;startedWall=Date.now();stoppedWall=0;lastWall=startedWall;lastSampleTick=-1;
   scopes.clear();spans.length=0;ticks=[];tickCursor=0;current=undefined;completedTicks=0;droppedScopes=0;totalMs=0;maxMs=0;driftTotal=0;driftMax=0;
 };
@@ -71,21 +73,25 @@ export const stopRuntimeProfile=():RuntimeProfileReport=>{
   enabled=false;stoppedWall=Date.now();generation++;spans.length=0;current=undefined;return getRuntimeProfileReport();
 };
 export const addRuntimeCounter=(scope:string,counter:RuntimeCounter,amount=1):void=>{
+  if(typeof __DECAYED_DEVELOPMENT__!=="undefined"&&!__DECAYED_DEVELOPMENT__)return;
   if(!enabled||system.currentTick<startedTick||!Number.isFinite(amount))return;
   const state=scopeState(scope);if(state)state.counters[counter]=(state.counters[counter]??0)+amount;
 };
 export const countRuntimeOperation=(counter:RuntimeCounter):void=>{
+  if(typeof __DECAYED_DEVELOPMENT__!=="undefined"&&!__DECAYED_DEVELOPMENT__)return;
   if(!enabled)return;
   const span=spans[spans.length-1];if(span?.generation!==generation&&system.currentTick<startedTick)return;
   const state=span?.generation===generation?span.state:scopeState("unwrapped/counter");
   if(state)state.counters[counter]=(state.counters[counter]??0)+1;
 };
 export const setRuntimeGauge=(scope:string,gauge:RuntimeGauge,value:number):void=>{
+  if(typeof __DECAYED_DEVELOPMENT__!=="undefined"&&!__DECAYED_DEVELOPMENT__)return;
   if(!enabled||system.currentTick<startedTick||!Number.isFinite(value))return;
   const state=scopeState(scope);if(state)state.gauges[gauge]=value;
 };
 export const profileCallback=<A extends unknown[],R>(scope:string,callback:(...args:A)=>R):((...args:A)=>R)=>{
   if(typeof scope!=="string"||!scope.trim()||scope.length>160)throw new RangeError("profile scope must contain 1 to 160 characters");
+  if(typeof __DECAYED_DEVELOPMENT__!=="undefined"&&!__DECAYED_DEVELOPMENT__)return callback;
   const wrapped=function(this:unknown,...args:A):R{
     if(!enabled||!advanceTick())return callback.apply(this,args);
     const span:Span={scope,state:scopeState(scope),started:clockNow(),childrenMs:0,generation};spans.push(span);
@@ -107,6 +113,7 @@ export const profileCallback=<A extends unknown[],R>(scope:string,callback:(...a
 };
 
 const profileComponent=<T extends object>(scope:string,component:T,keys:readonly string[]):T=>{
+  if(typeof __DECAYED_DEVELOPMENT__!=="undefined"&&!__DECAYED_DEVELOPMENT__)return component;
   for(const key of keys){
     let owner:object|null=component,descriptor:PropertyDescriptor|undefined;
     while(owner&&!descriptor){descriptor=Object.getOwnPropertyDescriptor(owner,key);owner=Object.getPrototypeOf(owner)}

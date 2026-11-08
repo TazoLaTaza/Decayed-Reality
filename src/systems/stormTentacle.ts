@@ -70,7 +70,7 @@ const validity=(target:Entity|undefined,storm:Entity):StormA1Failure|undefined=>
   const health=target.getComponent("minecraft:health");
   if(health&&health.currentValue<=0)return "target_dead";
   if(!loaded(storm,target.location))return "target_unloaded";
-  if(stormInternalTargetReason(target,storm)||target instanceof Player&&target.getGameMode()===GameMode.Spectator||!health&&!(target instanceof Player))return "target_ineligible";
+  if(target.hasTag("decayed:tractor_locked")||stormInternalTargetReason(target,storm)||target instanceof Player&&target.getGameMode()===GameMode.Spectator||!health&&!(target instanceof Player))return "target_ineligible";
  }catch{return "target_unloaded";}
 };
 const validTarget=(target:Entity|undefined,storm:Entity):target is Entity=>!!target&&!validity(target,storm);
@@ -555,6 +555,7 @@ world.beforeEvents.entityHurt.subscribe(profileCallback("systems/stormTentacle/e
  }catch(error){reportCaughtError("systems/stormTentacle","attribute A1 hitbox damage",error,{cooldownTicks:100});}
 }));
 system.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/stormTentacle/event:ScriptEventCommandMessageAfterEventSignal",({id,message,sourceEntity})=>{
+ if(typeof __DECAYED_DEVELOPMENT__!=="undefined"&&!__DECAYED_DEVELOPMENT__&&/^(debug|profile_on|profile_off)( |$)/.test(message.trim()))return;
  if(id==="decayed:storm_giant_tentacles"){routeGiantTentacleControl(message,sourceEntity);return;}
  const forced=/^decayed:tentacle_force_(smack|slam|stab)$/.exec(id);
  if(forced){

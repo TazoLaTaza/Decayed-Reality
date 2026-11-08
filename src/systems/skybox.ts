@@ -420,7 +420,7 @@ const cleanupDuplicates=():void=>{
 
 const tickSkyboxVisualContinuity=():void=>{
   for(const player of cache.players??[]){const skybox=trackedSkyboxes.get(player.id);if(!valid(player)||!valid(skybox))continue;try{if(skybox.dimension.id===player.dimension.id)followSkybox(player,skybox)}catch(error){reportCaughtError("systems/skybox","follow owner position",error,{cooldownTicks:100})}}
-  if(lastFullUpdateTick===system.currentTick)return;
+  if(system.currentTick%UPDATE_INTERVAL!==0||lastFullUpdateTick===system.currentTick)return;
   for(const player of cache.players??[]){
     if(!valid(player))continue;clearPlayerDome(player);
     const skybox=trackedSkyboxes.get(player.id);if(!valid(skybox)){trackedSkyboxes.delete(player.id);continue}
@@ -468,5 +468,5 @@ scheduleInterval("systems/skybox","visual",()=>{
   setRuntimeGauge("systems/skybox","activeEntities",trackedSkyboxes.size);
   }finally{ownerIndexes=undefined}
 },UPDATE_INTERVAL);
-scheduleVisualContinuity("systems/skybox/continuity",tickSkyboxVisualContinuity,UPDATE_INTERVAL,-100);
+scheduleVisualContinuity("systems/skybox/continuity",tickSkyboxVisualContinuity,1,-100);
 scheduleVisualContinuity("systems/skybox/dark-sky",tickDarkSkyContinuity,UPDATE_INTERVAL,-110);

@@ -7,7 +7,7 @@ export const forbiddenDecadenceTerrain=(id:string):boolean=>/mushroom|root_patch
 const soil=["minecraft:dirt","minecraft:clay","minecraft:gravel","minecraft:mud"];
 export const DECADENCE_MATERIAL_RULES={
  grass:{sources:["minecraft:grass","minecraft:grass_block","minecraft:moss_block"],variants:soil},
- soil:{sources:["minecraft:dirt","minecraft:coarse_dirt","minecraft:rooted_dirt","minecraft:podzol","minecraft:mycelium","minecraft:mud","minecraft:clay"],variants:soil},
+ soil:{sources:["minecraft:dirt","minecraft:coarse_dirt","minecraft:dirt_with_roots","minecraft:podzol","minecraft:mycelium","minecraft:mud","minecraft:clay"],variants:soil},
  gravel:{sources:["minecraft:gravel"],variants:["minecraft:dirt","minecraft:mud"]},
  sand:{sources:["minecraft:sand","minecraft:red_sand"],variants:[]},
  stone:{sources:[],variants:["minecraft:stone","minecraft:andesite"]},

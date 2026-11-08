@@ -332,7 +332,7 @@
       {
         "sub_accent@decayed_custom_bossbars.custom_bossbar_animated_base": {
           "$custom_bossbar_type": "sub_accent",
-          "$custom_bossbar_bindings": "(#hud_title_text_string = '_decayed_custom_bossbars.custom_bossbar.commanded_wither.hurt_)",
+          "$custom_bossbar_bindings": "(#hud_title_text_string = '_decayed_custom_bossbars.custom_bossbar.commanded_wither.hurt_')",
           "layer": 23
         }
       },

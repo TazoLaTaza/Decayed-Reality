@@ -4,13 +4,14 @@ import { BlockPermutation,EquipmentSlot,ItemStack,world } from "@minecraft/serve
 import type { Block,Entity } from "@minecraft/server";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { crumblingBlocks } from "./rules.js";
+import {NATURAL_COLLAPSE_TYPES} from "../decadence/naturalCollapse.js";
 const PAYLOAD="decayed:cave_payload",DONE="decayed:cave_landed";
 const live=new Map<string,Entity>();
 world.afterEvents.entityLoad.subscribe(profileCallback("biology/crumbling/event:EntityLoadAfterEventSignal",({entity})=>{if(entity.typeId==="decayed:falling_block"&&isCrumblingBlock(entity))live.set(entity.id,entity)}));
 export const isCrumblingBlock=(entity:Entity):boolean=>typeof (countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(PAYLOAD))==="string";
-export const spawnCrumblingBlock=(block:Block):boolean=>{
+export const spawnCrumblingBlock=(block:Block,natural=false,support?:Block):boolean=>{
   for(const [id,e] of live)if(!e.isValid)live.delete(id);
-  if(live.size>=32||!world.gameRules.mobGriefing||!crumblingBlocks.has(block.typeId)||!block.below()?.isAir)return false;
+  if(live.size>=32||!world.gameRules.mobGriefing||!(natural?NATURAL_COLLAPSE_TYPES:crumblingBlocks).has(block.typeId)||!(support??block.below())?.isAir)return false;
   const permutation=block.permutation,type=block.typeId,states=permutation.getAllStates();
   let entity:Entity|undefined;
   try{
@@ -31,7 +32,7 @@ export const landCrumblingBlock=(entity:Entity):void=>{
   try{
     if(entity.hasTag(DONE)){entity.remove();return}
     const payload=JSON.parse(String((countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(PAYLOAD))));
-    if(!crumblingBlocks.has(payload.type))throw new Error("Unknown cave payload");
+    if(!crumblingBlocks.has(payload.type)&&!NATURAL_COLLAPSE_TYPES.has(payload.type))throw new Error("Unknown cave payload");
     const permutation=BlockPermutation.resolve(payload.type,payload.states),location=entity.location;
     const base={x:Math.floor(location.x),y:Math.floor(location.y+0.05),z:Math.floor(location.z)};
     let placed=false;

@@ -5,19 +5,114 @@ import {forgetStormReload,guardStormReload,isStormRehydrating,releaseStormReload
 import {reportCaughtError} from "../core/diagnostics.js";
 import {scheduleInterval,scheduleNextTick} from "../core/Scheduler.js";
 import {dimensions as loadedDimensions} from "../core/world.js";
-import {snapshotStormEncounter,stormReloadRole,remapStormValue} from "./stormEncounterSnapshot.js";
-import type {StormNode} from "./stormEncounterSnapshot.js";
+import {cache} from "../clusters/cache.js";
+import {snapshotStormEncounter,snapshotStormNode,stormReloadRole,remapStormValue} from "./stormEncounterSnapshot.js";
+import type {StormEncounter,StormNode} from "./stormEncounterSnapshot.js";
+import {readStormCheckpoint,writeStormCheckpoint,STORM_CHECKPOINT_PREFIX} from "./stormEncounterCheckpoint.js";
+import type {StormCheckpoint} from "./stormEncounterCheckpoint.js";
 
 const pending=new Map<string,Entity>(),completed=new Set<string>(),dimensions=new Set<string>(),active=new Map<string,Promise<void>>(),recovering=new Map<string,()=>void>();
 export const STORM_RELOAD_RUNTIME_VERSION="encounter-in-place-v3-2026-10-27";
 type ReloadRecord={mode?:"in_place";owner:string;roles:string[];oldIds:string[];oldBodyIds:string[];ids:Record<string,string>;phase:string;status:string;removed:string[];remaining:string[];error?:string;phases:{phase:string;tick:number}[]};
 const records=new Map<string,ReloadRecord>();
+const checkpoints=new Map<string,StormCheckpoint>(),checkpointActive=new Set<string>(),checkpointRecovery=new Set<string>();
+let checkpointLoaded=false,checkpointCursor=0,checkpointReadyAt=0,checkpointAttempt=0;
 const phase=(record:ReloadRecord,name:string,status=name,error?:unknown):void=>{record.phase=name;record.status=status;record.error=error===undefined?undefined:String(error);if(record.phases[record.phases.length-1]?.phase!==name)record.phases.push({phase:name,tick:system.currentTick});if(record.phases.length>12)record.phases.shift();console.info("[StormReloadTransaction] "+JSON.stringify(record))};
 // shortcut: commit retries live in this runtime; add a durable journal before supporting process termination during staging.
 const REDIRECT="decayed:reload_redirect_";
+const RELOAD_AREA="decayed_storm_reload_";
 let started=false,transactions=0;
 const isOwner=(entity:Entity)=>["catalyst","destroyer","play_dead","devour"].includes(stormReloadRole(entity)??"");
 const copied=(node:StormNode,ids:ReadonlyMap<string,string>):StormNode=>({...node,dynamic:Object.fromEntries(Object.entries(node.dynamic).map(([key,value])=>[key,remapStormValue(value,ids)]))});
+const loadCheckpoints=():void=>{
+ if(checkpointLoaded)return;checkpointReadyAt=system.currentTick+200;
+ for(const area of world.tickingAreaManager.getAllTickingAreas())if(area.identifier.startsWith(RELOAD_AREA))world.tickingAreaManager.removeTickingArea(area);
+ const keys=world.getDynamicPropertyIds().filter(key=>key.startsWith(STORM_CHECKPOINT_PREFIX));
+ if(keys.length>32)throw new Error("Storm checkpoint encounter limit exceeded");
+ for(const key of keys)try{checkpoints.set(key,readStormCheckpoint(key));checkpointRecovery.add(key);}catch(error){reportCaughtError("systems/stormReload","preserve unreadable checkpoint",error,{level:"error"});}
+ checkpointLoaded=true;
+};
+export const checkpointStormEncounter=(owner:Entity,loaded:readonly Entity[]):string=>{
+ loadCheckpoints();const previous=[...checkpoints].find(([,state])=>state.encounter.owner===owner.id),key=previous?.[0]??STORM_CHECKPOINT_PREFIX+owner.id;
+ if(checkpointActive.has(key)||previous&&Object.keys(previous[1].staging).length)return key;
+ if(!previous&&world.getDynamicProperty(key)!==undefined)throw new Error("Preserve unreadable Storm checkpoint");
+ if(!previous&&checkpoints.size>=32)throw new Error("Storm checkpoint encounter limit exceeded");
+ const state:StormCheckpoint={version:1,encounter:snapshotStormEncounter(owner,loaded),staging:{}};
+ writeStormCheckpoint(key,state);checkpoints.set(key,state);return key;
+};
+const mappedEncounter=(encounter:StormEncounter,ids:ReadonlyMap<string,string>):StormEncounter=>({...encounter,owner:ids.get(encounter.owner)??encounter.owner,nodes:encounter.nodes.map(node=>({...copied(node,ids),id:ids.get(node.id)??node.id}))});
+export const recoverStormCheckpoint=async(key:string,dimension:Dimension):Promise<readonly Entity[]>=>{
+ loadCheckpoints();if(checkpointActive.size)throw new Error("Storm checkpoint recovery already active");
+ let state=readStormCheckpoint(key);if(state.encounter.dimension!==dimension.id)throw new Error("Storm checkpoint dimension mismatch");
+ const saved=state.encounter;
+ if(!dimension.isChunkLoaded(saved.nodes.find(node=>node.id===saved.owner)!.position))throw new Error("Storm checkpoint waits for loaded member chunks");
+ const survivingOwner=world.getEntity(saved.owner);
+ if(!Object.keys(state.staging).length&&survivingOwner?.isValid&&isOwner(survivingOwner)){
+  let current:StormEncounter|undefined;try{current=snapshotStormEncounter(survivingOwner,dimension.getEntities({type:"minecraft:ender_dragon"}));}catch{}
+  if(current){const fresh:StormCheckpoint={version:1,encounter:current,staging:{}};writeStormCheckpoint(key,fresh);checkpoints.set(key,fresh);checkpointRecovery.delete(key);return current.nodes.map(node=>world.getEntity(node.id)!);}
+ }
+ const present=saved.nodes.map(node=>world.getEntity(state.staging[node.id]??node.id));
+ if(!Object.keys(state.staging).length&&present.every(entity=>entity?.isValid)){checkpointRecovery.delete(key);return present as Entity[];}
+ checkpointActive.add(key);
+ const actors:Entity[]=[],ids=new Map<string,string>(),staged=new Set(Object.values(state.staging)),areaPrefix=RELOAD_AREA+(++checkpointAttempt)+"_";
+ try{
+  // Keep current state on surviving originals; only staged actors replay the saved state.
+  const nodes=saved.nodes.map((node,index)=>{const entity=present[index];if(!entity?.isValid||staged.has(entity.id))return node;if(entity.dimension.id!==dimension.id||stormReloadRole(entity)!==node.role)throw new Error("Storm checkpoint survivor role or dimension changed");return snapshotStormNode(entity,node.role);});
+  state={...state,encounter:{...saved,nodes},staging:{...state.staging}};
+  for(const node of nodes){
+   if(!dimension.isChunkLoaded(node.position)){
+    const identifier=areaPrefix+actors.length,point={x:Math.floor(node.position.x),y:Math.floor(node.position.y),z:Math.floor(node.position.z)},manager=world.tickingAreaManager,options={dimension,from:point,to:point};
+    if(!manager.hasCapacity(options))throw new Error("Storm checkpoint waits for temporary chunk capacity");
+    let expired=false;const creation=manager.createTickingArea(identifier,options).then(()=>{if(expired&&manager.hasTickingArea(identifier))manager.removeTickingArea(identifier);});
+    try{await Promise.race([creation,system.waitTicks(100).then(()=>{expired=true;throw new Error("Storm checkpoint chunk loading timed out");})]);}catch(error){expired=true;throw error;}
+    if(!dimension.isChunkLoaded(node.position))throw new Error("Storm checkpoint member chunk did not load");
+   }
+   let entity=world.getEntity(state.staging[node.id]??node.id);
+   if(entity?.isValid){if(entity.dimension.id!==dimension.id)throw new Error("Storm checkpoint staging dimension changed");}
+   else{
+    entity=stageStormReload(()=>dimension.spawnEntity(node.typeId,node.position,{spawnEvent:"decayed:reload_staging"}));
+    state.staging[node.id]=entity.id;
+    try{writeStormCheckpoint(key,state);checkpoints.set(key,state);}catch(error){entity.remove();delete state.staging[node.id];throw error;}
+   }
+   ids.set(node.id,entity.id);actors.push(entity);guardStormReload(entity);entity.triggerEvent("decayed:reload_hold");
+   for(const event of node.events)entity.triggerEvent(event);
+  }
+  checkpoints.set(key,state);
+  await system.waitTicks(2);
+  if(world.getDynamicProperty(key)===undefined)throw new Error("Storm checkpoint retired during recovery");
+  for(let i=0;i<actors.length;i++)restoreEntity(actors[i],copied(nodes[i],ids));
+  await system.waitTicks(1);
+  for(let i=0;i<actors.length;i++){const node=copied(nodes[i],ids);actors[i].teleport(node.position,{rotation:node.rotation,checkForBlocks:false});verifyNode(actors[i],node);}
+  for(const [before,after] of ids)if(before!==after)world.setDynamicProperty(REDIRECT+before,after);
+  for(const other of loadedDimensions())for(const entity of other.getEntities())remapLoadedStormLinks(entity);
+  for(const property of world.getDynamicPropertyIds())if(property.startsWith(REDIRECT)||property.startsWith("decayed:bowels_")||property.startsWith("decayed:legacy_catalyst_")){const before=world.getDynamicProperty(property),after=remapStormValue(before,ids);if(before!==after)world.setDynamicProperty(property,after);}
+  remapStormReload(ids);
+  for(const entity of actors)entity.triggerEvent("decayed:reload_release");
+  await system.waitTicks(1);
+  if(world.getDynamicProperty(key)===undefined)throw new Error("Storm checkpoint retired during recovery");
+  for(let i=0;i<actors.length;i++){const node=copied(nodes[i],ids);actors[i].teleport(node.position,{rotation:node.rotation,checkForBlocks:false});verifyNode(actors[i],node);}
+  for(const [before,after] of ids)if(before!==after){const original=world.getEntity(before);if(original?.isValid)original.remove();}
+  const committed:StormCheckpoint={version:1,encounter:mappedEncounter(state.encounter,ids),staging:{}};
+  writeStormCheckpoint(key,committed);checkpoints.set(key,committed);checkpointRecovery.delete(key);
+  for(const entity of actors){completed.add(entity.id);pending.delete(entity.id);releaseStormReload(entity);}
+  resumeStormReload(actors);transactions++;
+  console.info("[StormCheckpointRecovery] "+JSON.stringify({key,owner:saved.owner,ids:Object.fromEntries(ids),count:actors.length}));return actors;
+ }catch(error){if(world.getDynamicProperty(key)===undefined){for(const entity of actors)releaseStormReload(entity);resumeStormReload(actors.filter(entity=>entity.isValid));}throw error;}finally{
+  try{for(const area of world.tickingAreaManager.getAllTickingAreas())if(area.identifier.startsWith(RELOAD_AREA))world.tickingAreaManager.removeTickingArea(area);}finally{checkpointActive.delete(key);}
+ }
+};
+const tickCheckpoint=():void=>{
+ loadCheckpoints();if(checkpointActive.size)return;
+ const keys=[...checkpointRecovery];
+ if(keys.length&&system.currentTick>=checkpointReadyAt){
+  const key=keys[checkpointCursor++%keys.length],state=checkpoints.get(key),dimension=loadedDimensions().find(dimension=>dimension.id===state?.encounter.dimension);
+  if(dimension&&state&&dimension.isChunkLoaded(state.encounter.nodes.find(node=>node.id===state.encounter.owner)!.position)){void recoverStormCheckpoint(key,dimension).catch(error=>reportCaughtError("systems/stormReload","defer saved encounter recovery",error,{level:"warn",cooldownTicks:200}));return;}
+ }
+ const owners=cache.mainStormDragons.filter(entity=>entity.isValid&&isOwner(entity)&&!isStormRehydrating(entity));if(!owners.length)return;
+ const owner=owners[checkpointCursor++%owners.length];
+ // shortcut: one encounter is sampled per 20-tick callback; abrupt exits can replay the unsaved interval.
+ checkpointStormEncounter(owner,cache.dragons);
+};
 const releaseEncounterGuards=(owner:Entity,loaded:readonly Entity[])=>{
  const dragons=loaded.filter(entity=>entity.isValid&&entity.typeId==="minecraft:ender_dragon"),bodyIds=new Set([owner.id,...dragons.filter(entity=>entity.getDynamicProperty("decayed:revive_owner")===owner.id).map(entity=>entity.id)]);
  releaseStormReload(owner);for(const entity of dragons)if(bodyIds.has(entity.id)||bodyIds.has(String(entity.getDynamicProperty("decayed:storm_owner")))||bodyIds.has(String(entity.getDynamicProperty("decayed:commanded_owner"))))releaseStormReload(entity);
@@ -162,16 +257,27 @@ export const remapLoadedStormLinks=(entity:Entity):void=>{
  for(const key of entity.getDynamicPropertyIds())visit(entity.getDynamicProperty(key));
  if(ids.size)for(const key of entity.getDynamicPropertyIds()){const before=entity.getDynamicProperty(key),after=remapStormValue(before,ids);if(before!==after)entity.setDynamicProperty(key,after)}
 };
-world.afterEvents.entityLoad.subscribe(({entity})=>{remapLoadedStormLinks(entity);enqueue(entity)});
+world.afterEvents.entityLoad.subscribe(({entity})=>{
+ const redirect=world.getDynamicProperty(REDIRECT+entity.id),replacement=typeof redirect==="string"?world.getEntity(redirect):undefined;
+ if(entity.typeId==="minecraft:ender_dragon"&&replacement?.isValid&&replacement.typeId===entity.typeId&&redirect!==entity.id){entity.remove();return;}
+ remapLoadedStormLinks(entity);enqueue(entity);
+});
 world.afterEvents.entitySpawn.subscribe(({entity})=>{if(entity.typeId==="minecraft:ender_dragon"&&!isStormRehydrating(entity))completed.add(entity.id)});
+world.afterEvents.entityDie.subscribe(({deadEntity})=>{
+ for(const [key,state] of checkpoints)if(state.encounter.nodes.some(node=>node.id===deadEntity.id||state.staging[node.id]===deadEntity.id)){
+  world.setDynamicProperty(key);checkpoints.delete(key);checkpointRecovery.delete(key);
+ }
+});
 scheduleNextTick("systems/stormReload/interrupted","critical",()=>{
  started=true;
+ loadCheckpoints();
  for(const dimension of loadedDimensions()){
   const loaded=dimension.getEntities({type:"minecraft:ender_dragon"});
   for(const entity of loaded)enqueue(entity);if(pending.size)void run(dimension);
  }
 });
 scheduleInterval("systems/stormReload/deferred","critical",()=>{
+ try{tickCheckpoint();}catch(error){reportCaughtError("systems/stormReload","checkpoint encounter",error,{level:"error",cooldownTicks:200});}
  for(const finish of recovering.values()){try{finish()}catch(error){reportCaughtError("systems/stormReload","retry guarded removal commit",error,{level:"error",cooldownTicks:200})}break}
  if(!started||!pending.size)return;
  const owner=[...pending.values()].find(entity=>entity.isValid&&!active.has(entity.dimension.id));if(owner)void run(owner.dimension);
@@ -180,7 +286,7 @@ export const stormReloadDiagnostics=(dimension?:Dimension)=>{
  const slots=new Map<string,string>(),duplicates:string[]=[];
  if(dimension)for(const entity of dimension.getEntities({type:"minecraft:ender_dragon"})){const role=stormReloadRole(entity);if(!role?.endsWith("head"))continue;const prefix=role==="commanded_head"?"commanded":"storm",key=String(entity.getDynamicProperty(`decayed:${prefix}_owner`))+":"+String(entity.getDynamicProperty(`decayed:${prefix}_slot`));if(slots.has(key))duplicates.push(slots.get(key)!+"/"+entity.id);else slots.set(key,entity.id)}
  for(const record of records.values())for(const id of record.removed)if(world.getEntity(id)?.isValid)duplicates.push("old actor still loaded: "+id);
- return{version:STORM_RELOAD_RUNTIME_VERSION,pending:[...pending.keys()],active:[...active.keys()],recovering:recovering.size,transactions,deferred:[...records.values()].filter(record=>record.status==="deferred").map(record=>({owner:record.owner,error:record.error})),duplicates,records:[...records.values()]};
+ return{version:STORM_RELOAD_RUNTIME_VERSION,pending:[...pending.keys()],active:[...active.keys()],recovering:recovering.size,checkpoints:checkpoints.size,checkpointRecovery:[...checkpointRecovery],checkpointActive:[...checkpointActive],transactions,deferred:[...records.values()].filter(record=>record.status==="deferred").map(record=>({owner:record.owner,error:record.error})),duplicates,records:[...records.values()]};
 };
 system.afterEvents.scriptEventReceive.subscribe(({id,sourceEntity,message})=>{
  if(id!=="test:storm_reload_state"||!sourceEntity?.isValid||sourceEntity.typeId!=="minecraft:player")return;

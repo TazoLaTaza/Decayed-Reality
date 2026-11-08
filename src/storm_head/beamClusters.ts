@@ -193,7 +193,7 @@ const startOneDueJob=(sources:BeamSourceData[]):void=>{
     const moved=!!contact.block&&!!state.lastContact&&dist(contact.point,state.lastContact)>=GROUND_BEAM_CFG.sweepContactDistance,sweepReady=moved&&tick>=state.nextSweepTick;
     if(!normalReady&&!sweepReady){recordReject("cooldown");continue}
     sourceCursor=(sourceCursor+checked+1)%sources.length;
-    const base=contact.block;if(!base){recordReject("missingContact");if(normalReady)nextSpawn.set(id,tick+MISS_RETRY_TICKS);continue}
+    const base=contact.block;if(!base?.isValid||!source.entity.dimension.isChunkLoaded(contact.point)){recordReject("missingContact");if(normalReady)nextSpawn.set(id,tick+MISS_RETRY_TICKS);continue}
     const construction=constructionWeight(base.typeId)>0;
     state.lastContact={...contact.point};state.nextSweepTick=tick+GROUND_BEAM_CFG.sweepCooldown;
     recordHeadStructureContact(source.entity,base.location);

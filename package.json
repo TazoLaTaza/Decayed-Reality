@@ -22,7 +22,7 @@
     "typescript": "5.8.3"
   },
   "dependencies": {
-    "@minecraft/server": "^2.8.0",
+    "@minecraft/server": "2.9.0",
     "@minecraft/server-ui": "^2.1.0"
   }
 }

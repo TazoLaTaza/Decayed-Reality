@@ -245,7 +245,7 @@ const tickBeamLocksFiltered=(clustersOnly:boolean|undefined):void=>{
       const entity=state.entity;let source=byId.get(state.source.id);
       if(!valid(entity)||!valid(state.source)||entity.dimension.id!==state.source.dimension.id){releaseLock(id);continue;}
       if(entity instanceof Player){
-        const disabled=!BEAM_RUNTIME_TUNING.enabled||!isHeadActive(state.source)||state.source.hasTag("disabled_beam")||state.source.hasComponent("minecraft:is_sheared")||beamForceModes.get(state.source.id)==="off"||(outageStates.get(state.source.id)?.disabledUntil??0)>system.currentTick;
+        const forced=beamForceModes.get(state.source.id),disabled=!BEAM_RUNTIME_TUNING.enabled||!isHeadActive(state.source)||state.source.hasTag("disabled_beam")||state.source.hasComponent("minecraft:is_sheared")||forced==="off"||(forced!=="on"&&(outageStates.get(state.source.id)?.disabledUntil??0)>system.currentTick);
         if(disabled){releaseLock(id,BEAM_CFG.escapeCooldownTicks);continue;}
         source??=makeBeamSource(state.source);
         if(source){state.beam=source;state.missingSince=undefined;}

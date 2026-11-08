@@ -1,5 +1,5 @@
 {
-  "format_version": "1.16.0",
+  "format_version": "1.20.70",
   "minecraft:entity": {
     "description": {
       "identifier": "decayed:withered_pillager",

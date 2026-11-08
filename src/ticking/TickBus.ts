@@ -68,6 +68,7 @@ const startDebugEvents=():void=>{
     const reply=(message:string):void=>{if(source?.sendMessage)source.sendMessage(message);else console.info(`[DecayedReality:RuntimeProfileCommand] ${message}`)};
     try{
       if(event.id==="decayed:runtime_profile"){
+        if(typeof __DECAYED_DEVELOPMENT__!=="undefined"&&!__DECAYED_DEVELOPMENT__)return;
         const [action,...words]=event.message.trim().split(/\s+/);
         if(action==="start"){startRuntimeProfile(words.join(" ")||"capture");reply("§bRuntime capture starts next tick. Native profiler still required for full CPU coverage.");return}
         if(!["stop","read","export"].includes(action)){reply("§7runtime_profile: start [label], stop, read [scope prefix], export");return}

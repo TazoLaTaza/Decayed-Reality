@@ -473,6 +473,7 @@ system.runInterval(profileCallback("systems/proceduralTentacle/runInterval",()=>
  if(TENTACLE_PROFILE.enabled){TENTACLE_PROFILE.lastUpdateMs=Date.now()-started;TENTACLE_PROFILE.totalUpdateMs+=TENTACLE_PROFILE.lastUpdateMs;TENTACLE_PROFILE.updates++;TENTACLE_PROFILE.peakUpdateMs=Math.max(TENTACLE_PROFILE.peakUpdateMs,TENTACLE_PROFILE.lastUpdateMs);}
 }),TENTACLE_GRAB.UPDATE_INTERVAL);
 system.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/proceduralTentacle/event:ScriptEventCommandMessageAfterEventSignal",({id,message,sourceEntity})=>{
+ if(typeof __DECAYED_DEVELOPMENT__!=="undefined"&&!__DECAYED_DEVELOPMENT__&&(id==="decayed:tentacle_profile"||id==="decayed:tentacle_debug"))return;
  if(id==="decayed:tentacle_profile"){Object.assign(TENTACLE_PROFILE,{enabled:message.trim()!=="off",lastUpdateMs:0,totalUpdateMs:0,updates:0,peakUpdateMs:0});return;}
  if(id==="decayed:tentacle_debug"){TENTACLE_GRAB.DEBUG=message.trim()!=="off";TENTACLE_GRAB.DEBUG_DETAILS=message.trim()==="details";return;}
  if(id==="decayed:tentacle_auto"){TENTACLE_GRAB.ENABLED=message.trim()!=="off";if(!TENTACLE_GRAB.ENABLED)for(const key of tracked.keys())releaseTentacle(key);return;}

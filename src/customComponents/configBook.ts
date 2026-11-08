@@ -32,7 +32,7 @@ const showSetting=async(player:Player,setting:ConfigSetting):Promise<void>=>{
   const form=new ModalFormData().title(setting.displayName);
   const label=`${setting.description}${setting.requiresReload?"\nRequires reload.":""}`;
   if(setting.type==="boolean")form.toggle(label,{defaultValue:current===true});
-  else{const scale=sliderScale(setting);form.slider(`${label}\nCurrent: ${format(setting,current)}\nDefault: ${format(setting,setting.default)}`,Math.round(setting.min*scale),Math.round(setting.max*scale),{defaultValue:Math.round(Math.max(setting.min,Math.min(setting.max,setting.min+Math.round((Number(current)-setting.min)/setting.step)*setting.step))*scale),valueStep:Math.round(setting.step*scale)});}
+  else{const scale=sliderScale(setting);form.slider(`${label}\nCurrent: ${format(setting,current)}\nDefault: ${format(setting,setting.default)}\nSelected value`,Math.round(setting.min*scale),Math.round(setting.max*scale),{defaultValue:Math.round(Math.max(setting.min,Math.min(setting.max,setting.min+Math.round((Number(current)-setting.min)/setting.step)*setting.step))*scale),valueStep:Math.round(setting.step*scale)});}
   const response=await form.submitButton("Save").show(player);
   if(!player.isValid||response.canceled)return;
   const submitted=response.formValues?.[0],value=setting.type==="number"&&typeof submitted==="number"?Number((submitted/sliderScale(setting)).toFixed(8)):submitted;

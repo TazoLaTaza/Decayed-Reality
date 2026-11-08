@@ -65,7 +65,7 @@ const emit=(player:Player,name:string,location:Vector3,variables:MolangVariableM
   if(!player.dimension.isChunkLoaded(location))return false;
   remaining--;playerEmitters.set(player.id,(playerEmitters.get(player.id)??0)+1);player.spawnParticle(`decayed:procedural_${name}`,location,variables);return true;
 };
-const sound=(player:Player,storm:Entity,name="ambient.world.rumble",volume=0.28):void=>player.playSound(name,{location:storm.location,volume,pitch:0.65});
+const sound=(player:Player,storm:Entity,name="ambient.world.rumble",volume=0.28):void=>{player.playSound(name,{location:storm.location,volume,pitch:0.65})};
 const eventForPlayer=(state:AtmosphereState,player:Player,name:AtmosphereEvent):void=>{
   const origin=player.location,storm=state.storm,dx=storm.location.x-origin.x,dz=storm.location.z-origin.z,length=Math.max(1,Math.hypot(dx,dz));
   const variables=new MolangVariableMap();variables.setVector3("variable.storm_direction",{x:dx/length,y:0,z:dz/length});

@@ -35,7 +35,7 @@ export const remapStormValue=(value:DynamicValue,ids:ReadonlyMap<string,string>)
  const visit=(input:unknown):unknown=>typeof input==="string"?ids.get(input)??input:Array.isArray(input)?input.map(visit):input&&typeof input==="object"?Object.fromEntries(Object.entries(input).map(([key,item])=>[ids.get(key)??key,visit(item)])):input;
  try{const result=JSON.stringify(visit(JSON.parse(value)));return result===JSON.stringify(JSON.parse(value))?value:result}catch{return value}
 };
-const snapshotNode=(entity:Entity,role:StormRole):StormNode=>{
+export const snapshotStormNode=(entity:Entity,role:StormRole):StormNode=>{
  const skin=value(entity,"minecraft:skin_id"),variant=value(entity,"minecraft:variant"),mark=value(entity,"minecraft:mark_variant"),head=role.endsWith("head"),plan=head?(role==="commanded_head"?"commanded_head":"head"):role==="catalyst"?`catalyst_${mark}`:`body_${skin}_${variant}`;
  if(!(STORM_RELOAD_PLANS as readonly string[]).includes(plan))throw new Error(`Unsupported reload form ${plan}`);
  if((entity.getComponent("minecraft:health")?.currentValue??0)<=0||Number(entity.getProperty("decayed:death")??0)>0)throw new Error("Dying Storm defers reload repair");
@@ -86,5 +86,5 @@ export const snapshotStormEncounter=(owner:Entity,loaded:readonly Entity[]):Stor
    if(body.getDynamicProperty(`decayed:${prefix}_head_${slot}`)!==head.id)throw new Error("Head links are not reciprocal");slots.add(String(slot));members.push(head);selected.add(head.id);
   }
  }
- return {owner:owner.id,dimension:owner.dimension.id,capturedAt:world.getAbsoluteTime(),nodes:members.map(entity=>snapshotNode(entity,stormReloadRole(entity)!))};
+ return {owner:owner.id,dimension:owner.dimension.id,capturedAt:world.getAbsoluteTime(),nodes:members.map(entity=>snapshotStormNode(entity,stormReloadRole(entity)!))};
 };
