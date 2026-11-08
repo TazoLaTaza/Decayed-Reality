@@ -12,14 +12,14 @@ import { getSchedulerHealth,scheduleInterval } from "../core/Scheduler.js";
 import {gameplayTick} from "../core/GameplayClock.js";
 import { registerKnownDimension } from "../core/world.js";
 import { isPermanentMainStormDeath } from "./stormDeathSky.js";
-import { BOWELS_DIMENSION,BOWELS_Y,BOWELS_FALL_Y,BOWELS_SPACING,MAX_BOWELS_INSTANCES,bowelsLevel,bowelsModules,bowelsOrigin,bowelsTile,parseBowelsReturn } from "./bowelsLayout.js";
+import { BOWELS_DIMENSION,BOWELS_Y,BOWELS_FALL_Y,BOWELS_SPACING,MAX_BOWELS_INSTANCES,bowelsLevel,bowelsModules,bowelsOrigin,bowelsTile,parseBowelsReturn,BOWELS_CAVERN_TILES,BOWELS_COMMAND_BLOCK_REL,BOWELS_LANDING_REL,BOWELS_CAVERN_SIZE } from "./bowelsLayout.js";
 import type { BowelsModule,BowelsReturn } from "./bowelsLayout.js";
 import { BOWELS_TEMPLATE_PALETTE,BOWELS_TEMPLATE_CELLS } from "./bowelsTemplates.generated.js";
 
 const SCOPE="systems/bowels",INDEX="decayed:bowels_registry_v1",OWNER="decayed:bowels_instance",RETURN="decayed:bowels_return_v1",EXIT="decayed:bowels_exit_requested",FOG="decayed_bowels",CORE="decayed:command_block_bowels",AREA="decayed_bowels_work",AREA_STORE="decayed:bowels_work_dimension";
 interface Instance{version:1;id:string;index:number;owner:string;dimension:string;fallback:Vector3;level:number;completed:string[];protected:string[];pending?:string;pendingCursor?:number;core?:string;coreDefeated?:boolean;dead?:boolean;loot?:string[];hazards?:string[];hazardModules?:string[];}
 interface WorkArea{dimension:Dimension;job:string;until:number;priority:number;}
-const instances=new Map<string,Instance>(),byOwner=new Map<string,Instance>(),sessions=new Map<string,BowelsReturn>(),travelers=new Map<string,Entity>(),retryAt=new Map<string,number>(),atmosphere=new Map<string,{sound:number;tremor:number;ambiencePlaying?:boolean}>(),signals=new Map<string,number>(),permutations=new Map<number,BlockPermutation>();
+const instances=new Map<string,Instance>(),byOwner=new Map<string,Instance>(),sessions=new Map<string,BowelsReturn>(),travelers=new Map<string,Entity>(),retryAt=new Map<string,number>(),atmosphere=new Map<string,{sound:number;tremor:number;heartAmbience:number;corePulse:number;ambiencePlaying?:boolean}>(),signals=new Map<string,number>(),permutations=new Map<number,BlockPermutation>();
 onStormReloadRemap(ids=>{
  for(const instance of instances.values()){const owner=ids.get(instance.owner);if(owner){byOwner.delete(instance.owner);instance.owner=owner;byOwner.set(owner,instance);save(instance)}}
  for(const session of sessions.values())session.owner=ids.get(session.owner)??session.owner;
@@ -39,14 +39,14 @@ const load=():void=>{
   if(typeof raw!=="string")throw new Error("Invalid Bowels registry; existing data preserved.");
   const index=JSON.parse(raw) as {version:number;next:number;ids:string[]};
   if(index.version!==1||!Number.isInteger(index.next)||index.next<0||index.next>MAX_BOWELS_INSTANCES||!Array.isArray(index.ids)||index.ids.length>MAX_BOWELS_INSTANCES||new Set(index.ids).size!==index.ids.length)throw new Error("Unsupported Bowels registry; existing data preserved.");
-  next=index.next;const moduleIds=new Set(bowelsModules(5).map(module=>module.id));
+  next=index.next;const moduleIds=new Set([...bowelsModules(5).map(module=>module.id),...BOWELS_CAVERN_TILES.map(t=>t.name),"cavern"]);
   for(const id of index.ids){
    if(typeof id!=="string"||!/^b\d+$/.test(id))throw new Error("Invalid Bowels instance ID.");
    const saved=world.getDynamicProperty("decayed:bowels_"+id);if(typeof saved!=="string")throw new Error("Missing Bowels instance "+id+"; regions cannot be reused.");
    const instance=JSON.parse(saved) as Instance;
    if(instance.version!==1||instance.id!==id||!Number.isInteger(instance.index)||instance.index<0||instance.index>=next||id!=="b"+instance.index||typeof instance.owner!=="string"||!instance.owner||typeof instance.dimension!=="string"||instance.dimension===BOWELS_DIMENSION||!instance.fallback||![instance.fallback.x,instance.fallback.y,instance.fallback.z].every(Number.isFinite)||!Number.isInteger(instance.level)||instance.level<0||instance.level>5||!Array.isArray(instance.completed)||instance.completed.length>85||!instance.completed.every(tile=>moduleIds.has(tile))||!Array.isArray(instance.protected)||instance.protected.length>2048||!instance.protected.every(tile=>typeof tile==="string"&&/^-?\d+,-?\d+$/.test(tile))||instance.pending!==undefined&&!moduleIds.has(instance.pending)||instance.pendingCursor!==undefined&&(!Number.isSafeInteger(instance.pendingCursor)||instance.pendingCursor<0||instance.pendingCursor>24576))throw new Error("Invalid Bowels instance "+id+"; data preserved.");
    for(const [key,limit] of [["loot",85],["hazards",6],["hazardModules",6]] as const)if(instance[key]!==undefined&&(!Array.isArray(instance[key])||instance[key]!.length>limit||!instance[key]!.every(value=>typeof value==="string")))throw new Error("Invalid Bowels "+key+" data.");
-   if(instance.pendingCursor!==undefined){const module=bowelsModules(5).find(module=>module.id===instance.pending);if(!module||instance.pendingCursor>BOWELS_TEMPLATE_CELLS[module.kind].length)throw new Error("Invalid Bowels generation cursor.")}
+   if(instance.pendingCursor!==undefined){const module=bowelsModules(5).find(module=>module.id===instance.pending);if(module&&instance.pendingCursor>BOWELS_TEMPLATE_CELLS[module.kind].length)throw new Error("Invalid Bowels generation cursor.")}
    if(owners.has(instance.owner))throw new Error("Duplicate Bowels ownership; data preserved.");restored.set(id,instance);owners.set(instance.owner,instance);
   }
  }
@@ -80,7 +80,7 @@ const requestArea=(dimension:Dimension,position:Vector3,job:string,priority=0):v
   workArea={dimension,job,priority,until:system.currentTick+200};
  }catch(error){reportCaughtError(SCOPE,"load bounded transport or generation area",error,{cooldownTicks:200})}
 };
-const floorSupports=(id:string):boolean=>!/(?:magma|cactus|campfire|fire|phlegm|powder_snow)/.test(id)&&(/(?:_block|_planks|_log|_wood|_ore|_terracotta|_concrete|_leaves)$/.test(id)||/^minecraft:(?:stone|cobblestone|mossy_cobblestone|deepslate|cobbled_deepslate|dirt|grass_block|podzol|mycelium|sand|red_sand|gravel|clay|netherrack|end_stone|bedrock|obsidian|crying_obsidian|glass|tinted_glass|packed_ice|blue_ice|ice|terracotta|bricks|stone_bricks|barrier|snow|soul_sand|soul_soil)$/.test(id)||/^decayed:(?:hardened_storm_flesh|burned_storm_flesh|withered_cobblestone|withered_dirt|decayed_sand)$/.test(id));
+const floorSupports=(id:string):boolean=>!/(?:magma|cactus|campfire|fire|phlegm|powder_snow)/.test(id)&&(/(?:_block|_planks|_log|_wood|_ore|_terracotta|_concrete|_leaves|_tiles|_sand|_stone)$/.test(id)||/^minecraft:(?:stone|cobblestone|mossy_cobblestone|deepslate|cobbled_deepslate|dirt|grass_block|podzol|mycelium|sand|red_sand|gravel|clay|netherrack|end_stone|bedrock|obsidian|crying_obsidian|glass|tinted_glass|packed_ice|blue_ice|ice|terracotta|bricks|stone_bricks|barrier|snow|soul_sand|soul_soil)$/.test(id)||/^decayed:(?:hardened_storm_flesh|burned_storm_flesh|withered_cobblestone|withered_dirt|decayed_sand|withered_stone|withered_tiles|withered_compressed_sand|withered_compressed_wood|withered_planks)$/.test(id));
 const blockSafe=(dimension:Dimension,position:Vector3):boolean=>{
  const p={x:Math.floor(position.x),y:Math.floor(position.y),z:Math.floor(position.z)};if(p.y<=dimension.heightRange.min||p.y+1>=dimension.heightRange.max||!dimension.isChunkLoaded(p))return false;
  countRuntimeOperation("blockQueries");const foot=dimension.getBlock(p);countRuntimeOperation("blockQueries");const head=dimension.getBlock({...p,y:p.y+1});countRuntimeOperation("blockQueries");const floor=dimension.getBlock({...p,y:p.y-1});
@@ -95,12 +95,12 @@ const findSafe=(dimension:Dimension,center:Vector3,budget={remaining:16},limit=1
   if(top){const above={x:candidate.x,y:top.location.y+1,z:candidate.z};if(blockSafe(dimension,above))return above}
  }
 };
-const clearAtmosphere=(player:Player):void=>{if(!atmosphere.has(player.id))return;player.runCommand("fog @s remove "+FOG);player.runCommand("stopsound @s decayed:bowels.loop");atmosphere.delete(player.id)};
+const clearAtmosphere=(player:Player):void=>{if(!atmosphere.has(player.id))return;player.runCommand("fog @s remove "+FOG);player.runCommand("stopsound @s decayed:bowels.loop");player.runCommand("camerashake stop @s");atmosphere.delete(player.id)};
 const recordFor=(entity:Entity):BowelsReturn|undefined=>sessions.get(entity.id)??parseBowelsReturn(get(entity,RETURN));
 const forgetTravel=(entity:Entity):void=>{set(entity,RETURN,undefined);set(entity,EXIT,undefined);sessions.delete(entity.id);travelers.delete(entity.id);retryAt.delete(entity.id);entryStarted.delete(entity.id)};
 const holdFromVoid=(entity:Entity,instance:Instance|undefined):void=>{
  if(entity.dimension.id!==BOWELS_DIMENSION)return;
- if(instance){const origin=originOf(instance),target=findSafe(entity.dimension,{x:origin.x+.5,y:BOWELS_Y+1,z:origin.z+4.5},{remaining:4});if(target&&entity.tryTeleport(target,{checkForBlocks:true})){entity.clearVelocity();return}}
+ if(instance){const origin=originOf(instance),landing={x:origin.x+BOWELS_LANDING_REL.x,y:origin.y+BOWELS_LANDING_REL.y,z:origin.z+BOWELS_LANDING_REL.z},target=findSafe(entity.dimension,landing,{remaining:4});if(target&&entity.tryTeleport(target,{checkForBlocks:true})){entity.clearVelocity();return}}
  try{entity.addEffect("slow_falling",100,{showParticles:false});entity.addEffect("levitation",60,{showParticles:false})}catch(error){reportCaughtError(SCOPE,"protect waiting entity from falling",error,{cooldownTicks:200})}entity.clearVelocity();entity.applyImpulse({x:0,y:.25,z:0});
 };
 export const exitBowels=(entity:Entity):string=>{
@@ -129,10 +129,10 @@ export const enterBowels=(entity:Entity,parent:Entity):string=>{
 };
 const completeEntry=(entity:Entity,record:BowelsReturn):void=>{
  const instance=instances.get(record.instance);if(!instance||instance.owner!==record.owner)throw new Error("Missing owned Bowels instance; return record preserved.");if(instance.dead||entity.dimension.id!==record.dimension||(entity.getComponent("minecraft:health")?.currentValue??1)<=0){forgetTravel(entity);return}
- const origin=originOf(instance),dimension=world.getDimension(BOWELS_DIMENSION),landing={x:origin.x+.5,y:BOWELS_Y+1,z:origin.z+4.5};
+ const origin=originOf(instance),dimension=world.getDimension(BOWELS_DIMENSION),landing={x:origin.x+BOWELS_LANDING_REL.x,y:origin.y+BOWELS_LANDING_REL.y,z:origin.z+BOWELS_LANDING_REL.z};
  const started=entryStarted.get(entity.id)??gameplayTick();entryStarted.set(entity.id,started);
  if(gameplayTick()-started>1200){forgetTravel(entity);if(entity instanceof Player)entity.sendMessage("Bowels landing unavailable. Entry canceled; retry after chunks load.");return}
- if(!instance.completed.includes("0,0"))return;
+ if(!instance.completed.includes("tile_1")&&!instance.completed.includes("0,0"))return;
  if(!blockSafe(dimension,landing)){requestArea(dimension,landing,"generation:"+instance.id,1);return}
  const committed={...record};delete committed.pending;set(entity,RETURN,JSON.stringify(committed));
  try{if(!entity.tryTeleport(landing,{dimension,checkForBlocks:true}))throw new Error("Bowels landing teleport was rejected.");entity.clearVelocity();sessions.set(entity.id,committed);entryStarted.delete(entity.id);if(workArea?.job==="generation:"+instance.id){workArea.job="transport:"+instance.id;workArea.priority=0;workArea.until=system.currentTick+20}if(entity instanceof Player)entity.playSound("decayed:bowels.transport")}
@@ -154,33 +154,98 @@ const generate=(entry?:Instance):void=>{
  for(let n=0;n<Math.min(4,values.length);n++){
   const instance=n===0&&preferred?preferred:values[instanceCursor++%values.length];if(instance.dead)continue;if(world.getDynamicProperty("decayed:removed_storm_"+instance.owner)===true){instance.dead=true;save(instance);continue}
   const parent=resolveParent(instance);if(parent&&parent.getComponent("minecraft:skin_id")?.value!==2&&parent.getProperty("decayed:storm_cycles")!=="play_dead"){const level=levelOf(parent);if(level>instance.level){instance.level=level;signals.set(instance.owner,1);save(instance)}}
-  const modules=bowelsModules(instance.level),module=instance.pending?modules.find(module=>module.id===instance.pending):modules.find(module=>!instance.completed.includes(module.id)&&!instance.protected.includes(module.id));if(!module)continue;
-  if(instance.protected.includes(module.id)){delete instance.pending;delete instance.pendingCursor;save(instance);continue}
-  const position=modulePosition(instance,module);if(cache.players.some(player=>player.isValid&&player.dimension.id===BOWELS_DIMENSION&&Math.abs(player.location.x-(position.x+16))<18&&Math.abs(player.location.z-(position.z+16))<18))continue;
-   if(![position,{...position,x:position.x+31},{...position,z:position.z+31},{...position,x:position.x+31,z:position.z+31}].every(point=>dimension.isChunkLoaded(point))){requestArea(dimension,{x:position.x+16,y:position.y,z:position.z+16},"generation:"+instance.id,entry?1:0);continue}
-   generationTick=system.currentTick;
-  if(!instance.pending){instance.pending=module.id;instance.pendingCursor=0;save(instance)}const cells=BOWELS_TEMPLATE_CELLS[module.kind];let cursor=instance.pendingCursor??0,processed=0;
-  while(cursor<cells.length&&processed++<48){
-   const encoded=cells[cursor],palette=Math.floor(encoded/24576),index=encoded%24576,target={x:position.x+Math.floor(index/768),y:position.y+Math.floor(index/32)%24,z:position.z+index%32};countRuntimeOperation("blockQueries");const block=dimension.getBlock(target);if(!block)break;
-   if(block.isAir){let permutation=permutations.get(palette);if(!permutation){permutation=BlockPermutation.resolve(BOWELS_TEMPLATE_PALETTE[palette]);permutations.set(palette,permutation)}block.setPermutation(permutation)}cursor++;
+  const unplaced=BOWELS_CAVERN_TILES.find(tile=>!instance.completed.includes(tile.name));
+  if(!unplaced)continue;
+  const origin=originOf(instance),slicePos={x:origin.x+unplaced.offset[0],y:origin.y+unplaced.offset[1],z:origin.z+unplaced.offset[2]};
+  const cornerA=slicePos,cornerB={x:slicePos.x+unplaced.size[0]-1,y:slicePos.y,z:slicePos.z},cornerC={x:slicePos.x,y:slicePos.y,z:slicePos.z+unplaced.size[2]-1},cornerD={x:slicePos.x+unplaced.size[0]-1,y:slicePos.y,z:slicePos.z+unplaced.size[2]-1};
+  if(![cornerA,cornerB,cornerC,cornerD].every(pt=>dimension.isChunkLoaded(pt))){
+    requestArea(dimension,{x:slicePos.x+Math.floor(unplaced.size[0]/2),y:slicePos.y,z:slicePos.z+Math.floor(unplaced.size[2]/2)},"generation:"+instance.id,entry?1:0);
+    continue;
   }
-   instance.pendingCursor=cursor;if(cursor===cells.length){instance.completed.push(module.id);delete instance.pending;delete instance.pendingCursor;save(instance);populateModule(instance,module,dimension);if(workArea?.job==="generation:"+instance.id&&![...sessions.values()].some(record=>record.instance===instance.id&&record.pending!==undefined))releaseArea()}else save(instance);return;
+  generationTick=system.currentTick;
+  try{
+    world.structureManager.place(unplaced.id,dimension,slicePos,{waterlogged:false,includeEntities:true});
+    instance.completed.push(unplaced.name);
+    if(unplaced.name==="tile_1"&&!instance.completed.includes("0,0")){
+      instance.completed.push("0,0");
+      coreAndLoot(instance,dimension);
+    }
+    save(instance);
+    if(BOWELS_CAVERN_TILES.every(tile=>instance.completed.includes(tile.name))){
+      if(workArea?.job==="generation:"+instance.id&&![...sessions.values()].some(record=>record.instance===instance.id&&record.pending!==undefined))releaseArea();
+    }
+    return;
+  }catch(err){
+    reportCaughtError(SCOPE,"place bowels structure "+unplaced.id,err,{cooldownTicks:40});
+  }
  }
 };
 const coreAndLoot=(instance:Instance,dimension:Dimension):void=>{
- if(!instance.completed.includes("0,0"))return;const origin=originOf(instance),position={...origin,y:origin.y+2};if(!dimension.isChunkLoaded(position))return;
+ if(!instance.completed.includes("tile_1")&&!instance.completed.includes("0,0"))return;
+ const origin=originOf(instance),position={x:origin.x+BOWELS_COMMAND_BLOCK_REL.x+0.5,y:origin.y+BOWELS_COMMAND_BLOCK_REL.y,z:origin.z+BOWELS_COMMAND_BLOCK_REL.z+0.5};
+ if(!dimension.isChunkLoaded(position))return;
  const savedCore=instance.core?world.getEntity(instance.core):undefined;
  if(!instance.coreDefeated&&(!savedCore?.isValid||savedCore.typeId!==CORE||get(savedCore,OWNER)!==instance.id)){
   countRuntimeOperation("entityQueries");const existing=dimension.getEntities({type:CORE,location:position,maxDistance:8,closest:8}),core=existing.find(entity=>get(entity,OWNER)===instance.id)??dimension.spawnEntity(CORE,position);set(core,OWNER,instance.id);set(core,"decayed:bowels_owner",instance.owner);instance.core=core.id;save(instance);
  }
- const modules=bowelsModules(instance.level).filter(module=>instance.completed.includes(module.id)&&(module.kind==="cavern"||module.kind==="lobe")),module=modules.find(module=>!instance.loot?.includes(module.id))??modules.find(module=>!instance.hazardModules?.includes(module.id)&&cache.players.some(player=>player.isValid&&player.dimension.id===BOWELS_DIMENSION&&Math.hypot(player.location.x-(origin.x+module.x),player.location.z-(origin.z+module.z))<48));if(module)populateModule(instance,module,dimension);
+ const VISUALS="decayed:command_block_visuals";
+ countRuntimeOperation("entityQueries");
+ const existingVisuals=dimension.getEntities({type:VISUALS,location:position,maxDistance:4,closest:4});
+ if(existingVisuals.length===0){
+   try{
+     const vis=dimension.spawnEntity(VISUALS,position);
+     vis.triggerEvent("ParticleAwake");
+   }catch{}
+ }
 };
 const atmosphereFor=(player:Player,instance:Instance):void=>{
- const tick=system.currentTick;let state=atmosphere.get(player.id);if(!state){player.runCommand("fog @s remove "+FOG);player.runCommand("fog @s push decayed:bowels_fog "+FOG);atmosphere.set(player.id,state={sound:0,tremor:0})}
- const intensity=Math.min(2,Math.max(.25,Number(Config.get("bowels.intensity",1))||1));if(Config.get("bowels.sickness",true)===true)exposeSickness(player,SICKNESS_EXPOSURE,world.getEntity(instance.owner));
- const ambience=Config.get("bowels.ambience",true)===true;if(!ambience&&state.ambiencePlaying){player.runCommand("stopsound @s decayed:bowels.loop");state.ambiencePlaying=false;state.sound=0}
- if(ambience&&tick>=state.sound){if(state.ambiencePlaying)player.runCommand("stopsound @s decayed:bowels.loop");player.playSound("decayed:bowels.loop",{volume:.55,pitch:.78});state.ambiencePlaying=true;player.playSound("decayed:bowels.ambient",{volume:.45,pitch:.7+Math.random()*.3});state.sound=tick+800+Math.floor(Math.random()*400)}
- if(Config.get("bowels.tremors",true)===true&&tick>=state.tremor){const strength=Math.min(.3,(.025+Math.random()*.07+(signals.get(instance.owner)??0)*.09)*intensity);player.runCommand("camerashake add @s "+strength.toFixed(3)+" 1.2 positional");player.playSound("decayed:bowels.tremble",{volume:.35+strength,pitch:.65+Math.random()*.3});state.tremor=tick+160+Math.floor(Math.random()*440/intensity)}
+ const tick=system.currentTick;let state=atmosphere.get(player.id);
+ if(!state){
+   player.runCommand("fog @s remove "+FOG);
+   player.runCommand("fog @s push decayed:bowels_fog "+FOG);
+   atmosphere.set(player.id,state={sound:0,tremor:tick+90,heartAmbience:tick+800,corePulse:tick+220});
+ }
+ const intensity=Math.min(2,Math.max(.25,Number(Config.get("bowels.intensity",1))||1));
+ if(Config.get("bowels.sickness",true)===true)exposeSickness(player,SICKNESS_EXPOSURE,world.getEntity(instance.owner));
+ const ambience=Config.get("bowels.ambience",true)===true;
+ if(!ambience&&state.ambiencePlaying){
+   player.runCommand("stopsound @s decayed:bowels.loop");
+   state.ambiencePlaying=false;
+   state.sound=0;
+ }
+ if(ambience&&tick>=state.sound){
+   if(state.ambiencePlaying)player.runCommand("stopsound @s decayed:bowels.loop");
+   player.playSound("decayed:bowels.loop",{volume:.55,pitch:.78});
+   state.ambiencePlaying=true;
+   state.sound=tick+800+Math.floor(Math.random()*400);
+ }
+ if(Config.get("bowels.tremors",true)===true&&tick>=state.tremor){
+   const strength=Math.min(.3,(.025+Math.random()*.07+(signals.get(instance.owner)??0)*.09)*intensity);
+   player.runCommand("camerashake add @s "+strength.toFixed(3)+" 1 positional");
+   player.playSound("bowels.ambient",{volume:.65,pitch:.8+Math.random()*.3});
+   state.tremor=tick+90;
+ }
+ if(tick>=state.heartAmbience){
+   try{
+     player.spawnParticle("minecraft:heart_particle",{x:player.location.x,y:player.location.y+1.2,z:player.location.z});
+     player.playSound("mob.wither_storm.bowels_ambience",{volume:1.0,pitch:1.0});
+   }catch{}
+   state.heartAmbience=tick+800;
+ }
+ if(tick>=state.corePulse){
+   const origin=originOf(instance);
+   const corePos={
+     x:origin.x+BOWELS_COMMAND_BLOCK_REL.x+0.5,
+     y:origin.y+BOWELS_COMMAND_BLOCK_REL.y+0.5,
+     z:origin.z+BOWELS_COMMAND_BLOCK_REL.z+0.5
+   };
+   try{
+     player.dimension.spawnParticle("minecraft:heart_particle",corePos);
+     player.dimension.playSound("block.command_block_pulse",corePos,{volume:1.0,pitch:1.0});
+     player.spawnParticle("minecraft:heart_particle",{x:player.location.x,y:player.location.y+1.0,z:player.location.z});
+   }catch{}
+   state.corePulse=tick+220;
+ }
  if(getSchedulerHealth().pressure<2&&tick%40<5)player.spawnParticle("decayed:wither_sickness",{...player.location,y:player.location.y+1});
 };
 const tickTraveler=(entity:Entity):void=>{
