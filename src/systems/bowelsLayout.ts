@@ -26,7 +26,7 @@ export const BOWELS_CAVERN_ORIGIN_MIN = { x: 369, y: 62, z: 390 } as const;
 export const BOWELS_CAVERN_ORIGIN_MAX = { x: 597, y: 202, z: 449 } as const;
 export const BOWELS_CAVERN_SIZE = { x: 229, y: 141, z: 60 } as const;
 export const BOWELS_COMMAND_BLOCK_REL = { x: 114, y: 10, z: 32 } as const;
-export const BOWELS_LANDING_REL = { x: 112.5, y: 3, z: 46.5 } as const;
+export const BOWELS_LANDING_REL = { x: 112.5, y: 1, z: 44.5 } as const;
 
 export interface BowelsCavernTileMeta {
   readonly id: string;

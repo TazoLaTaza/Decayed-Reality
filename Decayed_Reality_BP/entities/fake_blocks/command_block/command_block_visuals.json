@@ -74,6 +74,13 @@
 						"ParticleAwake"
 					]
 				}
+			},
+			"ParticleSleep": {
+				"remove": {
+					"component_groups": [
+						"ParticleAwake"
+					]
+				}
 			}
 		}
 	}

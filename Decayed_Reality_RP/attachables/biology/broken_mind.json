@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "decayed:broken_mind",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/effects/sickness"
+      },
+      "geometry": {
+        "default": "geometry.player.sickness"
+      },
+      "animations": {
+        "shiver": "animation.decayed.sickness.shiver",
+        "headache": "animation.decayed.sickness.headache",
+        "massive_headache": "animation.decayed.sickness.massive_headache",
+        "reaction": "controller.animation.decayed.sickness_reactions"
+      },
+      "scripts": {
+        "animate": [
+          "reaction"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.decayed.sickness_armor"
+      ]
+    }
+  }
+}

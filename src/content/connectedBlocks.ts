@@ -12,7 +12,7 @@ export class ConnectedBlocks{
  step(env:ConnectedEnvironment):{reads:number;writes:number}{
   let reads=0,writes=0;const cache=new Map<string,ConnectedCell|undefined>(),read=(dimension:string,pos:Position)=>{const id=key(dimension,pos);if(cache.has(id))return cache.get(id);if(reads>=64)return;reads++;const cell=env.read(dimension,pos);cache.set(id,cell);return cell};
   for(let n=0,count=Math.min(32,this.jobs.size);n<count&&reads<48&&writes<4;n++){
-   const [id,job]=this.jobs.entries().next().value!;this.jobs.delete(id);const cell=read(job.dimension,job.pos);if(!cell)continue;let states={...cell.states},remove=false;
+   const [id,job]=this.jobs.entries().next().value!;this.jobs.delete(id);const cell=read(job.dimension,job.pos);if(!cell){this.enqueue(job.dimension,job.pos,job.decay);continue}let states={...cell.states},remove=false;
    if(isSurfaceLayer(cell.type)){
     let mask=veinMask(states);for(let face=0;face<6;face++)if(mask&1<<face){const support=read(job.dimension,veinOffset(job.pos,face));if(!support){this.enqueue(job.dimension,job.pos);mask=-1;break}if(!support.solid)mask&=~(1<<face)}if(mask<0)continue;
     remove=!mask;states={...states,...veinStates(mask)};

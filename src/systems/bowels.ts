@@ -5,7 +5,7 @@ import { Config } from "../customComponents/config.js";
 import { exposeSickness } from "../biology/sickness.js";
 import { SICKNESS_EXPOSURE } from "../biology/rules.js";
 import { isStormHostDragon,isCatalystState } from "../core/stormIdentity.js";
-import { onStormReloadRemap } from "../core/stormReloadGuard.js";
+import { isStormRehydrating,onStormReloadRemap,onStormReloadResume } from "../core/stormReloadGuard.js";
 import { countRuntimeOperation,profileCallback,setRuntimeGauge } from "../core/RuntimePerformance.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { getSchedulerHealth,scheduleInterval } from "../core/Scheduler.js";
@@ -18,17 +18,21 @@ import { BOWELS_TEMPLATE_PALETTE,BOWELS_TEMPLATE_CELLS } from "./bowelsTemplates
 
 const SCOPE="systems/bowels",INDEX="decayed:bowels_registry_v1",OWNER="decayed:bowels_instance",RETURN="decayed:bowels_return_v1",EXIT="decayed:bowels_exit_requested",FOG="decayed_bowels",CORE="decayed:command_block_bowels",AREA="decayed_bowels_work",AREA_STORE="decayed:bowels_work_dimension";
 interface Instance{version:1;id:string;index:number;owner:string;dimension:string;fallback:Vector3;level:number;completed:string[];protected:string[];pending?:string;pendingCursor?:number;core?:string;coreDefeated?:boolean;dead?:boolean;loot?:string[];hazards?:string[];hazardModules?:string[];}
-interface WorkArea{dimension:Dimension;job:string;until:number;priority:number;}
+interface WorkArea{dimension:Dimension;job:string;until:number;priority:number;bounds?:string;}
 const instances=new Map<string,Instance>(),byOwner=new Map<string,Instance>(),sessions=new Map<string,BowelsReturn>(),travelers=new Map<string,Entity>(),retryAt=new Map<string,number>(),atmosphere=new Map<string,{sound:number;tremor:number;heartAmbience:number;corePulse:number;ambiencePlaying?:boolean}>(),signals=new Map<string,number>(),permutations=new Map<number,BlockPermutation>();
 onStormReloadRemap(ids=>{
+ if(ready)load();
  for(const instance of instances.values()){const owner=ids.get(instance.owner);if(owner){byOwner.delete(instance.owner);instance.owner=owner;byOwner.set(owner,instance);save(instance)}}
  for(const session of sessions.values())session.owner=ids.get(session.owner)??session.owner;
 });
 const MAX_TRAVELERS=256;
 const entryStarted=new Map<string,number>();
+const preparation=new Map<string,{reason:string;failure?:string}>();
+const preparationWait=(id:string,reason:string,failed=false):void=>{preparation.set(id,{reason,failure:failed?reason:preparation.get(id)?.failure})};
+let entryCursor=0;
 let generationTick=-1;
 const PASSIVE_TYPES=new Set(["cow","chicken","pig","sheep","mooshroom","rabbit","horse","donkey","mule","goat","turtle","llama","parrot","cat","wolf","fox","axolotl","bee","armadillo","camel","ocelot","panda","polar_bear","dolphin","squid","glow_squid","cod","salmon","tropicalfish","pufferfish","frog","tadpole","sniffer","bat"].map(type=>"minecraft:"+type));
-let ready=false,loaded=false,nextIndex=0,instanceCursor=0,playerCursor=0,entityCursor=0,travelerCursor=0,nextWeather=0,nextAreaAttempt=0,workArea:WorkArea|undefined;
+let ready=false,loaded=false,nextIndex=0,instanceCursor=0,ownerCursor=0,playerCursor=0,entityCursor=0,travelerCursor=0,nextWeather=0,nextAreaAttempt=0,workArea:WorkArea|undefined;
 const get=(entity:Entity,key:string):unknown=>(countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(key));
 const set=(entity:Entity,key:string,value:string|number|boolean|undefined):void=>{countRuntimeOperation("dynamicWrites");entity.setDynamicProperty(key,value)};
 const save=(instance:Instance):void=>{countRuntimeOperation("dynamicWrites");world.setDynamicProperty("decayed:bowels_"+instance.id,JSON.stringify(instance))};
@@ -66,25 +70,41 @@ const instanceAt=(position:Vector3):Instance|undefined=>{
 };
 const ensure=(parent:Entity,entity:Entity):Instance=>{
  load();let instance=byOwner.get(parent.id);if(instance){if(instance.dead)throw new Error("This Storm's Bowels are retired.");return instance}
+ const owned=get(parent,OWNER);if(typeof owned==="string")throw new Error("Saved Bowels ownership is awaiting reload reconciliation; existing interior preserved.");
  if(nextIndex>=MAX_BOWELS_INSTANCES)throw new Error("Bowels registry full. Existing interiors remain preserved.");
  const index=nextIndex,id="b"+index;instance={version:1,id,index,owner:parent.id,dimension:parent.dimension.id,fallback:{...entity.location},level:levelOf(parent),completed:[],protected:[]};save(instance);
  world.setDynamicProperty(INDEX,JSON.stringify({version:1,next:index+1,ids:[...instances.keys(),id]}));nextIndex=index+1;instances.set(id,instance);byOwner.set(parent.id,instance);set(parent,OWNER,id);return instance;
 };
+const prepareParent=(parent:Entity):void=>{
+ if(!ready||!parent.isValid||parent.typeId!=="minecraft:ender_dragon")return;
+ try{if(isStormRehydrating(parent)||!isBowelsParent(parent))return;load();if(!byOwner.has(parent.id))ensure(parent,parent)}catch(error){reportCaughtError(SCOPE,"prepare owned interior",error,{cooldownTicks:200})}
+};
+onStormReloadResume(entities=>{for(const entity of entities)prepareParent(entity)});
 const releaseArea=():void=>{if(!workArea)return;workArea.dimension.runCommand("tickingarea remove "+AREA);workArea=undefined;world.setDynamicProperty(AREA_STORE,undefined)};
-const requestArea=(dimension:Dimension,position:Vector3,job:string,priority=0):void=>{
- if(workArea&&workArea.job===job&&system.currentTick<workArea.until)return;
- if(workArea&&system.currentTick<workArea.until&&workArea.priority>=priority||system.currentTick<nextAreaAttempt)return;
+const requestArea=(dimension:Dimension,position:Vector3,job:string,priority=0,end?:Vector3):void=>{
+ const bounds=[position.x,position.y,position.z,...(end?[end.x,end.y,end.z]:[])].map(Math.floor).join(",");
+ if(workArea&&workArea.job===job&&workArea.bounds===bounds&&system.currentTick<workArea.until)return;
+ if(workArea&&system.currentTick<workArea.until&&(workArea.job!==job?workArea.priority>=priority:workArea.bounds!==bounds&&workArea.priority>priority)||system.currentTick<nextAreaAttempt)return;
  try{
   releaseArea();nextAreaAttempt=system.currentTick+20;world.setDynamicProperty(AREA_STORE,dimension.id);
-  const result=dimension.runCommand("tickingarea add circle "+Math.floor(position.x)+" "+Math.floor(position.y)+" "+Math.floor(position.z)+" 2 "+AREA+" true");if(!result.successCount)throw new Error("Temporary Bowels ticking area was not accepted.");
-  workArea={dimension,job,priority,until:system.currentTick+200};
- }catch(error){reportCaughtError(SCOPE,"load bounded transport or generation area",error,{cooldownTicks:200})}
+  const coordinates=(p:Vector3)=>[p.x,p.y,p.z].map(Math.floor).join(" ");
+  const result=dimension.runCommand("tickingarea add "+(end?coordinates(position)+" "+coordinates(end):"circle "+coordinates(position)+" 2")+" "+AREA+" true");if(!result.successCount)throw new Error("Temporary Bowels ticking area was not accepted.");
+  workArea={dimension,job,priority,bounds,until:system.currentTick+200};
+ }catch(error){if(job.startsWith("generation:"))preparationWait(job.slice(11),"Chunk loading failed: "+String(error).slice(0,160),true);reportCaughtError(SCOPE,"load bounded transport or generation area",error,{cooldownTicks:200})}
+};
+const footprintLoaded=(dimension:Dimension,from:Vector3,to:Vector3):boolean=>{
+ for(let x=Math.floor(from.x/16);x<=Math.floor(to.x/16);x++)for(let z=Math.floor(from.z/16);z<=Math.floor(to.z/16);z++)if(!dimension.isChunkLoaded({x:x*16,y:from.y,z:z*16}))return false;
+ return true;
 };
 const floorSupports=(id:string):boolean=>!/(?:magma|cactus|campfire|fire|phlegm|powder_snow)/.test(id)&&(/(?:_block|_planks|_log|_wood|_ore|_terracotta|_concrete|_leaves|_tiles|_sand|_stone)$/.test(id)||/^minecraft:(?:stone|cobblestone|mossy_cobblestone|deepslate|cobbled_deepslate|dirt|grass_block|podzol|mycelium|sand|red_sand|gravel|clay|netherrack|end_stone|bedrock|obsidian|crying_obsidian|glass|tinted_glass|packed_ice|blue_ice|ice|terracotta|bricks|stone_bricks|barrier|snow|soul_sand|soul_soil)$/.test(id)||/^decayed:(?:hardened_storm_flesh|burned_storm_flesh|withered_cobblestone|withered_dirt|decayed_sand|withered_stone|withered_tiles|withered_compressed_sand|withered_compressed_wood|withered_planks)$/.test(id));
 const blockSafe=(dimension:Dimension,position:Vector3):boolean=>{
  const p={x:Math.floor(position.x),y:Math.floor(position.y),z:Math.floor(position.z)};if(p.y<=dimension.heightRange.min||p.y+1>=dimension.heightRange.max||!dimension.isChunkLoaded(p))return false;
  countRuntimeOperation("blockQueries");const foot=dimension.getBlock(p);countRuntimeOperation("blockQueries");const head=dimension.getBlock({...p,y:p.y+1});countRuntimeOperation("blockQueries");const floor=dimension.getBlock({...p,y:p.y-1});
  return !!foot?.isAir&&!!head?.isAir&&!!floor&&!floor.isLiquid&&floorSupports(floor.typeId);
+};
+const findLanding=(dimension:Dimension,instance:Instance):Vector3|undefined=>{
+ const origin=originOf(instance),relative=instance.completed.includes("tile_1")?BOWELS_LANDING_REL:{x:.5,y:1,z:4.5};
+ for(const [x,y,z]of [[0,0,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0],[0,-1,0],[2,0,0],[-2,0,0]]){const point={x:origin.x+relative.x+x,y:origin.y+relative.y+y,z:origin.z+relative.z+z};if(blockSafe(dimension,point))return point;}
 };
 const findSafe=(dimension:Dimension,center:Vector3,budget={remaining:16},limit=16):Vector3|undefined=>{
  let visited=0;
@@ -129,13 +149,15 @@ export const enterBowels=(entity:Entity,parent:Entity):string=>{
 };
 const completeEntry=(entity:Entity,record:BowelsReturn):void=>{
  const instance=instances.get(record.instance);if(!instance||instance.owner!==record.owner)throw new Error("Missing owned Bowels instance; return record preserved.");if(instance.dead||entity.dimension.id!==record.dimension||(entity.getComponent("minecraft:health")?.currentValue??1)<=0){forgetTravel(entity);return}
- const origin=originOf(instance),dimension=world.getDimension(BOWELS_DIMENSION),landing={x:origin.x+BOWELS_LANDING_REL.x,y:origin.y+BOWELS_LANDING_REL.y,z:origin.z+BOWELS_LANDING_REL.z};
+ const origin=originOf(instance),dimension=world.getDimension(BOWELS_DIMENSION),relative=!instance.completed.includes("tile_1")&&instance.completed.includes("0,0")?{x:.5,y:1,z:4.5}:BOWELS_LANDING_REL,landing={x:origin.x+relative.x,y:origin.y+relative.y,z:origin.z+relative.z};
  const started=entryStarted.get(entity.id)??gameplayTick();entryStarted.set(entity.id,started);
- if(gameplayTick()-started>1200){forgetTravel(entity);if(entity instanceof Player)entity.sendMessage("Bowels landing unavailable. Entry canceled; retry after chunks load.");return}
+ if(gameplayTick()-started>1200){const state=preparation.get(instance.id),reason=state?.failure??state?.reason??"No safe loaded landing was found.";forgetTravel(entity);if(entity instanceof Player)entity.sendMessage("Bowels entry canceled: "+reason+" You were not teleported.");return}
  if(!instance.completed.includes("tile_1")&&!instance.completed.includes("0,0"))return;
- if(!blockSafe(dimension,landing)){requestArea(dimension,landing,"generation:"+instance.id,1);return}
+ if((retryAt.get(entity.id)??0)>system.currentTick)return;
+ const target=findLanding(dimension,instance);
+ if(!target){preparationWait(instance.id,"Landing floor or headroom is unavailable or obstructed.");retryAt.set(entity.id,system.currentTick+20);requestArea(dimension,{x:landing.x-3,y:landing.y,z:landing.z-3},"generation:"+instance.id,1,{x:landing.x+3,y:landing.y,z:landing.z+3});return}
  const committed={...record};delete committed.pending;set(entity,RETURN,JSON.stringify(committed));
- try{if(!entity.tryTeleport(landing,{dimension,checkForBlocks:true}))throw new Error("Bowels landing teleport was rejected.");entity.clearVelocity();sessions.set(entity.id,committed);entryStarted.delete(entity.id);if(workArea?.job==="generation:"+instance.id){workArea.job="transport:"+instance.id;workArea.priority=0;workArea.until=system.currentTick+20}if(entity instanceof Player)entity.playSound("decayed:bowels.transport")}
+ try{if(!entity.tryTeleport(target,{dimension,checkForBlocks:true}))throw new Error("Bowels landing teleport was rejected.");entity.clearVelocity();sessions.set(entity.id,committed);entryStarted.delete(entity.id);retryAt.delete(entity.id);preparation.delete(instance.id);if(workArea?.job==="generation:"+instance.id){workArea.job="transport:"+instance.id;workArea.priority=0;workArea.until=system.currentTick+20}if(entity instanceof Player)entity.playSound("decayed:bowels.transport")}
  catch(error){set(entity,RETURN,JSON.stringify(record));throw error}
 };
 const modulePosition=(instance:Instance,module:BowelsModule):Vector3=>{const origin=originOf(instance);return{x:origin.x+module.x-16,y:origin.y,z:origin.z+module.z-16}};
@@ -150,32 +172,37 @@ const populateModule=(instance:Instance,module:BowelsModule,dimension:Dimension)
  const types=["decayed:withered_zombie","decayed:withered_skeleton","decayed:withered_spider"],mob=dimension.spawnEntity(types[(instance.hazardModules.length-1)%types.length],spawn);set(mob,OWNER,instance.id);set(mob,"decayed:bowels_owner",instance.owner);(instance.hazards??=[]).push(mob.id);save(instance);
 };
 const generate=(entry?:Instance):void=>{
- if(!ready||!loaded||!instances.size||generationTick===system.currentTick||getSchedulerHealth().pressure>=(entry?3:2))return;const values=[...instances.values()],dimension=world.getDimension(BOWELS_DIMENSION),preferred=entry??(workArea?.job.startsWith("generation:")?instances.get(workArea.job.slice(11)):undefined);
+ if(!ready||!loaded||!instances.size||generationTick===system.currentTick)return;const values=[...instances.values()],dimension=world.getDimension(BOWELS_DIMENSION),preferred=entry??(workArea?.job.startsWith("generation:")?instances.get(workArea.job.slice(11)):undefined);
  for(let n=0;n<Math.min(4,values.length);n++){
   const instance=n===0&&preferred?preferred:values[instanceCursor++%values.length];if(instance.dead)continue;if(world.getDynamicProperty("decayed:removed_storm_"+instance.owner)===true){instance.dead=true;save(instance);continue}
   const parent=resolveParent(instance);if(parent&&parent.getComponent("minecraft:skin_id")?.value!==2&&parent.getProperty("decayed:storm_cycles")!=="play_dead"){const level=levelOf(parent);if(level>instance.level){instance.level=level;signals.set(instance.owner,1);save(instance)}}
-  const unplaced=BOWELS_CAVERN_TILES.find(tile=>!instance.completed.includes(tile.name));
+  const unplaced=!instance.completed.includes("tile_1")&&!instance.completed.includes("0,0")?BOWELS_CAVERN_TILES.find(tile=>tile.name==="tile_1"):BOWELS_CAVERN_TILES.find(tile=>!instance.completed.includes(tile.name));
   if(!unplaced)continue;
   const origin=originOf(instance),slicePos={x:origin.x+unplaced.offset[0],y:origin.y+unplaced.offset[1],z:origin.z+unplaced.offset[2]};
-  const cornerA=slicePos,cornerB={x:slicePos.x+unplaced.size[0]-1,y:slicePos.y,z:slicePos.z},cornerC={x:slicePos.x,y:slicePos.y,z:slicePos.z+unplaced.size[2]-1},cornerD={x:slicePos.x+unplaced.size[0]-1,y:slicePos.y,z:slicePos.z+unplaced.size[2]-1};
-  if(![cornerA,cornerB,cornerC,cornerD].every(pt=>dimension.isChunkLoaded(pt))){
-    requestArea(dimension,{x:slicePos.x+Math.floor(unplaced.size[0]/2),y:slicePos.y,z:slicePos.z+Math.floor(unplaced.size[2]/2)},"generation:"+instance.id,entry?1:0);
+  const cornerA=slicePos,cornerD={x:slicePos.x+unplaced.size[0]-1,y:slicePos.y,z:slicePos.z+unplaced.size[2]-1};
+  if(!footprintLoaded(dimension,cornerA,cornerD)){
+    preparationWait(instance.id,"Waiting for all chunks of "+unplaced.name+" to load.");
+    requestArea(dimension,cornerA,"generation:"+instance.id,entry?1:0,cornerD);
     continue;
   }
   generationTick=system.currentTick;
   try{
     world.structureManager.place(unplaced.id,dimension,slicePos,{waterlogged:false,includeEntities:true});
+    const completed=[...instance.completed];
     instance.completed.push(unplaced.name);
     if(unplaced.name==="tile_1"&&!instance.completed.includes("0,0")){
       instance.completed.push("0,0");
-      coreAndLoot(instance,dimension);
     }
-    save(instance);
+    try{save(instance)}catch(error){instance.completed=completed;throw error}
+    preparation.delete(instance.id);
+    for(const [id,record]of sessions)if(record.instance===instance.id&&record.pending!==undefined)entryStarted.set(id,gameplayTick());
+    if(unplaced.name==="tile_1")try{coreAndLoot(instance,dimension)}catch(error){reportCaughtError(SCOPE,"populate prepared landing",error,{cooldownTicks:200})}
     if(BOWELS_CAVERN_TILES.every(tile=>instance.completed.includes(tile.name))){
       if(workArea?.job==="generation:"+instance.id&&![...sessions.values()].some(record=>record.instance===instance.id&&record.pending!==undefined))releaseArea();
     }
     return;
   }catch(err){
+    preparationWait(instance.id,"Structure "+unplaced.id+" failed: "+String(err).slice(0,160),true);
     reportCaughtError(SCOPE,"place bowels structure "+unplaced.id,err,{cooldownTicks:40});
   }
  }
@@ -257,7 +284,8 @@ const tickTraveler=(entity:Entity):void=>{
 };
 const tickPlayers=():void=>{
  if(!ready)return;tryLoad();if(workArea&&system.currentTick>=workArea.until)try{releaseArea()}catch(error){reportCaughtError(SCOPE,"release expired work area",error,{cooldownTicks:200})}
- const entering=[...sessions.values()].find(record=>record.pending!==undefined),entry=entering&&instances.get(entering.instance);if(entry&&!entry.completed.includes("0,0"))try{generate(entry)}catch(error){reportCaughtError(SCOPE,"prepare pending landing",error,{cooldownTicks:200})}
+ const owners=cache.dragons;if(owners.length)prepareParent(owners[ownerCursor++%owners.length]);
+ const entering=[...sessions.values()].filter(record=>record.pending!==undefined),selected=entering.length?entering[entryCursor++%entering.length]:undefined,entry=selected&&instances.get(selected.instance);if(entry&&!entry.completed.includes("0,0")&&!entry.completed.includes("tile_1"))try{generate(entry)}catch(error){reportCaughtError(SCOPE,"prepare pending landing",error,{cooldownTicks:200})}
  const visited=new Set<string>();
  const players=cache.players;for(let i=0;i<Math.min(8,players.length);i++){const player=players[playerCursor++%players.length];if(!player?.isValid)continue;visited.add(player.id);try{tickTraveler(player)}catch(error){reportCaughtError(SCOPE,"update owned player",error,{cooldownTicks:200})}}
  const entities=[...travelers.values()].filter(entity=>!visited.has(entity.id));for(let i=0;i<Math.min(8,entities.length);i++){const entity=entities[travelerCursor++%entities.length];try{if(entity.isValid)tickTraveler(entity);else{travelers.delete(entity.id);sessions.delete(entity.id);entryStarted.delete(entity.id)}}catch(error){reportCaughtError(SCOPE,"update transported entity",error,{cooldownTicks:200})}}setRuntimeGauge(SCOPE,"activeEntities",sessions.size);
@@ -278,8 +306,8 @@ world.afterEvents.worldLoad.subscribe(profileCallback(SCOPE+"/load",()=>{
 }));
 world.afterEvents.playerLeave.subscribe(profileCallback(SCOPE+"/leave",({playerId})=>{entryStarted.delete(playerId);sessions.delete(playerId);travelers.delete(playerId);retryAt.delete(playerId);atmosphere.delete(playerId)}));
 world.afterEvents.playerSpawn.subscribe(profileCallback(SCOPE+"/respawn",({player,initialSpawn})=>{if(ready&&!initialSpawn&&parseBowelsReturn(get(player,RETURN))?.pending!==undefined)forgetTravel(player)}));
-world.afterEvents.entityLoad.subscribe(profileCallback(SCOPE+"/entity-load",({entity})=>{if(!ready||!entity.isValid||travelers.size>=MAX_TRAVELERS&&!travelers.has(entity.id))return;const record=parseBowelsReturn(get(entity,RETURN));if(record){sessions.set(entity.id,record);travelers.set(entity.id,entity)}}));
-world.afterEvents.entitySpawn.subscribe(profileCallback(SCOPE+"/natural-spawn",({entity,cause})=>{if(ready&&entity.isValid&&cause===EntityInitializationCause.Spawned&&entity.dimension.id===BOWELS_DIMENSION&&PASSIVE_TYPES.has(entity.typeId)&&!get(entity,RETURN))entity.remove()}));
+world.afterEvents.entityLoad.subscribe(profileCallback(SCOPE+"/entity-load",({entity})=>{prepareParent(entity);if(!ready||!entity.isValid||travelers.size>=MAX_TRAVELERS&&!travelers.has(entity.id))return;const record=parseBowelsReturn(get(entity,RETURN));if(record){sessions.set(entity.id,record);travelers.set(entity.id,entity)}}));
+world.afterEvents.entitySpawn.subscribe(profileCallback(SCOPE+"/natural-spawn",({entity,cause})=>{prepareParent(entity);if(ready&&entity.isValid&&cause===EntityInitializationCause.Spawned&&entity.dimension.id===BOWELS_DIMENSION&&PASSIVE_TYPES.has(entity.typeId)&&!get(entity,RETURN))entity.remove()}));
 world.afterEvents.playerPlaceBlock.subscribe(profileCallback(SCOPE+"/protect-place",({block})=>protect(block)));
 world.afterEvents.playerBreakBlock.subscribe(profileCallback(SCOPE+"/protect-break",({block})=>protect(block)));
 world.afterEvents.entityHurt.subscribe(profileCallback(SCOPE+"/hurt",({hurtEntity,damage})=>{if(!ready)return;const instance=byOwner.get(hurtEntity.id);if(instance)signals.set(instance.owner,Math.min(1,damage/40))}));
@@ -290,6 +318,6 @@ world.afterEvents.entityRemove.subscribe(profileCallback(SCOPE+"/remove",({remov
  if(!ready)return;entryStarted.delete(removedEntityId);sessions.delete(removedEntityId);travelers.delete(removedEntityId);retryAt.delete(removedEntityId);const instance=byOwner.get(removedEntityId);if(instance&&world.getDynamicProperty("decayed:removed_storm_"+removedEntityId)===true){instance.dead=true;save(instance)}
 }));
 scheduleInterval(SCOPE+"/transport","critical",tickPlayers,5,100);
-scheduleInterval(SCOPE+"/generation","background",()=>generate(),5,20);
+scheduleInterval(SCOPE+"/generation","critical",()=>generate(),5,80);
 scheduleInterval(SCOPE+"/fall","critical",fallEntities,20,40);
 scheduleInterval(SCOPE+"/signals","background",()=>{signals.clear();if(ready&&system.currentTick>=nextWeather)clearWeather()},1200,10);

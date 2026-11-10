@@ -23,7 +23,7 @@ export const startTerrainCorruption=(dimension:Dimension,location:Vector3,radius
    if(!block||!ground||!block.isAir&&block.typeId!==DECADENCE_STARTER||ground.getComponent("minecraft:inventory"))continue;
    if(!DECADENCE_CORRUPTED_IDS.has(ground.typeId)&&!planDecadenceConversion(ground.typeId,ground.permutation.getAllStates(),ground.isWaterlogged))continue;
    const colony=startDecadenceColony(dimension,pos);
-   return `Decadence colony ${colony.id}: visible starter at ${pos.x}, ${pos.y}, ${pos.z}. Veins, terrain and foliage grow through bounded patches. Progress: /decayed:decadence info; colony: /decayed:decadence info ${colony.id}.`;
+   return `Decadence colony ${colony.id}: ground starter at ${colony.origin.x}, ${colony.origin.y}, ${colony.origin.z}. Veins, terrain and foliage grow through bounded patches. Progress: /decayed:decadence info; colony: /decayed:decadence info ${colony.id}.`;
   }
  }
  throw new Error(unloaded?"No loaded, corruptible surface found nearby. Move into a loaded chunk and retry.":"No empty starter position above corruptible terrain within 8 vertical blocks. Aim near natural ground.");

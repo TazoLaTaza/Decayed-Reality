@@ -72,6 +72,15 @@
           "range": [0.0, 1.0],
           "client_sync": true,
           "default": 0.0
+        },
+        "decayed:sickness_reaction": {
+          "type": "int",
+          "range": [
+            0,
+            3
+          ],
+          "default": 0,
+          "client_sync": true
         }
       },
       "scripts": {

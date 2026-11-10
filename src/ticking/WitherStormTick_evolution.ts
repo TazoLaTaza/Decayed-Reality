@@ -18,12 +18,21 @@ import { Config } from "../customComponents/config.js";
 
 export type EvolutionStage=readonly [limit:number,event:string];
 type ProceduralPhase="destroyer"|"devour";
+const slowerStages=(stages:readonly EvolutionStage[]):readonly EvolutionStage[]=>stages.map(([points,event])=>[points*4,event]);
 
 const O_DG="ws_dg",O_DV="ws_dv",O_VG="ws_vg",O_VV="ws_vv",O_DL="ws_dl",O_PS="ws_ps",O_PE="ws_pe";
 const PROCEDURAL_FORM_DP="decayed:procedural_form";
-const DRAGON_STAGES:readonly EvolutionStage[]=[[1662,"decayed:phase4.1"],[2646,"decayed:phase4.2"],[3718,"decayed:phase4.3"],[4390,"decayed:phase4.4"],[5750,"decayed:phase4.5"],[6520,"decayed:phase5"],[7558,"decayed:phase5.1"],[8574,"decayed:phase5.2"],[9838,"decayed:phase5.3"],[10696,"decayed:phase5.4"],[12304,"decayed:phase5.5"],[14000,"decayed:procedural_evolve_on"],[15000,"devour:debris_vortex_level1"],[15500,"devour:debris_vortex_level2"],[16000,"devour:debris_vortex_level3"],[17000,"devour:debris_vortex_level4"],[18000,"devour:debris_vortex_level5"]];
-const DEVOUR_STAGES:readonly EvolutionStage[]=[[1120,"decayed:devour_phase2"],[2880,"decayed:devour_phase3"],[3840,"decayed:devour_phase4"],[5600,"decayed:devour_phase5"],[6400,"decayed:devour_phase6"],[8480,"decayed:devour_phase7"],[10000,"decayed:procedural_evolve_on"]];
-const PROCEDURAL_UNLOCK:Record<ProceduralPhase,number>={destroyer:14000,devour:10000};
+const PACING="decayed:evolution_pacing_v1";
+const migrateGrowthPacing=(storm:Entity):void=>{
+ const saved=storm.getDynamicProperty(PACING);if(saved===true)return;
+ const points=typeof saved==="string"?JSON.parse(saved):[sbGet(storm,O_DG),sbGet(storm,O_VG)].map(value=>Math.min(2147483647,Math.max(0,value)*4));
+ if(!Array.isArray(points)||points.length!==2||!points.every(value=>Number.isInteger(value)&&value>=0&&value<=2147483647))throw new Error("Invalid saved Storm growth pacing; progress preserved.");
+ if(typeof saved!=="string")storm.setDynamicProperty(PACING,JSON.stringify(points));
+ sbSet(storm,O_DG,points[0]);sbSet(storm,O_VG,points[1]);storm.setDynamicProperty(PACING,true);
+};
+const DRAGON_STAGES:readonly EvolutionStage[]=slowerStages([[1662,"decayed:phase4.1"],[2646,"decayed:phase4.2"],[3718,"decayed:phase4.3"],[4390,"decayed:phase4.4"],[5750,"decayed:phase4.5"],[6520,"decayed:phase5"],[7558,"decayed:phase5.1"],[8574,"decayed:phase5.2"],[9838,"decayed:phase5.3"],[10696,"decayed:phase5.4"],[12304,"decayed:phase5.5"],[14000,"decayed:procedural_evolve_on"],[15000,"devour:debris_vortex_level1"],[15500,"devour:debris_vortex_level2"],[16000,"devour:debris_vortex_level3"],[17000,"devour:debris_vortex_level4"],[18000,"devour:debris_vortex_level5"]]);
+const DEVOUR_STAGES:readonly EvolutionStage[]=slowerStages([[1120,"decayed:devour_phase2"],[2880,"decayed:devour_phase3"],[3840,"decayed:devour_phase4"],[5600,"decayed:devour_phase5"],[6400,"decayed:devour_phase6"],[8480,"decayed:devour_phase7"],[10000,"decayed:procedural_evolve_on"]]);
+const PROCEDURAL_UNLOCK:Record<ProceduralPhase,number>={destroyer:56000,devour:40000};
 const DESTROYER_VARIANTS:Record<number,string>={1:"decayed:phase4",2:"decayed:phase4.1",3:"decayed:phase4.2",4:"decayed:phase4.3",5:"decayed:phase4.4",6:"decayed:phase4.5",7:"decayed:phase5",8:"decayed:phase5.1",9:"decayed:phase5.2",10:"decayed:phase5.3",11:"decayed:phase5.4",12:"decayed:phase5.5"};
 const DEVOUR_VARIANTS:Record<number,string>={16:"decayed:devour_phase1",17:"decayed:devour_phase2",18:"decayed:devour_phase3",19:"decayed:devour_phase4",20:"decayed:devour_phase5",21:"decayed:devour_phase6",22:"decayed:devour_phase7"};
 const VORTEX_PERCENTAGES=[0.10,0.20,0.30,0.40,0.50] as const;
@@ -72,6 +81,7 @@ const proceduralPhase=(storm:Entity,currentSkin=skin(storm),currentVariant=varia
 
 export const syncProceduralEvolutionState=(storm:Entity):void=>{
   if(!valid(storm)||!isStormBodyDragon(storm)||isCatalystState(storm)||storm.getProperty("decayed:proc_active")===undefined)return;
+  migrateGrowthPacing(storm);
   const currentSkin=skin(storm),currentVariant=variant(storm);
   syncProceduralForm(storm,currentSkin);
   const mode=proceduralPhase(storm,currentSkin,currentVariant),eventActive=sbGet(storm,O_PE)!==0||hasTag(storm,"infinite_growth");
@@ -85,6 +95,7 @@ export const syncProceduralEvolutionState=(storm:Entity):void=>{
 
 const snapOnVariantChange=(storm:Entity):void=>{
   if(!valid(storm))return;
+  migrateGrowthPacing(storm);
   const currentSkin=skin(storm),currentVariant=variant(storm);
   syncProceduralEvolutionState(storm);
   if(!isActiveMainStorm(storm))return;
@@ -204,6 +215,7 @@ export const cleanupEvolutionState=(activeStormIds:Set<string>):void=>{for(const
 
 export const setDragonStage=(storm:Entity,form:ProceduralPhase,stage:string):void=>{
   if(!isStormBodyDragon(storm)||isCatalystState(storm))throw new Error("Expected a later storm body.");
+  migrateGrowthPacing(storm);
   const variants=form==="destroyer"?DESTROYER_VARIANTS:DEVOUR_VARIANTS,table=form==="destroyer"?DRAGON_STAGES:DEVOUR_STAGES;
   const event="decayed:"+(form==="destroyer"?"phase":"devour_phase")+stage,entry=Object.entries(variants).find(([,id])=>id===event);
   if(!entry)throw new Error(form==="destroyer"?"Destroyer phase must be 4, 4.1-4.5, 5, or 5.1-5.5.":"Devour phase must be an integer from 1 to 7.");

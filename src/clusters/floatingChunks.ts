@@ -69,12 +69,15 @@ const reservedBlocks=new Set<string>();
 let cursor=0,smallCursor=0,smallSourceCursor=0,leafCursor=0,started=false;
 
 const reservationKey=(dimension:Dimension,x:number,y:number,z:number):string=>`${dimension.id}|${x}|${y}|${z}`;
-type CatalystOutput={tick:number;attempts:number;generated:number;live:Map<string,Entity>;snapshot?:readonly Entity[]};
+type CatalystOutput={tick:number;attempts:number;generated:number;attemptLimit:number;generationLimit:number;attemptCarry:number;generationCarry:number;live:Map<string,Entity>;snapshot?:readonly Entity[]};
 const catalystOutput=new Map<string,CatalystOutput>();
 const outputFor=(source:Entity):CatalystOutput=>{
   let state=catalystOutput.get(source.id);
-  if(!state){state={tick:system.currentTick,attempts:0,generated:0,live:new Map()};catalystOutput.set(source.id,state)}
-  if(system.currentTick-state.tick>=Math.max(1,CATALYST_CLUSTER_CONFIG.interval)){state.tick=system.currentTick;state.attempts=0;state.generated=0}
+  if(!state){state={tick:system.currentTick-Math.max(1,CATALYST_CLUSTER_CONFIG.interval),attempts:0,generated:0,attemptLimit:0,generationLimit:0,attemptCarry:0,generationCarry:0,live:new Map()};catalystOutput.set(source.id,state)}
+  if(system.currentTick-state.tick>=Math.max(1,CATALYST_CLUSTER_CONFIG.interval)){
+    const scale=catalystOutputScale(getComponentValue(source,"minecraft:mark_variant")),attempts=CATALYST_CLUSTER_CONFIG.attemptsPerInterval*scale+state.attemptCarry,generated=CATALYST_CLUSTER_CONFIG.maxGeneratedPerInterval*scale+state.generationCarry;
+    state.attemptLimit=Math.floor(attempts+1e-9);state.generationLimit=Math.floor(generated+1e-9);state.attemptCarry=Math.max(0,attempts-state.attemptLimit);state.generationCarry=Math.max(0,generated-state.generationLimit);state.tick=system.currentTick;state.attempts=0;state.generated=0;
+  }
   if(state.snapshot!==cache.clusterEntities){
     state.snapshot=cache.clusterEntities;
     for(const cluster of cache.clusterEntities??[])if(cluster.isValid&&((countRuntimeOperation("dynamicReads"),cluster.getDynamicProperty("decayed:catalyst_cluster_owner"))===source.id||(countRuntimeOperation("dynamicReads"),cluster.getDynamicProperty(CLUSTER_DYNAMIC.sourceId))===source.id))state.live.set(cluster.id,cluster);
@@ -84,8 +87,8 @@ const outputFor=(source:Entity):CatalystOutput=>{
 };
 export const claimCatalystAttempt=(source:Entity):boolean=>{
   if(!isCatalystState(source))return true;
-  const state=outputFor(source),scale=catalystOutputScale(getComponentValue(source,"minecraft:mark_variant"));
-  if(state.attempts>=Math.floor(CATALYST_CLUSTER_CONFIG.attemptsPerInterval*scale))return false;
+  const state=outputFor(source);
+  if(state.attempts>=state.attemptLimit)return false;
   state.attempts++;return true;
 };
 let capacitySnapshot:Entity[]|undefined,capacityCreations=0;
@@ -93,8 +96,8 @@ export const createForSource=(source:Entity,block:Block,location?:Vector3,activa
   if(capacitySnapshot!==cache.clusterEntities){capacitySnapshot=cache.clusterEntities;capacityCreations=0}
   if(cache.clusterEntities.length+capacityCreations>=CLUSTER_TUNING.maxActive)return;
   if(!isCatalystState(source)){const entity=createClusterFromBlock(block,location,activationTicks);if(entity)capacityCreations++;return entity}
-  const state=outputFor(source),scale=catalystOutputScale(getComponentValue(source,"minecraft:mark_variant"));
-  if((source.getComponent("minecraft:health")?.currentValue??0)<=1||state.live.size>=CATALYST_CLUSTER_CONFIG.maxLiveClusters||state.generated>=Math.floor(CATALYST_CLUSTER_CONFIG.maxGeneratedPerInterval*scale))return;
+  const state=outputFor(source);
+  if((source.getComponent("minecraft:health")?.currentValue??0)<=1||state.live.size>=CATALYST_CLUSTER_CONFIG.maxLiveClusters||state.generated>=state.generationLimit)return;
   const entity=createClusterFromBlock(block,location,activationTicks);if(entity){capacityCreations++;(countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty("decayed:catalyst_cluster_owner",source.id));state.generated++;state.live.set(entity.id,entity)}return entity;
 };
 const commandedRadialRadius=(source:Entity):number=>isCatalystState(source)?commandedClusterRadius(getComponentValue(source,"minecraft:mark_variant")):0;

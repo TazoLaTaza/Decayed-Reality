@@ -38,7 +38,7 @@
 			},
 			"animations": {
 				"glow_pulsate": "animation.wither_admin.glow_pulsate",
-				"activate": "animation.misc.command_block_particle",
+				"activate": "animation.decayed.command_block.idle_effects",
 				"death": "animation.wither_admin.death",
 				"relocate": "animation.wither_admin.relocate"
 			},
@@ -52,7 +52,10 @@
 			"render_controllers": [
 				"controller.render.wither_admin_glow",
 				"controller.render.wither_admin_glow_pulsate"
-			]
+			],
+			"sound_effects": {
+				"pulse": "mob.wither_storm.command_block_pulse"
+			}
 		}
 	}
 }

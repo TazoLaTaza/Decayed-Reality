@@ -17,11 +17,14 @@ export type GiantPlayback={time:number;weight:number;extra:number;growth?:XYZ;da
 const rigs=[...STORM_GIANT_RIGS,...STORM_DEVOUR_RIGS,...STORM_SEVERED_RIGS],maps=rigs.map(r=>({bones:new Map(r.bones.map(b=>[b.name,b])),controls:new Map(r.controls.map(c=>[c.name,c]))})),bodyMaps=rigs.map(r=>r.body?new Map(r.body.bones.map(b=>[b.name,b])):undefined);
 const fixedBones=maps.map(({bones,controls})=>new Set([...bones.keys()].filter(name=>{for(let bone=bones.get(name);bone;bone=bone.parent?bones.get(bone.parent):undefined)if(controls.has(bone.name))return false;return true;})));
 const localBones=maps.map(({bones,controls})=>new Set([...bones.keys()].filter(name=>!controls.has(name))));
-const skeletonCaches:{key:(number|string|undefined)[];cache:SkeletonCache}[]=[];
+const grabBones=rigs.map(rig=>new Set(rig.joints.slice(-4).filter(name=>!!rig.grab?.bones[name])));
+const skeletonCaches:{key:(number|string|undefined)[];cache:SkeletonCache}[][]=[];
 const giantSkeletonCache=(owner:number,origin:Vector3,rotation:{x:number;y:number},scale:number,play:GiantPlayback)=>{
- const key=[origin.x,origin.y,origin.z,rotation.x,rotation.y,scale,play.time,play.weight,play.extra,play.growth?.[0],play.growth?.[1],play.growth?.[2],play.damage,play.grab,play.extension,play.smackTime,play.smackWeight,play.attack],previous=skeletonCaches[owner];
+ const key=[origin.x,origin.y,origin.z,rotation.x,rotation.y,scale,play.time,play.weight,play.extra,play.growth?.[0],play.growth?.[1],play.growth?.[2],play.damage,play.grab,play.extension,play.smackTime,play.smackWeight,play.attack],frames=skeletonCaches[owner]??(skeletonCaches[owner]=[]),previous=frames[0];
  if(previous&&key.every((value,i)=>Object.is(value,previous.key[i])))return previous.cache;
- const cache={bones:fixedBones[owner],matrices:new Map<string,number[]>(),localBones:localBones[owner],locals:new Map<string,number[]>()};skeletonCaches[owner]={key,cache};return cache;
+ const index=frames.findIndex((frame,index)=>index>0&&key.every((value,i)=>Object.is(value,frame.key[i])));
+ if(index>=0){const frame=frames[index];if(index){frames.splice(index,1);frames.unshift(frame);}return frame.cache;}
+ const cache={bones:fixedBones[owner],matrices:new Map<string,number[]>(),localBones:localBones[owner],locals:new Map<string,number[]>()};frames.unshift({key,cache});if(frames.length>4)frames.pop();return cache;
 };
 const sampledFrames:{key:(number|string|undefined)[];bones:Map<string,SkeletonTransform>}[][]=[];
 const sampledGiantFrame=(owner:number,play:GiantPlayback)=>{
@@ -33,7 +36,7 @@ const sampledGiantFrame=(owner:number,play:GiantPlayback)=>{
 const transformGiantBone=(owner:number,name:string,pose:GiantPose,play:GiantPlayback,frame:ReturnType<typeof sampledGiantFrame>):SkeletonTransform=>{
  let base=frame.bones.get(name);if(!base){base=sampleGiantBoneTransform(owner,name,GIANT_REST,play);frame.bones.set(name,base);}
  const rig=rigs[owner],baseControl=maps[owner].controls.get(name);if(!baseControl)return base;
- const attackControl=play.attack&&baseControl[play.attack],control=attackControl?{yaw:baseControl.yaw+(attackControl.yaw-baseControl.yaw)*pose.bend,pitch:baseControl.pitch+(attackControl.pitch-baseControl.pitch)*pose.bend,bend:attackControl.bend}:baseControl,grabWeight=play.grab??0,distalGrab=!!rig.grab?.bones[name]&&rig.joints.indexOf(name)>=rig.joints.length-4,weight=play.weight*(distalGrab?1-grabWeight:1)*(rig.side&&name!==rig.joints[0]?1-(play.smackWeight??0):1),rotation=[...base.rotation] as XYZ;
+ const attackControl=play.attack&&baseControl[play.attack],control=attackControl?{yaw:baseControl.yaw+(attackControl.yaw-baseControl.yaw)*pose.bend,pitch:baseControl.pitch+(attackControl.pitch-baseControl.pitch)*pose.bend,bend:attackControl.bend}:baseControl,grabWeight=play.grab??0,distalGrab=grabBones[owner].has(name),weight=play.weight*(distalGrab?1-grabWeight:1)*(rig.side&&name!==rig.joints[0]?1-(play.smackWeight??0):1),rotation=[...base.rotation] as XYZ;
  for(let axis=0;axis<3;axis++)rotation[axis]+=pose.bend*control.bend[axis]*weight;
  rotation[1]+=pose.yaw*control.yaw*weight;rotation[2]+=pose.pitch*control.pitch*weight;
  return{rotation,position:base.position,scale:base.scale};
@@ -57,14 +60,16 @@ const sampleGiantBoneTransform=(owner:number,name:string,pose:GiantPose,play:Gia
 export const giantDamageStage=(health:number)=>health<200?8:health<300?7:health<500?6:health<600?5:health<800?4:health<850?3:health<900?2:health<950?1:0;
 export const giantChainVisible=(owner:number,damage:number)=>!rigs[owner].joints.some(name=>sampleStormTrack(rigs[owner].damage[damage]?.bones[name]?.scale,0,[1,1,1]).some(v=>v<=.001));
 export const GIANT_BODY_CACHE_METRICS={builds:0,reuses:0};
-let sharedBody:{key:number[];shape:{center:Vector3;axes:Vector3[]}}|undefined;
+const sharedBodies:{key:number[];shape:{center:Vector3;axes:Vector3[]}}[]=[];
 const devourBody=(owner:number,origin:Vector3,rotation:{x:number;y:number},scale:number,transform:(name:string)=>SkeletonTransform,tilt?:AttachmentFrame)=>{
  const body=rigs[owner].body!,map=bodyMaps[owner]!,key=[origin.x,origin.y,origin.z,rotation.x,rotation.y,scale,...body.center,...body.axes.flat()];
  for(let bone=map.get(body.bone);bone;bone=bone.parent?map.get(bone.parent):undefined){const t=transform(bone.name);key.push(...bone.pivot,...bone.rotation,...t.rotation,...t.position,...t.scale)}
  if(tilt)key.push(Number(tilt.active),tilt.pivot.x,tilt.pivot.y,tilt.pivot.z,...tilt.localPivot,...[tilt.basis.left,tilt.basis.up,tilt.basis.forward].flatMap(p=>[p.x,p.y,p.z]));
- if(sharedBody&&key.length===sharedBody.key.length&&key.every((v,i)=>Object.is(v,sharedBody!.key[i]))){GIANT_BODY_CACHE_METRICS.reuses++;return sharedBody.shape}
+ const previous=sharedBodies[0];if(previous&&key.length===previous.key.length&&key.every((v,i)=>Object.is(v,previous.key[i]))){GIANT_BODY_CACHE_METRICS.reuses++;return previous.shape;}
+ const index=sharedBodies.findIndex((frame,index)=>index>0&&key.length===frame.key.length&&key.every((v,i)=>Object.is(v,frame.key[i])));
+ if(index>=0){GIANT_BODY_CACHE_METRICS.reuses++;const frame=sharedBodies[index];if(index){sharedBodies.splice(index,1);sharedBodies.unshift(frame);}return frame.shape;}
  const point=stormSkeleton(map,origin,rotation,scale,transform,tilt),center=point(body.center,body.bone),shape={center,axes:body.axes.map(p=>{const end=point(p,body.bone);return{x:end.x-center.x,y:end.y-center.y,z:end.z-center.z}})};
- GIANT_BODY_CACHE_METRICS.builds++;sharedBody={key,shape};return shape;
+ GIANT_BODY_CACHE_METRICS.builds++;sharedBodies.unshift({key,shape});if(sharedBodies.length>4)sharedBodies.pop();return shape;
 };
 export const giantArticulation=(owner:number,origin:Vector3,rotation:{x:number;y:number},scale:number,pose:GiantPose,play:GiantPlayback,tilt?:AttachmentFrame)=>{
  const rig=rigs[owner],map=maps[owner].bones,frame=sampledGiantFrame(owner,play),transform=(name:string)=>transformGiantBone(owner,name,pose,play,frame),point=stormSkeleton(map,origin,rotation,scale,transform,tilt,giantSkeletonCache(owner,origin,rotation,scale,play)),joints=rig.joints.map(name=>point(map.get(name)!.pivot,name)),tip=point(rig.tip,rig.tipBone),bodyPoint=point,bodyBone="main_body",center=rig.body?origin:bodyPoint([-924.35534,307.15873,871.7382],bodyBone),axis=(p:XYZ)=>{const end=bodyPoint(p,bodyBone);return{x:end.x-center.x,y:end.y-center.y,z:end.z-center.z};};

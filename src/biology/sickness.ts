@@ -9,6 +9,7 @@ import { stormTentacleVictims } from "../systems/stormTentacleReservations.js";
 import { getSchedulerHealth,scheduleInterval } from "../core/Scheduler.js";
 import { Config } from "../customComponents/config.js";
 import { DECADENCE_CORRUPTED_IDS } from "../decadence/palette.js";
+import {emitDecadenceParticle} from "../decadence/surfaceHazards.js";
 import { sicknessExposure } from "./exposure.js";
 import {SICKNESS_OWNER,stormEncounterId,encounterDefeated,isPermanentStormDefeat,recordEncounterDefeat} from "../core/stormEncounterIdentity.js";
 import {maintainSicknessInventory} from "./sicknessInventory.js";
@@ -20,6 +21,7 @@ import { activeCycle,distanceSquared,SICKNESS_EXPOSURE,SICKNESS_STEP,sicknessCap
 const AGE="decayed:sickness_age",DOSE="decayed:sickness_exposure",IMMUNE="decayed:sickness_immunity",STAGE="decayed:sickness_stage";
 const last=new WeakMap<Entity,number>(),contact=new WeakMap<Entity,number>(),exposureOwners=new WeakMap<Entity,Entity|undefined>(),dyingOwners=new Map<string,string>(),hud=new Map<string,{text:string;tick:number;stage:number}>();
 const onsetShake=new WeakMap<Player,number>();
+const radiationParticleAt=new WeakMap<Entity,number>();
 const shakeOnset=(player:Player):void=>{
  if(Config.get("sickness.camera_shake",true)!==true||hudReserved(player)||(onsetShake.get(player)??-Infinity)+200>system.currentTick)return;
  onsetShake.set(player,system.currentTick);
@@ -71,7 +73,8 @@ export const addSicknessExposure=(entity:Entity,amount:number,source="exposure",
     }
     const responsible=stormEncounterId(owner);
     if(responsible&&read(entity,SICKNESS_OWNER)===undefined){const raw=read(entity,"decayed:sickness_causes"),causes:Record<string,number>=typeof raw==="string"?JSON.parse(raw):{};if(Object.keys(causes).length<8||responsible in causes)causes[responsible]=(causes[responsible]??0)+amount;const dominant=Object.entries(causes).sort((a,b)=>b[1]-a[1])[0]?.[0];entity.setDynamicProperty("decayed:sickness_causes",JSON.stringify(causes));if(dominant&&(number(entity,DOSE)+amount>=SICKNESS_EXPOSURE||read(entity,AGE)!==undefined))entity.setDynamicProperty(SICKNESS_OWNER,dominant)}
-    const dose=Math.min(SICKNESS_EXPOSURE,number(entity,DOSE)+amount);write(entity,DOSE,dose);
+    const previousDose=number(entity,DOSE),dose=Math.min(SICKNESS_EXPOSURE,previousDose+amount);write(entity,DOSE,dose);
+    if(entity.typeId!=="minecraft:player"&&dose>previousDose&&system.currentTick>=(radiationParticleAt.get(entity)??-Infinity)){radiationParticleAt.set(entity,system.currentTick+20);const pos=entity.location;emitDecadenceParticle(entity.dimension,{x:pos.x,y:pos.y+.6,z:pos.z},"decayed:block_decay",false)}
     if(dose>=SICKNESS_EXPOSURE&&read(entity,AGE)===undefined){
       write(entity,AGE,0);write(entity,STAGE,1);
       if(entity.typeId==="minecraft:player"){const player=entity as Player;shakeOnset(player);player.sendMessage({translate:"decayed.sickness.infected"});player.playSound("mob.zombie.say",{pitch:.6,volume:.5})}

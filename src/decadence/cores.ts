@@ -40,7 +40,7 @@ export class VirtualDecadenceCores{
    let invalid=false,unavailable=false,lastCorrupted=-1;
    for(let i=0;i<core.path.length;i++){const n=core.path[i],ground=env.read(colony.dimension,n.support);if(ground==="defer"){unavailable=true;break}if(typeof ground!=="string"&&ground.corrupted&&ground.owner===colony.id){lastCorrupted=i;continue}const valid=owned(n);if(valid==="defer"){unavailable=true;break}if(!valid){invalid=true;break}}
    if(unavailable){core.wait??=this.tick;core.retry=this.tick+20;this.metrics.unavailable++;env.dirty();continue}
-   if(invalid){this.storedCores--;this.storedNodes-=core.path.length;delete front.core;this.metrics.restarts++;env.dirty();continue}
+   if(invalid){this.storedCores--;this.storedNodes-=core.path.length;delete front.core;delete front.completedAnchor;this.metrics.restarts++;env.dirty();continue}
    delete core.wait;
    if(lastCorrupted>0){core.path.splice(0,lastCorrupted);this.storedNodes-=lastCorrupted;env.dirty()}
    if(core.path.length>=25||this.storedNodes>=1024){core.retry=this.tick+20;continue}

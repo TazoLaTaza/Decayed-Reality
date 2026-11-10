@@ -21,7 +21,7 @@ export const maintainSicknessInventory=(player:Player,stage:number,force=false):
   if(owned(item,player)&&item!.typeId===WEAKNESS_ITEM)inventory.setItem(slot);state.dirty.delete(slot);
  }
  const equipment=player.getComponent("minecraft:equippable"),head=equipment?.getEquipment(EquipmentSlot.Head);
- if(stage===5&&equipment){if(!owned(head,player)||head!.typeId!==BROKEN_MIND_ITEM||head!.lockMode!==ItemLockMode.slot||!head!.keepOnDeath)replace(player,head,item=>{if(!equipment.setEquipment(EquipmentSlot.Head,item))throw new Error("Broken Mind equip rejected")},slotLockItem(player,"head"))}
+ if(stage>=3&&equipment){if(!owned(head,player)||head!.typeId!==BROKEN_MIND_ITEM||head!.lockMode!==ItemLockMode.slot||!head!.keepOnDeath)replace(player,head,item=>{if(!equipment.setEquipment(EquipmentSlot.Head,item))throw new Error("Broken Mind equip rejected")},slotLockItem(player,"head"))}
  else if(equipment&&systemItem(head)&&head!.typeId===BROKEN_MIND_ITEM)equipment.setEquipment(EquipmentSlot.Head,undefined);
  state.stage=stage;
 };

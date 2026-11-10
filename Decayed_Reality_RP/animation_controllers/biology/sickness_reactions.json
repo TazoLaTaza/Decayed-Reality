@@ -1,0 +1,78 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.decayed.sickness_reactions": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "transitions": [
+            {
+              "shiver": "q.property('decayed:sickness_reaction') == 1"
+            },
+            {
+              "headache": "q.property('decayed:sickness_reaction') == 2"
+            },
+            {
+              "massive_headache": "q.property('decayed:sickness_reaction') == 3"
+            }
+          ]
+        },
+        "done": {
+          "transitions": [
+            {
+              "idle": "q.property('decayed:sickness_reaction') != v.sickness_active"
+            }
+          ]
+        },
+        "shiver": {
+          "on_entry": [
+            "v.sickness_active = 1;"
+          ],
+          "animations": [
+            "shiver"
+          ],
+          "transitions": [
+            {
+              "idle": "q.property('decayed:sickness_reaction') != 1"
+            },
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "headache": {
+          "on_entry": [
+            "v.sickness_active = 2;"
+          ],
+          "animations": [
+            "headache"
+          ],
+          "transitions": [
+            {
+              "idle": "q.property('decayed:sickness_reaction') != 2"
+            },
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "massive_headache": {
+          "on_entry": [
+            "v.sickness_active = 3;"
+          ],
+          "animations": [
+            "massive_headache"
+          ],
+          "transitions": [
+            {
+              "idle": "q.property('decayed:sickness_reaction') != 3"
+            },
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -711,6 +711,9 @@
 				},
 				"phase_5.5": {
 					"scale": 1
+				},
+				"debris_A": {
+					"scale": 0
 				}
 			}
 		},

@@ -55,7 +55,7 @@
 				}
 			},
 			"minecraft:particle_motion_collision": {
-				"collision_radius": 2
+				"collision_radius": 0.5
 			},
 			"minecraft:particle_appearance_lighting": {},
 			"minecraft:particle_appearance_tinting": {

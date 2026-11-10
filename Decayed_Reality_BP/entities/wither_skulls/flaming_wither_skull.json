@@ -93,7 +93,7 @@
 				"queue_command": {
 					"command": [
 						"execute unless block ~ ~-2 ~ air run particle decayed:fire_fog",
-						"particle decayed:explosion_sparks",
+						"particle decayed:fire_skull_explosion_sparks",
 						"execute unless block ~ ~-2 ~ air run particle decayed:skull_explosion"
 					]
 				}

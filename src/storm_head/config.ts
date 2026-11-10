@@ -18,21 +18,21 @@ export const HEAD_SEATS={
 
 // Stage values use tenths: 16 = Catalyst 1.6. Offsets are local X/Y/Z.
 export const COMMANDED_HEAD_RIDES:readonly {stage:number;center:readonly [number,number,number];left:readonly [number,number,number];right:readonly [number,number,number]}[]=[
-  {stage:16,center:[0,3.2,42.5],left:[-1.8,-93,0.4],right:[1.8,-93.2,0.4]},
-  {stage:19,center:[0,3.2,120.5],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
-  {stage:22,center:[0,3.2,0.5],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
-  {stage:25,center:[0,3.2,0.5],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
-  {stage:28,center:[0,3.2,0.5],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
-  {stage:31,center:[0,3.2,0.5],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
-  {stage:34,center:[0,3.2,0.5],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
-  {stage:37,center:[0,3.2,0.5],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
-  {stage:39,center:[0,3.2,0.5],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]}
+  {stage:16,center:[-0.5,3,1],left:[-1.8,3,0.4],right:[1.8,-3.2,0.4]},
+  {stage:19,center:[-0.5,3,1],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
+  {stage:22,center:[-0.5,3,1],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
+  {stage:25,center:[-0.5,3,1],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
+  {stage:28,center:[-0.5,3.2,1],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
+  {stage:31,center:[-0.5,3.2,1],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
+  {stage:34,center:[-0.5,3.2,1],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
+  {stage:37,center:[-0.5,3.2,1],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
+  {stage:39,center:[-0.5,3.2,1],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]}
 ];
 export const commandedHeadSeats=(stage:number):SeatSet=>{
   let ride=COMMANDED_HEAD_RIDES[0];for(const checkpoint of COMMANDED_HEAD_RIDES){if(stage<checkpoint.stage)break;ride=checkpoint}
   return[ride.center,ride.left,ride.right];
 };
-export const COMMANDED_LOOK_LIMITS={up:45,down:34,left:50,right:50};
+export const COMMANDED_LOOK_LIMITS={up:45,down:5,left:30,right:30};
 export const clampCommandedLook=(pitch:number,yaw:number,bodyYaw:number):{x:number;y:number}=>{
   const wrap=(v:number):number=>((v+180)%360+360)%360-180,limit=COMMANDED_LOOK_LIMITS;
   return{x:Math.max(-limit.up,Math.min(limit.down,pitch)),y:wrap(bodyYaw+Math.max(-Math.min(89,limit.left),Math.min(Math.min(89,limit.right),wrap(yaw-bodyYaw))))};

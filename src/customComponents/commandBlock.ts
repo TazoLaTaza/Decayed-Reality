@@ -3,7 +3,7 @@ import { profileCallback } from "../core/RuntimePerformance.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { scheduleInterval, scheduleNextTick } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
-import type { Dimension, Player, Vector3 } from "@minecraft/server";
+import type { Dimension, Entity, Player, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 
 const BLOCK_ID  = "decayed:command_block";
@@ -42,19 +42,19 @@ function removeFromIndex(dimension:Dimension,pos:Vector3):void {
 /* helpers                                            */
 /* -------------------------------------------------- */
 
-function hasVisual(dimension:Dimension,loc:Vector3):boolean {
-  try{return (countRuntimeOperation("entityQueries"),dimension.getEntities({type:VISUAL_ID,location:{x:loc.x+0.5,y:loc.y,z:loc.z+0.5},maxDistance:0.6})).length>0}
-  catch(error){reportCaughtError("customComponents/commandBlock","query command-block visuals",error);return false}
-}
-
-const ensureCommandBlockVisual=(dimension:Dimension,loc:Vector3):void=>{
+const ensureCommandBlockVisual=(dimension:Dimension,loc:Vector3,playDeadOwner?:Entity):void=>{
   const pos={x:Math.floor(loc.x),y:Math.floor(loc.y),z:Math.floor(loc.z)};
   let block;
   try{block=(countRuntimeOperation("blockQueries"),dimension.getBlock(pos))}catch(error){reportCaughtError("customComponents/commandBlock","read scripted command block",error);return}
   if(block?.typeId!==BLOCK_ID)return;
   addToIndex(dimension,pos);
-  if(hasVisual(dimension,pos))return;
-  try{dimension.spawnEntity(VISUAL_ID,{x:pos.x+0.5,y:pos.y,z:pos.z+0.5})}
+  try{
+    const center={x:pos.x+.5,y:pos.y,z:pos.z+.5},visual=(countRuntimeOperation("entityQueries"),dimension.getEntities({type:VISUAL_ID,location:center,maxDistance:.6,closest:1}))[0]??dimension.spawnEntity(VISUAL_ID,center);
+    if(playDeadOwner)visual.setDynamicProperty("decayed:play_dead_visual_owner",playDeadOwner.id);
+    const saved=visual.getDynamicProperty("decayed:play_dead_visual_owner"),owner=typeof saved==="string"?world.getEntity(saved):undefined,paused=typeof saved==="string"&&(!owner?.isValid||owner.getProperty("decayed:storm_cycles")==="play_dead");
+    if(!paused&&saved!==undefined)visual.setDynamicProperty("decayed:play_dead_visual_owner",undefined);
+    const awake=visual.hasComponent("minecraft:is_sheared");if(awake===paused)visual.triggerEvent(paused?"ParticleSleep":"ParticleAwake");
+  }
   catch(error){reportCaughtError("customComponents/commandBlock","spawn command-block visual",error)}
 };
 
@@ -85,13 +85,16 @@ world.afterEvents.playerPlaceBlock.subscribe(profileCallback("customComponents/c
   if(block.typeId!==BLOCK_ID)return;
   ensureCommandBlockVisual(dimension,block.location);
 }));
+world.afterEvents.entityLoad.subscribe(profileCallback("customComponents/commandBlock/visual-load",({entity})=>{
+  if(entity.isValid&&entity.typeId===VISUAL_ID)scheduleNextTick("customComponents/commandBlock/visual-load/"+entity.id,"gameplay",()=>{if(entity.isValid)ensureCommandBlockVisual(entity.dimension,entity.location)});
+}));
 
 system.afterEvents.scriptEventReceive.subscribe(profileCallback("customComponents/commandBlock/event:ScriptEventCommandMessageAfterEventSignal",event=>{
   if(event.id!=="decayed:play_dead_command_block")return;
   const source=event.sourceEntity;
   if(!source?.isValid)return;
   const location={x:Math.floor(source.location.x),y:Math.floor(source.location.y)+8,z:Math.floor(source.location.z)};
-  scheduleNextTick("customComponents/commandBlock","gameplay",()=>ensureCommandBlockVisual(source.dimension,location));
+  scheduleNextTick("customComponents/commandBlock","gameplay",()=>{if(source.isValid)ensureCommandBlockVisual(source.dimension,location,source)});
 }));
 
 // keep index in sync when blocks are removed by players
@@ -179,11 +182,7 @@ scheduleInterval("customComponents/commandBlock","gameplay",() => {
         continue;
       }
 
-      if (hasVisual(dim, pos)) continue;
-
-      try {
-        dim.spawnEntity(VISUAL_ID, { x: pos.x + 0.5, y: pos.y, z: pos.z + 0.5 });
-      } catch(error){reportCaughtError("customComponents/commandBlock","dim.spawnEntity(VISUAL_ID, { x: pos.x + 0.5, y: pos.y, z: pos.z + 0.5 }); at source line 183",error);}
+      ensureCommandBlockVisual(dim,pos);
     }
   }
 }, 20);

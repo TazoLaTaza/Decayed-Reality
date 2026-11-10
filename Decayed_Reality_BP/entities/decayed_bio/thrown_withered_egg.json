@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.0",
+  "format_version": "1.21.70",
   "minecraft:entity": {
     "description": {
       "identifier": "decayed:thrown_withered_egg",
@@ -22,6 +22,8 @@
         "power": 1.5,
         "gravity": 0.03,
         "angle_offset": 0,
+        "hit_ground_sound": "block.turtle_egg.break",
+        "hit_sound": "block.turtle_egg.break",
         "on_hit": {
           "impact_damage": {
             "damage": 0,
@@ -44,6 +46,9 @@
           },
           "particle_on_hit": {
             "particle_type": "iconcrack",
+            "particle_item_name": {
+              "decayed:withered_chicken_baby_egg": {}
+            },
             "num_particles": 6,
             "on_entity_hit": true,
             "on_other_hit": true

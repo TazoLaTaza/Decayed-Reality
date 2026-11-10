@@ -179,10 +179,11 @@ export const setProceduralGrowthState=(storm:Entity,state:Pick<ProceduralState,"
 
 export const addProceduralGrowth=(storm:Entity,points=1,bypassTag=false):number=>{
   if(!valid(storm))return 0;
-  const amount=Math.max(0,Math.floor(points));
+  let amount=Math.max(0,Math.floor(points));
   if(!amount)return readLevel(storm);
   if(!bypassTag&&!hasTag(storm,"infinite_growth"))return readLevel(storm);
   if(!bypassTag&&isProceduralGrowthHeld(storm))return readLevel(storm);
+  if(!bypassTag){const saved=storm.getDynamicProperty("decayed:proc_growth_remainder"),carry=typeof saved==="number"&&saved>=0&&saved<4?saved:0,total=amount+carry;amount=Math.floor(total/4);storm.setDynamicProperty("decayed:proc_growth_remainder",total%4);if(!amount)return readLevel(storm)}
   const before=getProceduralState(storm);
   const next=Math.min(Number.MAX_SAFE_INTEGER,before.level+amount);
   addScale(storm,amount);
@@ -193,6 +194,7 @@ export const addProceduralGrowth=(storm:Entity,points=1,bypassTag=false):number=
 
 export const resetProceduralGrowth=(storm:Entity,preserveMilestones=false):void=>{
   if(!valid(storm))return;
+  storm.setDynamicProperty("decayed:proc_growth_remainder",undefined);
   const before=getProceduralState(storm);
   setProperty(storm,"decayed:proc_scale_x",0);setProperty(storm,"decayed:proc_scale_y",0);setProperty(storm,"decayed:proc_scale_z",0);setProperty(storm,"decayed:proc_active",false);
   setDynamic(storm,LEVEL_DP,0);setDynamic(storm,MASS_DP,0);setDynamic(storm,"decayed:procedural_destruction",undefined);setDynamic(storm,"decayed:procedural_destruction_scale",undefined);setDynamic(storm,"decayed:procedural_pressure",undefined);setDynamic(storm,"decayed:procedural_tier",undefined);

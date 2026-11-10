@@ -106,6 +106,7 @@ export const clusterAbsorptionTarget=(storm:Entity):Vector3=>{
   return{x:p.x+offset.x*c-offset.z*s,y:p.y+offset.y,z:p.z+offset.x*s+offset.z*c};
 };
 export const catalystOutputScale=(stage:number):number=>{
+  if(stage>=0&&stage<10)return .2;
   let scale=1;for(const [checkpoint,value] of CATALYST_CLUSTER_CONFIG.outputScaleByPhase){if(stage<checkpoint)break;scale=value}
   return Math.max(0,scale);
 };
