@@ -1,6 +1,7 @@
 import {AmbientDecay} from "./ambient.js";
 import {registerOwnedMobDecay} from "./mobDecay.js";
 import {insideTerritory,provenance,validProvenance,validStormId} from "./provenance.js";
+import {OutbreakChunkLeases} from "./chunkLeases.js";
 import type {Provenance} from "./provenance.js";
 import {reclamationPlan} from "./reclamation.js";
 import {isPermanentMainStormDeath,STORM_CORRUPTION_ID} from "../core/stormDefeat.js";
@@ -133,6 +134,7 @@ let pulseVariables:MolangVariableMap|undefined;
 const getPulseVariables=():MolangVariableMap=>{if(!pulseVariables){const variables=new MolangVariableMap();variables.setFloat("variable.decadence_pulse",1);pulseVariables=variables}return pulseVariables};
 const getDimension=(id:string):Dimension=>{let dimension=dimensions.get(id);if(!dimension){dimension=world.getDimension(id);dimensions.set(id,dimension)}return dimension};
 const now=gameplayTick;
+const outbreakChunks=new OutbreakChunkLeases(()=>world.tickingAreaManager,error=>reportCaughtError("decadence/chunks","maintain 50-second outbreak lease",error,{cooldownTicks:100}));
 export const setDecadenceAtmosphereQuietUntil=(tick:number):void=>{quietUntil=Math.max(quietUntil,tick)};
 export const requestCorruptionSurge=(dimension:string,location:Position,radius:number,durationTicks=200):void=>{for(const colony of decadence.colonies.values())if(colony.dimension===dimension&&!colony.paused&&!colony.dissipating&&colony.nodes.some(n=>distanceSquared(n.pos,location)<=radius**2)){colony.surgeUntil=now()+Math.max(1,Math.min(1200,durationTicks));for(const front of colony.fronts)front.nextTick=Math.min(front.nextTick,now());decadence.dirty=true}};
 export const pulseDecadenceNodes=(dimension:string,location:Position,radius:number):void=>{if(now()<quietUntil)return;let emitted=0;for(const colony of decadence.colonies.values())if(colony.dimension===dimension&&!colony.dissipating)for(const node of colony.nodes){if(emitted>=C.visualsPerUpdate)return;if(node.strength<C.huntMinStrength||distanceSquared(node.pos,location)>radius**2||!nearPlayer(dimension,node.pos))continue;try{const d=getDimension(dimension);if(d.isChunkLoaded(node.pos)){d.spawnParticle("decayed:withered_bee_particle",{x:node.pos.x+.5,y:node.pos.y+1,z:node.pos.z+.5},getPulseVariables());emitted++}}catch(error){reportCaughtError("decadence","pulse cyst",error)}}};
@@ -165,7 +167,7 @@ export const startDecadenceOutbreak=(dimension:Dimension,location:Position)=>{
    const block=dimension.getBlock(point);
    if(!block||block.getComponent("minecraft:inventory")||corruptionOwnership.get(dimension.id,point)||!planDecadenceConversion(block.typeId,block.permutation.getAllStates(),block.isWaterlogged))continue;
    const exposed=axial.some(offset=>{const neighbor={x:point.x+offset.x,y:point.y+offset.y,z:point.z+offset.z};return neighbor.y>=height.min&&neighbor.y<height.max&&dimension.isChunkLoaded(neighbor)&&dimension.getBlock(neighbor)?.isAir===true});
-   if(exposed)return startDecadenceColony(dimension,point);
+   if(exposed){const colony=startDecadenceColony(dimension,point);outbreakChunks.request("colony:"+colony.id,dimension,colony.origin);return colony}
   }
  }
  throw Error("No unowned, air-exposed natural ground found near the surface. Load nearby terrain or choose another location.");
@@ -176,12 +178,12 @@ const blockAt=(dimensionId:string,pos:Position):Block|"unloaded"|"budget"|"obsta
  try{const dimension=getDimension(dimensionId);let height=heightRanges.get(dimensionId);if(!height){height=dimension.heightRange;heightRanges.set(dimensionId,height);heightRangeReads++;}if(pos.y<height.min||pos.y>=height.max)return "obstacle";const available=dimension.isChunkLoaded(pos);decadenceProfiler.chunk(dimensionId,pos,available);if(!available){unavailableProbes++;blockCache.set(key,"unloaded");return "unloaded"}countRuntimeOperation("blockQueries");blockReadAttempts++;const block=dimension.getBlock(pos);const result=block??"unloaded";blockCache.set(key,result);return result}catch(error){reportCaughtError("decadence","read loaded surface",error);return "unloaded"}
 };
 const axial:Position[]=[{x:1,y:0,z:0},{x:-1,y:0,z:0},{x:0,y:1,z:0},{x:0,y:-1,z:0},{x:0,y:0,z:1},{x:0,y:0,z:-1}];
-const nearPlayer=(dimension:string,pos:Position):boolean=>cache.players.some(p=>p.isValid&&p.dimension.id===dimension&&distanceSquared(p.location,pos)<=C.visualDistance**2)||(cache.dragons??[]).slice(0,16).some(storm=>storm.isValid&&storm.dimension.id===dimension&&massCorruptionGrowth(storm)>0&&Math.hypot(storm.location.x-pos.x,storm.location.z-pos.z)<=128);
+const nearPlayer=(dimension:string,pos:Position):boolean=>outbreakChunks.contains(dimension,pos)||cache.players.some(p=>p.isValid&&p.dimension.id===dimension&&distanceSquared(p.location,pos)<=C.visualDistance**2)||(cache.dragons??[]).slice(0,16).some(storm=>storm.isValid&&storm.dimension.id===dimension&&massCorruptionGrowth(storm)>0&&Math.hypot(storm.location.x-pos.x,storm.location.z-pos.z)<=128);
 const blockVegetation=(block:Block)=>vegetationKind(block.typeId,block.typeId==="minecraft:double_plant"?block.permutation.getAllStates():{});
 const ownedDecoration=(dimension:string,block:Block):boolean=>{const owned=corruptionOwnership.get(dimension,block.location);return !!owned&&owned.kind>=1&&owned.kind!==4&&owned.type===block.typeId};
 const classify=(dimension:string,pos:Position,exposed=false):Sample=>{
  const block=blockAt(dimension,pos);if(typeof block==="string")return block;
- if(!veinSupport(block)||block.typeId===DECADENCE_STARTER||ownedDecoration(dimension,block)||exposed&&DECADENCE_CORRUPTED_IDS.has(block.typeId)&&!corruptionOwnership.get(dimension,pos))return "obstacle";
+ if(!veinSupport(block)||block.typeId===DECADENCE_STARTER||ownedDecoration(dimension,block)||exposed&&block.typeId!==WITHERING_GRASS&&DECADENCE_CORRUPTED_IDS.has(block.typeId)&&!corruptionOwnership.get(dimension,pos))return "obstacle";
  if(!DECADENCE_CORRUPTED_IDS.has(block.typeId)&&!planDecadenceConversion(block.typeId,block.permutation.getAllStates(),block.isWaterlogged))return "obstacle";
  let unknown:Sample="interior",side=false,ceiling=false;
  for(const offset of [{x:0,y:1,z:0},...axial.filter(p=>p.y!==1)]){const neighbor=blockAt(dimension,{x:pos.x+offset.x,y:pos.y+offset.y,z:pos.z+offset.z});if(typeof neighbor==="string"){if(neighbor!=="obstacle")unknown=neighbor;continue}if(!neighbor.isAir&&!isCorruptibleFluid(neighbor.typeId)&&!blockVegetation(neighbor)&&!ownedDecoration(dimension,neighbor))continue;if(exposed)return "surface";if(offset.y===1)return "top";if(offset.y===-1)ceiling=true;else side=true}
@@ -245,6 +247,7 @@ const stepCorruptionDirector=(tick:number):boolean=>{
    }
    if(decadence.colonies.size>=C.maxStoredColonies)return false;
    if(cache.players.some(player=>player.isValid&&player.dimension.id===dimension&&Math.hypot(player.location.x-pos.x,player.location.z-pos.z)<C.directorMinPlayerDistance))return false;
+   if(!outbreakChunks.request("plan:"+controller.id+":"+plan.id,getDimension(dimension),pos))return false;
    if(!canWrite("fill"))return false;
    try{const colony=startDecadenceColony(getDimension(dimension),pos,{storm:controller.storm,territory:{radius:Math.floor(numericSetting("decadence.outbreak_radius",100,16,100)),growth:controller.automatic?.growth??1,...(plan.player?{player:plan.player}:{})}});colony.outbreakStarter=true;wrote("fill");decadence.dirty=true;seedWitheringZone(colony);return true}catch(error){reportCaughtError("decadence/director","plant outbreak starter",error,{cooldownTicks:100});return false}
   },
@@ -301,7 +304,7 @@ const environment:DecadenceEnvironment={node:ensureOutbreakNode,deferral:()=>con
  if(!canWrite(work)){workDeferrals[work]++;return "deferred"}
  const block=blockAt(dimension,pos);if(typeof block==="string")return block==="obstacle"?"blocked":block;
  if(block.typeId===DECADENCE_STARTER)return corruptionOwnership.get(dimension,pos)?.owner===colony?"existing":"blocked";if(block.getComponent("minecraft:inventory"))return "blocked";
- const owned=corruptionOwnership.get(dimension,pos);if(owned&&owned.owner!==colony)return "blocked";
+ const owned=corruptionOwnership.get(dimension,pos);if(owned&&owned.owner!==colony&&block.typeId!==WITHERING_GRASS)return "blocked";
  if(DECADENCE_CORRUPTED_IDS.has(block.typeId)&&block.typeId!==WITHERING_GRASS)return "existing";
  if(!colony||!claimRoom(dimension,pos))return "budget";
  const owner=decadence.colonies.get(colony);if(!owner||owner.dissipating)return "blocked";
@@ -410,12 +413,14 @@ const witheringZoneStep=(tick:number):void=>{
    const c=decadence.colonies.get(id)!;if(!insideTerritory(c,pos))return "column";
    let block:Block|undefined;try{const d=getDimension(c.dimension);if(pos.y<d.heightRange.min)return "column";if(!d.isChunkLoaded(pos))return "defer";countRuntimeOperation("blockQueries");blockReadAttempts++;probes++;block=d.getBlock(pos)}catch(error){reportCaughtError("decadence/ambient","read loaded column",error);return "defer"}
    if(!block)return "defer";const type=block.typeId,leaf=/^minecraft:(?:[a-z_]+_)?leaves2?$/.test(type),ground=/^minecraft:(grass|grass_block|dirt|coarse_dirt|rooted_dirt|podzol)$/.test(type);
-   if(!leaf&&!ground)return block.isAir||!!blockVegetation(block)||/^minecraft:(?:[a-z_]+_)?(?:log|wood)2?$/.test(type)||type==="decayed:withered_leaves"||type==="decayed:decayed_leaves"?"next":"column";
+   if(!leaf&&!ground)return block.isAir||!!blockVegetation(block)||isSurfaceLayer(type)||type===WITHERED_SHORT_GRASS||type===WITHERED_TALL_GRASS||/^minecraft:(?:[a-z_]+_)?(?:log|wood)2?$/.test(type)||type==="decayed:withered_leaves"||type==="decayed:decayed_leaves"?"next":"column";
    if(block.isWaterlogged||block.getComponent("minecraft:inventory")||corruptionOwnership.get(c.dimension,pos))return leaf?"next":"column";
    if(!claimRoom(c.dimension,pos))return "defer";
+   const plants=[{...pos,y:pos.y+1}];if(ground&&!ecology.canSeed(c.dimension,pos,plants))return "defer";
    const original=block.permutation,target=leaf?"decayed:withered_leaves":WITHERING_GRASS;
    try{if(!corruptionOwnership.claim(c.dimension,pos,id,target,leaf?1:0))return "defer";writePermutation(block,BlockPermutation.resolve(target,leaf?{"decayed:persistent":original.getState("persistent_bit")===true}:{}));wrote("fill");writes++;decadence.dirty=true;if(leaf)ambientLeaves++;else{ambientGround++;if(grassAsh.length>=64)grassAsh.shift();grassAsh.push({dimension:c.dimension,pos:{...pos}})}}
    catch(error){try{writePermutation(block,original);corruptionOwnership.release(c.dimension,pos)}catch(rollback){corruptionOwnership.blocked=true;reportCaughtError("decadence/ambient","restore ambient terrain",rollback,{level:"error"})}reportCaughtError("decadence/ambient","convert ambient terrain",error);return "defer"}
+   if(ground)ecology.seed(c.dimension,pos,id,plants);
    return leaf?"next":"column";
   }
  });
@@ -617,6 +622,7 @@ const cleanupStep=():void=>{
 };
 scheduleNextTick("decadence/load","background",()=>{if(!deathSnapshotSignal)reportCaughtError("decadence","subscribe living death snapshots",new Error("world.beforeEvents.entityHurt is unavailable; invalid dead entities cannot feed colonies."),{level:"error"});try{persistence.load();corruptionOwnership.beginLoad();graphLoaded=true;if(persistence.warning)console.warn(persistence.warning)}catch(error){loaded=true;corruptionOwnership.blocked=true;reportCaughtError("decadence","load colonies",error,{level:"error"})}});
 registerScheduledTask({id:"decadence/simulation",scope:"decadence/simulation",lane:"background",interval:1,budgetExempt:true,run:()=>{
+ if(loaded)try{outbreakChunks.step()}catch(error){reportCaughtError("decadence/chunks","expire temporary areas",error,{cooldownTicks:100})}
  let resumed=false;
  if(!loaded&&graphLoaded&&!corruptionOwnership.blocked)try{if(corruptionOwnership.loadStep()){if(!ownershipReconciled){
   for(const owner of corruptionOwnership.owners.keys())if(corruptionOwnership.registryLoaded&&!corruptionOwnership.registrations.has(owner))throw new Error("Decadence ownership has no registered starter; writes disabled.");

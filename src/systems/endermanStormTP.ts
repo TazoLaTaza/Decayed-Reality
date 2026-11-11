@@ -12,7 +12,6 @@ const RANGE=35;
 const VERTICAL_OFFSET=0;
 const STICKY_TELEPORTS=4;
 const STICKY_STEP=10;
-const REMOVE_PULSE_DELAY=20;
 const AFTER_DELAY=40;
 
 const CRITICAL_HP=400;
@@ -101,15 +100,11 @@ function updateCriticalHealthTag(storm){
   }catch(error){reportCaughtError("systems/endermanStormTP","const hp=storm.getComponent(\"minecraft:health\"); if(!hp) return; const cur=hp.currentValue??hp.value??0; if(cur<CRITICAL_HP){if(!storm.hasTa at source line 97",error);}
 }
 
-function removeBlockAfterDelay(dim,pos){
-  deferTimeout("systems/endermanStormTP","gameplay",()=>{try{const b=dim.getBlock(pos);if(b) b.setType("minecraft:air");}catch(error){reportCaughtError("systems/endermanStormTP","const b=dim.getBlock(pos);if(b) b.setType(\"minecraft:air\"); at source line 101",error);}},REMOVE_PULSE_DELAY);
-}
-
 function placePulse(dim,pos){
   try{
     const b=dim.getBlock(pos);
-    if(b){b.setType(PULSE_BLOCK);removeBlockAfterDelay(dim,pos);}
-  }catch(error){reportCaughtError("systems/endermanStormTP","const b=dim.getBlock(pos); if(b){b.setType(PULSE_BLOCK);removeBlockAfterDelay(dim,pos);} at source line 108",error);}
+    if(b)b.setType(PULSE_BLOCK);
+  }catch(error){reportCaughtError("systems/endermanStormTP","const b=dim.getBlock(pos); if(b)b.setType(PULSE_BLOCK); at source line 108",error);}
 }
 
 function endermanHatredAttack(ent){

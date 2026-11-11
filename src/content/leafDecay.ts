@@ -1,4 +1,6 @@
-import {LocationOutOfWorldBoundariesError,system,world} from "@minecraft/server";
+import {withState} from "./blockState.js";
+import {LocationOutOfWorldBoundariesError,world} from "@minecraft/server";
+import {scheduleInterval} from "../core/Scheduler.js";
 import type {Block,BlockCustomComponent,BlockPermutation,Dimension,Vector3} from "@minecraft/server";
 
 const LEAF_IDS=new Set(["decayed:decayed_leaves","decayed:withered_leaves"]);
@@ -56,7 +58,7 @@ const survey=(block:Block):Survey|undefined=>{
   return{distance,leafNeighbours,unsettled};
 };
 const writeDistance=(block:Block,distance:number):void=>{
-  block.setPermutation(block.permutation.withState(DISTANCE,distance).withState(CHECKED,true));
+  block.setPermutation(withState(withState(block.permutation,DISTANCE,distance),CHECKED,true));
 };
 const update=(entry:Pending):void=>{
   const block=entry.dimension.getBlock(entry.location);
@@ -70,7 +72,7 @@ const update=(entry:Pending):void=>{
   if(result.unsettled)enqueue(entry.dimension,entry.location);
 };
 
-system.runInterval(()=>{
+scheduleInterval("content/leafDecay","gameplay",()=>{
   let remaining=UPDATES_PER_TICK;
   for(const [id,entry] of pending){
     if(remaining--<=0)break;
@@ -81,7 +83,7 @@ system.runInterval(()=>{
 
 export const leavesSupportComponent:BlockCustomComponent={
     beforeOnPlayerPlace(event){
-      event.permutationToPlace=event.permutationToPlace.withState(PERSISTENT,true);
+      event.permutationToPlace=withState(event.permutationToPlace,PERSISTENT,true);
     },
     onPlace({block}){enqueue(block.dimension,block.location)},
     onBreak({block}){enqueueNeighbours(block.dimension,block.location)},

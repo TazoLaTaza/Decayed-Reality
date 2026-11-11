@@ -2,10 +2,12 @@ import {DECADENCE_PALETTE,DECADENCE_SLABS,DECADENCE_NATURAL_SOURCE_IDS} from "./
 import type {DecadencePaletteEntry} from "./palette.js";
 import type {Position} from "./network.js";
 import {selectDecadenceMaterial,forbiddenDecadenceTerrain} from "./materials.js";
+import {WITHERING_GRASS} from "./config.js";
 export type BlockStates=Record<string,string|number|boolean>;
 export type ConversionPlan={type:string;states:BlockStates;waterlogged:boolean};
 const directions=["east","west","south","north"];
 export const planDecadenceConversion=(type:string,source:BlockStates,waterlogged=false,region?:{pos:Position;seed:number}):ConversionPlan|undefined=>{
+ if(type===WITHERING_GRASS){type="minecraft:grass_block";source={};}
  if(/(?:^|_)(?:log|wood|leaves|stem|hyphae)(?:_|$)/.test(type.split(":")[1]??""))return;
  let entry:DecadencePaletteEntry|undefined=DECADENCE_PALETTE[type];
  if(entry&&forbiddenDecadenceTerrain(entry.id))return;

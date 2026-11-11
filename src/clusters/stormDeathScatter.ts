@@ -323,12 +323,17 @@ const startDeathEmitter=(entity:Entity,reason="death"):void=>{
 };
 
 const startSeveredDeathEmitter=(entity:Entity,reason="severed_death"):void=>{
+  if(validEntity(entity)&&hasFamily(entity,"severed_death_visual"))return;
   const id=entity.id,remembered=rememberSevered(entity),known=remembered??knownSevereds.get(id),existing=deathEmitters.get(id);
   let dimension:Dimension|undefined,location:Vector3|undefined;
   try{if(validEntity(entity)){dimension=entity.dimension;location={...entity.location}}}catch(error){reportCaughtError("clusters/stormDeathScatter","dimension=entity.dimension;location={...entity.location} at source line 300",error);}
   dimension??=known?.dimension;location??=known?.location;if(!dimension||!location)return;
   if(existing){existing.storm=validEntity(entity)?entity:existing.storm;existing.dimension=dimension;existing.location=location;return}
   deathEmitters.set(id,{storm:validEntity(entity)?entity:undefined,dimension,location,remaining:STORM_DEATH_SCATTER_CONFIG.severedDeathBurstTicks,chance:STORM_DEATH_SCATTER_CONFIG.severedDeathChance,burst:STORM_DEATH_SCATTER_CONFIG.severedDeathBurst,bigChance:STORM_DEATH_SCATTER_CONFIG.severedDeathBigChance,payloadMode:"flesh",severed:true});
+  if(validEntity(entity))try{
+    const lane=getComponentValue(entity,"minecraft:variant")===15?"right":"left",visual=dimension.spawnEntity("minecraft:ender_dragon",location,{spawnEvent:"decayed:severed_death_"+lane+"_visual"});
+    visual.setRotation(entity.getRotation());entity.remove();
+  }catch(error){reportCaughtError("clusters/stormDeathScatter","start native Severed death visual",error)}
   spawnBurst(dimension,location,STORM_DEATH_SCATTER_CONFIG.severedDeathInitialBurst,STORM_DEATH_SCATTER_CONFIG.severedDeathBigChance,"flesh");
   if(STORM_FALLING_BLOCK_DEV.log)console.warn(`[StormFallingBlock] severed death emitter ${id.slice(0,8)} reason=${reason}`);
 };
@@ -385,7 +390,7 @@ const tickLiveStorms=():void=>{
 const tickSevereds=():void=>{
   const seen=new Set<string>();
   for(const severed of cache.dragons??[]){
-    if(!validEntity(severed)||!isSeveredBodyIdentity(severed))continue;
+    if(!validEntity(severed)||!isSeveredBodyIdentity(severed)||hasFamily(severed,"severed_death_visual"))continue;
     seen.add(severed.id);
     const currentHealth=health(severed);rememberSevered(severed,currentHealth);
     if(currentHealth<=0)startSeveredDeathEmitter(severed,"health_zero");

@@ -24,7 +24,9 @@
 					"face_dimming": false
 				}
 			},
-			"minecraft:collision_box": false
+			"minecraft:collision_box": false,
+			"minecraft:tick": {"interval_range": [20, 20], "looping": false},
+			"decayed:pulse": {}
 		}
 	}
 }

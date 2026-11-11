@@ -1,9 +1,16 @@
 import type {Position} from "./network.js";
-type Tile={x:number;z:number;cursor:number;y?:number;bottom?:number};
+import {corruptionHash} from "./stamps.js";
+type Mask=[number,number];
+type Tile={x:number;z:number;cursor:number;mask:Mask;y?:number;bottom?:number};
+export const ambientCoverage=(owner:number,center:Position,radius:number,x:number,z:number):boolean=>{
+ const gx=Math.floor(x/8),gz=Math.floor(z/8),fx=x/8-gx,fz=z/8-gz,sx=fx*fx*(3-2*fx),sz=fz*fz*(3-2*fz),noise=(dx:number,dz:number)=>(corruptionHash(gx+dx,0,gz+dz,owner)%1024)/1023;
+ const a=noise(0,0)*(1-sx)+noise(1,0)*sx,b=noise(0,1)*(1-sx)+noise(1,1)*sx;
+ return Math.hypot(x-center.x,z-center.z)<=radius-4+(a*(1-sz)+b*sz)*7+(corruptionHash(x,0,z,owner)%1024)/1023;
+};
 export type AmbientEnvironment={valid:(owner:number,pos:Position)=>boolean|"defer";top:(owner:number,pos:Position)=>number|"defer"|"blocked";cell:(owner:number,pos:Position)=>"next"|"column"|"defer";available:()=>boolean};
 export class AmbientDecay{
  private pending=new Map<number,Map<string,Tile>>();
- private completed=new Set<string>();
+ private completed=new Map<string,Mask>();
  private count=0;
  columns=0;
  seed(owner:number,center:Position,radius:number):void{
@@ -11,7 +18,13 @@ export class AmbientDecay{
   for(let z=Math.floor((center.z-radius)/8);z<=Math.floor((center.z+radius)/8);z++)for(let x=Math.floor((center.x-radius)/8);x<=Math.floor((center.x+radius)/8);x++){const distance=Math.hypot(x*8+3.5-center.x,z*8+3.5-center.z);if(distance<=radius+4)tiles.push({x,z,distance})}
   tiles.sort((a,b)=>a.distance-b.distance);
   const jobs=this.pending.get(owner)??new Map<string,Tile>();
-  for(const {x,z}of tiles){const key=owner+":"+x+","+z;if(jobs.has(key)||this.completed.has(key))continue;if(this.count>=4096)break;jobs.set(key,{x:x*8,z:z*8,cursor:0});this.count++}
+  for(const {x,z,distance}of tiles){
+   const key=owner+":"+x+","+z,done=this.completed.get(key)??[0,0],old=jobs.get(key),mask:Mask=[0,0];
+   for(let i=0;i<64;i++){const half=i>>>5,bit=1<<(i&31);if((done[half]|(old?.mask[half]??0))&bit)continue;if(distance<=radius-10||ambientCoverage(owner,center,radius,x*8+i%8,z*8+Math.floor(i/8)))mask[half]|=bit;}
+   if(!mask[0]&&!mask[1])continue;
+   if(old){old.mask[0]|=mask[0];old.mask[1]|=mask[1];old.cursor=0;old.y=undefined;continue}
+   if(this.count>=4096)break;jobs.set(key,{x:x*8,z:z*8,cursor:0,mask});this.count++;
+  }
   if(jobs.size)this.pending.set(owner,jobs);
  }
  step(limit:number,env:AmbientEnvironment):void{
@@ -22,17 +35,20 @@ export class AmbientDecay{
     const [key,tile]=jobs.entries().next().value!,valid=env.valid(owner,{x:tile.x+4,y:tile.y??0,z:tile.z+4});
     if(!valid){jobs.delete(key);this.count--;continue}
     if(valid==="defer"){jobs.delete(key);jobs.set(key,tile);break}
+    while(tile.cursor<64&&!(tile.mask[tile.cursor>>>5]&(1<<(tile.cursor&31))))tile.cursor++;
+    if(tile.cursor>=64){jobs.delete(key);this.count--;continue}
     const pos={x:tile.x+tile.cursor%8,y:tile.y??0,z:tile.z+Math.floor(tile.cursor/8)};reads++;
     let result:"next"|"column"|"defer";
     if(tile.y===undefined){const top=env.top(owner,pos);if(typeof top==="number"){tile.y=top;tile.bottom=top-48;continue}result=top==="defer"?"defer":"column"}
     else result=env.cell(owner,pos);
     if(result==="defer"){jobs.delete(key);jobs.set(key,tile);break}
     if(result==="next"){tile.y=tile.y!-1;if(tile.y!<tile.bottom!)result="column"}
-    if(result==="column"){tile.cursor++;tile.y=undefined;this.columns++}
-    if(tile.cursor>=64){jobs.delete(key);this.count--;this.completed.add(key);if(this.completed.size>4096)this.completed.delete(this.completed.values().next().value!)}
+    if(result==="column"){const half=tile.cursor>>>5,bit=1<<(tile.cursor&31),done=this.completed.get(key)??[0,0];tile.mask[half]&=~bit;done[half]|=bit;this.completed.set(key,done);if(this.completed.size>4096)this.completed.delete(this.completed.keys().next().value!);tile.cursor++;tile.y=undefined;this.columns++}
+    if(!tile.mask[0]&&!tile.mask[1]){jobs.delete(key);this.count--;}
    }
    if(jobs.size)this.pending.set(owner,jobs);
   }
  }
  get size():number{return this.count}
+ has(owner:number):boolean{return this.pending.has(owner)}
 }

@@ -9,7 +9,7 @@ export const isCorruptibleFluid=(type:string):boolean=>/^minecraft:(?:flowing_)?
 export const vegetationKind=(type:string,states:Record<string,string|number|boolean>):"short"|"tall"|"vine"|undefined=>{
  if(type==="minecraft:vine")return "vine";
  if(["minecraft:tall_grass","minecraft:large_fern"].includes(type)||type==="minecraft:double_plant"&&["grass","fern"].includes(String(states.double_plant_type)))return "tall";
- if(["minecraft:short_grass","minecraft:fern","minecraft:deadbush","minecraft:dead_bush"].includes(type)||type==="minecraft:tallgrass")return "short";
+ if(["minecraft:short_grass","minecraft:fern","minecraft:deadbush","minecraft:dead_bush","minecraft:bush","minecraft:firefly_bush","minecraft:sweet_berry_bush","minecraft:azalea","minecraft:flowering_azalea","minecraft:short_dry_grass","minecraft:tall_dry_grass"].includes(type)||type==="minecraft:tallgrass")return "short";
 };
 export type EcologyCell={type:string;states:Record<string,string|number|boolean>;owner?:number};
 export type EcologyJob={queuedAt?:number;retryAt?:number;dimension:string;pos:Position;anchor:Position;owner:number;depth:number;tries:number};

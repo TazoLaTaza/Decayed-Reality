@@ -30,7 +30,7 @@
             "storm_birth": "!q.is_tamed && ((query.has_any_family('main_wither_storm') && q.skin_id != 10 && !q.property('decayed:catalyst')) && (query.skin_id == 1 && query.is_alive && query.is_chested))"
           },
           {
-            "storm_death": "!q.is_tamed && ((query.has_any_family('main_wither_storm') && q.skin_id != 10 && !q.property('decayed:catalyst')) && (!query.is_alive))"
+            "storm_death": "!q.is_tamed && (!q.is_tamed && q.skin_id != 10 && !q.property('decayed:catalyst') && !q.is_alive && (q.has_any_family('main_wither_storm') || (q.skin_id == 3 && (q.variant == 14 || q.variant == 15))))"
           },
           {
             "storm_death_huge": "!q.is_tamed && ((query.has_any_family('main_wither_storm') && q.skin_id != 10 && !q.property('decayed:catalyst')) && (!query.is_alive && query.variant >= 12 && ( !query.variant == 14 || !query.variant == 15 )))"
@@ -290,6 +290,7 @@
       "minecraft:conditional_bandwidth_optimization": {}
     },
     "component_groups": {
+      "decayed:severed_death_visual": {"minecraft:type_family": {"family": ["wither_storm", "wither_storm_body", "severed_death_visual"]}},
       "storm_head_entity": {
         "minecraft:skin_id": {
           "value": 10
@@ -2570,6 +2571,8 @@
       }
     },
     "events": {
+      "decayed:severed_death_left_visual": {"add":{"component_groups":["decayed:phase.severed_left","dragon_death","decayed:severed_death_visual"]},"set_property":{"decayed:death":1,"decayed:storm_cycles":"severed","decayed:storm_phases":"severed_left"}},
+      "decayed:severed_death_right_visual": {"add":{"component_groups":["decayed:phase.severed_right","dragon_death","decayed:severed_death_visual"]},"set_property":{"decayed:death":1,"decayed:storm_cycles":"severed","decayed:storm_phases":"severed_right"}},
       "decayed:storm_head_death": {
         "queue_command": {
           "command": [

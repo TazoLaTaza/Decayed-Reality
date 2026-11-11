@@ -29,6 +29,7 @@ const openable=(key:string,gate=false):BlockCustomComponent=>({
   }
 });
 system.beforeEvents.startup.subscribe(profileCallback("content/tainted/event:StartupBeforeEventSignal",({blockComponentRegistry:r})=>{
+  r.registerCustomComponent("decayed:pulse",profileBlockComponent("content/tainted/pulse",{onTick:({block})=>{if(block.typeId==="decayed:pulse"){block.setType("minecraft:air");countRuntimeOperation("blockWrites")}}}));
   r.registerCustomComponent("decayed:door",profileBlockComponent("content/tainted/block:decayed:door",openable("decayed:open_bit")));
   r.registerCustomComponent("decayed:trapdoor",profileBlockComponent("content/tainted/block:decayed:trapdoor",openable("decayed:open_bit")));
   r.registerCustomComponent("decayed:fence_gate",profileBlockComponent("content/tainted/block:decayed:fence_gate",openable("decayed:gate_open_bit",true)));
