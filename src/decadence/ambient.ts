@@ -15,11 +15,12 @@ export class AmbientDecay{
  columns=0;
  seed(owner:number,center:Position,radius:number):void{
   const tiles:{x:number;z:number;distance:number}[]=[];
-  for(let z=Math.floor((center.z-radius)/8);z<=Math.floor((center.z+radius)/8);z++)for(let x=Math.floor((center.x-radius)/8);x<=Math.floor((center.x+radius)/8);x++){const distance=Math.hypot(x*8+3.5-center.x,z*8+3.5-center.z);if(distance<=radius+4)tiles.push({x,z,distance})}
+  for(let z=Math.floor((center.z-radius-4)/8);z<=Math.floor((center.z+radius+4)/8);z++)for(let x=Math.floor((center.x-radius-4)/8);x<=Math.floor((center.x+radius+4)/8);x++){const distance=Math.hypot(x*8+3.5-center.x,z*8+3.5-center.z);if(distance<=radius+10)tiles.push({x,z,distance})}
   tiles.sort((a,b)=>a.distance-b.distance);
   const jobs=this.pending.get(owner)??new Map<string,Tile>();
   for(const {x,z,distance}of tiles){
    const key=owner+":"+x+","+z,done=this.completed.get(key)??[0,0],old=jobs.get(key),mask:Mask=[0,0];
+   if((done[0]|(old?.mask[0]??0))===-1&&(done[1]|(old?.mask[1]??0))===-1)continue;
    for(let i=0;i<64;i++){const half=i>>>5,bit=1<<(i&31);if((done[half]|(old?.mask[half]??0))&bit)continue;if(distance<=radius-10||ambientCoverage(owner,center,radius,x*8+i%8,z*8+Math.floor(i/8)))mask[half]|=bit;}
    if(!mask[0]&&!mask[1])continue;
    if(old){old.mask[0]|=mask[0];old.mask[1]|=mask[1];old.cursor=0;old.y=undefined;continue}

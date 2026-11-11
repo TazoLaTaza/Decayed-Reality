@@ -25,6 +25,7 @@ export class DecadenceEcology{
  diagnostics(){return{oldestEcologyJobAge:Math.max(0,...[...this.jobs.values()].map(job=>this.tick-(job.queuedAt??this.tick))),ecologyCapacity:96}}
  dirty=false;
  get pending():number{return this.jobs.size}
+ has(owner:number):boolean{for(const job of this.jobs.values())if(job.owner===owner)return true;return false}
  private enqueue(job:EcologyJob):void{job.queuedAt??=this.tick;const key=job.dimension+":"+job.pos.x+","+job.pos.y+","+job.pos.z;if(!this.jobs.has(key)&&this.jobs.size<96){this.jobs.set(key,job);this.track(job,1);this.dirty=true}}
  transfer(colonies:ReadonlyMap<number,Colony>):boolean{
   let changed=false;const retained=[...colonies.values()].reduce((n,colony)=>n+(colony.parkedEcology?.length??0),0);

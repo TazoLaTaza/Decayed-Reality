@@ -1,4 +1,3 @@
-import {withState} from "./blockState.js";
 import {LocationOutOfWorldBoundariesError,world} from "@minecraft/server";
 import {scheduleInterval} from "../core/Scheduler.js";
 import type {Block,BlockCustomComponent,BlockPermutation,Dimension,Vector3} from "@minecraft/server";

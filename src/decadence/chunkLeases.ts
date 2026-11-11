@@ -5,24 +5,25 @@ export class OutbreakChunkLeases{
  private leases=new Map<string,Lease>();
  private initialized=false;
  private sequence=0;
- constructor(private manager:()=>TickingAreaManager,private failed:(error:unknown)=>void){}
+ constructor(private manager:()=>TickingAreaManager,private failed:(error:unknown)=>void,private clock=()=>Date.now()){}
  private initialize():void{
   if(this.initialized)return;
   const manager=this.manager();
   for(const area of manager.getAllTickingAreas())if(area.identifier.startsWith("decayed_outbreak_"))manager.removeTickingArea(area.identifier);
   this.initialized=true;
  }
- request(key:string,dimension:Dimension,pos:Position,time=Date.now()):boolean{
+ request(key:string,dimension:Dimension,pos:Position,time=this.clock()):boolean{
   this.initialize();const existing=this.leases.get(key);if(existing)return existing.ready;
   if(this.leases.size>=8)return false;
   const x=Math.floor(pos.x/16)*16,z=Math.floor(pos.z/16)*16,options={dimension,from:{x,y:0,z},to:{x:x+15,y:0,z:z+15}},manager=this.manager();
   if(!manager.hasCapacity(options))return false;
   const lease:Lease={name:"decayed_outbreak_"+this.sequence++,dimension:dimension.id,x,z,ready:false,expires:time+50000};this.leases.set(key,lease);
-  try{manager.createTickingArea(lease.name,options).then(()=>{if(this.leases.get(key)!==lease)return;lease.ready=true;lease.expires=Date.now()+50000},error=>{this.leases.delete(key);this.failed(error)})}
-  catch(error){this.leases.delete(key);this.failed(error)}
+  const fail=(error:unknown)=>{if(this.leases.get(key)===lease)lease.expires=this.clock();this.failed(error)};
+  try{manager.createTickingArea(lease.name,options).then(()=>{if(this.leases.get(key)!==lease){try{if(manager.hasTickingArea(lease.name))manager.removeTickingArea(lease.name)}catch(error){this.failed(error)}return}lease.ready=true;lease.expires=this.clock()+50000},fail)}
+  catch(error){fail(error)}
   return lease.ready;
  }
- step(time=Date.now()):void{
+ step(time=this.clock()):void{
   this.initialize();
   for(const [key,lease]of this.leases)if(time>=lease.expires){try{const manager=this.manager();if(manager.hasTickingArea(lease.name))manager.removeTickingArea(lease.name);this.leases.delete(key)}catch(error){this.failed(error)}break}
  }
