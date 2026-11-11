@@ -1,0 +1,153 @@
+{
+  "ns": "decayed",
+  "bp": "Decayed_Reality_BP",
+  "rp": "Decayed_Reality_RP",
+  "script": "src/fluids/fluids.gen.js",
+  "blocks_dir": "Decayed_Reality_BP/blocks/liquids",
+  "block_ext": ".json",
+  "block_format_version": "1.26.30",
+  "register_textures": false,
+  "fluids": [
+    {
+      "id": "decayed:stormed_blood",
+      "block": "decayed:stormed_blood",
+      "still": "rp:textures/blocks/liquids/stormed_blood.png",
+      "flowing": "rp:textures/blocks/liquids/stormed_blood.png",
+      "texture_keys": {
+        "still": "decayed_fluid_stormed_blood",
+        "flowing": "decayed_fluid_stormed_blood"
+      },
+      "flow_scale": 1,
+      "ticks_per_frame": 3,
+      "dropOff": 2,
+      "tickDelay": 12,
+      "slopeFindDistance": 3,
+      "canConvertToSource": false,
+      "motionScale": 0.008,
+      "fog": "#A235AF",
+      "map_color": "#A235AF",
+      "lava": {
+        "source": "minecraft:obsidian",
+        "flowing": "decayed:burned_storm_flesh"
+      },
+      "render_method": "blend",
+      "light_dampening": 1,
+      "surface": true,
+      "surface_side_mode": "plane",
+      "far_tiles": true,
+      "sheets": false,
+      "components": {
+        "minecraft:loot": "loot_tables/empty.json",
+        "minecraft:movable": {
+          "movement_type": "immovable"
+        }
+      }
+    },
+    {
+      "id": "decayed:liquified_decadence",
+      "block": "decayed:liquified_decadence",
+      "still": "rp:textures/blocks/liquids/concentrated_decay.png",
+      "flowing": "rp:textures/blocks/liquids/concentrated_decay.png",
+      "texture_keys": {
+        "still": "decayed_fluid_liquified_decadence",
+        "flowing": "decayed_fluid_liquified_decadence"
+      },
+      "flow_scale": 1,
+      "ticks_per_frame": 3,
+      "dropOff": 1,
+      "tickDelay": 8,
+      "slopeFindDistance": 4,
+      "canConvertToSource": false,
+      "motionScale": 0.01,
+      "fog": "#312033",
+      "map_color": "#312033",
+      "lava": {
+        "source": "minecraft:obsidian",
+        "flowing": "decayed:withered_cobblestone"
+      },
+      "render_method": "blend",
+      "light_dampening": 1,
+      "surface": true,
+      "surface_side_mode": "plane",
+      "far_tiles": true,
+      "sheets": false,
+      "components": {
+        "minecraft:loot": "loot_tables/empty.json",
+        "minecraft:movable": {
+          "movement_type": "immovable"
+        }
+      }
+    },
+    {
+      "id": "decayed:concentrated_decay",
+      "block": "decayed:concentrated_decay",
+      "still": "rp:textures/blocks/liquids/concentrated_decay.png",
+      "flowing": "rp:textures/blocks/liquids/concentrated_decay.png",
+      "texture_keys": {
+        "still": "decayed_fluid_liquified_decadence",
+        "flowing": "decayed_fluid_liquified_decadence"
+      },
+      "flow_scale": 1,
+      "ticks_per_frame": 3,
+      "dropOff": 1,
+      "tickDelay": 8,
+      "slopeFindDistance": 4,
+      "canConvertToSource": false,
+      "motionScale": 0.01,
+      "fog": "#312033",
+      "map_color": "#312033",
+      "lava": {
+        "source": "minecraft:obsidian",
+        "flowing": "decayed:withered_cobblestone"
+      },
+      "render_method": "blend",
+      "light_dampening": 1,
+      "surface": true,
+      "surface_side_mode": "plane",
+      "far_tiles": true,
+      "sheets": false,
+      "components": {
+        "minecraft:loot": "loot_tables/empty.json",
+        "minecraft:movable": {
+          "movement_type": "immovable"
+        }
+      }
+    },
+    {
+      "id": "decayed:stormed_stomach_acid",
+      "block": "decayed:stormed_stomach_acid",
+      "still": "rp:textures/blocks/liquids/stormed_stomach_acid.png",
+      "flowing": "rp:textures/blocks/liquids/stormed_stomach_acid.png",
+      "texture_keys": {
+        "still": "decayed_fluid_stormed_stomach_acid",
+        "flowing": "decayed_fluid_stormed_stomach_acid"
+      },
+      "flow_scale": 1,
+      "ticks_per_frame": 3,
+      "dropOff": 1,
+      "tickDelay": 5,
+      "slopeFindDistance": 4,
+      "canConvertToSource": false,
+      "motionScale": 0.014,
+      "fog": "#F330DC",
+      "map_color": "#F330DC",
+      "lava": {
+        "source": "minecraft:obsidian",
+        "flowing": "decayed:withered_stone"
+      },
+      "render_method": "blend",
+      "light_dampening": 1,
+      "surface": true,
+      "surface_side_mode": "plane",
+      "far_tiles": true,
+      "sheets": false,
+      "components": {
+        "minecraft:light_emission": 9,
+        "minecraft:loot": "loot_tables/empty.json",
+        "minecraft:movable": {
+          "movement_type": "immovable"
+        }
+      }
+    }
+  ]
+}

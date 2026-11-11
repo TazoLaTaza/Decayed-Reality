@@ -1,12 +1,16 @@
 import {
+  BlockPermutation,
+  EntityDamageCause,
   EntityInitializationCause,
+  EquipmentSlot,
+  ItemStack,
   MolangVariableMap,
   Player,
   WeatherType,
   system,
   world
 } from "@minecraft/server";
-import type { Dimension, Entity, Vector3 } from "@minecraft/server";
+import type { Dimension, Entity, EntityDamageSource, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { Config } from "../customComponents/config.js";
 import { exposeSickness } from "../biology/sickness.js";
@@ -62,6 +66,7 @@ import {
   tickBowelsWorldgen
 } from "./bowelsWorldgen.js";
 import type { BowelsPlayerGenTarget } from "./bowelsWorldgen.js";
+import { setBowelsAuraLightChecker } from "../customComponents/blockComponents.js";
 
 const SCOPE = "systems/bowels";
 const INDEX = "decayed:bowels_registry_v1";
@@ -69,8 +74,11 @@ const OWNER = "decayed:bowels_instance";
 const RETURN = "decayed:bowels_return_v1";
 const EXIT = "decayed:bowels_exit_requested";
 const FOG = "decayed_bowels";
+const AURA_LIGHT_ID = "decayed:bowels_aura_light";
 const CORE = "decayed:command_block_bowels";
 const VISUALS = "decayed:command_block_visuals";
+const CORE_EQUIPPED_TAG = "decayed:cb_equipped";
+const BOWELS_VISUALS_TAG = "decayed:bowels_core_visuals";
 const CORE_MAX_HP_PROP = "decayed:core_max_hp";
 const CORE_SHIELD_HP_PROP = "decayed:core_shield_hp";
 const CORE_BASE_ENTITY_MAX_HP = 64;
@@ -128,8 +136,37 @@ const atmosphere = new Map<
   string,
   { sound: number; tremor: number; heartAmbience: number; corePulse: number; ambiencePlaying?: boolean }
 >();
+const fogApplied = new Map<string, boolean>();
+const playerAuraCells = new Map<string, { dimId: string; x: number; y: number; z: number; placed: boolean }>();
+const lastCoreHudAt = new Map<string, number>();
+const shieldBrokenCores = new Set<string>();
 const signals = new Map<string, number>();
 const worldgenTargets: BowelsPlayerGenTarget[] = [];
+
+let auraLightPermCache: BlockPermutation | undefined;
+let airPermCache: BlockPermutation | undefined;
+
+const getAuraLightPerm = (): BlockPermutation | undefined => {
+  if (!auraLightPermCache) {
+    try {
+      auraLightPermCache = BlockPermutation.resolve(AURA_LIGHT_ID);
+    } catch {
+      return undefined;
+    }
+  }
+  return auraLightPermCache;
+};
+
+const getAirPerm = (): BlockPermutation | undefined => {
+  if (!airPermCache) {
+    try {
+      airPermCache = BlockPermutation.resolve("minecraft:air");
+    } catch {
+      return undefined;
+    }
+  }
+  return airPermCache;
+};
 
 const PASSIVE_TYPES = new Set(
   [
@@ -411,6 +448,15 @@ export const resolveBowelsTarget = (candidate: Entity | undefined | null): Entit
 
   if (isStormBodyDragon(candidate)) return candidate;
   return undefined;
+};
+
+const isFluidSurfaceEntity = (entity: Entity): boolean => {
+  if (entity.typeId.startsWith("decayed:fluid_")) return true;
+  try {
+    return entity.matches({ families: ["fluid_surface"] });
+  } catch {
+    return false;
+  }
 };
 
 const isPermanentlyRetiredStorm = (entity: Entity): boolean => {
@@ -721,13 +767,101 @@ const ensure = (parent: Entity, entrant?: Entity): Instance => {
   return instance;
 };
 
+const retireStormCheckpoint = (stormId: string): void => {
+  try {
+    countRuntimeOperation("dynamicReads");
+    const rawCheckpoint = world.getDynamicProperty("decayed:storm_checkpoint_v1_" + stormId);
+    if (typeof rawCheckpoint === "string" && rawCheckpoint.length > 0) {
+      const parsed = JSON.parse(rawCheckpoint) as { severed_left?: unknown; severed_right?: unknown };
+      for (const segId of [parsed.severed_left, parsed.severed_right]) {
+        if (typeof segId !== "string" || !segId) continue;
+        countRuntimeOperation("dynamicWrites");
+        world.setDynamicProperty("decayed:removed_storm_" + segId, true);
+        const seg = world.getEntity(segId);
+        if (seg?.isValid && isStormBodyDragon(seg)) {
+          try {
+            removeStormOwner(seg);
+          } catch {}
+        }
+      }
+      countRuntimeOperation("dynamicWrites");
+      world.setDynamicProperty("decayed:storm_checkpoint_v1_" + stormId, undefined);
+    }
+  } catch {}
+};
+
+const cleanupLoadedParentStorm = (parent: Entity, withDeathEffects: boolean): void => {
+  if (!parent.isValid) return;
+
+  countRuntimeOperation("dynamicWrites");
+  world.setDynamicProperty("decayed:removed_storm_" + parent.id, true);
+  retireStormCheckpoint(parent.id);
+
+  try {
+    const shellId = get(parent, "decayed:native_shell_visual");
+    if (typeof shellId === "string") {
+      const shell = world.getEntity(shellId);
+      if (shell?.isValid) shell.remove();
+    }
+  } catch {}
+
+  if (isStormHostDragon(parent)) {
+    try {
+      const rawLayout = get(parent, "decayed:revive_layout");
+      if (typeof rawLayout === "string") {
+        const parsed = JSON.parse(rawLayout) as { left?: { id?: string }; right?: { id?: string } };
+        for (const segRef of [parsed.left, parsed.right]) {
+          const segId = segRef?.id;
+          if (typeof segId !== "string" || !segId) continue;
+          countRuntimeOperation("dynamicWrites");
+          world.setDynamicProperty("decayed:removed_storm_" + segId, true);
+          retireStormCheckpoint(segId);
+          const seg = world.getEntity(segId);
+          if (seg?.isValid && isStormBodyDragon(seg)) {
+            const segInstance = byOwner.get(seg.id);
+            if (segInstance && !segInstance.dead) {
+              segInstance.coreDefeated = true;
+              segInstance.dead = true;
+              save(segInstance);
+              evacuateAt.set(segInstance.id, system.currentTick + COLLAPSE_EVACUATION_DELAY_TICKS);
+            }
+            try {
+              removeStormOwner(seg);
+            } catch {}
+          }
+        }
+      }
+    } catch {}
+  }
+
+  if (withDeathEffects) {
+    try {
+      if (parent.dimension.isChunkLoaded(parent.location)) {
+        parent.dimension.playSound("random.explode", parent.location, { volume: 3.0, pitch: 0.7 });
+        parent.dimension.playSound("mob.wither.death", parent.location, { volume: 3.0, pitch: 0.75 });
+        parent.dimension.spawnParticle("minecraft:huge_explosion_emitter", parent.location, molangVars());
+        try {
+          parent.runCommand("scriptevent decayed:storm_death_deposits");
+        } catch {}
+      }
+    } catch {}
+  }
+
+  try {
+    releaseBeamLocksForSource(parent);
+    removeStormOwner(parent);
+  } catch (error) {
+    reportCaughtError(SCOPE, "defeat parent storm after core destruction", error, { cooldownTicks: 100 });
+  }
+};
+
 const prepareParent = (rawParent: Entity): void => {
   if (!rawParent.isValid || rawParent.typeId !== "minecraft:ender_dragon") return;
   if (!ready && !ensureBowelsDimension()) return;
   try {
     if (isStormRehydrating(rawParent)) return;
     if ((countRuntimeOperation("dynamicReads"), world.getDynamicProperty("decayed:removed_storm_" + rawParent.id)) === true && isStormBodyDragon(rawParent)) {
-      removeStormOwner(rawParent);
+      cleanupLoadedParentStorm(rawParent, false);
       return;
     }
     if (!isBowelsParent(rawParent)) return;
@@ -801,30 +935,265 @@ const requestReturnArea = (dimension: Dimension, center: Vector3, entityId: stri
   } catch {}
 };
 
-const applyBowelsFogImmediate = (player: Player): void => {
-  const tick = system.currentTick;
-  if (!atmosphere.has(player.id)) {
+const isTrackedAuraLightCell = (dimId: string, x: number, y: number, z: number): boolean => {
+  if (dimId !== BOWELS_DIMENSION) return false;
+  for (const cell of playerAuraCells.values()) {
+    if (cell.placed && cell.dimId === dimId && cell.x === x && cell.y === y && cell.z === z) {
+      return true;
+    }
+  }
+  return false;
+};
+
+setBowelsAuraLightChecker(isTrackedAuraLightCell);
+
+const syncBowelsFog = (player: Player, force = false): void => {
+  if (!player?.isValid) return;
+  if (player.dimension.id === BOWELS_DIMENSION) {
+    if (!force && fogApplied.get(player.id) === true) return;
     try {
       player.runCommand("fog @s remove " + FOG);
-      player.runCommand("fog @s push decayed:bowels_fog " + FOG);
-    } catch {}
-    atmosphere.set(player.id, {
+      const res = player.runCommand("fog @s push decayed:bowels_fog " + FOG);
+      if (res.successCount > 0) {
+        fogApplied.set(player.id, true);
+      } else {
+        fogApplied.delete(player.id);
+      }
+    } catch {
+      fogApplied.delete(player.id);
+    }
+    return;
+  }
+
+  if (!force && fogApplied.get(player.id) === false) return;
+  try {
+    player.runCommand("fog @s remove " + FOG);
+    fogApplied.set(player.id, false);
+  } catch {
+    fogApplied.delete(player.id);
+  }
+};
+
+const ensureAtmosphereState = (
+  player: Player
+): { sound: number; tremor: number; heartAmbience: number; corePulse: number; ambiencePlaying?: boolean } => {
+  let state = atmosphere.get(player.id);
+  if (!state) {
+    const tick = system.currentTick;
+    state = {
       sound: 0,
       tremor: tick + 90,
       heartAmbience: tick + 800,
       corePulse: tick + 220
-    });
+    };
+    atmosphere.set(player.id, state);
   }
+  return state;
 };
 
-const clearAtmosphere = (player: Player): void => {
-  if (!atmosphere.has(player.id)) return;
+const clearAtmosphere = (player: Player, forceFog = false): void => {
+  syncBowelsFog(player, forceFog);
+  const hadAtmosphere = atmosphere.delete(player.id);
+  if (!hadAtmosphere && !forceFog) return;
   try {
-    player.runCommand("fog @s remove " + FOG);
     player.runCommand("stopsound @s decayed:bowels.loop");
     player.runCommand("camerashake stop @s");
   } catch {}
-  atmosphere.delete(player.id);
+};
+
+const restoreAuraCellBlock = (dimId: string, x: number, y: number, z: number): void => {
+  if (isTrackedAuraLightCell(dimId, x, y, z)) return;
+  try {
+    const dim = world.getDimension(dimId);
+    const pos = { x, y, z };
+    if (!dim.isChunkLoaded(pos)) return;
+    countRuntimeOperation("blockQueries");
+    const block = dim.getBlock(pos);
+    if (block?.typeId !== AURA_LIGHT_ID) return;
+    const airPerm = getAirPerm();
+    if (airPerm) {
+      block.setPermutation(airPerm);
+    } else {
+      block.setType("minecraft:air");
+    }
+  } catch {}
+};
+
+const clearPlayerAuraLight = (playerId: string): void => {
+  const prev = playerAuraCells.get(playerId);
+  if (!prev) return;
+  playerAuraCells.delete(playerId);
+  if (prev.placed) {
+    restoreAuraCellBlock(prev.dimId, prev.x, prev.y, prev.z);
+  }
+};
+
+const updatePlayerAuraLight = (player: Player): void => {
+  if (!player?.isValid || player.dimension.id !== BOWELS_DIMENSION) {
+    if (player?.id) clearPlayerAuraLight(player.id);
+    return;
+  }
+
+  const health = player.getComponent("minecraft:health")?.currentValue ?? 1;
+  if (health <= 0 || isStormRenderVisit(player)) {
+    clearPlayerAuraLight(player.id);
+    return;
+  }
+
+  const dim = player.dimension;
+  const range = dim.heightRange;
+  const minY = range.min + 1;
+  const maxY = range.max - 1;
+  const x = Math.floor(player.location.x);
+  const y = Math.min(maxY, Math.max(minY, Math.floor(player.location.y) + 1));
+  const z = Math.floor(player.location.z);
+
+  const prev = playerAuraCells.get(player.id);
+  if (prev && prev.dimId === dim.id && prev.x === x && prev.y === y && prev.z === z) {
+    if (prev.placed || system.currentTick % 10 !== 0) return;
+  }
+
+  if (prev && (prev.dimId !== dim.id || prev.x !== x || prev.y !== y || prev.z !== z)) {
+    playerAuraCells.delete(player.id);
+    if (prev.placed) {
+      restoreAuraCellBlock(prev.dimId, prev.x, prev.y, prev.z);
+    }
+  }
+
+  const lightPerm = getAuraLightPerm();
+  if (!lightPerm) return;
+
+  const targetPos = { x, y, z };
+  try {
+    if (!dim.isChunkLoaded(targetPos)) return;
+    countRuntimeOperation("blockQueries");
+    const targetBlock = dim.getBlock(targetPos);
+    if (!targetBlock) return;
+    if (targetBlock.typeId === AURA_LIGHT_ID) {
+      playerAuraCells.set(player.id, { dimId: dim.id, x, y, z, placed: true });
+      return;
+    }
+    if (targetBlock.typeId === "minecraft:air") {
+      targetBlock.setPermutation(lightPerm);
+      playerAuraCells.set(player.id, { dimId: dim.id, x, y, z, placed: true });
+    } else {
+      playerAuraCells.set(player.id, { dimId: dim.id, x, y, z, placed: false });
+    }
+  } catch {}
+};
+
+const ensureCoreEquipped = (core: Entity): void => {
+  if (!core.isValid || core.typeId !== CORE) return;
+  try {
+    const equippable = core.getComponent("minecraft:equippable");
+    const held = equippable?.getEquipment(EquipmentSlot.Mainhand);
+    if (held?.typeId === "decayed:command_block") {
+      if (!core.hasTag(CORE_EQUIPPED_TAG)) {
+        core.addTag(CORE_EQUIPPED_TAG);
+      }
+      return;
+    }
+    if (equippable?.setEquipment(EquipmentSlot.Mainhand, new ItemStack("decayed:command_block", 1))) {
+      core.addTag(CORE_EQUIPPED_TAG);
+      return;
+    }
+    const res = core.runCommand("replaceitem entity @s slot.weapon.mainhand 0 decayed:command_block");
+    if (res.successCount > 0) {
+      core.addTag(CORE_EQUIPPED_TAG);
+    }
+  } catch {}
+};
+
+const resolveCoreAttacker = (source: EntityDamageSource): { allowed: boolean; player?: Player } => {
+  if (source.damagingEntity instanceof Player) {
+    return { allowed: true, player: source.damagingEntity };
+  }
+  const projectileOwner = source.damagingProjectile?.getComponent("minecraft:projectile")?.owner;
+  if (projectileOwner instanceof Player) {
+    return { allowed: true, player: projectileOwner };
+  }
+  if (
+    source.cause === EntityDamageCause.entityExplosion
+    || source.cause === EntityDamageCause.blockExplosion
+  ) {
+    return { allowed: true };
+  }
+  return { allowed: false };
+};
+
+const showCoreStatusActionBar = (
+  core: Entity,
+  attacker?: Player,
+  shieldBroken = false,
+  destroyed = false
+): void => {
+  if (!destroyed && !core.isValid) return;
+
+  let text: string;
+  if (destroyed) {
+    text = "§5Command Block Core §7— §cDESTROYED! Escape the Bowels!";
+  } else {
+    const healthComp = core.getComponent("minecraft:health");
+    const curHp = Math.max(0, Math.ceil(healthComp?.currentValue ?? 0));
+    const maxHp = Math.max(1, Math.ceil(healthComp?.effectiveMax ?? CORE_BASE_ENTITY_MAX_HP));
+    const curShield = Math.max(0, Math.ceil(coreShieldHp.get(core.id) ?? 0));
+    const totalMax = Number(get(core, CORE_MAX_HP_PROP) ?? maxHp);
+    const shieldMax = Math.max(curShield, Math.max(0, Math.ceil(totalMax - CORE_BASE_ENTITY_MAX_HP)));
+    if (shieldBroken) {
+      text = "§5Command Block Core §7— §eSHIELD BROKEN! §cHP: §f" + curHp + "§7/" + maxHp;
+    } else if (curShield > 0) {
+      text =
+        "§5Command Block Core §7— §dShield: §f" +
+        curShield +
+        "§7/" +
+        Math.max(1, shieldMax) +
+        " §8| §cHP: §f" +
+        curHp +
+        "§7/" +
+        maxHp;
+    } else {
+      text = "§5Command Block Core §7— §cHP: §f" + curHp + "§7/" + maxHp;
+    }
+  }
+
+  const now = system.currentTick;
+  const force = shieldBroken || destroyed;
+  const recipients: Player[] = [];
+  const seenIds = new Set<string>();
+
+  if (attacker?.isValid) {
+    recipients.push(attacker);
+    seenIds.add(attacker.id);
+  }
+
+  try {
+    if (core.isValid) {
+      const loc = core.location;
+      const dimId = core.dimension.id;
+      const pool = cache.players.length ? cache.players : world.getAllPlayers();
+      for (let i = 0; i < pool.length; i++) {
+        const p = pool[i];
+        if (!p?.isValid || seenIds.has(p.id) || p.dimension.id !== dimId) continue;
+        const dx = p.location.x - loc.x;
+        const dy = p.location.y - loc.y;
+        const dz = p.location.z - loc.z;
+        if (dx * dx + dy * dy + dz * dz <= 36 * 36) {
+          recipients.push(p);
+          seenIds.add(p.id);
+        }
+      }
+    }
+  } catch {}
+
+  for (let i = 0; i < recipients.length; i++) {
+    const player = recipients[i];
+    const nextAllowed = lastCoreHudAt.get(player.id) ?? 0;
+    if (!force && now < nextAllowed) continue;
+    lastCoreHudAt.set(player.id, now + 4);
+    try {
+      player.onScreenDisplay.setActionBar(text);
+    } catch {}
+  }
 };
 
 const recordFor = (entity: Entity): BowelsReturn | undefined =>
@@ -987,8 +1356,9 @@ export const exitBowels = (entity: Entity): string => {
   forgetTravel(entity);
 
   if (entity instanceof Player) {
+    clearPlayerAuraLight(entity.id);
     forgetBowelsWorldgenPlayer(entity.id);
-    clearAtmosphere(entity);
+    clearAtmosphere(entity, true);
     try {
       entity.playSound("decayed:bowels.transport");
     } catch {}
@@ -1161,7 +1531,7 @@ const coreAndHazards = (
     try {
       countRuntimeOperation("blockQueries");
       const voxel = dimension.getBlock(coreBlockPos);
-      if (voxel && !voxel.isAir) {
+      if (voxel && !voxel.isAir && voxel.typeId !== AURA_LIGHT_ID) {
         voxel.setType("minecraft:air");
       }
     } catch {}
@@ -1184,20 +1554,55 @@ const coreAndHazards = (
       save(instance);
     }
 
+    try {
+      const dx = liveCore.location.x - coreEntityPos.x;
+      const dy = liveCore.location.y - coreEntityPos.y;
+      const dz = liveCore.location.z - coreEntityPos.z;
+      if (dx * dx + dy * dy + dz * dz > 0.04) {
+        liveCore.teleport(coreEntityPos, { dimension, keepVelocity: false });
+        liveCore.clearVelocity();
+      }
+    } catch {}
+
+    ensureCoreEquipped(liveCore);
     syncCoreHealthPool(liveCore, metrics.coreMaxHealth);
 
     countRuntimeOperation("entityQueries");
     const existingVisuals = dimension.getEntities({
       type: VISUALS,
       location: coreEntityPos,
-      maxDistance: 4,
-      closest: 4
+      maxDistance: 6,
+      closest: 8
     });
     if (existingVisuals.length === 0) {
       try {
         const vis = dimension.spawnEntity(VISUALS, coreEntityPos);
+        vis.triggerEvent("BowelsCore");
         vis.triggerEvent("ParticleAwake");
+        vis.addTag(BOWELS_VISUALS_TAG);
       } catch {}
+    } else {
+      const primary = existingVisuals[0];
+      if (primary?.isValid) {
+        try {
+          const dx = primary.location.x - coreEntityPos.x;
+          const dy = primary.location.y - coreEntityPos.y;
+          const dz = primary.location.z - coreEntityPos.z;
+          if (dx * dx + dy * dy + dz * dz > 0.04) {
+            primary.teleport(coreEntityPos, { dimension, keepVelocity: false });
+          }
+          if (!primary.hasTag(BOWELS_VISUALS_TAG)) {
+            primary.triggerEvent("BowelsCore");
+            primary.triggerEvent("ParticleAwake");
+            primary.addTag(BOWELS_VISUALS_TAG);
+          }
+        } catch {}
+      }
+      for (let i = 1; i < existingVisuals.length; i++) {
+        try {
+          if (existingVisuals[i]?.isValid) existingVisuals[i].remove();
+        } catch {}
+      }
     }
   }
 
@@ -1354,7 +1759,9 @@ const completeArrivalTeleport = (
   } catch {}
 
   if (entity instanceof Player) {
-    applyBowelsFogImmediate(entity);
+    syncBowelsFog(entity, true);
+    ensureAtmosphereState(entity);
+    updatePlayerAuraLight(entity);
     try {
       entity.playSound("decayed:bowels.transport");
     } catch {}
@@ -1396,7 +1803,9 @@ const fallbackImmediateTouchdownEntry = (
   } catch {}
 
   if (entity instanceof Player) {
-    applyBowelsFogImmediate(entity);
+    syncBowelsFog(entity, true);
+    ensureAtmosphereState(entity);
+    updatePlayerAuraLight(entity);
     try {
       entity.playSound("decayed:bowels.transport");
     } catch {}
@@ -1408,7 +1817,7 @@ export const enterBowels = (entity: Entity, targetParent: Entity): void => {
   if (!bowelsDim) {
     throw new Error("Bowels dimension is unavailable. Leave and reopen the world after installation.");
   }
-  if (!entity?.isValid) return;
+  if (!entity?.isValid || isFluidSurfaceEntity(entity)) return;
   if (entity.dimension.id === BOWELS_DIMENSION) {
     throw new Error("Already inside Bowels. Use bowels exit.");
   }
@@ -1501,68 +1910,25 @@ export const enterBowels = (entity: Entity, targetParent: Entity): void => {
 };
 
 const defeatParentStormFromCore = (instance: Instance): void => {
+  let parent = world.getEntity(instance.owner);
+
+  countRuntimeOperation("dynamicReads");
+  const migratedId = world.getDynamicProperty("decayed:legacy_catalyst_" + instance.owner);
+  if (typeof migratedId === "string" && migratedId.length > 0) {
+    countRuntimeOperation("dynamicWrites");
+    world.setDynamicProperty("decayed:removed_storm_" + migratedId, true);
+    retireStormCheckpoint(migratedId);
+    if (!parent?.isValid) {
+      parent = world.getEntity(migratedId);
+    }
+  }
+
   countRuntimeOperation("dynamicWrites");
   world.setDynamicProperty("decayed:removed_storm_" + instance.owner, true);
+  retireStormCheckpoint(instance.owner);
 
-  const parent = resolveParent(instance) ?? world.getEntity(instance.owner);
   if (!parent?.isValid) return;
-
-  countRuntimeOperation("dynamicWrites");
-  world.setDynamicProperty("decayed:removed_storm_" + parent.id, true);
-
-  try {
-    const shellId = get(parent, "decayed:native_shell_visual");
-    if (typeof shellId === "string") {
-      const shell = world.getEntity(shellId);
-      if (shell?.isValid) shell.remove();
-    }
-  } catch {}
-
-  if (isStormHostDragon(parent)) {
-    try {
-      const rawLayout = get(parent, "decayed:revive_layout");
-      if (typeof rawLayout === "string") {
-        const parsed = JSON.parse(rawLayout) as { left?: { id?: string }; right?: { id?: string } };
-        for (const segRef of [parsed.left, parsed.right]) {
-          const segId = segRef?.id;
-          if (typeof segId !== "string" || !segId) continue;
-          countRuntimeOperation("dynamicWrites");
-          world.setDynamicProperty("decayed:removed_storm_" + segId, true);
-          const seg = world.getEntity(segId);
-          if (seg?.isValid && isStormBodyDragon(seg)) {
-            const segInstance = byOwner.get(seg.id);
-            if (segInstance && !segInstance.dead) {
-              segInstance.coreDefeated = true;
-              segInstance.dead = true;
-              save(segInstance);
-              evacuateAt.set(segInstance.id, system.currentTick + COLLAPSE_EVACUATION_DELAY_TICKS);
-            }
-            try {
-              removeStormOwner(seg);
-            } catch {}
-          }
-        }
-      }
-    } catch {}
-  }
-
-  try {
-    if (parent.dimension.isChunkLoaded(parent.location)) {
-      parent.dimension.playSound("random.explode", parent.location, { volume: 3.0, pitch: 0.7 });
-      parent.dimension.playSound("mob.wither.death", parent.location, { volume: 3.0, pitch: 0.75 });
-      parent.dimension.spawnParticle("minecraft:huge_explosion_emitter", parent.location, molangVars());
-      try {
-        parent.runCommand("scriptevent decayed:storm_death_deposits");
-      } catch {}
-    }
-  } catch {}
-
-  try {
-    releaseBeamLocksForSource(parent);
-    removeStormOwner(parent);
-  } catch (error) {
-    reportCaughtError(SCOPE, "defeat parent storm after core destruction", error, { cooldownTicks: 100 });
-  }
+  cleanupLoadedParentStorm(parent, true);
 };
 
 const evacuateInstanceTravelers = (instance: Instance): void => {
@@ -1604,8 +1970,8 @@ const evacuateInstanceTravelers = (instance: Instance): void => {
 
 const atmosphereFor = (player: Player, instance: Instance): void => {
   const tick = system.currentTick;
-  applyBowelsFogImmediate(player);
-  const state = atmosphere.get(player.id)!;
+  syncBowelsFog(player);
+  const state = ensureAtmosphereState(player);
 
   if (instance.dead && tick < (evacuateAt.get(instance.id) ?? 0)) {
     if (tick % 10 === 0) {
@@ -1642,11 +2008,17 @@ const atmosphereFor = (player: Player, instance: Instance): void => {
   }
   if (tick >= state.heartAmbience) {
     try {
-      player.spawnParticle(
-        "minecraft:heart_particle",
-        { x: player.location.x, y: player.location.y + 1.2, z: player.location.z },
-        molangVars()
-      );
+      for (let i = 0; i < 3; i++) {
+        player.spawnParticle(
+          "decayed:withered_wire_dust_particle",
+          {
+            x: player.location.x + (Math.random() - 0.5) * 2.4,
+            y: player.location.y + 0.6 + Math.random() * 1.4,
+            z: player.location.z + (Math.random() - 0.5) * 2.4
+          },
+          molangVars()
+        );
+      }
       player.playSound("mob.wither_storm.bowels_ambience", { volume: 1.0, pitch: 1.0 });
     } catch {}
     state.heartAmbience = tick + 800;
@@ -1659,10 +2031,12 @@ const atmosphereFor = (player: Player, instance: Instance): void => {
       z: origin.z + BOWELS_COMMAND_BLOCK_REL.z + 0.5
     };
     try {
-      player.dimension.spawnParticle("minecraft:heart_particle", corePos, molangVars());
-      player.dimension.playSound("block.command_block_pulse", corePos, { volume: 1.0, pitch: 1.0 });
+      if (player.dimension.isChunkLoaded(corePos)) {
+        player.dimension.spawnParticle("decayed:elixir", corePos, molangVars());
+        player.dimension.playSound("block.command_block_pulse", corePos, { volume: 1.0, pitch: 1.0 });
+      }
       player.spawnParticle(
-        "minecraft:heart_particle",
+        "decayed:withered_wire_dust_particle",
         { x: player.location.x, y: player.location.y + 1.0, z: player.location.z },
         molangVars()
       );
@@ -1677,6 +2051,7 @@ const atmosphereFor = (player: Player, instance: Instance): void => {
 };
 
 const tickTraveler = (entity: Entity): void => {
+  if (isFluidSurfaceEntity(entity)) return;
   if (entity instanceof Player && isStormRenderVisit(entity)) return;
   if (inFlightEntries.has(entity.id) && entity.dimension.id !== BOWELS_DIMENSION) return;
 
@@ -1782,6 +2157,8 @@ const runWorldgenCoordinator = (): void => {
               });
               readyPlayer.clearVelocity();
               readyPlayer.removeEffect("slow_falling");
+              syncBowelsFog(readyPlayer);
+              updatePlayerAuraLight(readyPlayer);
             } catch {}
             coreAndHazards(instance, readyPlayer.dimension, metrics, readyArrivalPos, readyArrivalPos);
           }
@@ -1877,6 +2254,24 @@ const tickPlayers = (): void => {
 
   const visited = new Set<string>();
   const players = cache.players;
+  for (let i = 0; i < players.length; i++) {
+    const player = players[i];
+    if (!player?.isValid) continue;
+    if (player.dimension.id === BOWELS_DIMENSION) {
+      syncBowelsFog(player);
+      updatePlayerAuraLight(player);
+    } else {
+      if (playerAuraCells.has(player.id)) {
+        clearPlayerAuraLight(player.id);
+      }
+      if (atmosphere.has(player.id)) {
+        clearAtmosphere(player, true);
+      } else {
+        syncBowelsFog(player);
+      }
+    }
+  }
+
   for (let i = 0; i < Math.min(8, players.length); i++) {
     const player = players[playerCursor++ % players.length];
     if (!player?.isValid) continue;
@@ -1932,13 +2327,14 @@ const fallEntities = (): void => {
       z: BOWELS_MAX_EXTENT * 2
     },
     closest: 64,
-    excludeTypes: ["minecraft:player", CORE, VISUALS]
+    excludeTypes: ["minecraft:player", CORE, VISUALS],
+    excludeFamilies: ["fluid_surface"]
   });
 
   let handled = 0;
   for (const entity of entities) {
     if (handled >= 16) break;
-    if (entity.location.y >= BOWELS_FALL_Y || instanceAt(entity.location)?.id !== instance.id) continue;
+    if (isFluidSurfaceEntity(entity) || entity.location.y >= BOWELS_FALL_Y || instanceAt(entity.location)?.id !== instance.id) continue;
     handled++;
     try {
       if (get(entity, OWNER) === instance.id) {
@@ -2022,10 +2418,23 @@ world.afterEvents.worldLoad.subscribe(
 world.afterEvents.playerDimensionChange.subscribe(
   profileCallback(SCOPE + "/dim-change", ({ player, fromDimension, toDimension }) => {
     if (toDimension.id === BOWELS_DIMENSION) {
-      applyBowelsFogImmediate(player);
+      syncBowelsFog(player, true);
+      ensureAtmosphereState(player);
+      updatePlayerAuraLight(player);
+      scheduleNextTick(SCOPE + "/fog-entry-retry", "visual", () => {
+        if (player.isValid && player.dimension.id === BOWELS_DIMENSION) {
+          syncBowelsFog(player);
+        }
+      });
     } else if (fromDimension.id === BOWELS_DIMENSION) {
+      clearPlayerAuraLight(player.id);
       forgetBowelsWorldgenPlayer(player.id);
-      clearAtmosphere(player);
+      clearAtmosphere(player, true);
+      scheduleNextTick(SCOPE + "/fog-exit-retry", "visual", () => {
+        if (player.isValid && player.dimension.id !== BOWELS_DIMENSION) {
+          syncBowelsFog(player, true);
+        }
+      });
     }
   })
 );
@@ -2039,6 +2448,9 @@ world.afterEvents.playerLeave.subscribe(
     travelers.delete(playerId);
     retryAt.delete(playerId);
     atmosphere.delete(playerId);
+    fogApplied.delete(playerId);
+    lastCoreHudAt.delete(playerId);
+    clearPlayerAuraLight(playerId);
     forgetBowelsWorldgenPlayer(playerId);
   })
 );
@@ -2046,10 +2458,28 @@ world.afterEvents.playerLeave.subscribe(
 world.afterEvents.playerSpawn.subscribe(
   profileCallback(SCOPE + "/respawn", ({ player, initialSpawn }) => {
     if (!ready && !ensureBowelsDimension()) return;
-    if (!initialSpawn && player.dimension.id !== BOWELS_DIMENSION && parseBowelsReturn(get(player, RETURN))) {
-      forgetTravel(player);
-      clearAtmosphere(player);
+    if (!player.isValid) return;
+
+    if (player.dimension.id === BOWELS_DIMENSION) {
+      syncBowelsFog(player, true);
+      ensureAtmosphereState(player);
+      updatePlayerAuraLight(player);
+      if (initialSpawn) {
+        scheduleNextTick(SCOPE + "/fog-spawn-retry", "visual", () => {
+          if (player.isValid && player.dimension.id === BOWELS_DIMENSION) {
+            syncBowelsFog(player, true);
+          }
+        });
+      }
+      return;
     }
+
+    clearPlayerAuraLight(player.id);
+    forgetBowelsWorldgenPlayer(player.id);
+    if (!initialSpawn && parseBowelsReturn(get(player, RETURN))) {
+      forgetTravel(player);
+    }
+    clearAtmosphere(player, true);
   })
 );
 
@@ -2060,6 +2490,7 @@ world.afterEvents.entityLoad.subscribe(
     if (!entity.isValid) return;
 
     if (entity.typeId === CORE) {
+      ensureCoreEquipped(entity);
       const savedShield = Number(get(entity, CORE_SHIELD_HP_PROP) ?? 0);
       if (Number.isFinite(savedShield) && savedShield > 0) {
         coreShieldHp.set(entity.id, savedShield);
@@ -2098,7 +2529,8 @@ world.beforeEvents.entityHurt.subscribe(
   profileCallback(SCOPE + "/core-shield-before-hurt", event => {
     const core = event.hurtEntity;
     if (core.typeId !== CORE || event.damage <= 0) return;
-    if (!(event.damageSource.damagingEntity instanceof Player)) return;
+    const attacker = resolveCoreAttacker(event.damageSource);
+    if (!attacker.allowed) return;
 
     let shield = coreShieldHp.get(core.id);
     if (shield === undefined) {
@@ -2112,22 +2544,30 @@ world.beforeEvents.entityHurt.subscribe(
     }
     if (shield <= 0) return;
 
+    const attackerPlayer = attacker.player;
     if (shield >= event.damage) {
       const nextShield = shield - event.damage;
       coreShieldHp.set(core.id, nextShield);
       event.cancel = true;
+      const shieldBrokeNow = nextShield <= 0;
       scheduleNextTick(SCOPE + "/core-shield-feedback", "critical", () => {
         if (!core.isValid) return;
         set(core, CORE_SHIELD_HP_PROP, nextShield);
         playBowelsCoreHitFeedback(core);
+        showCoreStatusActionBar(core, attackerPlayer, shieldBrokeNow, false);
         const owned = instances.get(String(get(core, OWNER)));
         if (owned) signals.set(owned.owner, 0.75);
       });
     } else {
       coreShieldHp.set(core.id, 0);
+      shieldBrokenCores.add(core.id);
       event.damage = event.damage - shield;
       scheduleNextTick(SCOPE + "/core-shield-depleted", "critical", () => {
-        if (core.isValid) set(core, CORE_SHIELD_HP_PROP, 0);
+        shieldBrokenCores.delete(core.id);
+        if (!core.isValid) return;
+        set(core, CORE_SHIELD_HP_PROP, 0);
+        const owned = instances.get(String(get(core, OWNER)));
+        if (owned) signals.set(owned.owner, 0.85);
       });
     }
   }),
@@ -2135,15 +2575,30 @@ world.beforeEvents.entityHurt.subscribe(
 );
 
 world.afterEvents.entityHurt.subscribe(
-  profileCallback(SCOPE + "/hurt", ({ hurtEntity, damage }) => {
+  profileCallback(SCOPE + "/hurt", ({ hurtEntity, damage, damageSource }) => {
     if (!ready) return;
     const instance = byOwner.get(hurtEntity.id);
     if (instance) signals.set(instance.owner, Math.min(1, damage / 40));
+
+    if (hurtEntity.typeId === CORE && damage > 0) {
+      const shieldJustBroke = shieldBrokenCores.delete(hurtEntity.id);
+      const attacker = resolveCoreAttacker(damageSource);
+      const curHp = hurtEntity.getComponent("minecraft:health")?.currentValue ?? 0;
+      if (curHp > 0 && (attacker.allowed || shieldJustBroke)) {
+        showCoreStatusActionBar(hurtEntity, attacker.player, shieldJustBroke, false);
+      }
+      const owned = instances.get(String(get(hurtEntity, OWNER)));
+      if (owned) signals.set(owned.owner, Math.min(1, Math.max(0.4, damage / 30)));
+    }
   })
 );
 
 world.afterEvents.entityDie.subscribe(
   profileCallback(SCOPE + "/death", ({ deadEntity }) => {
+    if (deadEntity instanceof Player) {
+      clearPlayerAuraLight(deadEntity.id);
+    }
+
     if (!ready && !ensureBowelsDimension()) return;
 
     const stormInstance = byOwner.get(deadEntity.id);
@@ -2155,6 +2610,8 @@ world.afterEvents.entityDie.subscribe(
 
     if (deadEntity.typeId === CORE) {
       coreShieldHp.delete(deadEntity.id);
+      shieldBrokenCores.delete(deadEntity.id);
+      showCoreStatusActionBar(deadEntity, undefined, false, true);
       try {
         countRuntimeOperation("entityQueries");
         const visuals = deadEntity.dimension.getEntities({
@@ -2176,6 +2633,14 @@ world.afterEvents.entityDie.subscribe(
         signals.set(owned.owner, 1);
         evacuateAt.set(owned.id, system.currentTick + COLLAPSE_EVACUATION_DELAY_TICKS);
 
+        const collapsedInstance = owned;
+        scheduleTimeout(
+          SCOPE + "/core-collapse-evacuate",
+          "critical",
+          () => evacuateInstanceTravelers(collapsedInstance),
+          COLLAPSE_EVACUATION_DELAY_TICKS
+        );
+
         const players = cache.players.length ? cache.players : world.getAllPlayers();
         for (let i = 0; i < players.length; i++) {
           const p = players[i];
@@ -2189,15 +2654,11 @@ world.afterEvents.entityDie.subscribe(
           } catch {}
         }
 
-        defeatParentStormFromCore(owned);
-
-        const collapsedInstance = owned;
-        scheduleTimeout(
-          SCOPE + "/core-collapse-evacuate",
-          "critical",
-          () => evacuateInstanceTravelers(collapsedInstance),
-          COLLAPSE_EVACUATION_DELAY_TICKS
-        );
+        try {
+          defeatParentStormFromCore(owned);
+        } catch (error) {
+          reportCaughtError(SCOPE, "defeat parent storm on core death", error, { cooldownTicks: 100 });
+        }
       }
     }
 
@@ -2213,6 +2674,7 @@ world.afterEvents.entityRemove.subscribe(
     inFlightEntries.delete(removedEntityId);
     pendingFallbackTouchdown.delete(removedEntityId);
     coreShieldHp.delete(removedEntityId);
+    shieldBrokenCores.delete(removedEntityId);
     sessions.delete(removedEntityId);
     travelers.delete(removedEntityId);
     retryAt.delete(removedEntityId);

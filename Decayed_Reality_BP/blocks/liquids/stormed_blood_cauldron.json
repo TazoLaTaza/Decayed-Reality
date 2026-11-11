@@ -1,0 +1,104 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:block": {
+    "description": {
+      "identifier": "decayed:stormed_blood_cauldron",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "decayed:level": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    "components": {
+      "minecraft:collision_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          16,
+          16
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          16,
+          16
+        ]
+      },
+      "minecraft:light_emission": 0,
+      "minecraft:light_dampening": 15,
+      "minecraft:precipitation_interactions": {
+        "precipitation_behavior": "none"
+      },
+      "minecraft:geometry": {
+        "identifier": "geometry.decayed.cauldron_custom",
+        "bone_visibility": {
+          "level_1": "q.block_state('decayed:level') == 1",
+          "level_2": "q.block_state('decayed:level') == 2",
+          "level_3": "q.block_state('decayed:level') == 3"
+        }
+      },
+      "minecraft:material_instances": {
+        "cauldron_side": {
+          "texture": "cauldron_side",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 1
+        },
+        "cauldron_top": {
+          "texture": "cauldron_top",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 1
+        },
+        "cauldron_inner": {
+          "texture": "cauldron_inner",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 1
+        },
+        "cauldron_bottom": {
+          "texture": "cauldron_bottom",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 1
+        },
+        "fluid": {
+          "texture": "decayed_fluid_stormed_blood",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0,
+          "face_dimming": false
+        }
+      },
+      "minecraft:tags": [
+        "minecraft:is_pickaxe_item_destructible"
+      ],
+      "decayed:fluid_cauldron": {},
+      "minecraft:destruction_particles": {
+        "texture": "cauldron_side"
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 6.6666666667,
+        "item_specific_speeds": [
+          {
+            "item": {
+              "tags": "q.any_tag('minecraft:is_pickaxe')"
+            },
+            "destroy_speed": 2
+          }
+        ]
+      },
+      "minecraft:loot": "loot_tables/blocks/decayed_cauldron_drop.json"
+    }
+  }
+}

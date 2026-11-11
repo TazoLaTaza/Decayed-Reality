@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.90",
+	"format_version": "1.26.30",
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:withered_roots",
@@ -36,7 +36,9 @@
 					"layer_8": "q.block_state('custom:layer_state') == 7"
 				}
 			},
-			"tag:isFallingBlock": {},
+			"minecraft:tags": [
+				"isFallingBlock"
+			],
 			"minecraft:loot": "loot_tables/blocks/falling_blocks/decayed_root_block.json",
 			"decayed:plant_support": {},
 			"minecraft:placement_filter": {

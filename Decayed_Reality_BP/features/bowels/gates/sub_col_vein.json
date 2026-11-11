@@ -6,7 +6,7 @@
     },
     "places_feature": "decayed:bowels/sub_col_vein",
     "distribution": {
-      "iterations": "(t.mat == 2 || (t.necrotic == 1 && v.n3 > 0.28)) ? 1 : 0",
+      "iterations": "(t.mat == 2 || t.nerve_vein == 2 || (t.necrotic == 1 && v.n3 > 0.28)) ? 1 : 0",
       "coordinate_eval_order": "xzy",
       "x": 0,
       "y": 0,

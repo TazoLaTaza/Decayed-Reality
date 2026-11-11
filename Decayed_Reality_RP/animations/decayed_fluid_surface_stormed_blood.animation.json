@@ -1,0 +1,264 @@
+{
+    "format_version": "1.10.0",
+    "animations": {
+        "animation.decayed.fluid_surface.stormed_blood.shape": {
+            "loop": true,
+            "bones": {
+                "t1": {
+                    "position": [
+                        0,
+                        "q.property('decayed:c1')",
+                        0
+                    ],
+                    "rotation": [
+                        0,
+                        "-v.p1",
+                        0
+                    ]
+                },
+                "s1": {
+                    "scale": [
+                        1.41421356,
+                        "math.max(q.property('decayed:g1'), 0.0001) * 1.41421356",
+                        1
+                    ]
+                },
+                "r1": {
+                    "rotation": [
+                        0,
+                        0,
+                        -45
+                    ]
+                },
+                "u1": {
+                    "rotation": [
+                        0,
+                        "v.p1",
+                        0
+                    ]
+                },
+                "t2": {
+                    "position": [
+                        0,
+                        "q.property('decayed:c2')",
+                        0
+                    ],
+                    "rotation": [
+                        0,
+                        "-v.p2",
+                        0
+                    ]
+                },
+                "s2": {
+                    "scale": [
+                        1.41421356,
+                        "math.max(q.property('decayed:g2'), 0.0001) * 1.41421356",
+                        1
+                    ]
+                },
+                "r2": {
+                    "rotation": [
+                        0,
+                        0,
+                        -45
+                    ]
+                },
+                "u2": {
+                    "rotation": [
+                        0,
+                        "v.p2",
+                        0
+                    ]
+                },
+                "yn": {
+                    "rotation": [
+                        0,
+                        0,
+                        0
+                    ]
+                },
+                "pan": {
+                    "position": [
+                        0,
+                        "v.nw + 8 * v.kn - v.dn / 2",
+                        8
+                    ],
+                    "rotation": [
+                        0,
+                        0,
+                        "q.property('decayed:wan')"
+                    ]
+                },
+                "pbn": {
+                    "scale": [
+                        "q.property('decayed:wsn')",
+                        "1 / q.property('decayed:wsn')",
+                        1
+                    ]
+                },
+                "pcn": {
+                    "rotation": [
+                        0,
+                        0,
+                        "q.property('decayed:wbn')"
+                    ]
+                },
+                "pdn": {
+                    "scale": [
+                        1,
+                        "math.max(v.dn, 0.01) / 16",
+                        1
+                    ]
+                },
+                "rrn": {
+                    "position": [
+                        0,
+                        "v.mn - 8",
+                        8.05
+                    ]
+                },
+                "ye": {
+                    "rotation": [
+                        0,
+                        90,
+                        0
+                    ]
+                },
+                "pae": {
+                    "position": [
+                        0,
+                        "v.ne + 8 * v.ke - v.de / 2",
+                        8
+                    ],
+                    "rotation": [
+                        0,
+                        0,
+                        "q.property('decayed:wae')"
+                    ]
+                },
+                "pbe": {
+                    "scale": [
+                        "q.property('decayed:wse')",
+                        "1 / q.property('decayed:wse')",
+                        1
+                    ]
+                },
+                "pce": {
+                    "rotation": [
+                        0,
+                        0,
+                        "q.property('decayed:wbe')"
+                    ]
+                },
+                "pde": {
+                    "scale": [
+                        1,
+                        "math.max(v.de, 0.01) / 16",
+                        1
+                    ]
+                },
+                "rre": {
+                    "position": [
+                        0,
+                        "v.me - 8",
+                        8.05
+                    ]
+                },
+                "ys": {
+                    "rotation": [
+                        0,
+                        180,
+                        0
+                    ]
+                },
+                "pas": {
+                    "position": [
+                        0,
+                        "v.se + 8 * v.ks - v.ds / 2",
+                        8
+                    ],
+                    "rotation": [
+                        0,
+                        0,
+                        "q.property('decayed:was')"
+                    ]
+                },
+                "pbs": {
+                    "scale": [
+                        "q.property('decayed:wss')",
+                        "1 / q.property('decayed:wss')",
+                        1
+                    ]
+                },
+                "pcs": {
+                    "rotation": [
+                        0,
+                        0,
+                        "q.property('decayed:wbs')"
+                    ]
+                },
+                "pds": {
+                    "scale": [
+                        1,
+                        "math.max(v.ds, 0.01) / 16",
+                        1
+                    ]
+                },
+                "rrs": {
+                    "position": [
+                        0,
+                        "v.ms - 8",
+                        8.05
+                    ]
+                },
+                "yw": {
+                    "rotation": [
+                        0,
+                        270,
+                        0
+                    ]
+                },
+                "paw": {
+                    "position": [
+                        0,
+                        "v.sw + 8 * v.kw - v.dw / 2",
+                        8
+                    ],
+                    "rotation": [
+                        0,
+                        0,
+                        "q.property('decayed:waw')"
+                    ]
+                },
+                "pbw": {
+                    "scale": [
+                        "q.property('decayed:wsw')",
+                        "1 / q.property('decayed:wsw')",
+                        1
+                    ]
+                },
+                "pcw": {
+                    "rotation": [
+                        0,
+                        0,
+                        "q.property('decayed:wbw')"
+                    ]
+                },
+                "pdw": {
+                    "scale": [
+                        1,
+                        "math.max(v.dw, 0.01) / 16",
+                        1
+                    ]
+                },
+                "rrw": {
+                    "position": [
+                        0,
+                        "v.mw - 8",
+                        8.05
+                    ]
+                }
+            }
+        }
+    }
+}

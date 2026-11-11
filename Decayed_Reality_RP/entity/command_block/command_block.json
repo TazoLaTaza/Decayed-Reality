@@ -17,14 +17,9 @@
 			"scripts": {
 				"scale": "1.0",
 				"pre_animation": [
-					"variable.death_effect_duration = 230.0;",
-					"variable.death_alpha = (1.0 - (query.death_ticks + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
 					"variable.heart_alpha = 0.8 * (1.0 - query.heartbeat_phase);"
 				],
 				"animate": [
-					{
-						"death": "query.death_ticks>1"
-					},
 					{
 						"glow_pulsate": "query.is_alive"
 					},
@@ -39,15 +34,10 @@
 			"animations": {
 				"glow_pulsate": "animation.wither_admin.glow_pulsate",
 				"activate": "animation.decayed.command_block.idle_effects",
-				"death": "animation.wither_admin.death",
-				"relocate": "animation.wither_admin.relocate"
+				"relocate": "animation.decayed.command_block.relocate"
 			},
 			"particle_effects": {
-				"wither_glow": "decayed:wither_glow",
-				"command_block": "decayed:command_block",
-				"death_beams_admin": "decayed:death_beams_admin",
-				"implosion_admin": "decayed:implosion_admin",
-				"death_sparks_admin": "decayed:death_admin_sparks"
+				"command_block": "decayed:command_block"
 			},
 			"render_controllers": [
 				"controller.render.wither_admin_glow",

@@ -34,23 +34,26 @@
 				"has_collision": false,
 				"push_towards_closest_space": false
 			},
-			"minecraft:conditional_bandwidth_optimization": {},
-			"minecraft:inside_block_notifier": {
-				"block_list": [
-					{
-						"block": {
-							"name": "decayed:command_block",
-							"states": {}
-						},
-						"exited_block_event": {
-							"event": "instant_despawn",
-							"target": "self"
-						}
-					}
-				]
-			}
+			"minecraft:conditional_bandwidth_optimization": {}
 		},
 		"component_groups": {
+			"OverworldBlock": {
+				"minecraft:inside_block_notifier": {
+					"block_list": [
+						{
+							"block": {
+								"name": "decayed:command_block",
+								"states": {}
+							},
+							"exited_block_event": {
+								"event": "instant_despawn",
+								"target": "self"
+							}
+						}
+					]
+				}
+			},
+			"BowelsCore": {},
 			"instant_despawn": {
 				"minecraft:instant_despawn": {
 					"remove_child_entities": false
@@ -61,6 +64,25 @@
 			}
 		},
 		"events": {
+			"minecraft:entity_spawned": {
+				"add": {
+					"component_groups": [
+						"OverworldBlock"
+					]
+				}
+			},
+			"BowelsCore": {
+				"remove": {
+					"component_groups": [
+						"OverworldBlock"
+					]
+				},
+				"add": {
+					"component_groups": [
+						"BowelsCore"
+					]
+				}
+			},
 			"instant_despawn": {
 				"add": {
 					"component_groups": [

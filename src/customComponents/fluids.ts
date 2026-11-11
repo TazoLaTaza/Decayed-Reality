@@ -1,84 +1,586 @@
-import {BlockPermutation,ItemStack,GameMode,system,world} from "@minecraft/server";
-import type {Block,Dimension,Player,Vector3} from "@minecraft/server";
-import {scheduleInterval,scheduleNextTick} from "../core/Scheduler.js";
-import {countRuntimeOperation,setRuntimeGauge,profileCallback,profileBlockComponent} from "../core/RuntimePerformance.js";
-import {reportCaughtError} from "../core/diagnostics.js";
-import {state} from "../content/blockState.js";
-import {advanceFluid,FLUID_NEIGHBORS,offsetFluid} from "../content/fluidFlow.js";
-import type {FluidState,FluidBlock} from "../content/fluidFlow.js";
+import {
+  BlockPermutation,
+  Direction,
+  EntityComponentTypes,
+  GameMode,
+  ItemStack,
+  LiquidType,
+  system,
+  world,
+} from "@minecraft/server";
+import type { Block, Dimension, Entity, Player, Vector3 } from "@minecraft/server";
+import {
+  fluidAt,
+  findFluidSourceInView,
+  notifyFluids,
+  pickupFluidSource,
+  placeFluidSource,
+  startJavaFluids,
+} from "../fluids/fluid_bedrock.js";
+import { FLUID_DEFS, FLUID_NS, FLUID_STATES, WASHABLE } from "../fluids/fluids.gen.js";
+import { state, withState } from "../content/blockState.js";
+import { countRuntimeOperation, profileBlockComponent, profileCallback } from "../core/RuntimePerformance.js";
+import { reportCaughtError } from "../core/diagnostics.js";
 
-const ids=["stormed_blood","liquified_decadence","stormed_stomach_acid"],canonical=(id:string):string=>id==="decayed:concentrated_decay"?"decayed:liquified_decadence":id;
-const isFluid=(id:string):boolean=>id==="decayed:concentrated_decay"||ids.some(name=>id===`decayed:${name}`);
-const fluidOf=(block:Block):FluidState|undefined=>{const id=block.typeId;if(!isFluid(id))return;const permutation=block.permutation;return{id:canonical(id),source:state(permutation,"decayed:source")===true,level:Number(state(permutation,"decayed:level")),falling:state(permutation,"decayed:falling")===true,covered:state(permutation,"decayed:covered")===true}};
-const permutation=(fluid:FluidState)=>BlockPermutation.resolve(fluid.id,{"decayed:source":fluid.source,"decayed:level":fluid.level,"decayed:falling":fluid.falling,"decayed:covered":!!fluid.covered});
-const pending=new Map<string,{dimension:Dimension;p:Vector3}>(),key=(dimension:Dimension,p:Vector3)=>`${dimension.id}:${p.x},${p.y},${p.z}`;
-// Jittered native ticks retry cells that could not enter the bounded queue.
-const enqueue=(dimension:Dimension,p:Vector3):void=>{if(pending.size<2048)pending.set(key(dimension,p),{dimension,p:{...p}})};
-const wake=(dimension:Dimension,p:Vector3):void=>{enqueue(dimension,p);for(const d of FLUID_NEIGHBORS)enqueue(dimension,offsetFluid(p,d))};
-const lookup=(dimension:Dimension,p:Vector3,range=dimension.heightRange):Block|undefined=>{
- if(p.y<range.min||p.y>=range.max)return;
- try{countRuntimeOperation("blockQueries");return dimension.getBlock(p)}catch(error){if(!/UnloadedChunks|OutOfWorldBoundaries/.test(String(error)))reportCaughtError("content/fluids","read fluid cell",error);return}
+const SCOPE = "content/fluids";
+const CAULDRON_LEVEL_STATE = "decayed:level";
+const CAULDRON_MAX_LEVEL = 3;
+const CAULDRON_COOLDOWN_TICKS = 5;
+const BUCKET_REACH = 6;
+
+interface CauldronConfig {
+  block: string;
+  bucketId: string;
+}
+
+const BUCKET_TO_FLUID: Readonly<Record<string, string>> = {
+  "decayed:stormed_blood_bucket": "decayed:stormed_blood",
+  "decayed:liquified_decadence_bucket": "decayed:liquified_decadence",
+  "decayed:concentrated_decay_bucket": "decayed:concentrated_decay",
+  "decayed:stormed_stomach_acid_bucket": "decayed:stormed_stomach_acid",
 };
-const step=(dimension:Dimension,p:Vector3,cache:Map<string,FluidBlock|undefined>):void=>{
- const range=dimension.heightRange;
- const read=(q:Vector3):FluidBlock|undefined=>{
-  const k=`${q.x},${q.y},${q.z}`;if(cache.has(k))return cache.get(k);
-  const block=lookup(dimension,q,range),value=q.y<range.min||q.y>=range.max?{empty:false}:block?{empty:block.isAir,fluid:fluidOf(block)}:undefined;cache.set(k,value);return value;
- },write=(q:Vector3,fluid?:FluidState):void=>{
-  const block=lookup(dimension,q,range);if(!block||!block.isAir&&!isFluid(block.typeId))return;
-  block.setPermutation(fluid?permutation(fluid):BlockPermutation.resolve("minecraft:air"));cache.set(`${q.x},${q.y},${q.z}`,{empty:!fluid,fluid});
- };
- for(const q of advanceFluid({read,write},p))wake(dimension,q);
+
+const FLUID_TO_BUCKET: Readonly<Record<string, string>> = {
+  "decayed:stormed_blood": "decayed:stormed_blood_bucket",
+  "decayed:liquified_decadence": "decayed:liquified_decadence_bucket",
+  "decayed:concentrated_decay": "decayed:concentrated_decay_bucket",
+  "decayed:stormed_stomach_acid": "decayed:stormed_stomach_acid_bucket",
 };
-scheduleInterval("content/fluids","gameplay",()=>{
- const batch:Array<[string,{dimension:Dimension;p:Vector3}]>=[],reads=new Map<Dimension,Map<string,FluidBlock|undefined>>();for(const entry of pending){batch.push(entry);if(batch.length===64)break}for(const [k,job]of batch){pending.delete(k);let cache=reads.get(job.dimension);if(!cache){cache=new Map();reads.set(job.dimension,cache)}try{step(job.dimension,job.p,cache)}catch(error){cache.clear();reportCaughtError("content/fluids","advance fluid",error)}}
- setRuntimeGauge("content/fluids","retainedEntries",pending.size);
-},2);
-system.beforeEvents.startup.subscribe(({blockComponentRegistry,itemComponentRegistry})=>{
- blockComponentRegistry.registerCustomComponent("decayed:fluid",profileBlockComponent("content/fluids",{
-  onPlace:({block})=>wake(block.dimension,block.location),
-  onTick:({block})=>{if(block.typeId==="decayed:concentrated_decay")block.setPermutation(permutation(fluidOf(block)!));enqueue(block.dimension,block.location)},
-  onBreak:({block})=>wake(block.dimension,block.location)
- }));
- itemComponentRegistry.registerCustomComponent("decayed:fluid_bucket",{onUse:({source})=>queueUse(source),onUseOn:({source})=>{if(source.typeId==="minecraft:player")queueUse(source as Player)}});
+
+const CAULDRON_STORMED_BLOOD: CauldronConfig = {
+  block: "decayed:stormed_blood_cauldron",
+  bucketId: "decayed:stormed_blood_bucket",
+};
+const CAULDRON_LIQUIFIED_DECADENCE: CauldronConfig = {
+  block: "decayed:liquified_decadence_cauldron",
+  bucketId: "decayed:liquified_decadence_bucket",
+};
+const CAULDRON_STOMACH_ACID: CauldronConfig = {
+  block: "decayed:stormed_stomach_acid_cauldron",
+  bucketId: "decayed:stormed_stomach_acid_bucket",
+};
+
+const CAULDRON_BY_BUCKET: Readonly<Record<string, CauldronConfig>> = {
+  "decayed:stormed_blood_bucket": CAULDRON_STORMED_BLOOD,
+  "decayed:liquified_decadence_bucket": CAULDRON_LIQUIFIED_DECADENCE,
+  "decayed:concentrated_decay_bucket": CAULDRON_LIQUIFIED_DECADENCE,
+  "decayed:stormed_stomach_acid_bucket": CAULDRON_STOMACH_ACID,
+};
+
+const CAULDRON_BY_BLOCK: Readonly<Record<string, CauldronConfig>> = {
+  [CAULDRON_STORMED_BLOOD.block]: CAULDRON_STORMED_BLOOD,
+  [CAULDRON_LIQUIFIED_DECADENCE.block]: CAULDRON_LIQUIFIED_DECADENCE,
+  [CAULDRON_STOMACH_ACID.block]: CAULDRON_STOMACH_ACID,
+};
+
+const VANILLA_LIQUIDS = new Set([
+  "minecraft:water",
+  "minecraft:flowing_water",
+  "minecraft:lava",
+  "minecraft:flowing_lava",
+]);
+
+const FACE_OFFSETS: Readonly<Record<Direction, Vector3>> = {
+  [Direction.Up]: { x: 0, y: 1, z: 0 },
+  [Direction.Down]: { x: 0, y: -1, z: 0 },
+  [Direction.North]: { x: 0, y: 0, z: -1 },
+  [Direction.South]: { x: 0, y: 0, z: 1 },
+  [Direction.West]: { x: -1, y: 0, z: 0 },
+  [Direction.East]: { x: 1, y: 0, z: 0 },
+};
+
+const WASHABLE_SET = new Set<string>(WASHABLE);
+const cauldronCooldowns = new Map<string, number>();
+const blockInteractTicks = new Map<string, number>();
+const lastBucketTicks = new Map<string, number>();
+
+// Must run synchronously at module top-level so startJavaFluids subscribes system.beforeEvents.startup.
+startJavaFluids({
+  ns: FLUID_NS,
+  states: FLUID_STATES,
+  defs: FLUID_DEFS,
+  washable: WASHABLE,
+  isWashable: (block: Block): boolean => {
+    try {
+      return block.hasComponent("minecraft:replaceable");
+    } catch {
+      return false;
+    }
+  },
 });
-const faces:Record<string,Vector3>={Up:{x:0,y:1,z:0},Down:{x:0,y:-1,z:0},North:{x:0,y:0,z:-1},South:{x:0,y:0,z:1},East:{x:1,y:0,z:0},West:{x:-1,y:0,z:0}};
-const queued=new Map<string,number>();
-const bucketFluid=(id:string):string|undefined=>id.endsWith("_bucket")&&isFluid(id.slice(0,-7))?canonical(id.slice(0,-7)):undefined;
-const useBucket=(player:Player,dimension:Dimension,slot:number,itemId:string,p:Vector3,face:string):void=>{
- if(!player.isValid||player.dimension.id!==dimension.id||player.selectedSlotIndex!==slot)return;
- const mode=player.getGameMode();if(mode===GameMode.Adventure||mode===GameMode.Spectator)return;
- const inventory=player.getComponent("minecraft:inventory")?.container,held=inventory?.getItem(slot),block=lookup(dimension,p);
- if(!inventory||!held||held.typeId!==itemId||!block||Math.hypot(player.location.x-p.x,player.location.y-p.y,player.location.z-p.z)>7)return;
- const fluid=bucketFluid(itemId);
- if(fluid){
-  const direction=faces[face];if(!direction)return;
-  const target=lookup(dimension,offsetFluid(p,direction));if(!target?.isAir)return;
-  target.setPermutation(permutation({id:fluid,source:true,falling:false,level:0}));wake(dimension,target.location);
-  if(mode!==GameMode.Creative)inventory.setItem(slot,new ItemStack("minecraft:bucket"));
- }else if(itemId==="minecraft:bucket"){
-  const source=fluidOf(block);if(!source?.source)return;
-  let destination=slot;
-  if(held.amount>1){destination=-1;for(let i=0;i<inventory.size;i++)if(!inventory.getItem(i)){destination=i;break}if(destination<0)return}
-  const filled=new ItemStack(`${source.id}_bucket`);
-  block.setPermutation(BlockPermutation.resolve("minecraft:air"));wake(dimension,p);
-  if(destination!==slot){held.amount--;inventory.setItem(slot,held)}inventory.setItem(destination,filled);
- }
+
+const isCustomCauldron = (typeId: string): boolean => Object.prototype.hasOwnProperty.call(CAULDRON_BY_BLOCK, typeId);
+const isCustomFluid = (fluidId: string): boolean => Object.prototype.hasOwnProperty.call(FLUID_TO_BUCKET, fluidId);
+
+const isFluidSurfaceEntity = (entity: Entity): boolean => {
+  if (entity.typeId.startsWith("decayed:fluid_")) return true;
+  try {
+    return entity.matches({ families: ["fluid_surface"] });
+  } catch {
+    return false;
+  }
 };
-const queueUse=(player:Player,hit?:{p:Vector3;face:string}):void=>{
- try{
-  const inventory=player.getComponent("minecraft:inventory")?.container,slot=player.selectedSlotIndex,held=inventory?.getItem(slot);if(!held||!bucketFluid(held.typeId)&&held.typeId!=="minecraft:bucket")return;
-  if(queued.get(player.id)===system.currentTick)return;
-  if(!hit){const ray=player.getBlockFromViewDirection({maxDistance:6,includeLiquidBlocks:true,includePassableBlocks:true});if(!ray)return;hit={p:{...ray.block.location},face:ray.face}}
-  const dimension=player.dimension,id=held.typeId,p={...hit.p},face=hit.face;queued.set(player.id,system.currentTick);
-  scheduleNextTick("content/fluid-bucket","gameplay",()=>{queued.delete(player.id);try{useBucket(player,dimension,slot,id,p,face)}catch(error){reportCaughtError("content/fluids","use bucket",error)}});
- }catch(error){reportCaughtError("content/fluids","target bucket",error)}
+
+const safeState = (permutation: BlockPermutation, key: string): boolean | number | string | undefined => {
+  try {
+    return state(permutation, key);
+  } catch {
+    return undefined;
+  }
 };
-world.beforeEvents.playerInteractWithBlock.subscribe(profileCallback("content/fluids/interact",event=>{
- const id=event.itemStack?.typeId;if(!id||!bucketFluid(id)&&!(id==="minecraft:bucket"&&isFluid(event.block.typeId)))return;
- event.cancel=true;if(event.isFirstEvent)queueUse(event.player,{p:{...event.block.location},face:event.blockFace});
-}));
-world.beforeEvents.itemUse.subscribe(profileCallback("content/fluids/use",event=>{
- const id=event.itemStack.typeId;if(bucketFluid(id)){event.cancel=true;queueUse(event.source)}
- else if(id==="minecraft:bucket"){try{const hit=event.source.getBlockFromViewDirection({maxDistance:6,includeLiquidBlocks:true,includePassableBlocks:true});if(hit&&isFluid(hit.block.typeId)){event.cancel=true;queueUse(event.source,{p:{...hit.block.location},face:hit.face})}}catch(error){reportCaughtError("content/fluids","target empty bucket",error)}}
-}));
+
+const safeIntState = (permutation: BlockPermutation, key: string): number => {
+  const value = Number(safeState(permutation, key) ?? 0);
+  return Number.isFinite(value) ? value : 0;
+};
+
+const center = (loc: Vector3): Vector3 => ({ x: loc.x + 0.5, y: loc.y + 0.5, z: loc.z + 0.5 });
+
+const offsetByFace = (loc: Vector3, face: Direction): Vector3 => {
+  const offset = FACE_OFFSETS[face] ?? FACE_OFFSETS[Direction.Up];
+  return { x: loc.x + offset.x, y: loc.y + offset.y, z: loc.z + offset.z };
+};
+
+const readBlockSafe = (dimension: Dimension, loc: Vector3): Block | undefined => {
+  if (loc.y < dimension.heightRange.min || loc.y >= dimension.heightRange.max) return undefined;
+  try {
+    if (!dimension.isChunkLoaded(loc)) return undefined;
+    countRuntimeOperation("blockQueries");
+    return dimension.getBlock(loc);
+  } catch {
+    return undefined;
+  }
+};
+
+const getHeldItem = (player: Player, expectedSlot = player.selectedSlotIndex) => {
+  if (!player.isValid || player.selectedSlotIndex !== expectedSlot) return undefined;
+  const inventory = player.getComponent(EntityComponentTypes.Inventory);
+  return inventory?.container?.getItem(expectedSlot);
+};
+
+const exchangeSelectedItem = (
+  player: Player,
+  consumeTypeId: string,
+  giveTypeId: string,
+  expectedSlot = player.selectedSlotIndex
+): boolean => {
+  if (!player.isValid) return false;
+  if (player.getGameMode() === GameMode.Creative) return true;
+  if (player.selectedSlotIndex !== expectedSlot) return false;
+
+  const container = player.getComponent(EntityComponentTypes.Inventory)?.container;
+  if (!container) return false;
+
+  const item = container.getItem(expectedSlot);
+  if (!item || item.typeId !== consumeTypeId) return false;
+
+  if (item.amount === 1) {
+    container.setItem(expectedSlot, new ItemStack(giveTypeId, 1));
+  } else {
+    item.amount -= 1;
+    container.setItem(expectedSlot, item);
+    const leftover = container.addItem(new ItemStack(giveTypeId, 1));
+    if (leftover) {
+      player.dimension.spawnItem(leftover, player.location);
+    }
+  }
+  return true;
+};
+
+const canFluidReplaceBlock = (dimension: Dimension, loc: Vector3, fluidId: string): boolean => {
+  const block = readBlockSafe(dimension, loc);
+  if (!block) return false;
+  if (block.isAir) return true;
+
+  const id = block.typeId;
+  if (VANILLA_LIQUIDS.has(id)) return true;
+
+  const fs = fluidAt(dimension, loc);
+  if (fs) {
+    return fs.type === fluidId && !fs.source;
+  }
+
+  if (WASHABLE_SET.has(id)) return true;
+  try {
+    if (block.hasComponent("minecraft:replaceable")) return true;
+  } catch {
+    /* ignore */
+  }
+  try {
+    if (block.canBeDestroyedByLiquidSpread(LiquidType.Water)) return true;
+    if (block.liquidSpreadCausesSpawn(LiquidType.Water)) return true;
+  } catch {
+    /* ignore */
+  }
+  return false;
+};
+
+const resolvePourTarget = (dimension: Dimension, hitLoc: Vector3, face: Direction, fluidId: string): Vector3 | undefined => {
+  if (canFluidReplaceBlock(dimension, hitLoc, fluidId)) return { ...hitLoc };
+  const adjacent = offsetByFace(hitLoc, face);
+  return canFluidReplaceBlock(dimension, adjacent, fluidId) ? adjacent : undefined;
+};
+
+const hasCloserVanillaLiquid = (player: Player, targetLoc: Vector3): boolean => {
+  try {
+    const hit = player.getBlockFromViewDirection({
+      maxDistance: BUCKET_REACH,
+      includeLiquidBlocks: true,
+      includePassableBlocks: false,
+    });
+    if (!hit || !VANILLA_LIQUIDS.has(hit.block.typeId)) return false;
+    const eye = player.getHeadLocation();
+    const hc = center(hit.block.location);
+    const tc = center(targetLoc);
+    const hitDistSq = (hc.x - eye.x) ** 2 + (hc.y - eye.y) ** 2 + (hc.z - eye.z) ** 2;
+    const targetDistSq = (tc.x - eye.x) ** 2 + (tc.y - eye.y) ** 2 + (tc.z - eye.z) ** 2;
+    return hitDistSq < targetDistSq;
+  } catch {
+    return false;
+  }
+};
+
+const resolveCustomSourceInView = (player: Player, clickedBlock?: Block): Vector3 | undefined => {
+  if (clickedBlock) {
+    const direct = fluidAt(clickedBlock.dimension, clickedBlock.location);
+    if (direct && isCustomFluid(direct.type) && direct.source) {
+      return { ...clickedBlock.location };
+    }
+  }
+  const viewed = findFluidSourceInView(player, BUCKET_REACH);
+  if (!viewed) return undefined;
+  const fs = fluidAt(player.dimension, viewed);
+  if (!fs || !isCustomFluid(fs.type) || !fs.source) return undefined;
+  if (hasCloserVanillaLiquid(player, viewed)) return undefined;
+  return viewed;
+};
+
+const queueWorldPour = (
+  player: Player,
+  dimension: Dimension,
+  slot: number,
+  bucketId: string,
+  fluidId: string,
+  targetLoc: Vector3
+): void => {
+  const loc = { ...targetLoc };
+  system.run(() => {
+    try {
+      if (!player.isValid || player.dimension.id !== dimension.id) return;
+      const mode = player.getGameMode();
+      if (mode === GameMode.Adventure || mode === GameMode.Spectator) return;
+      if (getHeldItem(player, slot)?.typeId !== bucketId) return;
+      if (!canFluidReplaceBlock(dimension, loc, fluidId)) return;
+
+      const block = readBlockSafe(dimension, loc);
+      const existingFs = fluidAt(dimension, loc);
+      if (block && !block.isAir && !existingFs) {
+        try {
+          dimension.runCommand(`setblock ${loc.x} ${loc.y} ${loc.z} air destroy`);
+        } catch {
+          /* ignore */
+        }
+      }
+
+      let placed = placeFluidSource(dimension, loc, fluidId);
+      if (!placed && fluidId === "decayed:concentrated_decay") {
+        placed = placeFluidSource(dimension, loc, "decayed:liquified_decadence");
+      }
+      if (!placed) {
+        notifyFluids(dimension, loc);
+        return;
+      }
+
+      if (mode !== GameMode.Creative) {
+        exchangeSelectedItem(player, bucketId, "minecraft:bucket", slot);
+      }
+      try {
+        dimension.playSound("bucket.empty_water", center(loc));
+      } catch {
+        /* ignore */
+      }
+    } catch (error) {
+      reportCaughtError(SCOPE, "pour fluid bucket", error);
+    }
+  });
+};
+
+const queueWorldPickup = (player: Player, dimension: Dimension, slot: number, srcLoc: Vector3): void => {
+  const loc = { ...srcLoc };
+  system.run(() => {
+    try {
+      if (!player.isValid || player.dimension.id !== dimension.id) return;
+      const mode = player.getGameMode();
+      if (mode === GameMode.Adventure || mode === GameMode.Spectator) return;
+      if (getHeldItem(player, slot)?.typeId !== "minecraft:bucket") return;
+
+      const pickedFluid = pickupFluidSource(dimension, loc);
+      if (!pickedFluid) return;
+
+      const bucketId = FLUID_TO_BUCKET[pickedFluid];
+      if (!bucketId) return;
+
+      if (mode !== GameMode.Creative) {
+        exchangeSelectedItem(player, "minecraft:bucket", bucketId, slot);
+      }
+      try {
+        dimension.playSound("bucket.fill_water", center(loc));
+      } catch {
+        /* ignore */
+      }
+    } catch (error) {
+      reportCaughtError(SCOPE, "pickup fluid source", error);
+    }
+  });
+};
+
+const queueCustomCauldronMutation = (
+  player: Player,
+  block: Block,
+  cauldronCfg: CauldronConfig,
+  slot: number,
+  heldTypeId: string,
+  action: "scoop" | "topoff"
+): void => {
+  const dimension = block.dimension;
+  const loc = { ...block.location };
+  system.run(() => {
+    try {
+      if (!player.isValid || player.dimension.id !== dimension.id) return;
+      if (player.getGameMode() === GameMode.Spectator) return;
+      const liveBlock = readBlockSafe(dimension, loc);
+      if (!liveBlock || liveBlock.typeId !== cauldronCfg.block) return;
+
+      const level = safeIntState(liveBlock.permutation, CAULDRON_LEVEL_STATE);
+      if (action === "scoop") {
+        if (level !== CAULDRON_MAX_LEVEL) return;
+        if (!exchangeSelectedItem(player, "minecraft:bucket", cauldronCfg.bucketId, slot)) return;
+        liveBlock.setType("minecraft:cauldron");
+        try {
+          dimension.playSound("bucket.fill_water", center(loc));
+        } catch {
+          /* ignore */
+        }
+        return;
+      }
+
+      if (level <= 0 || level >= CAULDRON_MAX_LEVEL) return;
+      if (!exchangeSelectedItem(player, heldTypeId, "minecraft:bucket", slot)) return;
+      liveBlock.setPermutation(withState(BlockPermutation.resolve(cauldronCfg.block), CAULDRON_LEVEL_STATE, CAULDRON_MAX_LEVEL));
+      try {
+        dimension.playSound("cauldron.fillwater", center(loc));
+      } catch {
+        /* ignore */
+      }
+    } catch (error) {
+      reportCaughtError(SCOPE, `custom cauldron ${action}`, error);
+    }
+  });
+};
+
+const handleCustomCauldronInteract = (player: Player, block: Block): void => {
+  if (!player.isValid || !block.isValid) return;
+  if (player.getGameMode() === GameMode.Spectator) return;
+
+  const cauldronCfg = CAULDRON_BY_BLOCK[block.typeId];
+  if (!cauldronCfg) return;
+
+  const tick = system.currentTick;
+  if (tick - (cauldronCooldowns.get(player.id) ?? -999) < CAULDRON_COOLDOWN_TICKS) return;
+
+  const slot = player.selectedSlotIndex;
+  const held = getHeldItem(player, slot);
+  if (!held) return;
+
+  const level = safeIntState(block.permutation, CAULDRON_LEVEL_STATE);
+  if (held.typeId === "minecraft:bucket") {
+    if (level !== CAULDRON_MAX_LEVEL) return;
+    cauldronCooldowns.set(player.id, tick);
+    queueCustomCauldronMutation(player, block, cauldronCfg, slot, held.typeId, "scoop");
+    return;
+  }
+
+  const bucketCauldron = CAULDRON_BY_BUCKET[held.typeId];
+  if (bucketCauldron?.block === cauldronCfg.block && level > 0 && level < CAULDRON_MAX_LEVEL) {
+    cauldronCooldowns.set(player.id, tick);
+    queueCustomCauldronMutation(player, block, cauldronCfg, slot, held.typeId, "topoff");
+  }
+};
+
+// Custom cauldrons use onPlayerInteract so native first-person hand/item swing plays;
+// itemComponentRegistry binds decayed:fluid_bucket without warnings while beforeEvents manage pours.
+system.beforeEvents.startup.subscribe(
+  profileCallback(`${SCOPE}/startup`, ({ blockComponentRegistry, itemComponentRegistry }) => {
+    blockComponentRegistry.registerCustomComponent(
+      "decayed:fluid_cauldron",
+      profileBlockComponent(`${SCOPE}/cauldron`, {
+        onPlayerInteract({ player, block }) {
+          if (!player) return;
+          handleCustomCauldronInteract(player, block);
+        },
+      })
+    );
+    itemComponentRegistry.registerCustomComponent("decayed:fluid_bucket", {});
+  })
+);
+
+world.beforeEvents.playerInteractWithEntity.subscribe(
+  profileCallback(`${SCOPE}/entity-interact`, (event) => {
+    if (!isFluidSurfaceEntity(event.target)) {
+      blockInteractTicks.set(event.player.id, system.currentTick);
+    }
+  })
+);
+
+world.beforeEvents.playerInteractWithBlock.subscribe(
+  profileCallback(`${SCOPE}/interact`, (event) => {
+    const itemId = event.itemStack?.typeId;
+    if (!itemId) return;
+    const isOurBucket = Object.prototype.hasOwnProperty.call(BUCKET_TO_FLUID, itemId);
+    const isEmptyBucket = itemId === "minecraft:bucket";
+    if (!isOurBucket && !isEmptyBucket) return;
+
+    const player = event.player;
+    const tick = system.currentTick;
+    blockInteractTicks.set(player.id, tick);
+
+    // Never cancel beforeEvents on custom cauldrons so onPlayerInteract drives native client swing.
+    if (isCustomCauldron(event.block.typeId)) return;
+
+    if (event.block.typeId === "minecraft:cauldron") {
+      if (isOurBucket) {
+        const fillLevel = safeIntState(event.block.permutation, "fill_level");
+        const cauldronCfg = CAULDRON_BY_BUCKET[itemId];
+        if (fillLevel === 0 && cauldronCfg) {
+          if (player.getGameMode() === GameMode.Spectator) return;
+          event.cancel = true;
+          if (tick - (cauldronCooldowns.get(player.id) ?? -999) < CAULDRON_COOLDOWN_TICKS) return;
+          cauldronCooldowns.set(player.id, tick);
+
+          const dimension = event.block.dimension;
+          const loc = { ...event.block.location };
+          const slot = player.selectedSlotIndex;
+          system.run(() => {
+            try {
+              if (!player.isValid || player.dimension.id !== dimension.id) return;
+              if (player.getGameMode() === GameMode.Spectator) return;
+              const liveBlock = readBlockSafe(dimension, loc);
+              if (!liveBlock || liveBlock.typeId !== "minecraft:cauldron") return;
+              if (safeIntState(liveBlock.permutation, "fill_level") !== 0) return;
+              if (!exchangeSelectedItem(player, itemId, "minecraft:bucket", slot)) return;
+              liveBlock.setPermutation(withState(BlockPermutation.resolve(cauldronCfg.block), CAULDRON_LEVEL_STATE, CAULDRON_MAX_LEVEL));
+              try {
+                dimension.playSound("cauldron.fillwater", center(loc));
+              } catch {
+                /* ignore */
+              }
+            } catch (error) {
+              reportCaughtError(SCOPE, "fill empty vanilla cauldron", error);
+            }
+          });
+          return;
+        }
+        if (!player.isSneaking) return;
+      } else {
+        return;
+      }
+    }
+
+    if (event.isFirstEvent === false) return;
+    if (tick - (lastBucketTicks.get(player.id) ?? -999) < 2) return;
+
+    const mode = player.getGameMode();
+    if (mode === GameMode.Adventure || mode === GameMode.Spectator) return;
+
+    const dimension = event.block.dimension;
+    if (isOurBucket) {
+      const fluidId = BUCKET_TO_FLUID[itemId];
+      const targetLoc = resolvePourTarget(dimension, event.block.location, event.blockFace, fluidId);
+      if (!targetLoc) return;
+      event.cancel = true;
+      lastBucketTicks.set(player.id, tick);
+      queueWorldPour(player, dimension, player.selectedSlotIndex, itemId, fluidId, targetLoc);
+      return;
+    }
+
+    const srcLoc = resolveCustomSourceInView(player, event.block);
+    if (!srcLoc) return;
+    event.cancel = true;
+    lastBucketTicks.set(player.id, tick);
+    queueWorldPickup(player, dimension, player.selectedSlotIndex, srcLoc);
+  })
+);
+
+world.beforeEvents.itemUse.subscribe(
+  profileCallback(`${SCOPE}/use`, (event) => {
+    const itemId = event.itemStack.typeId;
+    const isOurBucket = Object.prototype.hasOwnProperty.call(BUCKET_TO_FLUID, itemId);
+    const isEmptyBucket = itemId === "minecraft:bucket";
+    if (!isOurBucket && !isEmptyBucket) return;
+
+    const player = event.source;
+    const tick = system.currentTick;
+    if (blockInteractTicks.get(player.id) === tick) return;
+    if (tick - (lastBucketTicks.get(player.id) ?? -999) < 2) return;
+
+    const mode = player.getGameMode();
+    if (mode === GameMode.Adventure || mode === GameMode.Spectator) return;
+
+    if (isOurBucket) {
+      let hit;
+      try {
+        hit = player.getBlockFromViewDirection({
+          maxDistance: BUCKET_REACH,
+          includeLiquidBlocks: false,
+          includePassableBlocks: true,
+        });
+      } catch {
+        return;
+      }
+      if (!hit) return;
+      if (hit.block.typeId === "minecraft:cauldron" || isCustomCauldron(hit.block.typeId)) return;
+
+      const fluidId = BUCKET_TO_FLUID[itemId];
+      const targetLoc = resolvePourTarget(player.dimension, hit.block.location, hit.face, fluidId);
+      if (!targetLoc) return;
+
+      event.cancel = true;
+      lastBucketTicks.set(player.id, tick);
+      queueWorldPour(player, player.dimension, player.selectedSlotIndex, itemId, fluidId, targetLoc);
+      return;
+    }
+
+    const srcLoc = resolveCustomSourceInView(player);
+    if (!srcLoc) return;
+
+    try {
+      const hit = player.getBlockFromViewDirection({
+        maxDistance: BUCKET_REACH,
+        includeLiquidBlocks: false,
+        includePassableBlocks: true,
+      });
+      if (hit && (hit.block.typeId === "minecraft:cauldron" || isCustomCauldron(hit.block.typeId))) {
+        const eye = player.getHeadLocation();
+        const hc = center(hit.block.location);
+        const sc = center(srcLoc);
+        const hitDistSq = (hc.x - eye.x) ** 2 + (hc.y - eye.y) ** 2 + (hc.z - eye.z) ** 2;
+        const srcDistSq = (sc.x - eye.x) ** 2 + (sc.y - eye.y) ** 2 + (sc.z - eye.z) ** 2;
+        if (hitDistSq <= srcDistSq) return;
+      }
+    } catch {
+      /* ignore */
+    }
+
+    event.cancel = true;
+    lastBucketTicks.set(player.id, tick);
+    queueWorldPickup(player, player.dimension, player.selectedSlotIndex, srcLoc);
+  })
+);
+
+world.afterEvents.playerLeave.subscribe(
+  profileCallback(`${SCOPE}/leave`, ({ playerId }) => {
+    cauldronCooldowns.delete(playerId);
+    blockInteractTicks.delete(playerId);
+    lastBucketTicks.delete(playerId);
+  })
+);

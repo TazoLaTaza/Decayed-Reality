@@ -7,6 +7,9 @@
     "early_out": "first_success",
     "features": [
       "decayed:bowels/gates/ceil_decor_stalactite",
+      "decayed:bowels/gates/ceil_decor_twisted_mushroom",
+      "decayed:bowels/gates/ceil_decor_bleeding_node",
+      "decayed:bowels/gates/ceil_decor_pillar",
       "decayed:bowels/blocks/weeping_vines"
     ]
   }

@@ -62,6 +62,30 @@
       "textures": [
         "Texture.default"
       ]
+    },
+    "controller.render.decayed_content.command_block_bowels": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "light_color_multiplier": 1.15,
+      "is_hurt_color": {
+        "r": 0.75,
+        "g": 0.2,
+        "b": 0.95,
+        "a": 0.55
+      },
+      "on_fire_color": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "a": 0
+      }
     }
   }
 }

@@ -2,6 +2,7 @@ import {withState} from "./blockState.js";
 import {LocationOutOfWorldBoundariesError,world} from "@minecraft/server";
 import {scheduleInterval} from "../core/Scheduler.js";
 import type {Block,BlockCustomComponent,BlockPermutation,Dimension,Vector3} from "@minecraft/server";
+import {withState} from "./blockState.js";
 
 const LEAF_IDS=new Set(["decayed:decayed_leaves","decayed:withered_leaves"]);
 const SUPPORT_IDS=new Set([

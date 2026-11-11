@@ -1,0 +1,276 @@
+{
+    "format_version": "1.20.80",
+    "minecraft:entity": {
+        "description": {
+            "identifier": "decayed:fluid_surface_concentrated_decay",
+            "is_spawnable": false,
+            "is_summonable": true,
+            "is_experimental": false,
+            "properties": {
+                "decayed:h_nw": {
+                    "type": "float",
+                    "client_sync": true,
+                    "default": 0.5,
+                    "range": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "decayed:h_ne": {
+                    "type": "float",
+                    "client_sync": true,
+                    "default": 0.5,
+                    "range": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "decayed:h_se": {
+                    "type": "float",
+                    "client_sync": true,
+                    "default": 0.5,
+                    "range": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "decayed:h_sw": {
+                    "type": "float",
+                    "client_sync": true,
+                    "default": 0.5,
+                    "range": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                "decayed:shape": {
+                    "type": "int",
+                    "client_sync": true,
+                    "default": 0,
+                    "range": [
+                        0,
+                        8191
+                    ]
+                },
+                "decayed:phase": {
+                    "type": "int",
+                    "client_sync": true,
+                    "default": 0,
+                    "range": [
+                        0,
+                        65535
+                    ]
+                },
+                "decayed:c1": {
+                    "type": "float",
+                    "client_sync": true,
+                    "default": 0.0,
+                    "range": [
+                        -32.0,
+                        48.0
+                    ]
+                },
+                "decayed:c2": {
+                    "type": "float",
+                    "client_sync": true,
+                    "default": 0.0,
+                    "range": [
+                        -32.0,
+                        48.0
+                    ]
+                },
+                "decayed:p1": {
+                    "type": "float",
+                    "client_sync": true,
+                    "default": 0.0,
+                    "range": [
+                        -180.0,
+                        180.0
+                    ]
+                },
+                "decayed:p2": {
+                    "type": "float",
+                    "client_sync": true,
+                    "default": 0.0,
+                    "range": [
+                        -180.0,
+                        180.0
+                    ]
+                },
+                "decayed:g1": {
+                    "type": "float",
+                    "client_sync": true,
+                    "default": 0.0,
+                    "range": [
+                        0.0,
+                        4.0
+                    ]
+                },
+                "decayed:g2": {
+                    "type": "float",
+                    "client_sync": true,
+                    "default": 0.0,
+                    "range": [
+                        0.0,
+                        4.0
+                    ]
+                },
+                "decayed:wan": {
+                    "type": "float",
+                    "client_sync": true,
+                    "default": 0.0,
+                    "range": [
+                        -90.0,
+                        90.0
+                    ]
+                },
+                "decayed:wbn": {
+                    "type": "float",
+                    "client_sync": true,
+                    "default": 0.0,
+                    "range": [
+                        -90.0,
+                        90.0
+                    ]
+                },
+                "decayed:wsn": {
+                    "type": "float",
+                    "client_sync": true,
+                    "default": 1.0,
+                    "range": [
+                        0.0,
+                        4.0
+                    ]
+                },
+                "decayed:wae": {
+                    "type": "float",
+                    "client_sync": true,
+                    "default": 0.0,
+                    "range": [
+                        -90.0,
+                        90.0
+                    ]
+                },
+                "decayed:wbe": {
+                    "type": "float",
+                    "client_sync": true,
+                    "default": 0.0,
+                    "range": [
+                        -90.0,
+                        90.0
+                    ]
+                },
+                "decayed:wse": {
+                    "type": "float",
+                    "client_sync": true,
+                    "default": 1.0,
+                    "range": [
+                        0.0,
+                        4.0
+                    ]
+                },
+                "decayed:was": {
+                    "type": "float",
+                    "client_sync": true,
+                    "default": 0.0,
+                    "range": [
+                        -90.0,
+                        90.0
+                    ]
+                },
+                "decayed:wbs": {
+                    "type": "float",
+                    "client_sync": true,
+                    "default": 0.0,
+                    "range": [
+                        -90.0,
+                        90.0
+                    ]
+                },
+                "decayed:wss": {
+                    "type": "float",
+                    "client_sync": true,
+                    "default": 1.0,
+                    "range": [
+                        0.0,
+                        4.0
+                    ]
+                },
+                "decayed:waw": {
+                    "type": "float",
+                    "client_sync": true,
+                    "default": 0.0,
+                    "range": [
+                        -90.0,
+                        90.0
+                    ]
+                },
+                "decayed:wbw": {
+                    "type": "float",
+                    "client_sync": true,
+                    "default": 0.0,
+                    "range": [
+                        -90.0,
+                        90.0
+                    ]
+                },
+                "decayed:wsw": {
+                    "type": "float",
+                    "client_sync": true,
+                    "default": 1.0,
+                    "range": [
+                        0.0,
+                        4.0
+                    ]
+                }
+            }
+        },
+        "components": {
+            "minecraft:health": {
+                "value": 1,
+                "max": 1,
+                "min": 1
+            },
+            "minecraft:type_family": {
+                "family": [
+                    "inanimate",
+                    "fluid_surface"
+                ]
+            },
+            "minecraft:fire_immune": {},
+            "minecraft:collision_box": {
+                "width": 0,
+                "height": 0
+            },
+            "minecraft:pushable": {
+                "is_pushable": false,
+                "is_pushable_by_piston": false
+            },
+            "minecraft:damage_sensor": {
+                "triggers": [
+                    {
+                        "cause": "all",
+                        "deals_damage": false
+                    }
+                ]
+            },
+            "minecraft:custom_hit_test": {
+                "hitboxes": [
+                    {
+                        "width": 0.00001,
+                        "height": 0.00001,
+                        "pivot": [
+                            0,
+                            512,
+                            0
+                        ]
+                    }
+                ]
+            },
+            "minecraft:physics": {
+                "has_gravity": false,
+                "has_collision": false
+            }
+        }
+    }
+}

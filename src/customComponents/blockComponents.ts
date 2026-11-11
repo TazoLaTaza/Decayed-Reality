@@ -1,6 +1,6 @@
 import { countRuntimeOperation, setRuntimeGauge } from "../core/RuntimePerformance.js";
 import { profileBlockComponent, profileCallback } from "../core/RuntimePerformance.js";
-import { system } from "@minecraft/server";
+import { BlockPermutation, system } from "@minecraft/server";
 import type { Block, BlockCustomComponent, Dimension, Vector3 } from "@minecraft/server";
 import { scheduleInterval } from "../core/Scheduler.js";
 import { jukeboxManager } from "../jukebox/jukeboxManager.js";
@@ -12,6 +12,23 @@ import {leavesSupportComponent} from "../content/leafDecay.js";
 import {witheredTallGrassComponent} from "./witheredGrass.js";
 type FireTimer={timer:number;dimension:Dimension;location:Vector3;typeId:string};
 const fireTimers=new Map<string,FireTimer>();
+const AURA_LIGHT_ID="decayed:bowels_aura_light";
+let airPermutationCache:BlockPermutation|undefined;
+const airPermutation=():BlockPermutation=>(airPermutationCache??=BlockPermutation.resolve("minecraft:air"));
+let bowelsAuraLightChecker:((dimId:string,x:number,y:number,z:number)=>boolean)|undefined;
+/** Registers the live Bowels aura light ownership predicate from systems/bowels. */
+export const setBowelsAuraLightChecker=(checker:(dimId:string,x:number,y:number,z:number)=>boolean):void=>{
+  bowelsAuraLightChecker=checker;
+};
+const cleanupOrphanedBowelsAuraLight=(block:Block):void=>{
+  const {x,y,z}=block.location;
+  if(bowelsAuraLightChecker?.(block.dimension.id,x,y,z))return;
+  try{
+    if(block.typeId===AURA_LIGHT_ID)block.setPermutation(airPermutation());
+  }catch(error){
+    reportCaughtError("customComponents/blockComponents","clean up orphaned bowels aura light",error,{cooldownTicks:200});
+  }
+};
 const fireKey=(block:Block):string=>`${block.dimension.id}:${block.location.x},${block.location.y},${block.location.z}`;
 const clearFire=(block:Block):void=>{fireTimers.delete(fireKey(block));setRuntimeGauge("customComponents/fire-timers","retainedEntries",fireTimers.size)};
 let fireSweep:IterableIterator<[string,FireTimer]>|undefined;
@@ -241,6 +258,17 @@ const blockComponents:Array<{id:string;data:BlockCustomComponent}> = [
                 } catch (e) {
                     reportCaughtError("customComponents/blockComponents","tick fire-behavior component",e,{level:"error"});
                 }
+            }
+        }
+    },
+    {
+        id: "decayed:bowels_aura_light_cleanup",
+        data: {
+            onTick(event) {
+                cleanupOrphanedBowelsAuraLight(event.block);
+            },
+            onRandomTick(event) {
+                cleanupOrphanedBowelsAuraLight(event.block);
             }
         }
     }

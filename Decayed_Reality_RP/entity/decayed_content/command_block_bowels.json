@@ -4,25 +4,31 @@
     "description": {
       "identifier": "decayed:command_block_bowels",
       "materials": {
-        "default": "entity_alphatest"
+        "default": "entity"
       },
       "textures": {
         "default": "textures/entity/command_block/ribcage"
       },
       "geometry": {
-        "default": "geometry.decayed_content.cbb"
+        "default": "geometry.decayed_content.command_blockribs"
       },
+      "enable_attachables": true,
       "animations": {
+        "general": "animation.decayed_content.ribs.general",
         "idle": "animation.decayed_content.command_blockbowels.idle",
-        "hurt": "animation.decayed_content.command_blockbowels.hit"
+        "hurt": "animation.decayed_content.command_blockbowels.hit",
+        "hurt_controller": "controller.animation.decayed_content.command_block_bowels"
       },
       "scripts": {
         "animate": [
-          "idle"
-        ]
+          "general",
+          "idle",
+          "hurt_controller"
+        ],
+        "should_update_bones_and_effects_offscreen": true
       },
       "render_controllers": [
-        "controller.render.default"
+        "controller.render.decayed_content.command_block_bowels"
       ]
     }
   }

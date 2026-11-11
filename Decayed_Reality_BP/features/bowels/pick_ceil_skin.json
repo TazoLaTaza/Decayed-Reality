@@ -7,6 +7,8 @@
     "early_out": "first_success",
     "features": [
       "decayed:bowels/gates/ceil_rib_arch",
+      "decayed:bowels/gates/ceil_nerve_vein",
+      "decayed:bowels/gates/ceil_nerve_glow",
       "decayed:bowels/gates/ceil_bleeding_filled",
       "decayed:bowels/gates/ceil_bleeding_most",
       "decayed:bowels/gates/ceil_burned",

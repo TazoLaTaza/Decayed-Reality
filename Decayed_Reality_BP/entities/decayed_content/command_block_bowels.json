@@ -1,5 +1,5 @@
 {
-  "format_version": "1.17.20",
+  "format_version": "1.21.40",
   "minecraft:entity": {
     "description": {
       "identifier": "decayed:command_block_bowels",
@@ -18,15 +18,30 @@
         "value": 64,
         "max": 64
       },
+      "minecraft:equippable": {
+        "slots": [
+          {
+            "slot": 0
+          }
+        ]
+      },
       "minecraft:damage_sensor": {
         "triggers": [
+          {
+            "cause": "entity_explosion",
+            "deals_damage": "yes"
+          },
+          {
+            "cause": "block_explosion",
+            "deals_damage": "yes"
+          },
           {
             "cause": "all",
             "deals_damage": "no",
             "on_damage": {
               "filters": {
                 "test": "is_family",
-                "subject": "other",
+                "subject": "damager",
                 "operator": "!=",
                 "value": "player"
               }
@@ -34,7 +49,7 @@
           }
         ]
       },
-      "minecraft:fire_immune": true,
+      "minecraft:fire_immune": {},
       "minecraft:knockback_resistance": {
         "value": 1
       },
@@ -45,8 +60,21 @@
         "value": 1
       },
       "minecraft:collision_box": {
-        "height": 0.98,
-        "width": 0.98
+        "width": 1.4,
+        "height": 1.5
+      },
+      "minecraft:custom_hit_test": {
+        "hitboxes": [
+          {
+            "width": 1.4,
+            "height": 1.5,
+            "pivot": [
+              0,
+              0.75,
+              0
+            ]
+          }
+        ]
       },
       "minecraft:persistent": {},
       "minecraft:pushable": {
