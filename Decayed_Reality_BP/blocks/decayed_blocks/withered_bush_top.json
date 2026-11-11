@@ -30,7 +30,7 @@
 			"minecraft:map_color": "#640072",
 			"minecraft:loot": "loot_tables/blocks/decayed_blocks/decayed_decayed_leaves.json",
 			"minecraft:geometry": "geometry.decayed_withered_bush_top",
-			"minecraft:light_dampening": 15,
+			"minecraft:light_dampening": 1,
 			"minecraft:light_emission": 0,
 			"minecraft:collision_box": true,
 			"minecraft:selection_box": {
@@ -48,7 +48,8 @@
 			"minecraft:material_instances": {
 				"*": {
 					"texture": "withered_bush_top",
-					"render_method": "alpha_test_to_opaque"
+					"render_method": "alpha_test_to_opaque",
+					"ambient_occlusion": 0.8
 				}
 			},
 			"tag:leaves": {},
@@ -142,6 +143,18 @@
 			"minecraft:flammable": {
 				"catch_chance_modifier": 30,
 				"destroy_chance_modifier": 100
+			},
+			"minecraft:item_visual": {
+				"geometry": "geometry.decayed_withered_bush_top",
+				"material_instances": {
+					"*": {
+						"texture": "withered_bush_top",
+						"render_method": "alpha_test_single_sided"
+					}
+				}
+			},
+			"minecraft:destruction_particles": {
+				"texture": "withered_bush_top"
 			}
 		},
 		"permutations": []

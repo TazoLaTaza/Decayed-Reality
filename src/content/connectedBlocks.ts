@@ -1,6 +1,6 @@
 import type {Position} from "../decadence/network.js";
 import {FLESH_VEINS,isSurfaceLayer,VEIN_OFFSETS,veinMask,veinOffset,veinStates,veinStyle} from "../decadence/fleshVeins.js";
-import {groundPlants,leaves,surfacePlants} from "./plantSupport.js";
+import {groundPlants,surfacePlants} from "./plantSupport.js";
 export type ConnectedCell={type:string;states:Record<string,string|number|boolean>;solid:boolean;corrupted?:boolean;plantSupport?:boolean};
 export type ConnectedEnvironment={read:(dimension:string,pos:Position)=>ConnectedCell|undefined;write:(dimension:string,pos:Position,type:string,states:Record<string,string|number|boolean>,remove?:boolean)=>boolean};
 const key=(dimension:string,pos:Position)=>dimension+":"+pos.x+","+pos.y+","+pos.z;
@@ -24,10 +24,6 @@ export class ConnectedBlocks{
     if(!other||!support){this.enqueue(job.dimension,job.pos);continue}remove=other.type!==cell.type||Number(other.states["decayed:half"]??0)!==1-half||!(support.plantSupport??support.solid);
    }else if(groundPlants.has(cell.type)){
     const below=read(job.dimension,{...job.pos,y:job.pos.y-1});if(!below){this.enqueue(job.dimension,job.pos);continue}remove=!(below.plantSupport??below.solid)&&!(/^decayed:withered_bush_(middle|top)$/.test(cell.type)&&/^decayed:withered_bush_(bottom|middle)$/.test(below.type));
-   }else if(leaves.has(cell.type)){
-    const persistent=states["decayed:persistent"]===true||states["decayed:should_decay"]===false;let distance=7,unsettled=false,unknown=false;
-    for(const offset of VEIN_OFFSETS){const pos={x:job.pos.x+offset.x,y:job.pos.y+offset.y,z:job.pos.z+offset.z},neighbor=read(job.dimension,pos);if(!neighbor){unknown=true;break}if(/(?:_log|_wood|_stem|_hyphae)$/.test(neighbor.type))distance=1;else if(leaves.has(neighbor.type)){distance=Math.min(distance,Number(neighbor.states["decayed:leaf_distance"]??7)+1);unsettled||=neighbor.states["decayed:leaf_checked"]!==true||this.jobs.has(key(job.dimension,pos))}}
-    if(unknown){this.enqueue(job.dimension,job.pos,job.decay);continue}states["decayed:leaf_distance"]=distance;states["decayed:leaf_checked"]=true;remove=!persistent&&job.decay&&cell.states["decayed:leaf_checked"]===true&&distance===7&&!unsettled;
    }else continue;
    if(!remove&&JSON.stringify(states)===JSON.stringify(cell.states))continue;
    if(!env.write(job.dimension,job.pos,cell.type,states,remove)){this.enqueue(job.dimension,job.pos,job.decay);continue}writes++;cache.clear();this.changed(job.dimension,job.pos);
