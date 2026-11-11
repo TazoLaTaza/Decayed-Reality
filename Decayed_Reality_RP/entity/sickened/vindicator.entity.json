@@ -1,0 +1,49 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "decayed:sickened_vindicator",
+      "materials": {
+        "default": "vindicator"
+      },
+      "textures": {
+        "default": "textures/entity/sickened/vindicator/sickened_vindicator"
+      },
+      "geometry": {
+        "default": "geometry.vindicator"
+      },
+      "scripts": {
+        "scale": "0.9375",
+        "animate": [
+          "legacy_look_at_target",
+          "legacy_vindicator_base"
+        ],
+        "initialize": [
+          "v.decayed_infection = math.clamp(q.property('decayed:infection'), 0.0, 1.0);"
+        ],
+        "pre_animation": [
+          "v.decayed_infection = math.clamp(math.lerp(v.decayed_infection, q.property('decayed:infection'), math.min(1.0, q.delta_time * 2.0)), 0.0, 1.0);"
+        ]
+      },
+      "animations": {
+        "look_at_target_default": "animation.humanoid.look_at_target.default.v1.0",
+        "look_at_target_gliding": "animation.humanoid.look_at_target.gliding.v1.0",
+        "look_at_target_swimming": "animation.humanoid.look_at_target.swimming.v1.0",
+        "vindicator_base": "animation.vindicator.base",
+        "vindicator_attack": "animation.vindicator.attack",
+        "vindicator_walk": "animation.vindicator.walk",
+        "legacy_look_at_target": "controller.animation.humanoid.look_at_target",
+        "legacy_vindicator_base": "controller.animation.vindicator.base.v1.0"
+      },
+      "render_controllers": [
+        "controller.render.decayed.sickened_vindicator_0"
+      ],
+      "enable_attachables": true,
+      "spawn_egg": {
+        "texture": "spawn_egg",
+        "texture_index": 39
+      },
+      "hide_armor": true
+    }
+  }
+}

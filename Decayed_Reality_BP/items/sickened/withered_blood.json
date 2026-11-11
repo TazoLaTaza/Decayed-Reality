@@ -1,0 +1,17 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:item": {
+    "description": {
+      "identifier": "decayed:withered_blood",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "withered_blood",
+      "minecraft:display_name": {
+        "value": "Withered Blood"
+      }
+    }
+  }
+}

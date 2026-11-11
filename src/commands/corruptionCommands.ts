@@ -4,14 +4,21 @@ import { ADMIN,commandGroup,intParam,locParam,playerParam } from "./common.js";
 import { normalizeMany,resolveCommandOrigin } from "../systems/commandHelpers.js";
 import { exposeSickness,cureSickness,setSicknessStage } from "../biology/sickness.js";
 import { SICKNESS_EXPOSURE } from "../biology/rules.js";
+import {playSicknessReaction} from "../biology/sicknessReactions.js";
 import { startTerrainCorruption } from "../decadence/terrainCommand.js";
 export default commandGroup({
   group:"corruption",description:"Trigger existing sickness and budgeted terrain corruption",permissionLevel:ADMIN,defaultAction:"both",
-  parameters:[playerParam("players",true),locParam("location",true),intParam("radius",true),intParam("exposure",true),intParam("stage",true)],
-  commands:Object.fromEntries(["sickness","stage","terrain","both","cure"].map(action=>[action,{run:ctx=>{
+  parameters:[playerParam("players",true),locParam("location",true),intParam("radius",true),intParam("exposure",true),intParam("stage",true),intParam("severity",true)],
+  commands:Object.fromEntries(["sickness","stage","terrain","both","cure","headache"].map(action=>[action,{run:ctx=>{
     const origin=resolveCommandOrigin(ctx.origin),players=normalizeMany(ctx.args.players).filter((e):e is Player=>e instanceof Player);
     if(ctx.args.players===undefined&&origin?.entity instanceof Player)players.push(origin.entity);
     if(players.length>16)throw new Error("Select at most 16 players.");
+    if(action==="headache"){
+      const severity=Number(ctx.args.severity??1);if(!Number.isInteger(severity)||severity<1||severity>2)throw new Error("Headache severity must be 1 (normal) or 2 (massive).");
+      if(!players.length)throw new Error("Select a player for the headache.");
+      let affected=0;for(const player of players)if(playSicknessReaction(player,severity===2?3:2,true))affected++;
+      return "Triggered "+(severity===2?"massive":"normal")+" headache for "+affected+" player(s).";
+    }
     const radius=Number(ctx.args.radius??3),exposure=Number(ctx.args.exposure??SICKNESS_EXPOSURE);
     if(!Number.isInteger(radius)||radius<0||radius>8)throw new Error("Radius must be an integer from 0 to 8.");
     if(!Number.isInteger(exposure)||exposure<1||exposure>SICKNESS_EXPOSURE)throw new Error("Exposure must be an integer from 1 to "+SICKNESS_EXPOSURE+".");

@@ -10,12 +10,14 @@ export const tickSicknessReaction=(player:Player):boolean=>{
  const state=active.get(player);if(!state)return false;
  if(!player.isValid||system.currentTick>=state.until){resetSicknessReaction(player);return false}return true;
 };
-export const playSicknessReaction=(player:Player,kind:1|2|3):void=>{
- if(!player.isValid||tickSicknessReaction(player))return;
+export const playSicknessReaction=(player:Player,kind:1|2|3,force=false):boolean=>{
+ if(!player.isValid||!force&&tickSicknessReaction(player))return false;
  try{
+  if(force)resetSicknessReaction(player);
   const duration=durations[kind-1];
-  if(player.getProperty(property)!==undefined)player.setProperty(property,kind);
-  player.playAnimation("animation.decayed.sickness."+clips[kind-1],{stopExpression:"query.anim_time >= "+duration+" || (q.has_property('"+property+"') && q.property('"+property+"') == 0)",blendOutTime:.15,controller:"sickness_episode"});
+  if(!force&&player.getProperty(property)!==undefined)player.setProperty(property,kind);
+  player.playAnimation("animation.decayed.sickness."+clips[kind-1],{stopExpression:"query.anim_time >= "+duration+(force?"":" || (q.has_property('"+property+"') && q.property('"+property+"') == 0)"),blendOutTime:.15,controller:"sickness_episode"});
   active.set(player,{until:system.currentTick+Math.ceil(duration*20)});
- }catch(error){reportCaughtError("biology/sickness","play sickness reaction",error,{cooldownTicks:100})}
+  return true;
+ }catch(error){reportCaughtError("biology/sickness","play sickness reaction",error,{cooldownTicks:100});return false}
 };

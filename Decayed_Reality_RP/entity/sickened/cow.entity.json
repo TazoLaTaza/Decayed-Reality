@@ -1,0 +1,48 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "decayed:sickened_cow",
+      "materials": {
+        "default": "cow"
+      },
+      "textures": {
+        "default": "textures/entity/sickened/cow/sickened_cow"
+      },
+      "geometry": {
+        "default": "geometry.cow"
+      },
+      "animations": {
+        "setup": "animation.cow.setup.v1.0",
+        "walk": "animation.quadruped.walk",
+        "look_at_target": "animation.common.look_at_target",
+        "baby_transform": "animation.cow.baby_transform"
+      },
+      "scripts": {
+        "animate": [
+          "setup",
+          {
+            "walk": "query.modified_move_speed"
+          },
+          "look_at_target",
+          {
+            "baby_transform": "query.is_baby"
+          }
+        ],
+        "initialize": [
+          "v.decayed_infection = math.clamp(q.property('decayed:infection'), 0.0, 1.0);"
+        ],
+        "pre_animation": [
+          "v.decayed_infection = math.clamp(math.lerp(v.decayed_infection, q.property('decayed:infection'), math.min(1.0, q.delta_time * 2.0)), 0.0, 1.0);"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.decayed.sickened_cow_0"
+      ],
+      "spawn_egg": {
+        "texture": "spawn_egg",
+        "texture_index": 1
+      }
+    }
+  }
+}

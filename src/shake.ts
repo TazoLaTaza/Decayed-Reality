@@ -18,15 +18,16 @@ scheduleInterval("shake","background",()=>{
   if((cooldowns.get(player.id)??0)>system.currentTick)return;
   try{
     const storm=nearbyStorm(player,120);if(!storm)return;
-    cooldowns.set(player.id,system.currentTick+200+Math.floor(Math.random()*360));
-    const origin=player.getHeadLocation(),ceiling=(countRuntimeOperation("raycasts"),player.dimension.getBlockFromRay(origin,{x:0,y:1,z:0},{maxDistance:24,includeLiquidBlocks:true}))?.block;
+    cooldowns.set(player.id,system.currentTick+20);
+    const origin=player.getHeadLocation(),ceiling=(countRuntimeOperation("raycasts"),player.dimension.getBlockFromRay(origin,{x:0,y:1,z:0},{maxDistance:6,includeLiquidBlocks:true}))?.block;
     if(!ceiling||ceiling.isLiquid)return;
+    cooldowns.set(player.id,system.currentTick+80+Math.floor(Math.random()*80));
     player.playSound("decayed.bio.ambient.world.rumble",{volume:1,pitch:0.9+Math.random()*0.2});
     player.runCommand("camerashake add @s 0.17 3 positional");
     if(!world.gameRules.mobGriefing)return;
     for(let probe=0;probe<4&&queue.length<32;probe++){
       const ray={x:origin.x+Math.floor(Math.random()*9)-4,y:origin.y,z:origin.z+Math.floor(Math.random()*9)-4};
-      const block=(countRuntimeOperation("raycasts"),player.dimension.getBlockFromRay(ray,{x:0,y:1,z:0},{maxDistance:16,includeLiquidBlocks:true}))?.block;
+      const block=(countRuntimeOperation("raycasts"),player.dimension.getBlockFromRay(ray,{x:0,y:1,z:0},{maxDistance:6,includeLiquidBlocks:true}))?.block;
       if(!block||!crumblingBlocks.has(block.typeId)||!block.below()?.isAir||queue.some(c=>c.dimension.id===block.dimension.id&&distanceSquared(c.location,block.location)===0))continue;
       queue.push({dimension:block.dimension,location:{...block.location},type:block.typeId,states:JSON.stringify(block.permutation.getAllStates()),ready:system.currentTick+30,playerId:player.id});
       block.dimension.spawnParticle("decayed:falling_ash",{x:block.x+0.5,y:block.y-0.1,z:block.z+0.5});
@@ -49,3 +50,18 @@ scheduleInterval("biology/crumbling","background",()=>{
   }
 },5);
 world.afterEvents.playerLeave.subscribe(profileCallback("shake/event:PlayerLeaveAfterEventSignal",({playerId})=>cooldowns.delete(playerId)));
+scheduleInterval("shake/overhead","background",()=>{
+  if(!world.gameRules.mobGriefing||getSchedulerHealth().pressure>=2||queue.length>=30)return;
+  const players=cache.players??[],player=players.length?players[cursor++%players.length]:undefined;
+  if(!player?.isValid||!["Survival","Adventure"].includes(player.getGameMode())||Math.random()>.15)return;
+  try{
+    if(!nearbyStorm(player,120))return;
+    for(let probe=0;probe<2;probe++){
+      const p=player.getHeadLocation(),origin={x:p.x+Math.floor(Math.random()*17)-8,y:p.y,z:p.z+Math.floor(Math.random()*17)-8};
+      const block=(countRuntimeOperation("raycasts"),player.dimension.getBlockFromRay(origin,{x:0,y:1,z:0},{maxDistance:24,includeLiquidBlocks:true}))?.block;
+      if(!block||block.isLiquid||!crumblingBlocks.has(block.typeId)||!block.below()?.isAir||queue.some(c=>c.dimension.id===block.dimension.id&&distanceSquared(c.location,block.location)===0))continue;
+      queue.push({dimension:block.dimension,location:{...block.location},type:block.typeId,states:JSON.stringify(block.permutation.getAllStates()),ready:system.currentTick+30,playerId:player.id});
+      block.dimension.spawnParticle("decayed:falling_ash",{x:block.x+.5,y:block.y-.1,z:block.z+.5});
+    }
+  }catch(error){reportCaughtError("shake","sparse overhead debris",error)}
+},200);

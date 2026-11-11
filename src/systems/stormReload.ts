@@ -40,6 +40,10 @@ export const checkpointStormEncounter=(owner:Entity,loaded:readonly Entity[]):st
  const state:StormCheckpoint={version:1,encounter:snapshotStormEncounter(owner,loaded),staging:{}};
  writeStormCheckpoint(key,state);checkpoints.set(key,state);return key;
 };
+export const stormRenderCheckpointTargets=()=>{
+ loadCheckpoints();
+ return [...checkpoints.values()].flatMap(state=>state.encounter.nodes.filter(node=>!["storm_head","commanded_head"].includes(node.role)).map(node=>({id:state.staging[node.id]??node.id,dimension:state.encounter.dimension,location:{...node.position}})));
+};
 const mappedEncounter=(encounter:StormEncounter,ids:ReadonlyMap<string,string>):StormEncounter=>({...encounter,owner:ids.get(encounter.owner)??encounter.owner,nodes:encounter.nodes.map(node=>({...copied(node,ids),id:ids.get(node.id)??node.id}))});
 export const recoverStormCheckpoint=async(key:string,dimension:Dimension):Promise<readonly Entity[]>=>{
  loadCheckpoints();if(checkpointActive.size)throw new Error("Storm checkpoint recovery already active");

@@ -177,6 +177,182 @@
 				}
 			}
 		},
+		"animation.decayed.withered.wolf.bark": {
+			"loop": true,
+			"animation_length": 3.2917,
+			"bones": {
+				"body": {
+					"rotation": {
+						"0.0": {
+							"post": [5, 5, -5],
+							"lerp_mode": "catmullrom"
+						},
+						"1.7917": {
+							"post": [7.19164, 7.70219, -7.29338],
+							"lerp_mode": "catmullrom"
+						},
+						"3.2917": {
+							"post": [5, 5, -5],
+							"lerp_mode": "catmullrom"
+						}
+					},
+					"position": {
+						"0.0": {
+							"post": [0, -0.5, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"1.7917": {
+							"post": [-0.25, -1.25, -0.25],
+							"lerp_mode": "catmullrom"
+						},
+						"3.2917": {
+							"post": [0, -0.5, 0],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				},
+				"head": {
+					"rotation": {
+						"0.0": {
+							"post": [-15.23727, -4.40212, 9.37866],
+							"lerp_mode": "catmullrom"
+						},
+						"1.4167": {
+							"post": [-13.15433, -10.88042, 9.30991],
+							"lerp_mode": "catmullrom"
+						},
+						"2.5": {
+							"post": [22.88507, -0.20247, -2.38453],
+							"lerp_mode": "catmullrom"
+						},
+						"3.125": {
+							"post": [-15.23727, -4.40212, 9.37866],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				},
+				"leg0": {
+					"rotation": {
+						"0.0": {
+							"post": [1.01582, -12.94384, 3.23634],
+							"lerp_mode": "catmullrom"
+						},
+						"1.7917": {
+							"post": [8.90305, -0.52846, 4.59381],
+							"lerp_mode": "catmullrom"
+						},
+						"3.2917": {
+							"post": [1.01582, -12.94384, 3.23634],
+							"lerp_mode": "catmullrom"
+						}
+					},
+					"position": {
+						"0.0": {
+							"post": [1, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"1.7917": {
+							"post": [1, -0.25, -1.5],
+							"lerp_mode": "catmullrom"
+						},
+						"3.2917": {
+							"post": [1, 0, 0],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				},
+				"leg1": {
+					"rotation": {
+						"0.0": {
+							"post": [7.97826, 20.47411, -4.73632],
+							"lerp_mode": "catmullrom"
+						},
+						"1.7917": {
+							"post": [13.20646, -9.30929, -9.12302],
+							"lerp_mode": "catmullrom"
+						},
+						"3.2917": {
+							"post": [7.97826, 20.47411, -4.73632],
+							"lerp_mode": "catmullrom"
+						}
+					},
+					"position": {
+						"0.0": {
+							"post": [0, -0.25, 0.25],
+							"lerp_mode": "catmullrom"
+						},
+						"1.7917": {
+							"post": [0.5, -0.5, -0.75],
+							"lerp_mode": "catmullrom"
+						},
+						"3.2917": {
+							"post": [0, -0.25, 0.25],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				},
+				"leg2": {
+					"rotation": {
+						"0.0": {
+							"post": [-0.00337, 22.60901, 2.49742],
+							"lerp_mode": "catmullrom"
+						},
+						"1.7917": {
+							"post": [7.0652, 32.62658, 1.11147],
+							"lerp_mode": "catmullrom"
+						},
+						"3.2917": {
+							"post": [-0.00337, 22.60901, 2.49742],
+							"lerp_mode": "catmullrom"
+						}
+					},
+					"position": {
+						"0.0": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"1.7917": {
+							"post": [-1, 0, -1],
+							"lerp_mode": "catmullrom"
+						},
+						"3.2917": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				},
+				"leg3": {
+					"rotation": {
+						"0.0": {
+							"post": [-0.65777, -9.90427, -4.80921],
+							"lerp_mode": "catmullrom"
+						},
+						"1.7917": {
+							"post": [3.6915, -17.12456, -2.77598],
+							"lerp_mode": "catmullrom"
+						},
+						"3.2917": {
+							"post": [-0.65777, -9.90427, -4.80921],
+							"lerp_mode": "catmullrom"
+						}
+					},
+					"position": {
+						"0.0": {
+							"post": [0, -0.25, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"1.7917": {
+							"post": [0.75, -0.25, -0.99],
+							"lerp_mode": "catmullrom"
+						},
+						"3.2917": {
+							"post": [0, -0.25, 0],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			}
+		},
 		"animation.decayed.withered.wolf.walk": {
 			"loop": true,
 			"animation_length": 1,

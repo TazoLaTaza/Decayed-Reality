@@ -1,0 +1,47 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "decayed:sickened_mooshroom",
+      "materials": {
+        "default": "mooshroom"
+      },
+      "textures": {
+        "default": "textures/entity/sickened/mooshroom/sickened_mooshroom",
+        "brown": "textures/entity/sickened/mooshroom/sickened_mooshroom_brown"
+      },
+      "geometry": {
+        "default": "geometry.mooshroom"
+      },
+      "animations": {
+        "setup": "animation.mooshroom.setup.v1.0",
+        "walk": "animation.quadruped.walk",
+        "look_at_target": "animation.common.look_at_target",
+        "baby_transform": "animation.mooshroom.baby_transform",
+        "legacy_setup": "controller.animation.mooshroom.setup",
+        "legacy_move": "controller.animation.mooshroom.move",
+        "legacy_baby": "controller.animation.mooshroom.baby"
+      },
+      "render_controllers": [
+        "controller.render.decayed.sickened_mooshroom_0"
+      ],
+      "spawn_egg": {
+        "texture": "spawn_egg",
+        "texture_index": 5
+      },
+      "scripts": {
+        "animate": [
+          "legacy_setup",
+          "legacy_move",
+          "legacy_baby"
+        ],
+        "initialize": [
+          "v.decayed_infection = math.clamp(q.property('decayed:infection'), 0.0, 1.0);"
+        ],
+        "pre_animation": [
+          "v.decayed_infection = math.clamp(math.lerp(v.decayed_infection, q.property('decayed:infection'), math.min(1.0, q.delta_time * 2.0)), 0.0, 1.0);"
+        ]
+      }
+    }
+  }
+}

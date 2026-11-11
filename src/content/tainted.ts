@@ -79,7 +79,7 @@ export const corruptionMap:Readonly<Record<string,string>>={
 
 const decayedGround:Readonly<Record<string,string>>={"minecraft:grass":"decayed:decayed_grass","minecraft:grass_block":"decayed:decayed_grass","minecraft:dirt":"decayed:decayed_dirt","minecraft:coarse_dirt":"decayed:decayed_dirt","minecraft:rooted_dirt":"decayed:decayed_dirt","minecraft:podzol":"decayed:decayed_dirt","minecraft:mycelium":"decayed:decayed_grass","minecraft:stone":"decayed:decayed_stone","minecraft:cobblestone":"decayed:decayed_cobblestone","minecraft:sand":"decayed:decayed_sand","minecraft:red_sand":"decayed:decayed_sand","minecraft:moss_block":"decayed:decayed_grass","minecraft:sandstone":"decayed:decayed_sandstone"};
 const mobGround=new Set([...Object.keys(decayedGround),"minecraft:gravel","minecraft:clay","minecraft:mud"]);
-export type MobTerrainCue="trail"|"hurt"|"death";
+export type MobTerrainCue="trail"|"hurt"|"death"|"sickened";
 type CorruptionJob={dimension:Dimension;center:Vector3;radius:number;cursor:number;withered:boolean;cue:MobTerrainCue};
 const corruptionJobs:CorruptionJob[]=[];
 export const corruptTerrainBlock=(block:Block):boolean=>{

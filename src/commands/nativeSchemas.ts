@@ -6,7 +6,7 @@ const scope=()=>[choice("storm","scope",["nearest","all","selected"]),entityPara
 export const nativeVariants=(group:CommandGroupSpec):Variant[]=>{
  const make=(action:string,parameters:CommandParameterSpec[],suffix=action,category?:string,actions?:readonly string[]):Variant=>({action,parameters,suffix,category,actions});
  switch(group.group){
-  case "decadence":return[make("start",[locParam("location",true)]),make("remove_all",[]),make("energy",[intParam("colony"),intParam("amount")]),make("debug",[choice("decadence","enabled",["on","off"],false)]),...["info","pause","resume","remove","explore"].map(action=>make(action,[intParam("colony",action==="info")]))];
+  case "decadence":return[make("start",[locParam("location",true)]),make("outbreak",[locParam("location",true)]),make("remove_all",[]),make("energy",[intParam("colony"),intParam("amount")]),make("debug",[choice("decadence","enabled",["on","off"],false)]),...["info","pause","resume","remove","explore"].map(action=>make(action,[intParam("colony",action==="info")]))];
   case "witherstorm":return[
    make("spawn",[choice("storm_spawn","operation",["catalyst","destroyer","devour"]),locParam("location",true)]),
    make("phase",[choice("storm_phase","operation",["get","next","catalyst","destroyer","devour"]),floatParam("value",true),...scope()]),
@@ -28,7 +28,7 @@ export const nativeVariants=(group:CommandGroupSpec):Variant[]=>{
    make("forceplayer",[playerParam("player")]),make("set",[stringParam("key"),stringParam("value")])
   ];
   case "stormmusic":return[make("play",group.parameters),make("stop",[playerParam("players",true)],"control",undefined,["stop","debug"])];
-  case "corruption":return[make("sickness",[playerParam("players",true),intParam("exposure",true)]),make("stage",[intParam("stage"),playerParam("players",true)]),make("cure",[playerParam("players",true)]),make("terrain",[locParam("location",true),intParam("radius",true)])];
+  case "corruption":return[make("sickness",[playerParam("players",true),intParam("exposure",true)]),make("stage",[intParam("stage"),playerParam("players",true)]),make("cure",[playerParam("players",true)]),make("headache",[intParam("severity",true),playerParam("players",true)]),make("terrain",[locParam("location",true),intParam("radius",true)])];
   case "stormdebug":{
    const combat=["smack","slam","stab","release","status","dump","history","profile_on","profile_off"],local=["hurt","damage","damage_clear","summary","debug_on","debug_off"];
    return[make("reload",[]),...(["a","lower","side"] as const).map(category=>make("tentacle",[

@@ -1,0 +1,16 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "decayed:cook_sickened_porkchop"
+    },
+    "tags": [
+      "furnace",
+      "smoker",
+      "campfire",
+      "soul_campfire"
+    ],
+    "input": "decayed:sickened_porkchop",
+    "output": "decayed:cooked_sickened_porkchop"
+  }
+}

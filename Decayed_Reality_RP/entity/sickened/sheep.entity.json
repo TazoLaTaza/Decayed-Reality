@@ -1,0 +1,52 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "decayed:sickened_sheep",
+      "materials": {
+        "default": "sheep"
+      },
+      "textures": {
+        "default": "textures/entity/sickened/sheep/sickened_sheep"
+      },
+      "geometry": {
+        "default": "geometry.sheep",
+        "sheared": "geometry.sheep.sheared"
+      },
+      "particle_emitters": {
+        "flame": "animation.blaze.flame"
+      },
+      "animations": {
+        "setup": "animation.sheep.setup",
+        "grazing": "animation.sheep.grazing",
+        "walk": "animation.quadruped.walk",
+        "look_at_target": "animation.common.look_at_target",
+        "baby_transform": "animation.sheep.baby_transform",
+        "move": "controller.animation.sheep.move"
+      },
+      "scripts": {
+        "animate": [
+          "setup",
+          "look_at_target",
+          "move",
+          {
+            "baby_transform": "query.is_baby"
+          }
+        ],
+        "initialize": [
+          "v.decayed_infection = math.clamp(q.property('decayed:infection'), 0.0, 1.0);"
+        ],
+        "pre_animation": [
+          "v.decayed_infection = math.clamp(math.lerp(v.decayed_infection, q.property('decayed:infection'), math.min(1.0, q.delta_time * 2.0)), 0.0, 1.0);"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.decayed.sickened_sheep_0"
+      ],
+      "spawn_egg": {
+        "texture": "spawn_egg",
+        "texture_index": 3
+      }
+    }
+  }
+}

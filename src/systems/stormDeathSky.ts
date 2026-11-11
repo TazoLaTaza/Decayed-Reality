@@ -2,7 +2,7 @@ import { system, world } from "@minecraft/server";
 import type { Entity, Player } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { Config } from "../customComponents/config.js";
-import { isStormHostDragon } from "../core/stormIdentity.js";
+import {isPermanentMainStormDeath} from "../core/stormDefeat.js";
 import { scheduleInterval } from "../core/Scheduler.js";
 import { countRuntimeOperation, profileCallback, setRuntimeGauge } from "../core/RuntimePerformance.js";
 import { reportCaughtError } from "../core/diagnostics.js";
@@ -39,14 +39,7 @@ const save=():void=>{
   }catch(error){reportCaughtError(SCOPE,"persist aftermath",error,{cooldownTicks:200})}
 };
 
-export const isPermanentMainStormDeath=(entity:Entity):boolean=>{
-  if(!isStormHostDragon(entity))return false;
-  try{
-    const skin=entity.getComponent("minecraft:skin_id")?.value,cycle=entity.getProperty("decayed:storm_cycles");
-    return(skin===1||skin===3)&&entity.getProperty("decayed:catalyst")!==true&&cycle!=="play_dead"&&cycle!=="severed"&&!!entity.getComponent("minecraft:type_family")?.hasTypeFamily("main_wither_storm");
-  }catch(error){reportCaughtError(SCOPE,"identify permanently defeated main Storm",error);return false}
-};
-
+export {isPermanentMainStormDeath} from "../core/stormDefeat.js";
 const recordDefeat=(entity:Entity):void=>{
   if(recorded.has(entity)||Config.get("storm_death_sky.enabled",true)!==true)return;
   const captured=dyingDimensions.get(entity);

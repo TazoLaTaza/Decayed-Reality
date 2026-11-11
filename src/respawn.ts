@@ -4,11 +4,15 @@ import { system } from "@minecraft/server";
 import type { Dimension, Entity, Player } from "@minecraft/server";
 import { clearScheduledRun, scheduleInterval } from "./core/Scheduler.js";
 import { reportCaughtError } from "./core/diagnostics.js";
-import { repairLoadedStormEncounters } from "./systems/stormReload.js";
+import { repairLoadedStormEncounters,stormRenderCheckpointTargets } from "./systems/stormReload.js";
+import {cache} from "./clusters/cache.js";
+import {dimensions} from "./core/world.js";
+import {isStormRenderVisit,restoreStormRenderVisit,visitStormBody} from "./systems/stormRenderVisit.js";
 
 interface RepairRequest{player:Player;dimension:Dimension;shouldRespawn:boolean;}
 const pendingRepairs=new Map<string,RepairRequest>();
 const activeRepairs=new Map<string,Promise<void>>();
+const initialized=new WeakMap<Player,Set<string>>();
 const valid=(entity:Entity|Player|undefined|null):boolean=>{try{return !!entity?.isValid}catch{return false}};
 
 const clearCameraFor=(player:Player):void=>{
@@ -24,15 +28,24 @@ const clearCameraFor=(player:Player):void=>{
 
 const repairOnce=async({player,dimension,shouldRespawn}:RepairRequest):Promise<void>=>{
   if(!valid(player))return;
+  if(!restoreStormRenderVisit(player))return;
   if(shouldRespawn)await repairLoadedStormEncounters(dimension);
-  const storms=(countRuntimeOperation("entityQueries"),dimension.getEntities({type:"minecraft:ender_dragon"})).filter(isStormBodyDragon);
-  if(storms.length===0)return;
-  for(let index=0;index<storms.length;index++){
-    const original=storms[index];if(!isStormBodyDragon(original)||!valid(player))continue;
-    const cameraLocation=original.location;
-    player.camera.setCamera("minecraft:free",{location:cameraLocation});
-    if(index===storms.length-1)clearCameraFor(player);else await system.waitTicks(1);
+  const targets=new Map((cache.dragons??[]).filter(isStormBodyDragon).map(entity=>[entity.id,entity]));
+  for(const target of new Set([dimension,...dimensions()]))try{for(const entity of (countRuntimeOperation("entityQueries"),target.getEntities({type:"minecraft:ender_dragon"})))if(isStormBodyDragon(entity))targets.set(entity.id,entity)}catch(error){reportCaughtError("respawn","discover loaded Storm bodies",error)}
+  const storms=[...targets.values()];
+  const seen=initialized.get(player)??new Set<string>();initialized.set(player,seen);
+  try{for(const original of storms){
+    if(!isStormBodyDragon(original)||!valid(player)||seen.has(original.id))continue;
+    const location=original.location,near=player.dimension.id===original.dimension.id&&(player.location.x-location.x)**2+(player.location.y-location.y)**2+(player.location.z-location.z)**2<=64*64;
+    let complete=true;
+    if(near){player.camera.setCamera("minecraft:free",{location});await system.waitTicks(20);player.camera.clear()}
+    else complete=await visitStormBody(player,{id:original.id,dimension:original.dimension.id,location});
+    if(complete&&valid(player)&&valid(original))seen.add(original.id);
   }
+  if(shouldRespawn)for(const target of stormRenderCheckpointTargets()){
+    if(!valid(player)||seen.has(target.id)||targets.has(target.id))continue;
+    if(await visitStormBody(player,target))seen.add(target.id);
+  }}finally{if(valid(player))clearCameraFor(player)}
 };
 
 const runRepairQueue=async(playerId:string):Promise<void>=>{
@@ -46,6 +59,7 @@ const runRepairQueue=async(playerId:string):Promise<void>=>{
 
 export const fixStormDistance=(player:Player,dimension:Dimension,shouldRespawn=false):Promise<void>=>{
   if(!player||!dimension)return Promise.reject(new TypeError("fixStormDistance requires a valid Player and Dimension"));
+  if(isStormRenderVisit(player))return Promise.resolve();
   const playerId=player.id;
   pendingRepairs.set(playerId,{player,dimension,shouldRespawn});
   const active=activeRepairs.get(playerId);if(active)return active;

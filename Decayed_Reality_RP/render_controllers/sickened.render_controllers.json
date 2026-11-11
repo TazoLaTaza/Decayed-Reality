@@ -1,0 +1,513 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.decayed.sickened_cat_0": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.white",
+            "Texture.black",
+            "Texture.red",
+            "Texture.siamese",
+            "Texture.british",
+            "Texture.calico",
+            "Texture.persian",
+            "Texture.ragdoll",
+            "Texture.tabby",
+            "Texture.all_black",
+            "Texture.jellie"
+          ],
+          "Array.baby_skins": [
+            "Texture.baby_white",
+            "Texture.baby_black",
+            "Texture.baby_red",
+            "Texture.baby_siamese",
+            "Texture.baby_british",
+            "Texture.baby_calico",
+            "Texture.baby_persian",
+            "Texture.baby_ragdoll",
+            "Texture.baby_tabby",
+            "Texture.baby_all_black",
+            "Texture.baby_jellie"
+          ],
+          "Array.tame": [
+            "Texture.white_tame",
+            "Texture.black_tame",
+            "Texture.red_tame",
+            "Texture.siamese_tame",
+            "Texture.british_tame",
+            "Texture.calico_tame",
+            "Texture.persian_tame",
+            "Texture.ragdoll_tame",
+            "Texture.tabby_tame",
+            "Texture.all_black_tame",
+            "Texture.jellie_tame"
+          ],
+          "Array.baby_tame": [
+            "Texture.baby_white_tame",
+            "Texture.baby_black_tame",
+            "Texture.baby_red_tame",
+            "Texture.baby_siamese_tame",
+            "Texture.baby_british_tame",
+            "Texture.baby_calico_tame",
+            "Texture.baby_persian_tame",
+            "Texture.baby_ragdoll_tame",
+            "Texture.baby_tabby_tame",
+            "Texture.baby_all_black_tame",
+            "Texture.baby_jellie_tame"
+          ]
+        }
+      },
+      "geometry": "query.is_baby ? Geometry.baby : Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "query.is_tamed ?  query.is_baby ? Array.baby_tame[query.variant] : Array.tame[query.variant] : query.is_baby ? Array.baby_skins[query.variant] : Array.skins[query.variant]"
+      ],
+      "light_color_multiplier": "math.clamp(1.0 - 0.8 * v.decayed_infection, 0.2, 1.0)",
+      "overlay_color": {
+        "r": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.24)",
+        "g": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.05)",
+        "b": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.32)",
+        "a": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.55 * v.decayed_infection)"
+      }
+    },
+    "controller.render.decayed.sickened_chicken_0": {
+      "geometry": "geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        },
+        {
+          "leg*": "Material.legs"
+        }
+      ],
+      "textures": [
+        "texture.default"
+      ],
+      "light_color_multiplier": "math.clamp(1.0 - 0.8 * v.decayed_infection, 0.2, 1.0)",
+      "overlay_color": {
+        "r": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.24)",
+        "g": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.05)",
+        "b": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.32)",
+        "a": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.55 * v.decayed_infection)"
+      }
+    },
+    "controller.render.decayed.sickened_cow_0": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "light_color_multiplier": "math.clamp(1.0 - 0.8 * v.decayed_infection, 0.2, 1.0)",
+      "overlay_color": {
+        "r": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.24)",
+        "g": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.05)",
+        "b": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.32)",
+        "a": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.55 * v.decayed_infection)"
+      }
+    },
+    "controller.render.decayed.sickened_sheep_0": {
+      "arrays": {
+        "geometries": {
+          "Array.geos": [
+            "Geometry.default",
+            "Geometry.sheared"
+          ]
+        }
+      },
+      "geometry": "Array.geos[query.is_sheared]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "light_color_multiplier": "math.clamp(1.0 - 0.8 * v.decayed_infection, 0.2, 1.0)",
+      "overlay_color": {
+        "r": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.24)",
+        "g": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.05)",
+        "b": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.32)",
+        "a": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.55 * v.decayed_infection)"
+      }
+    },
+    "controller.render.decayed.sickened_creeper_0": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "overlay_color": {
+        "r": "q.hurt_time > 0.0 || q.is_on_fire ? this : (((variable.flash == 0.0) || (query.swelling_dir < 0.0)) ? (0.24) : 1.0)",
+        "g": "q.hurt_time > 0.0 || q.is_on_fire ? this : (((variable.flash == 0.0) || (query.swelling_dir < 0.0)) ? (0.05) : 1.0)",
+        "b": "q.hurt_time > 0.0 || q.is_on_fire ? this : (((variable.flash == 0.0) || (query.swelling_dir < 0.0)) ? (0.32) : 1.0)",
+        "a": "q.hurt_time > 0.0 || q.is_on_fire ? this : (((variable.flash == 0.0) || (query.swelling_dir < 0.0)) ? (0.55 * v.decayed_infection) : 0.5)"
+      },
+      "light_color_multiplier": "math.clamp(1.0 - 0.8 * v.decayed_infection, 0.2, 1.0)"
+    },
+    "controller.render.decayed.sickened_creeper_1": {
+      "geometry": "Geometry.charged",
+      "materials": [
+        {
+          "*": "Material.charged"
+        }
+      ],
+      "textures": [
+        "Texture.charged"
+      ],
+      "overlay_color": {
+        "r": 1,
+        "g": 1,
+        "b": 1,
+        "a": 1
+      },
+      "uv_anim": {
+        "offset": [
+          "(query.is_powered) ? (Math.floor(query.life_time * 20.0) + query.frame_alpha) * 0.01 : 0.0",
+          "(query.is_powered) ? (Math.floor(query.life_time * 20.0) + query.frame_alpha) * 0.01 : 0.0"
+        ],
+        "scale": [
+          1,
+          1
+        ]
+      },
+      "light_color_multiplier": 0.5,
+      "ignore_lighting": true
+    },
+    "controller.render.decayed.sickened_iron_golem_0": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "light_color_multiplier": "math.clamp(1.0 - 0.8 * v.decayed_infection, 0.2, 1.0)",
+      "overlay_color": {
+        "r": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.24)",
+        "g": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.05)",
+        "b": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.32)",
+        "a": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.55 * v.decayed_infection)"
+      }
+    },
+    "controller.render.decayed.sickened_iron_golem_1": {
+      "arrays": {
+        "textures": {
+          "Array.cracks": [
+            "Texture.cracked_high",
+            "Texture.cracked_med",
+            "Texture.cracked_low",
+            "Texture.cracked_none"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "textures": [
+        "Array.cracks[math.clamp(query.health / 25, 0, 3)]"
+      ],
+      "light_color_multiplier": "math.clamp(1.0 - 0.8 * v.decayed_infection, 0.2, 1.0)",
+      "overlay_color": {
+        "r": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.24)",
+        "g": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.05)",
+        "b": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.32)",
+        "a": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.55 * v.decayed_infection)"
+      }
+    },
+    "controller.render.decayed.sickened_mooshroom_0": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.default",
+            "Texture.brown"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[query.variant]"
+      ],
+      "light_color_multiplier": "math.clamp(1.0 - 0.8 * v.decayed_infection, 0.2, 1.0)",
+      "overlay_color": {
+        "r": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.24)",
+        "g": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.05)",
+        "b": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.32)",
+        "a": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.55 * v.decayed_infection)"
+      }
+    },
+    "controller.render.decayed.sickened_parrot_0": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.red_blue",
+            "Texture.blue",
+            "Texture.green",
+            "Texture.yellow_blue",
+            "Texture.grey"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[query.variant]"
+      ],
+      "light_color_multiplier": "math.clamp(1.0 - 0.8 * v.decayed_infection, 0.2, 1.0)",
+      "overlay_color": {
+        "r": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.24)",
+        "g": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.05)",
+        "b": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.32)",
+        "a": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.55 * v.decayed_infection)"
+      }
+    },
+    "controller.render.decayed.sickened_pig_0": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.default",
+            "Texture.saddled"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[query.is_saddled]"
+      ],
+      "light_color_multiplier": "math.clamp(1.0 - 0.8 * v.decayed_infection, 0.2, 1.0)",
+      "overlay_color": {
+        "r": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.24)",
+        "g": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.05)",
+        "b": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.32)",
+        "a": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.55 * v.decayed_infection)"
+      }
+    },
+    "controller.render.decayed.sickened_pillager_0": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "light_color_multiplier": "math.clamp(1.0 - 0.8 * v.decayed_infection, 0.2, 1.0)",
+      "overlay_color": {
+        "r": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.24)",
+        "g": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.05)",
+        "b": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.32)",
+        "a": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.55 * v.decayed_infection)"
+      }
+    },
+    "controller.render.decayed.sickened_skeleton_0": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "light_color_multiplier": "math.clamp(1.0 - 0.8 * v.decayed_infection, 0.2, 1.0)",
+      "overlay_color": {
+        "r": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.24)",
+        "g": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.05)",
+        "b": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.32)",
+        "a": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.55 * v.decayed_infection)"
+      }
+    },
+    "controller.render.decayed.sickened_spider_0": {
+      "arrays": {
+        "materials": {
+          "Array.materials": [
+            "Material.default",
+            "Material.invisible"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Array.materials[query.is_invisible]"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "light_color_multiplier": "math.clamp(1.0 - 0.8 * v.decayed_infection, 0.2, 1.0)",
+      "overlay_color": {
+        "r": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.24)",
+        "g": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.05)",
+        "b": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.32)",
+        "a": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.55 * v.decayed_infection)"
+      }
+    },
+    "controller.render.decayed.sickened_vindicator_0": {
+      "geometry": "Geometry.default",
+      "part_visibility": [
+        {
+          "rightArm": "query.is_angry || query.is_celebrating"
+        },
+        {
+          "leftArm": "query.is_angry || query.is_celebrating"
+        },
+        {
+          "rightItem": "query.is_angry"
+        },
+        {
+          "arms": "!(query.is_angry || query.is_celebrating)"
+        }
+      ],
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "light_color_multiplier": "math.clamp(1.0 - 0.8 * v.decayed_infection, 0.2, 1.0)",
+      "overlay_color": {
+        "r": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.24)",
+        "g": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.05)",
+        "b": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.32)",
+        "a": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.55 * v.decayed_infection)"
+      }
+    },
+    "controller.render.decayed.sickened_wolf_0": {
+      "arrays": {
+        "textures": {
+          "Array.default": [
+            "Texture.pale_default",
+            "Texture.ashen_default",
+            "Texture.black_default",
+            "Texture.chestnut_default",
+            "Texture.rusty_default",
+            "Texture.snowy_default",
+            "Texture.spotted_default",
+            "Texture.striped_default",
+            "Texture.woods_default"
+          ],
+          "Array.baby_default": [
+            "Texture.baby_pale_default",
+            "Texture.baby_ashen_default",
+            "Texture.baby_black_default",
+            "Texture.baby_chestnut_default",
+            "Texture.baby_rusty_default",
+            "Texture.baby_snowy_default",
+            "Texture.baby_spotted_default",
+            "Texture.baby_striped_default",
+            "Texture.baby_woods_default"
+          ],
+          "Array.angry": [
+            "Texture.pale_angry",
+            "Texture.ashen_angry",
+            "Texture.black_angry",
+            "Texture.chestnut_angry",
+            "Texture.rusty_angry",
+            "Texture.snowy_angry",
+            "Texture.spotted_angry",
+            "Texture.striped_angry",
+            "Texture.woods_angry"
+          ],
+          "Array.baby_angry": [
+            "Texture.baby_pale_angry",
+            "Texture.baby_ashen_angry",
+            "Texture.baby_black_angry",
+            "Texture.baby_chestnut_angry",
+            "Texture.baby_rusty_angry",
+            "Texture.baby_snowy_angry",
+            "Texture.baby_spotted_angry",
+            "Texture.baby_striped_angry",
+            "Texture.baby_woods_angry"
+          ],
+          "Array.tame": [
+            "Texture.pale_tame",
+            "Texture.ashen_tame",
+            "Texture.black_tame",
+            "Texture.chestnut_tame",
+            "Texture.rusty_tame",
+            "Texture.snowy_tame",
+            "Texture.spotted_tame",
+            "Texture.striped_tame",
+            "Texture.woods_tame"
+          ],
+          "Array.baby_tame": [
+            "Texture.baby_pale_tame",
+            "Texture.baby_ashen_tame",
+            "Texture.baby_black_tame",
+            "Texture.baby_chestnut_tame",
+            "Texture.baby_rusty_tame",
+            "Texture.baby_snowy_tame",
+            "Texture.baby_spotted_tame",
+            "Texture.baby_striped_tame",
+            "Texture.baby_woods_tame"
+          ]
+        }
+      },
+      "geometry": "query.is_baby ? Geometry.baby : Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "query.is_baby ? (query.is_angry ? Array.baby_angry[query.variant] : (query.is_tamed ? Array.baby_tame[query.variant] : Array.baby_default[query.variant])) :  query.is_angry ? Array.angry[query.variant] : (query.is_tamed ? Array.tame[query.variant] : Array.default[query.variant])"
+      ],
+      "light_color_multiplier": "math.clamp(1.0 - 0.8 * v.decayed_infection, 0.2, 1.0)",
+      "overlay_color": {
+        "r": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.24)",
+        "g": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.05)",
+        "b": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.32)",
+        "a": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.55 * v.decayed_infection)"
+      }
+    },
+    "controller.render.decayed.sickened_zombie_0": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "light_color_multiplier": "math.clamp(1.0 - 0.8 * v.decayed_infection, 0.2, 1.0)",
+      "overlay_color": {
+        "r": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.24)",
+        "g": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.05)",
+        "b": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.32)",
+        "a": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.55 * v.decayed_infection)"
+      }
+    }
+  }
+}

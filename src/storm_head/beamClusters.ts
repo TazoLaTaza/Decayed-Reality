@@ -12,9 +12,9 @@ import type { Block, BlockRaycastHit, Entity, Vector3 } from "@minecraft/server"
 import { BEAM_CLUSTER_ACTIVATION_TICKS, SPAWN_CONFIG, TERRAIN_CLUSTER_CONFIG,terrainClusterImpactSpec } from "../clusters/clusterConfig.js";
 import { isClusterPullable, markTerrainCluster, registerGluedChild, setClusterPullOwner } from "../clusters/clusterData.js";
 import { createTerrainClusterShape } from "../clusters/clusterShape.js";
-import { createForSource,claimCatalystAttempt,queueTerrainClusterImpact, selectTerrainCluster } from "../clusters/floatingChunks.js";
+import { createForSource,claimCatalystAttempt,explodeTerrainExtraction,queueTerrainClusterImpact, selectTerrainCluster } from "../clusters/floatingChunks.js";
 import { cache } from "../clusters/cache.js";
-import { constructionWeight, isTerrainClusterSourceBlock } from "../systems/constructionBlocks.js";
+import { constructionWeight, isTerrainClusterSourceBlock,isTerrainGroundBlock } from "../systems/constructionBlocks.js";
 import { BEAM_CFG, BEAM_VISUAL_CFG, GROUND_BEAM_CFG } from "./config.js";
 import { beamRadiusAt, relockGeneratedCluster } from "./beamController.js";
 import { clamp, closestRayT, dist, lerp, pointOnRay } from "./math.js";
@@ -116,10 +116,11 @@ const spawnCluster=(source:BeamSourceData,block:Block,constructionOnly=false,ter
     const sourceType=block.typeId,{shape:shapeVariant,flatVariant}=selection,placement=terrainClusterImpactSpec(shapeVariant,flatVariant),cluster=createForSource(terrainPhaseSource(source.entity),block,{x:block.x+.5-placement.anchor.x,y:block.y+1-placement.topOffset,z:block.z+.5-placement.anchor.z},BEAM_CLUSTER_ACTIVATION_TICKS);
     if(!cluster)return undefined;
     cluster.setRotation({x:0,y:0});markTerrainCluster(cluster,shapeVariant,sourceType,flatVariant,isDestroyerClusterSource(terrainPhaseSource(source.entity)));setClusterPullOwner(cluster,"beam",source.entity.id);decorate(cluster,source.entity);
-    queueTerrainClusterImpact(cluster,block.location,shapeVariant,sourceType,flatVariant);queueCapture(cluster,source.entity);return cluster;
+    queueTerrainClusterImpact(cluster,block.location,shapeVariant,sourceType,flatVariant);if(isTerrainGroundBlock(sourceType))explodeTerrainExtraction(cluster,block.dimension,block.location);queueCapture(cluster,source.entity);return cluster;
   }
   if(isGrassTerrain(block.typeId)&&groupedOverride!==false&&!isDestroyerClusterSource(terrainPhaseSource(source.entity)))return undefined;
   const grouped=groupedOverride??Math.random()<GLUED_CHANCE;
+  const terrainExplosion=!constructionOnly&&isTerrainGroundBlock(block.typeId),center=block.location;
   const requested=grouped?randomInt(SPAWN_CONFIG.beam.minMembers,Math.min(4,SPAWN_CONFIG.beam.maxMembers)):1;
   const seed=((block.x*73856093)^(block.y*19349663)^(block.z*83492791)^system.currentTick^source.entity.id.length*2654435761)|0;
   const shape=grouped?createTerrainClusterShape(block.dimension,block.location,requested,SPAWN_CONFIG.beam.radius,seed):[{x:0,y:0,z:0,d2:0}];
@@ -136,7 +137,7 @@ const spawnCluster=(source:BeamSourceData,block:Block,constructionOnly=false,ter
     decorate(cluster,source.entity);
   }
   if(!leader)return undefined;
-  setClusterPullOwner(leader,"beam",source.entity.id);queueCapture(leader,source.entity);return leader;
+  setClusterPullOwner(leader,"beam",source.entity.id);if(terrainExplosion)explodeTerrainExtraction(leader,block.dimension,center);queueCapture(leader,source.entity);return leader;
 };
 
 const hitPoint=(hit:BlockRaycastHit):Vector3=>({x:hit.block.x+(hit.faceLocation?.x??.5),y:hit.block.y+(hit.faceLocation?.y??.5),z:hit.block.z+(hit.faceLocation?.z??.5)});

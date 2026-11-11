@@ -1,4 +1,4 @@
-import {system,world} from "@minecraft/server";
+import {ItemStack,system,world} from "@minecraft/server";
 import type {Dimension,Entity,Vector3} from "@minecraft/server";
 import {cache} from "../clusters/cache.js";
 import {getSchedulerHealth,scheduleInterval} from "../core/Scheduler.js";
@@ -23,7 +23,7 @@ export const witheredTerrainHurt=(entity:Entity):void=>{
 world.beforeEvents.entityHurt?.subscribe(profileCallback("biology/witheredTerrain/snapshot",({hurtEntity})=>{try{enrollWitheredTerrain(hurtEntity)}catch(error){reportCaughtError("biology/witheredTerrain","remember death position",error)}}));
 world.afterEvents.entityDie.subscribe(profileCallback("biology/witheredTerrain/death",({deadEntity})=>{
  if(!types.has(deadEntity.typeId))return;
- try{let snapshot=positions.get(deadEntity.id);if(deadEntity.isValid)snapshot={dimension:deadEntity.dimension,location:deadEntity.location};if(snapshot){blood(snapshot.dimension,snapshot.location);queue(snapshot.dimension,snapshot.location,2,"death")}}
+ try{let snapshot=positions.get(deadEntity.id);if(deadEntity.isValid)snapshot={dimension:deadEntity.dimension,location:deadEntity.location};if(snapshot){blood(snapshot.dimension,snapshot.location);queue(snapshot.dimension,snapshot.location,2,"death");if(Math.random()<.12)snapshot.dimension.spawnItem(new ItemStack("decayed:withered_blood"),snapshot.location)}}
  catch(error){reportCaughtError("biology/witheredTerrain","queue death patch",error)}
  finally{tracked.delete(deadEntity.id);positions.delete(deadEntity.id)}
 }));

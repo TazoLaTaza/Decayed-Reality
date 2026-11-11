@@ -1,0 +1,55 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "decayed:sickened_iron_golem",
+      "materials": {
+        "default": "iron_golem"
+      },
+      "textures": {
+        "default": "textures/entity/sickened/iron_golem/sickened_iron_golem",
+        "cracked_high": "textures/entity/sickened/iron_golem/sickened_iron_golem_cracked_high",
+        "cracked_med": "textures/entity/sickened/iron_golem/sickened_iron_golem_cracked_med",
+        "cracked_low": "textures/entity/sickened/iron_golem/sickened_iron_golem_cracked_low",
+        "cracked_none": "textures/entity/sickened/iron_golem/sickened_iron_golem_cracked_none"
+      },
+      "geometry": {
+        "default": "geometry.irongolem"
+      },
+      "animations": {
+        "walk": "animation.iron_golem.walk",
+        "move": "animation.iron_golem.move",
+        "attack": "animation.iron_golem.attack",
+        "flower": "animation.iron_golem.flower",
+        "look_at_target": "animation.common.look_at_target",
+        "walk_to_target": "animation.iron_golem.walk_to_target",
+        "move_to_target": "animation.iron_golem.move_to_target",
+        "move_controller": "controller.animation.iron_golem.move",
+        "arm_controller": "controller.animation.iron_golem.arm_movement",
+        "legacy_move": "controller.animation.iron_golem.move",
+        "legacy_arm": "controller.animation.iron_golem.arm_movement"
+      },
+      "render_controllers": [
+        "controller.render.decayed.sickened_iron_golem_0",
+        "controller.render.decayed.sickened_iron_golem_1"
+      ],
+      "scripts": {
+        "pre_animation": [
+          "variable.modified_tcos0 = Math.clamp(((Math.cos(query.modified_distance_moved * 13.5) * Math.min(query.modified_move_speed, 0.6) / variable.gliding_speed_value) * 25.0), -12.5, 12.5);",
+          "v.decayed_infection = math.clamp(math.lerp(v.decayed_infection, q.property('decayed:infection'), math.min(1.0, q.delta_time * 2.0)), 0.0, 1.0);"
+        ],
+        "animate": [
+          "look_at_target",
+          "move_controller",
+          "arm_controller"
+        ],
+        "initialize": [
+          "v.decayed_infection = math.clamp(q.property('decayed:infection'), 0.0, 1.0);"
+        ]
+      },
+      "spawn_egg": {
+        "texture": "spawn_egg_iron_golem"
+      }
+    }
+  }
+}

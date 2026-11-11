@@ -1,0 +1,93 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "decayed:sickened_cat",
+      "materials": {
+        "default": "cat"
+      },
+      "textures": {
+        "white": "textures/entity/sickened/cat/sickened_cat",
+        "black": "textures/entity/sickened/cat/sickened_cat_black",
+        "red": "textures/entity/sickened/cat/sickened_cat_red",
+        "siamese": "textures/entity/sickened/cat/sickened_cat_siamese",
+        "british": "textures/entity/sickened/cat/sickened_cat_british",
+        "calico": "textures/entity/sickened/cat/sickened_cat_calico",
+        "persian": "textures/entity/sickened/cat/sickened_cat_persian",
+        "ragdoll": "textures/entity/sickened/cat/sickened_cat_ragdoll",
+        "tabby": "textures/entity/sickened/cat/sickened_cat_tabby",
+        "jellie": "textures/entity/sickened/cat/sickened_cat_jellie",
+        "all_black": "textures/entity/sickened/cat/sickened_cat_all_black",
+        "white_tame": "textures/entity/sickened/cat/sickened_cat_white_tame",
+        "black_tame": "textures/entity/sickened/cat/sickened_cat_black_tame",
+        "red_tame": "textures/entity/sickened/cat/sickened_cat_red_tame",
+        "siamese_tame": "textures/entity/sickened/cat/sickened_cat_siamese_tame",
+        "british_tame": "textures/entity/sickened/cat/sickened_cat_british_tame",
+        "calico_tame": "textures/entity/sickened/cat/sickened_cat_calico_tame",
+        "persian_tame": "textures/entity/sickened/cat/sickened_cat_persian_tame",
+        "ragdoll_tame": "textures/entity/sickened/cat/sickened_cat_ragdoll_tame",
+        "tabby_tame": "textures/entity/sickened/cat/sickened_cat_tabby_tame",
+        "all_black_tame": "textures/entity/sickened/cat/sickened_cat_all_black_tame",
+        "jellie_tame": "textures/entity/sickened/cat/sickened_cat_jellie_tame",
+        "baby_white": "textures/entity/sickened/cat/sickened_cat_baby_white",
+        "baby_black": "textures/entity/sickened/cat/sickened_cat_baby_black",
+        "baby_red": "textures/entity/sickened/cat/sickened_cat_baby_red",
+        "baby_siamese": "textures/entity/sickened/cat/sickened_cat_baby_siamese",
+        "baby_british": "textures/entity/sickened/cat/sickened_cat_baby_british",
+        "baby_calico": "textures/entity/sickened/cat/sickened_cat_baby_calico",
+        "baby_persian": "textures/entity/sickened/cat/sickened_cat_baby_persian",
+        "baby_ragdoll": "textures/entity/sickened/cat/sickened_cat_baby_ragdoll",
+        "baby_tabby": "textures/entity/sickened/cat/sickened_cat_baby_tabby",
+        "baby_jellie": "textures/entity/sickened/cat/sickened_cat_baby_jellie",
+        "baby_all_black": "textures/entity/sickened/cat/sickened_cat_baby_all_black",
+        "baby_white_tame": "textures/entity/sickened/cat/sickened_cat_baby_white_tame",
+        "baby_black_tame": "textures/entity/sickened/cat/sickened_cat_baby_black_tame",
+        "baby_red_tame": "textures/entity/sickened/cat/sickened_cat_baby_red_tame",
+        "baby_siamese_tame": "textures/entity/sickened/cat/sickened_cat_baby_siamese_tame",
+        "baby_british_tame": "textures/entity/sickened/cat/sickened_cat_baby_british_tame",
+        "baby_calico_tame": "textures/entity/sickened/cat/sickened_cat_baby_calico_tame",
+        "baby_persian_tame": "textures/entity/sickened/cat/sickened_cat_baby_persian_tame",
+        "baby_ragdoll_tame": "textures/entity/sickened/cat/sickened_cat_baby_ragdoll_tame",
+        "baby_tabby_tame": "textures/entity/sickened/cat/sickened_cat_baby_tabby_tame",
+        "baby_all_black_tame": "textures/entity/sickened/cat/sickened_cat_baby_all_black_tame",
+        "baby_jellie_tame": "textures/entity/sickened/cat/sickened_cat_baby_jellie_tame"
+      },
+      "geometry": {
+        "default": "geometry.cat",
+        "baby": "geometry.cat.baby"
+      },
+      "animations": {
+        "sneak": "animation.cat.sneak",
+        "walk": "animation.cat.walk",
+        "sprint": "animation.cat.sprint",
+        "sit": "animation.cat.sit",
+        "look_at_target": "animation.common.look_at_target",
+        "baby_transform": "animation.cat.baby_transform",
+        "lie_down": "animation.cat.lie_down",
+        "baby_lie_down": "animation.cat.baby_lie_down",
+        "baby_sit": "animation.cat.baby_sit",
+        "legacy_look_at_target": "controller.animation.cat.look_at_target",
+        "legacy_move": "controller.animation.cat.move"
+      },
+      "render_controllers": [
+        "controller.render.decayed.sickened_cat_0"
+      ],
+      "spawn_egg": {
+        "texture": "spawn_egg_cat"
+      },
+      "scripts": {
+        "scale": "query.is_baby ? (1 / 0.4) : 1.0",
+        "animate": [
+          "legacy_look_at_target",
+          "legacy_move"
+        ],
+        "initialize": [
+          "v.decayed_infection = math.clamp(q.property('decayed:infection'), 0.0, 1.0);"
+        ],
+        "pre_animation": [
+          "v.decayed_infection = math.clamp(math.lerp(v.decayed_infection, q.property('decayed:infection'), math.min(1.0, q.delta_time * 2.0)), 0.0, 1.0);"
+        ]
+      }
+    }
+  }
+}

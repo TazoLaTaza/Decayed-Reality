@@ -184,6 +184,37 @@
 				}
 			}
 		},
+		"animation.decayed.is_baby": {
+			"loop": true,
+			"bones": {
+				"head": {
+					"scale": 2
+				}
+			}
+		},
+		"animation.decayed.withered.cat.hizz": {
+			"animation_length": 0.9,
+			"bones": {
+				"body": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.45": [0, 0, 65],
+						"0.9": [0, 0, 84]
+					},
+					"position": {
+						"0.0": [0, 0, 0],
+						"0.45": [0, -3, 0],
+						"0.9": [0, -6, 0]
+					}
+				},
+				"head": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.9": [20, 0, -20]
+					}
+				}
+			}
+		},
 		"animation.decayed.withered.cat.transform": {
 			"loop": false,
 			"animation_length": 0.7,
@@ -205,14 +236,6 @@
 						"0.52": [15, 0, -9],
 						"0.7": [0, 0, 0]
 					}
-				}
-			}
-		},
-		"animation.decayed.is_baby": {
-			"loop": true,
-			"bones": {
-				"head": {
-					"scale": 2
 				}
 			}
 		}

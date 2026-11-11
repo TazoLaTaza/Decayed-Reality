@@ -465,7 +465,34 @@
 		},
 		"decayed:invisible_block": {
 			"textures": "textures/items/invisible_block_item"
-		}
+		},
+"sickened_beef": {
+	"textures": "textures/items/sickened/sickened_beef"
+},
+"cooked_sickened_beef": {
+	"textures": "textures/items/sickened/sickened_beef_cooked"
+},
+"sickened_porkchop": {
+	"textures": "textures/items/sickened/sickened_porkchop"
+},
+"cooked_sickened_porkchop": {
+	"textures": "textures/items/sickened/sickened_porkchop_cooked"
+},
+"sickened_chicken": {
+	"textures": "textures/items/sickened/sickened_chicken"
+},
+"cooked_sickened_chicken": {
+	"textures": "textures/items/sickened/sickened_chicken_cooked"
+},
+"sickened_mutton": {
+	"textures": "textures/items/sickened/sickened_mutton"
+},
+"cooked_sickened_mutton": {
+	"textures": "textures/items/sickened/sickened_mutton_cooked"
+},
+"withered_blood": {
+	"textures": "textures/items/redstone_dust"
+}
 	},
 	"resource_pack_name": "New Project",
 	"texture_name": "atlas.items"

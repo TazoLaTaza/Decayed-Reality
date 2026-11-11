@@ -1,7 +1,9 @@
 import type {OwnedCell} from "./ownership.js";
 import {corruptionHash} from "./stamps.js";
+import {DECADENCE_PALETTE} from "./palette.js";
 
 export const NATURAL_COLLAPSE_TYPES=new Set(["decayed:decayed_stone","decayed:decayed_cobblestone","decayed:decayed_dirt","decayed:decayed_grass","decayed:withered_stone"]);
+for(const [source,entry]of Object.entries(DECADENCE_PALETTE))if(/(?:stone|brick|planks|concrete|terracotta|cobblestone|sandstone)/.test(source)&&!/(?:slab|stairs|wall|button|pressure|infested)/.test(source)&&Object.keys(entry.states).every(key=>key==="decayed:variant")){NATURAL_COLLAPSE_TYPES.add(source);NATURAL_COLLAPSE_TYPES.add(entry.id)}
 const CAPACITY=64;
 type Candidate={cell:OwnedCell;remaining:number;checked?:number;epoch?:number};
 export type CollapseEnvironment={current:(cell:OwnedCell)=>boolean;loaded:(cell:OwnedCell)=>boolean|undefined|"gone";fall:(cell:OwnedCell)=>boolean|"skip"};

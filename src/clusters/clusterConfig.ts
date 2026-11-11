@@ -123,6 +123,9 @@ export const commandedClusterRadius=(rawStage:number):number=>{
 export type TerrainClusterSizeClass="small"|"medium"|"large";
 
 export const TERRAIN_CLUSTER_CONFIG={
+  carveFootprint:false,
+  explosionRadius:6,
+  explosionMaxBlocks:6,
   spawnChance:0.86,
   variants:11,
   spawnBudgetPerTick:1,

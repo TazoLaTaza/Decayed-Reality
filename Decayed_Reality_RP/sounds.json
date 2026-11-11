@@ -269,26 +269,6 @@
 				"volume": 2
 			}
 		,
-
-  "decayed:withered_bee": {
-  "events": {
-    "ambient.pollinate": {
-      "sound": "mob.bee.pollinate",
-      "volume": 0.85
-    },
-    "attack": "mob.bee.sting",
-    "death": "mob.bee.death",
-    "eat": "",
-    "hurt": "mob.bee.hurt",
-    "remedy": "mob.zombie.remedy",
-    "unfect": "mob.zombie.unfect"
-  },
-  "pitch": [
-    0.6,
-    1
-  ],
-  "volume": 1
-},
   "decayed:withered_cat": {
     "events": {
       "ambient": {
@@ -526,29 +506,6 @@
   ],
   "volume": 1
 },
-  "decayed:withered_phantom": {
-  "events": {
-    "ambient": "mob.phantom.idle",
-    "attack": "mob.phantom.bite",
-    "death": "mob.phantom.death",
-    "flap": "mob.phantom.flap",
-    "hurt": "mob.phantom.hurt",
-    "swoop": {
-      "pitch": [
-        0.95,
-        1.05
-      ],
-      "sound": "mob.phantom.swoop"
-    },
-    "remedy": "mob.zombie.remedy",
-    "unfect": "mob.zombie.unfect"
-  },
-  "pitch": [
-    0.6,
-    1
-  ],
-  "volume": 10
-},
   "decayed:withered_pig": {
     "events": {
       "ambient": {
@@ -615,26 +572,6 @@
     "step": {
       "pitch": 1,
       "sound": "mob.skeleton.step"
-    },
-    "remedy": "mob.zombie.remedy",
-    "unfect": "mob.zombie.unfect"
-  },
-  "pitch": [
-    0.6,
-    1
-  ],
-  "volume": 1
-},
-  "decayed:withered_snow_golem": {
-  "events": {
-    "death": "mob.snowgolem.death",
-    "hurt": "mob.snowgolem.hurt",
-    "shoot": {
-      "pitch": [
-        0.33,
-        0.5
-      ],
-      "sound": "mob.snowgolem.shoot"
     },
     "remedy": "mob.zombie.remedy",
     "unfect": "mob.zombie.unfect"
@@ -774,6 +711,961 @@
     1
   ],
   "volume": 1
+},
+"decayed:sickened_cat": {
+	"__molang_version": 13,
+	"events": {
+		"ambient": "mob.cat.straymeow",
+		"ambient.tame": "mob.cat.meow",
+		"death": "mob.cat.hit",
+		"eat": "mob.cat.eat",
+		"hurt": "mob.cat.hit",
+		"purr": "mob.cat.purr",
+		"purreow": "mob.cat.purreow",
+		"tempt": {
+			"pitch": 0.8,
+			"sound": "mob.cat.beg_for_food",
+			"volume": 0.7
+		}
+	},
+	"pitch": [
+		0.6400000000000001,
+		0.96
+	],
+	"variants": {
+		"key": "query.is_baby ? 'baby' : query.property('minecraft:sound_variant')",
+		"map": {
+			"baby": {
+				"events": {
+					"ambient": {
+						"pitch": 0.4,
+						"sound": "mob.baby_cat.ambient",
+						"volume": 1
+					},
+					"ambient.baby": {
+						"pitch": 0.4,
+						"sound": "mob.baby_cat.ambient",
+						"volume": 1
+					},
+					"ambient.tame": {
+						"pitch": 0.4,
+						"sound": "mob.baby_cat.ambient",
+						"volume": 1
+					},
+					"death": {
+						"pitch": 0.4,
+						"sound": "mob.baby_cat.death",
+						"volume": 1
+					},
+					"eat": {
+						"pitch": 0,
+						"sound": "mob.baby_cat.eat",
+						"volume": 1
+					},
+					"hurt": {
+						"pitch": 0.4,
+						"sound": "mob.baby_cat.hurt",
+						"volume": 1
+					},
+					"purr": {
+						"pitch": 0,
+						"sound": "mob.baby_cat.ambient",
+						"volume": 1
+					},
+					"purreow": {
+						"pitch": 0,
+						"sound": "mob.baby_cat.ambient",
+						"volume": 1
+					}
+				},
+				"pitch": 0.8,
+				"volume": 1
+			},
+			"default": {
+				"events": {
+					"ambient": {
+						"sound": "mob.cat.straymeow",
+						"volume": 1
+					},
+					"ambient.tame": {
+						"sound": "mob.cat.meow",
+						"volume": 1
+					},
+					"death": {
+						"pitch": 0.7200000000000001,
+						"sound": "mob.cat.hit",
+						"volume": 0.5
+					},
+					"eat": "mob.cat.eat",
+					"hurt": {
+						"sound": "mob.cat.hit",
+						"volume": 0.45
+					}
+				},
+				"pitch": 0.8,
+				"volume": 1
+			},
+			"royal": {
+				"events": {
+					"ambient": {
+						"sound": "mob.royal_cat.ambient",
+						"volume": 0.7
+					},
+					"ambient.tame": {
+						"sound": "mob.royal_cat.ambient",
+						"volume": 0.7
+					},
+					"death": "mob.royal_cat.death",
+					"eat": "mob.cat.eat",
+					"hurt": "mob.royal_cat.hurt",
+					"purr": {
+						"sound": "mob.royal_cat.purr",
+						"volume": 0.7
+					},
+					"purreow": {
+						"sound": "mob.royal_cat.purreow",
+						"volume": 0.7
+					}
+				},
+				"pitch": 0.8,
+				"volume": 1
+			}
+		}
+	},
+	"volume": 1
+},
+"decayed:sickened_chicken": {
+	"__molang_version": 13,
+	"events": {
+		"ambient": "mob.chicken.say",
+		"death": "mob.chicken.hurt",
+		"eat": "",
+		"hurt": "mob.chicken.hurt",
+		"plop": "mob.chicken.plop",
+		"step": {
+			"pitch": 0.8,
+			"sound": "mob.chicken.step",
+			"volume": 0.25
+		}
+	},
+	"pitch": [
+		0.6400000000000001,
+		0.96
+	],
+	"variants": {
+		"key": "query.is_baby ? 'baby' : query.property('minecraft:sound_variant')",
+		"map": {
+			"baby": {
+				"events": {
+					"ambient": {
+						"pitch": 0.4,
+						"sound": "mob.baby_chicken.ambient",
+						"volume": 1
+					},
+					"ambient.baby": {
+						"pitch": 0.4,
+						"sound": "mob.baby_chicken.ambient",
+						"volume": 1
+					},
+					"death": {
+						"pitch": 0.4,
+						"sound": "mob.baby_chicken.death",
+						"volume": 1
+					},
+					"hurt": {
+						"pitch": 0.4,
+						"sound": "mob.baby_chicken.hurt",
+						"volume": 1
+					},
+					"step": {
+						"pitch": 0.4,
+						"sound": "mob.baby_chicken.step",
+						"volume": 1
+					}
+				},
+				"pitch": 0.8,
+				"volume": 1
+			},
+			"default": {
+				"events": {
+					"ambient": {
+						"sound": "mob.chicken.say",
+						"volume": 0.8
+					},
+					"death": {
+						"pitch": 0.7200000000000001,
+						"sound": "mob.chicken.hurt",
+						"volume": 0.5
+					},
+					"hurt": {
+						"sound": "mob.chicken.hurt"
+					},
+					"plop": "mob.chicken.plop",
+					"step": {
+						"pitch": 0.8,
+						"sound": "mob.chicken.step",
+						"volume": 0.1
+					}
+				},
+				"pitch": 0.8,
+				"volume": 1
+			},
+			"picky": {
+				"events": {
+					"ambient": "mob.picky_chicken.say",
+					"death": "mob.picky_chicken.death",
+					"hurt": "mob.picky_chicken.hurt",
+					"plop": "mob.chicken.plop",
+					"step": "mob.chicken.step"
+				},
+				"pitch": 0.8,
+				"volume": 1
+			}
+		}
+	},
+	"volume": 1
+},
+"decayed:sickened_cow": {
+	"__molang_version": 13,
+	"events": {
+		"ambient": "mob.cow.say",
+		"death": "missing.legacyref",
+		"eat": "",
+		"hurt": "mob.cow.hurt",
+		"step": "mob.cow.step"
+	},
+	"pitch": [
+		0.6400000000000001,
+		0.96
+	],
+	"variants": {
+		"key": "query.property('minecraft:sound_variant')",
+		"map": {
+			"default": {
+				"events": {
+					"ambient": {
+						"sound": "mob.cow.say",
+						"volume": 1
+					},
+					"death": {
+						"pitch": 0.7200000000000001,
+						"sound": "mob.cow.hurt",
+						"volume": 0.5
+					},
+					"hurt": {
+						"sound": "mob.cow.hurt"
+					},
+					"step": {
+						"pitch": [
+							0.7200000000000001,
+							0.8800000000000001
+						],
+						"sound": "mob.cow.step",
+						"volume": 0.65
+					}
+				},
+				"pitch": 0.8,
+				"volume": 1
+			},
+			"moody": {
+				"events": {
+					"ambient": "mob.moody_cow.say",
+					"death": "mob.moody_cow.death",
+					"hurt": "mob.moody_cow.hurt",
+					"step": {
+						"pitch": [
+							0.7200000000000001,
+							0.8800000000000001
+						],
+						"sound": "mob.cow.step",
+						"volume": 0.65
+					}
+				},
+				"pitch": 0.8,
+				"volume": 1
+			}
+		}
+	},
+	"volume": 1
+},
+"decayed:sickened_sheep": {
+	"events": {
+		"ambient": "mob.sheep.say",
+		"death": "mob.sheep.say",
+		"eat": "",
+		"hurt": "mob.sheep.say",
+		"step": {
+			"pitch": 0.8,
+			"sound": "mob.sheep.step",
+			"volume": 0.4
+		}
+	},
+	"pitch": [
+		0.6400000000000001,
+		0.96
+	],
+	"volume": 1
+},
+"decayed:sickened_creeper": {
+	"events": {
+		"death": "mob.creeper.death",
+		"fuse": {
+			"pitch": 0.4,
+			"sound": "random.fuse",
+			"volume": 1
+		},
+		"hurt": "mob.creeper.say"
+	},
+	"pitch": [
+		0.6400000000000001,
+		0.96
+	],
+	"volume": 1
+},
+"decayed:sickened_iron_golem": {
+	"events": {
+		"ambient": "missing.legacyref",
+		"death": "mob.irongolem.death",
+		"hurt": "mob.irongolem.hit",
+		"irongolem.crack": "mob.irongolem.crack",
+		"irongolem.repair": "mob.irongolem.repair",
+		"step": {
+			"pitch": 0.8,
+			"sound": "mob.irongolem.walk",
+			"volume": 1
+		},
+		"throw": {
+			"pitch": 0.8,
+			"sound": "mob.irongolem.throw",
+			"volume": 1
+		}
+	},
+	"pitch": [
+		0.6400000000000001,
+		0.8
+	],
+	"volume": 1
+},
+"decayed:sickened_mooshroom": {
+	"events": {
+		"ambient": "mob.cow.say",
+		"death": "mob.cow.hurt",
+		"eat": "mob.mooshroom.eat",
+		"hurt": "mob.cow.hurt",
+		"step": {
+			"pitch": [
+				0.7200000000000001,
+				0.8800000000000001
+			],
+			"sound": "mob.cow.step",
+			"volume": 0.65
+		}
+	},
+	"pitch": [
+		0.6400000000000001,
+		0.96
+	],
+	"volume": 1
+},
+"decayed:sickened_parrot": {
+	"events": {
+		"ambient": {
+			"sound": "mob.parrot.idle",
+			"volume": 0.7
+		},
+		"death": {
+			"pitch": [
+				0.6400000000000001,
+				0.8
+			],
+			"sound": "mob.parrot.death",
+			"volume": 1
+		},
+		"eat": "mob.parrot.eat",
+		"fly": "mob.parrot.fly",
+		"hurt": {
+			"pitch": [
+				0.6400000000000001,
+				0.8
+			],
+			"sound": "mob.parrot.hurt",
+			"volume": 1
+		},
+		"imitate.blaze": {
+			"pitch": 1.4400000000000002,
+			"sound": "mob.imitate.blaze",
+			"volume": 0.4
+		},
+		"imitate.bogged": {
+			"pitch": 1.36,
+			"sound": "mob.imitate.bogged",
+			"volume": 0.7
+		},
+		"imitate.breeze": {
+			"pitch": 1.36,
+			"sound": "mob.imitate.breeze",
+			"volume": 0.7
+		},
+		"imitate.camel_husk": {
+			"pitch": 1.36,
+			"sound": "mob.imitate.camel_husk",
+			"volume": 0.7
+		},
+		"imitate.cave_spider": {
+			"pitch": 1.4400000000000002,
+			"sound": "mob.imitate.spider",
+			"volume": 0.6
+		},
+		"imitate.creaking": {
+			"pitch": 0.8,
+			"sound": "mob.imitate.creaking",
+			"volume": 1
+		},
+		"imitate.creeper": {
+			"pitch": 1.4400000000000002,
+			"sound": "imitate.fuse",
+			"volume": 0.6
+		},
+		"imitate.drowned": {
+			"pitch": 1.4400000000000002,
+			"sound": "mob.imitate.drowned",
+			"volume": 0.6
+		},
+		"imitate.elder_guardian": {
+			"pitch": 1.36,
+			"sound": "mob.imitate.guardian",
+			"volume": 0.7
+		},
+		"imitate.ender_dragon": {
+			"pitch": 1.4400000000000002,
+			"sound": "mob.imitate.enderdragon",
+			"volume": 0.2
+		},
+		"imitate.enderman": {
+			"pitch": 1.36,
+			"sound": "mob.imitate.endermen",
+			"volume": 0.5
+		},
+		"imitate.endermite": {
+			"pitch": 1.4400000000000002,
+			"sound": "mob.imitate.endermite",
+			"volume": 0.7
+		},
+		"imitate.evocation_illager": {
+			"pitch": 1.4400000000000002,
+			"sound": "mob.imitate.evocation_illager",
+			"volume": 0.6
+		},
+		"imitate.ghast": {
+			"pitch": 1.4400000000000002,
+			"sound": "mob.imitate.ghast",
+			"volume": 0.7
+		},
+		"imitate.guardian": {
+			"pitch": 1.4400000000000002,
+			"sound": "mob.imitate.guardian",
+			"volume": 0.7
+		},
+		"imitate.happy_ghast": {
+			"pitch": 1.36,
+			"sound": "mob.imitate.happy_ghast"
+		},
+		"imitate.husk": {
+			"pitch": 1.4400000000000002,
+			"sound": "mob.imitate.husk",
+			"volume": 0.6
+		},
+		"imitate.magma_cube": {
+			"pitch": 1.4400000000000002,
+			"sound": "mob.imitate.magmacube",
+			"volume": 0.6
+		},
+		"imitate.parched": {
+			"pitch": 1.36,
+			"sound": "mob.imitate.parched",
+			"volume": 0.7
+		},
+		"imitate.phantom": {
+			"pitch": 1.2000000000000002,
+			"sound": "mob.imitate.phantom",
+			"volume": 0.7
+		},
+		"imitate.pillager": {
+			"pitch": 1.4400000000000002,
+			"sound": "mob.imitate.pillager",
+			"volume": 0.7
+		},
+		"imitate.polar_bear": {
+			"pitch": 0.6400000000000001,
+			"sound": "mob.imitate.polarbear",
+			"volume": 0.7
+		},
+		"imitate.ravager": {
+			"pitch": 1.36,
+			"sound": "mob.imitate.ravager",
+			"volume": 0.7
+		},
+		"imitate.shulker": {
+			"pitch": 1.36,
+			"sound": "mob.imitate.shulker",
+			"volume": 0.4
+		},
+		"imitate.silverfish": {
+			"pitch": 1.4400000000000002,
+			"sound": "mob.imitate.silverfish",
+			"volume": 0.7
+		},
+		"imitate.skeleton": {
+			"pitch": 1.36,
+			"sound": "mob.imitate.skeleton",
+			"volume": 1
+		},
+		"imitate.slime": {
+			"pitch": 1.4400000000000002,
+			"sound": "mob.imitate.slime",
+			"volume": 0.6
+		},
+		"imitate.spider": {
+			"pitch": 1.4400000000000002,
+			"sound": "mob.imitate.spider",
+			"volume": 0.6
+		},
+		"imitate.stray": {
+			"pitch": 1.2800000000000002,
+			"sound": "mob.imitate.stray",
+			"volume": 0.6
+		},
+		"imitate.vex": {
+			"pitch": 1.2800000000000002,
+			"sound": "mob.imitate.vex",
+			"volume": 0.8
+		},
+		"imitate.vindication_illager": {
+			"pitch": 1.36,
+			"sound": "mob.imitate.vindicator",
+			"volume": 0.6
+		},
+		"imitate.warden": {
+			"pitch": 1.4400000000000002,
+			"sound": "mob.imitate.warden",
+			"volume": 0.8
+		},
+		"imitate.witch": {
+			"pitch": 1.4400000000000002,
+			"sound": "mob.imitate.witch",
+			"volume": 0.5
+		},
+		"imitate.wither": {
+			"pitch": 1.4400000000000002,
+			"sound": "mob.imitate.wither",
+			"volume": 0.2
+		},
+		"imitate.wither_skeleton": {
+			"pitch": 1.4400000000000002,
+			"sound": "mob.imitate.wither_skeleton",
+			"volume": 0.7
+		},
+		"imitate.wolf": {
+			"pitch": 1.4400000000000002,
+			"sound": "mob.imitate.wolf",
+			"volume": 0.6
+		},
+		"imitate.zoglin": {
+			"pitch": 1.36,
+			"sound": "mob.imitate.zoglin",
+			"volume": 0.7
+		},
+		"imitate.zombie": {
+			"pitch": 1.4400000000000002,
+			"sound": "mob.imitate.zombie",
+			"volume": 0.6
+		},
+		"imitate.zombie_pigman": {
+			"pitch": 1.4400000000000002,
+			"sound": "mob.imitate.zombiepig",
+			"volume": 0.4
+		},
+		"imitate.zombie_villager": {
+			"pitch": 1.4400000000000002,
+			"sound": "mob.imitate.zombie_villager",
+			"volume": 0.6
+		},
+		"step": "mob.parrot.step"
+	},
+	"pitch": [
+		0.6400000000000001,
+		0.96
+	],
+	"volume": 1
+},
+"decayed:sickened_pig": {
+	"__molang_version": 13,
+	"events": {
+		"ambient": "mob.pig.say",
+		"boost": "mob.pig.boost",
+		"death": "mob.pig.death",
+		"death.to.zombie": "mob.pig.death",
+		"eat": "mob.pig.eat",
+		"hurt": "mob.pig.say",
+		"step": "mob.pig.step",
+		"unsaddle": "mob.unsaddle"
+	},
+	"pitch": [
+		0.6400000000000001,
+		0.96
+	],
+	"variants": {
+		"key": "query.is_baby ? 'baby' : query.property('minecraft:sound_variant')",
+		"map": {
+			"baby": {
+				"events": {
+					"ambient": {
+						"pitch": 0.4,
+						"sound": "mob.baby_pig.ambient",
+						"volume": 0.5
+					},
+					"ambient.baby": {
+						"pitch": 0.4,
+						"sound": "mob.baby_pig.ambient",
+						"volume": 0.5
+					},
+					"boost": {
+						"pitch": 0.8,
+						"sound": "mob.pig.boost",
+						"volume": 1
+					},
+					"death": {
+						"pitch": 0.4,
+						"sound": "mob.baby_pig.death",
+						"volume": 1
+					},
+					"death.to.zombie": {
+						"pitch": -0.04000000000000001,
+						"sound": "mob.baby_pig.death",
+						"volume": 1
+					},
+					"eat": {
+						"pitch": 0.8,
+						"sound": "mob.baby_pig.eat",
+						"volume": 1
+					},
+					"hurt": {
+						"pitch": 0.4,
+						"sound": "mob.baby_pig.hurt",
+						"volume": 1
+					},
+					"step": {
+						"pitch": 0.4,
+						"sound": "mob.baby_pig.step",
+						"volume": 0.3
+					}
+				},
+				"pitch": 0.8,
+				"volume": 1
+			},
+			"big": {
+				"events": {
+					"ambient": "mob.big_pig.say",
+					"boost": "mob.pig.boost",
+					"death": "mob.big_pig.death",
+					"death.to.zombie": "mob.big_pig.death",
+					"eat": "mob.big_pig.eat",
+					"hurt": "mob.big_pig.hurt",
+					"step": "mob.pig.step"
+				},
+				"pitch": 0.8,
+				"volume": 1
+			},
+			"default": {
+				"events": {
+					"ambient": "mob.pig.say",
+					"death": {
+						"pitch": 0.7200000000000001,
+						"sound": "mob.pig.death",
+						"volume": 0.5
+					},
+					"eat": "mob.pig.eat",
+					"hurt": "mob.pig.say",
+					"step": "mob.pig.step"
+				},
+				"pitch": 0.8,
+				"volume": 1
+			},
+			"mini": {
+				"events": {
+					"ambient": "mob.mini_pig.say",
+					"boost": "mob.pig.boost",
+					"death": "mob.mini_pig.death",
+					"death.to.zombie": "mob.mini_pig.death",
+					"eat": "mob.mini_pig.eat",
+					"hurt": "mob.mini_pig.hurt",
+					"step": "mob.pig.step"
+				},
+				"pitch": 0.8,
+				"volume": 1
+			}
+		}
+	},
+	"volume": 1
+},
+"decayed:sickened_pillager": {
+	"events": {
+		"ambient": "mob.pillager.idle",
+		"ambient.in.raid": {
+			"pitch": [
+				0.6400000000000001,
+				0.96
+			],
+			"sound": "mob.pillager.idle",
+			"volume": 3
+		},
+		"celebrate": "mob.pillager.celebrate",
+		"death": "mob.pillager.death",
+		"hurt": "mob.pillager.hurt"
+	},
+	"pitch": [
+		0.6400000000000001,
+		0.96
+	],
+	"volume": 1
+},
+"decayed:sickened_skeleton": {
+	"events": {
+		"ambient": "mob.skeleton.say",
+		"death": "mob.skeleton.death",
+		"hurt": {
+			"sound": "mob.skeleton.hurt",
+			"volume": 0.7
+		},
+		"step": {
+			"pitch": 0.8,
+			"sound": "mob.skeleton.step",
+			"volume": 1
+		}
+	},
+	"pitch": [
+		0.6400000000000001,
+		0.96
+	],
+	"volume": 1
+},
+"decayed:sickened_spider": {
+	"events": {
+		"ambient": "mob.spider.say",
+		"death": "mob.spider.death",
+		"hurt": "mob.spider.say",
+		"step": {
+			"pitch": [
+				0.7200000000000001,
+				0.8800000000000001
+			],
+			"sound": "mob.spider.step",
+			"volume": 0.35
+		}
+	},
+	"pitch": [
+		0.6400000000000001,
+		0.96
+	],
+	"volume": 1
+},
+"decayed:sickened_vindicator": {
+	"events": {
+		"ambient": "mob.vindicator.idle",
+		"ambient.in.raid": {
+			"pitch": [
+				0.6400000000000001,
+				0.96
+			],
+			"sound": "mob.vindicator.idle",
+			"volume": 3
+		},
+		"celebrate": "mob.vindicator.celebrate",
+		"death": "mob.vindicator.death",
+		"hurt": "mob.vindicator.hurt"
+	},
+	"pitch": [
+		0.6400000000000001,
+		0.96
+	],
+	"volume": 1
+},
+"decayed:sickened_wolf": {
+	"__molang_version": 13,
+	"events": {
+		"ambient": "mob.wolf.bark",
+		"death": "mob.wolf.death",
+		"eat": "",
+		"growl": "mob.wolf.growl",
+		"hurt": "mob.wolf.hurt",
+		"hurt.reduced": "armor.damage_wolf",
+		"pant": "mob.wolf.panting",
+		"shake": "mob.wolf.shake",
+		"step": "mob.wolf.step",
+		"whine": "mob.wolf.whine"
+	},
+	"pitch": [
+		0.6400000000000001,
+		0.96
+	],
+	"variants": {
+		"key": "query.is_baby ? 'baby' : query.property('minecraft:sound_variant')",
+		"map": {
+			"adult": {
+				"events": {
+					"ambient": "mob.wolf.bark",
+					"death": "mob.wolf.death",
+					"growl": "mob.wolf.growl",
+					"hurt": "mob.wolf.hurt",
+					"pant": "mob.wolf.panting",
+					"shake": "mob.wolf.shake",
+					"step": "mob.wolf.step",
+					"whine": "mob.wolf.whine"
+				},
+				"pitch": 0.8,
+				"volume": 1
+			},
+			"baby": {
+				"events": {
+					"ambient": {
+						"pitch": 0.4,
+						"sound": "mob.baby_wolf.bark",
+						"volume": 1
+					},
+					"ambient.baby": {
+						"pitch": 0.4,
+						"sound": "mob.baby_wolf.bark",
+						"volume": 1
+					},
+					"death": {
+						"pitch": 0.4,
+						"sound": "mob.baby_wolf.death",
+						"volume": 1
+					},
+					"growl": "mob.baby_wolf.growl",
+					"hurt": "mob.baby_wolf.hurt",
+					"pant": {
+						"pitch": 0.4,
+						"sound": "mob.baby_wolf.panting",
+						"volume": 1
+					},
+					"shake": "mob.baby_wolf.shake",
+					"step": "mob.baby_wolf.step",
+					"whine": "mob.baby_wolf.whine"
+				},
+				"pitch": 0.8,
+				"volume": 1
+			},
+			"big": {
+				"events": {
+					"ambient": "mob.wolf.big.bark",
+					"death": "mob.wolf.big.death",
+					"growl": "mob.wolf.big.growl",
+					"hurt": "mob.wolf.big.hurt",
+					"pant": "mob.wolf.big.panting",
+					"whine": "mob.wolf.big.whine"
+				},
+				"pitch": [
+					0.6400000000000001,
+					0.96
+				],
+				"volume": 1
+			},
+			"cute": {
+				"events": {
+					"ambient": "mob.wolf.cute.bark",
+					"death": "mob.wolf.cute.death",
+					"growl": "mob.wolf.cute.growl",
+					"hurt": "mob.wolf.cute.hurt",
+					"pant": "mob.wolf.cute.panting",
+					"whine": "mob.wolf.cute.whine"
+				},
+				"pitch": [
+					0.6400000000000001,
+					0.96
+				],
+				"volume": 1
+			},
+			"grumpy": {
+				"events": {
+					"ambient": "mob.wolf.grumpy.bark",
+					"death": "mob.wolf.grumpy.death",
+					"growl": "mob.wolf.grumpy.growl",
+					"hurt": "mob.wolf.grumpy.hurt",
+					"pant": "mob.wolf.grumpy.panting",
+					"whine": "mob.wolf.grumpy.whine"
+				},
+				"pitch": [
+					0.6400000000000001,
+					0.96
+				],
+				"volume": 1
+			},
+			"mad": {
+				"events": {
+					"ambient": "mob.wolf.mad.bark",
+					"death": "mob.wolf.mad.death",
+					"growl": "mob.wolf.mad.growl",
+					"hurt": "mob.wolf.mad.hurt",
+					"pant": "mob.wolf.mad.panting",
+					"whine": "mob.wolf.mad.whine"
+				},
+				"pitch": [
+					0.6400000000000001,
+					0.96
+				],
+				"volume": 1
+			},
+			"puglin": {
+				"events": {
+					"ambient": "mob.wolf.puglin.bark",
+					"death": "mob.wolf.puglin.death",
+					"growl": "mob.wolf.puglin.growl",
+					"hurt": "mob.wolf.puglin.hurt",
+					"pant": "mob.wolf.puglin.panting",
+					"whine": "mob.wolf.puglin.whine"
+				},
+				"pitch": [
+					0.6400000000000001,
+					0.96
+				],
+				"volume": 1
+			},
+			"sad": {
+				"events": {
+					"ambient": "mob.wolf.sad.bark",
+					"death": "mob.wolf.sad.death",
+					"growl": "mob.wolf.sad.growl",
+					"hurt": "mob.wolf.sad.hurt",
+					"pant": "mob.wolf.sad.panting",
+					"whine": "mob.wolf.sad.whine"
+				},
+				"pitch": [
+					0.6400000000000001,
+					0.96
+				],
+				"volume": 1
+			}
+		}
+	},
+	"volume": 1
+},
+"decayed:sickened_zombie": {
+	"events": {
+		"ambient": "mob.zombie.say",
+		"death": "mob.zombie.death",
+		"hurt": "mob.zombie.hurt",
+		"step": {
+			"pitch": 0.8,
+			"sound": "mob.zombie.step",
+			"volume": 0.45
+		}
+	},
+	"pitch": [
+		0.6400000000000001,
+		0.96
+	],
+	"volume": 1
 }
 }
 	},

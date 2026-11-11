@@ -147,6 +147,11 @@ world.afterEvents.entityHurt.subscribe(profileCallback("biology/sickness/event:E
 }));
 world.afterEvents.itemCompleteUse.subscribe(profileCallback("biology/sickness/event:ItemCompleteUseAfterEventSignal",({source,itemStack})=>{
   try{
+    if(/^decayed:(?:cooked_)?sickened_(?:beef|porkchop|chicken|mutton)$/.test(itemStack.typeId)){
+      const amplifier=Math.min(3,Math.floor(setting("sickness.food_amplifier",0))),nausea=Math.min(2400,Math.floor(setting("sickness.food_nausea_ticks",200))),wither=Math.min(1200,Math.floor(setting("sickness.food_wither_ticks",100)));
+      if(nausea>0)source.addEffect("nausea",nausea,{amplifier});
+      if(wither>0&&!itemStack.typeId.startsWith("decayed:cooked_"))source.addEffect("wither",wither,{amplifier});
+    }
     if(itemStack.typeId==="decayed:withered_flesh"){if(Math.random()<.3)source.addEffect("weakness",1300);if(Math.random()<.8)source.addEffect("wither",300)}
     if(itemStack.typeId==="decayed:withered_spider_eye"){if(Math.random()<.3)source.addEffect("poison",400);source.addEffect("wither",160)}
   }catch(error){reportCaughtError("biology/sickness","consume food",error)}

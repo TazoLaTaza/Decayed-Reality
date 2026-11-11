@@ -1,6 +1,6 @@
 export const DECADENCE_STARTER="decayed:admin_the_decadence_starter";
 export const DECADENCE_CONFIG={
- directorPatches:20,directorSpacing:24,directorWidth:28,directorInterval:200,
+ directorPatches:20,directorSpacing:24,directorWidth:28,directorInterval:100,directorMinPlayerDistance:64,
  explorationInterval:2,maxColonies:8,maxStoredColonies:64,maxActiveFronts:24,maxFronts:32,maxNodes:128,maxMemoryCells:128,maxSignals:24,maxJobs:96,
  branchProbability:0.3,maxBranchesPerNode:3,explorationsPerTick:4,blockProbesPerTick:256,conversionsPerTick:4,wideningPerTick:2,resourcesPerTick:2,maintenancePerTick:2,visualsPerUpdate:8,
  resourceRadius:32,deathAttraction:8,xpToEnergy:4,fallbackMobXp:3,maxMobXp:50,maxEnergy:8192,initialEnergy:1200,ambientEnergyPerInterval:400,growthCost:1,

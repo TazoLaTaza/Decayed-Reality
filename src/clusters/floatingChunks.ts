@@ -1,4 +1,4 @@
-import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { countRuntimeOperation,profileCallback } from "../core/RuntimePerformance.js";
 import { isCatalystState } from "../core/stormIdentity.js";
 import { catalystProgress,isGrassTerrain,isDestroyerClusterSource,destroyerGrassKind,selectPhaseClusterVariant } from "./variantSelection.js";
 import { clusterPhaseProgress } from "./phaseProgress.js";
@@ -36,6 +36,7 @@ type ClusterJob={
   reservationKeys:string[];
   index:number;
   spawned:number;
+  terrainExplosion:boolean;
   leader?:Entity;
   leaderOffset?:ClusterShapeOffset;
 };
@@ -66,6 +67,7 @@ const scheduledSpawns:ScheduledSpawn[]=[];
 const nextWaveTick=new Map<string,number>();
 const surfaceStates=new Map<string,SurfaceState>();
 const reservedBlocks=new Set<string>();
+const extractionExplosions=new Set<string>();
 let cursor=0,smallCursor=0,smallSourceCursor=0,leafCursor=0,started=false;
 
 const reservationKey=(dimension:Dimension,x:number,y:number,z:number):string=>`${dimension.id}|${x}|${y}|${z}`;
@@ -150,6 +152,7 @@ export const selectTerrainClusterShape=(source:Entity,block:Block):number=>{cons
 
 /** Queues one variant-shaped terrain bite for a live terrain cluster. */
 export const queueTerrainClusterImpact=(cluster:Entity,center:Vector3,variant:number,sourceType="",flatVariant=2):boolean=>{
+  if(!TERRAIN_CLUSTER_CONFIG.carveFootprint)return false;
   if(!validEntity(cluster)||terrainImpacts.length>=TERRAIN_CLUSTER_CONFIG.destructionQueueLimit)return false;
   if(terrainImpacts.some(job=>job.cluster.id===cluster.id))return false;
   const seed=((Math.floor(center.x)*73856093)^(Math.floor(center.y)*19349663)^(Math.floor(center.z)*83492791)^cluster.id.length*2654435761)|0,spec=terrainClusterImpactSpec(variant,flatVariant);
@@ -163,13 +166,19 @@ export const queueTerrainClusterImpact=(cluster:Entity,center:Vector3,variant:nu
 const processTerrainImpacts=():void=>{
   let recover=2;for(const [id,entity] of terrainRecovery){if(!entity.isValid){terrainRecovery.delete(id);continue}if(!recover--||terrainImpacts.length>=TERRAIN_CLUSTER_CONFIG.destructionQueueLimit)break;terrainRecovery.delete(id);restoreTerrainImpact(entity)}
   if(atomicCreationTick!==system.currentTick&&terrainCreations.length){const job=terrainCreations.shift()!;if(validSource(job.source,job.mode)&&job.source.dimension.id===job.dimensionId){const block=terrainAt(job.source.dimension,job.position.x,job.position.y,job.position.z);if(!block||block.typeId===job.sourceType){const entity=commitTerrainCreation(job);if(!entity)terrainCreations.push(job)}}}
-  if(atomicCreationTick===system.currentTick||!terrainImpacts.length)return;
+  if(!TERRAIN_CLUSTER_CONFIG.carveFootprint||atomicCreationTick===system.currentTick||!terrainImpacts.length)return;
   const job=terrainImpacts.shift()!;if(!validEntity(job.cluster)||job.cluster.dimension.id!==job.dimension.id)return;
   const prepared=prepareClusterFootprint(job.dimension,job.center,job.offsets.slice(job.index),job.maxBlocks-job.removed,job.allowTreeBlocks);if(!prepared){terrainImpacts.push(job);return}
   atomicCreationTick=system.currentTick;
   const prior={removed:job.removed,index:job.index};try{commitClusterFootprint(prepared,()=>job.cluster,(_entity,removed)=>{job.removed+=removed;job.index=job.offsets.length;saveTerrainImpact(job)},false)}catch(error){job.removed=prior.removed;job.index=prior.index;terrainImpacts.push(job);reportCaughtError("clusters/floatingChunks","atomic legacy footprint recovery",error,{cooldownTicks:100})}
-};const restoreTerrainImpact=(entity:Entity):void=>{if(entity.typeId!=="decayed:cluster")return;const existing=terrainImpacts.find(job=>job.cluster.id===entity.id);if(existing){existing.cluster=entity;return}const saved=entity.getDynamicProperty(TERRAIN_IMPACT);if(typeof saved!=="string")return;try{const data=JSON.parse(saved);if(data.dimension!==entity.dimension.id){entity.setDynamicProperty(TERRAIN_IMPACT);return}if(terrainImpacts.length>=TERRAIN_CLUSTER_CONFIG.destructionQueueLimit){if(terrainRecovery.size<32)terrainRecovery.set(entity.id,entity);return}if(![data.center?.x,data.center?.y,data.center?.z,data.index,data.removed,data.maxBlocks].every(Number.isInteger)||!Array.isArray(data.offsets)||data.offsets.length>64||data.index<0||data.index>data.offsets.length||data.maxBlocks<1||data.maxBlocks>64||!data.offsets.every((p:Vector3)=>[p.x,p.y,p.z].every(Number.isInteger)))throw new Error("Invalid persisted terrain footprint");terrainImpacts.push({...data,cluster:entity,dimension:entity.dimension,allowTreeBlocks:data.allowTreeBlocks===true})}catch(error){reportCaughtError("clusters/floatingChunks","recover persisted terrain footprint",error,{cooldownTicks:100})}};
+};const restoreTerrainImpact=(entity:Entity):void=>{if(!TERRAIN_CLUSTER_CONFIG.carveFootprint||entity.typeId!=="decayed:cluster")return;const existing=terrainImpacts.find(job=>job.cluster.id===entity.id);if(existing){existing.cluster=entity;return}const saved=entity.getDynamicProperty(TERRAIN_IMPACT);if(typeof saved!=="string")return;try{const data=JSON.parse(saved);if(data.dimension!==entity.dimension.id){entity.setDynamicProperty(TERRAIN_IMPACT);return}if(terrainImpacts.length>=TERRAIN_CLUSTER_CONFIG.destructionQueueLimit){if(terrainRecovery.size<32)terrainRecovery.set(entity.id,entity);return}if(![data.center?.x,data.center?.y,data.center?.z,data.index,data.removed,data.maxBlocks].every(Number.isInteger)||!Array.isArray(data.offsets)||data.offsets.length>64||data.index<0||data.index>data.offsets.length||data.maxBlocks<1||data.maxBlocks>64||!data.offsets.every((p:Vector3)=>[p.x,p.y,p.z].every(Number.isInteger)))throw new Error("Invalid persisted terrain footprint");terrainImpacts.push({...data,cluster:entity,dimension:entity.dimension,allowTreeBlocks:data.allowTreeBlocks===true})}catch(error){reportCaughtError("clusters/floatingChunks","recover persisted terrain footprint",error,{cooldownTicks:100})}};
 world.afterEvents.entityLoad.subscribe(({entity})=>restoreTerrainImpact(entity));
+world.beforeEvents.explosion.subscribe(profileCallback("clusters/floatingChunks/explosion",event=>{
+ try{
+  if(event.source?.typeId!=="decayed:cluster"||!extractionExplosions.has(event.source.id)&&!event.source.hasTag(CLUSTER_TAGS.terrain))return;
+  event.setImpactedBlocks(world.gameRules.mobGriefing?event.getImpactedBlocks().filter(block=>isTerrainClusterSourceBlock(block.typeId)&&!block.getComponent("minecraft:inventory")&&!reservedBlocks.has(reservationKey(block.dimension,block.x,block.y,block.z))).slice(0,TERRAIN_CLUSTER_CONFIG.explosionMaxBlocks):[]);
+ }catch(error){event.cancel=true;reportCaughtError("clusters/floatingChunks","filter tiny terrain explosion",error,{cooldownTicks:100})}
+}));
 export const terrainImpactDiagnostics=()=>({pendingRecovery:terrainRecovery.size,pendingCreations:terrainCreations.length,atomicAdmissionTick:atomicCreationTick,jobs:terrainImpacts.map(job=>({cluster:job.cluster.id,variant:job.variant,flatVariant:job.flatVariant,origin:job.center,footprintDimensions:["x","y","z"].map(axis=>Math.max(...job.offsets.map(p=>p[axis as keyof Vector3]))-Math.min(...job.offsets.map(p=>p[axis as keyof Vector3]))+1),scheduled:job.offsets.length,removed:job.removed,remaining:job.offsets.length-job.index,dimension:job.dimension.id}))});
 
 const memberLimit=(source:Entity,spec:WaveSpec):number=>{
@@ -238,7 +247,7 @@ const enqueueAtBlock=(source:Entity,mode:ClusterPullMode,block:Block,members:num
   if(!offsets.length)return false;
   const reservationKeys=reserveShape(block.dimension,center,offsets);
   if(!reservationKeys)return false;
-  jobs.push({source,sourceId:source.id,sourceMode:mode,dimension:block.dimension,center,offsets,reservationKeys,index:0,spawned:0});
+  jobs.push({source,sourceId:source.id,sourceMode:mode,dimension:block.dimension,center,offsets,reservationKeys,index:0,spawned:0,terrainExplosion:isTerrainGroundBlock(block.typeId)});
   return true;
 };
 
@@ -246,7 +255,7 @@ const enqueueSmallAtBlock=(source:Entity,block:Block):boolean=>{
   if(smallJobs.length>=SMALL_INDIVIDUAL_CLUSTER_CONFIG.queueLimit||!validSource(source,"vortex")||(isGrassTerrain(block.typeId)&&!isDestroyerClusterSource(source)&&!isCatalystState(source))||!withinBodyBlock(source,block))return false;
   const center={x:block.x,y:block.y,z:block.z},offsets:ClusterShapeOffset[]=[{x:0,y:0,z:0,d2:0}],reservationKeys=reserveShape(block.dimension,center,offsets);
   if(!reservationKeys)return false;
-  smallJobs.push({source,sourceId:source.id,sourceMode:"vortex",dimension:block.dimension,center,offsets,reservationKeys,index:0,spawned:0});
+  smallJobs.push({source,sourceId:source.id,sourceMode:"vortex",dimension:block.dimension,center,offsets,reservationKeys,index:0,spawned:0,terrainExplosion:isTerrainGroundBlock(block.typeId)});
   return true;
 };
 
@@ -256,22 +265,33 @@ const activateCommandedCluster=(cluster:Entity,source:Entity):void=>{
   const target=clusterAbsorptionTarget(source),dx=target.x-cluster.location.x,dy=target.y-cluster.location.y,dz=target.z-cluster.location.z,length=Math.hypot(dx,dy,dz)||1;
   try{cluster.applyImpulse({x:dx/length*.16,y:dy/length*.16,z:dz/length*.16})}catch(error){reportCaughtError("clusters/floatingChunks","start commanded proximity pull",error,{cooldownTicks:100})}
 };
+export const explodeTerrainExtraction=(entity:Entity,dimension:Dimension,position:Vector3):void=>{
+ if(TERRAIN_CLUSTER_CONFIG.carveFootprint||!validEntity(entity))return;
+ extractionExplosions.add(entity.id);
+ try{
+  countRuntimeOperation("explosions");
+  if(!dimension.createExplosion({x:position.x+.5,y:position.y+.5,z:position.z+.5},TERRAIN_CLUSTER_CONFIG.explosionRadius,{source:entity,breaksBlocks:world.gameRules.mobGriefing,causesFire:false}))throw new Error("Tiny terrain explosion was rejected.");
+ }catch(error){reportCaughtError("clusters/floatingChunks","tiny terrain extraction explosion",error,{cooldownTicks:100})}
+ finally{extractionExplosions.delete(entity.id)}
+};
 const commitTerrainCreation=(job:typeof terrainCreations[number]):Entity|undefined=>{
  if(atomicCreationTick===system.currentTick||!validSource(job.source,job.mode)||job.source.dimension.id!==job.dimensionId)return;
  const dimension=job.source.dimension,block=terrainAt(dimension,job.position.x,job.position.y,job.position.z);if(!block||block.typeId!==job.sourceType)return;
- const placement=terrainClusterImpactSpec(job.shape,job.flatVariant),offsets=[{x:0,y:0,z:0,d2:0},...job.offsets];
- const prepared=prepareClusterFootprint(dimension,job.position,offsets,Math.min(64,placement.maxBlocks+1),placement.size==="small"&&isTerrainTreeBlock(job.sourceType));if(!prepared||!prepared.blocks.includes(block)&&!prepared.blocks.some(b=>b.x===block.x&&b.y===block.y&&b.z===block.z))return;
+ const placement=terrainClusterImpactSpec(job.shape,job.flatVariant),offsets=[{x:0,y:0,z:0,d2:0},...(TERRAIN_CLUSTER_CONFIG.carveFootprint?job.offsets:[])];
+ const prepared=prepareClusterFootprint(dimension,job.position,offsets,TERRAIN_CLUSTER_CONFIG.carveFootprint?Math.min(64,placement.maxBlocks+1):1,placement.size==="small"&&isTerrainTreeBlock(job.sourceType));if(!prepared||!prepared.blocks.includes(block)&&!prepared.blocks.some(b=>b.x===block.x&&b.y===block.y&&b.z===block.z))return;
  if(!claimTerrainClusterSpawnBudget())return;atomicCreationTick=system.currentTick;
- try{return commitClusterFootprint(prepared,()=>createForSource(job.source,block,{x:block.x+0.5-placement.anchor.x,y:block.y+1-placement.topOffset,z:block.z+0.5-placement.anchor.z}),(entity,removed)=>{
+ try{const entity=commitClusterFootprint(prepared,()=>createForSource(job.source,block,{x:block.x+0.5-placement.anchor.x,y:block.y+1-placement.topOffset,z:block.z+0.5-placement.anchor.z}),(entity,removed)=>{
   entity.setRotation({x:0,y:0});markTerrainCluster(entity,job.shape,job.sourceType,job.flatVariant,isDestroyerClusterSource(job.source));entity.setDynamicProperty("decayed:cluster_blocks",removed);setClusterPullOwner(entity,job.mode,job.source.id);activateCommandedCluster(entity,job.source);
- });}catch(error){reportCaughtError("clusters/floatingChunks","atomic terrain creation",error,{cooldownTicks:100});return}
+ });
+ if(entity)explodeTerrainExtraction(entity,dimension,job.position);
+ return entity;}catch(error){reportCaughtError("clusters/floatingChunks","atomic terrain creation",error,{cooldownTicks:100});return}
 };
 const spawnTerrainClusterAtBlock=(source:Entity,mode:ClusterPullMode,block:Block):Entity|undefined=>{
  if(!validSource(source,mode)||!isTerrainClusterSourceBlock(block.typeId))return;
  const selection=selectTerrainCluster(source,block);if(!selection)return;
  if(selection.kind){enqueueAtBlock(source,mode,block,selection.kind==="single"?1:2,selection.kind==="single"?1:SPAWN_CONFIG.beam.radius);return}
  const {shape,flatVariant}=selection,spec=terrainClusterImpactSpec(shape,flatVariant),position={x:block.x,y:block.y,z:block.z};
- const job={dimensionId:block.dimension.id,source,mode,position,shape,flatVariant,offsets:createTerrainImpactShape(spec.radius,shape,terrainSeed(source,block),spec.maxBlocks,0,flatVariant),sourceType:block.typeId};
+ const job={dimensionId:block.dimension.id,source,mode,position,shape,flatVariant,offsets:TERRAIN_CLUSTER_CONFIG.carveFootprint?createTerrainImpactShape(spec.radius,shape,terrainSeed(source,block),spec.maxBlocks,0,flatVariant):[],sourceType:block.typeId};
  const entity=commitTerrainCreation(job);if(!entity&&terrainCreations.length<TERRAIN_CLUSTER_CONFIG.destructionQueueLimit&&!terrainCreations.some(j=>j.source.id===source.id&&j.position.x===position.x&&j.position.y===position.y&&j.position.z===position.z))terrainCreations.push(job);return entity;
 };
 export const summonStormCluster=(source:Entity,options:ClusterSummonOptions={}):boolean=>{
@@ -369,7 +389,7 @@ const clearNearbyItems=(job:ClusterJob):void=>{
 /** Finalizes a job and releases all of its reserved source blocks. */
 const finishJob=(index:number):void=>{
   const [job]=jobs.splice(index,1);
-  if(job){for(const key of job.reservationKeys)reservedBlocks.delete(key);clearNearbyItems(job)}
+  if(job){for(const key of job.reservationKeys)reservedBlocks.delete(key);if(job.terrainExplosion&&job.spawned&&job.leader)explodeTerrainExtraction(job.leader,job.dimension,job.center);clearNearbyItems(job)}
   if(cursor>=jobs.length)cursor=0;
 };
 
@@ -399,7 +419,7 @@ const processOperation=(job:ClusterJob):boolean=>{
 
 const finishSmallJob=(index:number):void=>{
   const [job]=smallJobs.splice(index,1);
-  if(job){for(const key of job.reservationKeys)reservedBlocks.delete(key);clearNearbyItems(job)}
+  if(job){for(const key of job.reservationKeys)reservedBlocks.delete(key);if(job.terrainExplosion&&job.spawned&&job.leader)explodeTerrainExtraction(job.leader,job.dimension,job.center);clearNearbyItems(job)}
   if(smallCursor>=smallJobs.length)smallCursor=0;
 };
 
