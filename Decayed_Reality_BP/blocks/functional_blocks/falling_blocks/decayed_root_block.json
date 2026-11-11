@@ -108,7 +108,8 @@
 							"decayed:withered_smooth_sandstone",
 							"decayed:withered_stone",
 							"decayed:withered_tiles",
-							"decayed:withered_wood"
+							"decayed:withered_wood",
+							"decayed:withering_grass_block"
 						]
 					}
 				]

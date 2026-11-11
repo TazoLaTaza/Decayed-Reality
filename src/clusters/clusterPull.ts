@@ -753,6 +753,7 @@ const tickVortex = (): void => {
   for(const [headId,ownerId] of headBindings){const owner=byId.get(ownerId);if(owner)byId.set(headId,owner)}
 
   for (const leader of leaders) {
+    if(leader.hasTag("decayed:rumble_debris"))continue;
     const source = sourceFor(leader, sources, byId);
     if (!source) continue;
     const members = getClusterMembers(leader),

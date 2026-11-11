@@ -4,7 +4,8 @@
     "description": {
       "identifier": "decayed:sickened_cat",
       "materials": {
-        "default": "cat"
+        "default": "cat",
+        "sickness": "entity_alphablend"
       },
       "textures": {
         "white": "textures/entity/sickened/cat/sickened_cat",
@@ -50,11 +51,14 @@
         "baby_ragdoll_tame": "textures/entity/sickened/cat/sickened_cat_baby_ragdoll_tame",
         "baby_tabby_tame": "textures/entity/sickened/cat/sickened_cat_baby_tabby_tame",
         "baby_all_black_tame": "textures/entity/sickened/cat/sickened_cat_baby_all_black_tame",
-        "baby_jellie_tame": "textures/entity/sickened/cat/sickened_cat_baby_jellie_tame"
+        "baby_jellie_tame": "textures/entity/sickened/cat/sickened_cat_baby_jellie_tame",
+        "sickness": "textures/entity/effects/wither_sickness_overlay"
       },
       "geometry": {
         "default": "geometry.cat",
-        "baby": "geometry.cat.baby"
+        "baby": "geometry.cat.baby",
+        "sickness_default": "geometry.decayed.sickened_overlay.cat",
+        "sickness_baby": "geometry.decayed.sickened_overlay.cat.baby"
       },
       "animations": {
         "sneak": "animation.cat.sneak",
@@ -67,10 +71,15 @@
         "baby_lie_down": "animation.cat.baby_lie_down",
         "baby_sit": "animation.cat.baby_sit",
         "legacy_look_at_target": "controller.animation.cat.look_at_target",
-        "legacy_move": "controller.animation.cat.move"
+        "legacy_move": "controller.animation.cat.move",
+        "decayed_sickness": "animation.decayed.sickened.particles",
+        "decayed_shiver": "animation.decayed.sickened.shiver"
       },
       "render_controllers": [
-        "controller.render.decayed.sickened_cat_0"
+        "controller.render.decayed.sickened_cat_0",
+        {
+          "controller.render.decayed.sickened_cat_sickness": "v.decayed_infection > 0.0"
+        }
       ],
       "spawn_egg": {
         "texture": "spawn_egg_cat"
@@ -79,7 +88,11 @@
         "scale": "query.is_baby ? (1 / 0.4) : 1.0",
         "animate": [
           "legacy_look_at_target",
-          "legacy_move"
+          "legacy_move",
+          {
+            "decayed_sickness": "q.is_alive && q.distance_from_camera < 48.0 && q.property('decayed:sickness_particle_rate') > 0.0"
+          },
+          "decayed_shiver"
         ],
         "initialize": [
           "v.decayed_infection = math.clamp(q.property('decayed:infection'), 0.0, 1.0);"
@@ -87,6 +100,9 @@
         "pre_animation": [
           "v.decayed_infection = math.clamp(math.lerp(v.decayed_infection, q.property('decayed:infection'), math.min(1.0, q.delta_time * 2.0)), 0.0, 1.0);"
         ]
+      },
+      "particle_effects": {
+        "decayed_sickness": "decayed:wither_sickness"
       }
     }
   }

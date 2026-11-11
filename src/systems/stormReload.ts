@@ -1,5 +1,6 @@
 import {system,world} from "@minecraft/server";
 import type {Dimension,Entity} from "@minecraft/server";
+import {STORM_CORRUPTION_ID} from "../core/stormDefeat.js";
 import {restoreEntity} from "../core/entitySnapshot.js";
 import {forgetStormReload,guardStormReload,isStormRehydrating,releaseStormReload,remapStormReload,resumeStormReload,stageStormReload} from "../core/stormReloadGuard.js";
 import {reportCaughtError} from "../core/diagnostics.js";
@@ -23,7 +24,8 @@ const REDIRECT="decayed:reload_redirect_";
 const RELOAD_AREA="decayed_storm_reload_";
 let started=false,transactions=0;
 const isOwner=(entity:Entity)=>["catalyst","destroyer","play_dead","devour"].includes(stormReloadRole(entity)??"");
-const copied=(node:StormNode,ids:ReadonlyMap<string,string>):StormNode=>({...node,dynamic:Object.fromEntries(Object.entries(node.dynamic).map(([key,value])=>[key,remapStormValue(value,ids)]))});
+const remapProperty=(key:string,value:ReturnType<Entity["getDynamicProperty"]>,ids:ReadonlyMap<string,string>)=>key===STORM_CORRUPTION_ID?value:remapStormValue(value,ids);
+const copied=(node:StormNode,ids:ReadonlyMap<string,string>):StormNode=>({...node,dynamic:Object.fromEntries(Object.entries(node.dynamic).map(([key,value])=>[key,remapProperty(key,value,ids)]))});
 const loadCheckpoints=():void=>{
  if(checkpointLoaded)return;checkpointReadyAt=system.currentTick+200;
  for(const area of world.tickingAreaManager.getAllTickingAreas())if(area.identifier.startsWith(RELOAD_AREA))world.tickingAreaManager.removeTickingArea(area);
@@ -181,7 +183,7 @@ export const recreateStormEncounter=async(owner:Entity,loaded:readonly Entity[])
   for(let i=0;i<replacements.length;i++){const node=copied(snapshot.nodes[i],ids);replacements[i].teleport(node.position,{rotation:node.rotation,checkForBlocks:false});verifyNode(replacements[i],node)}
   const outsiders=[...new Map([...loaded,...loadedDimensions().filter(dimension=>dimension.id!==owner.dimension.id).flatMap(dimension=>dimension.getEntities())].map(entity=>[entity.id,entity])).values()];
   for(const entity of outsiders)if(entity.isValid&&!ids.has(entity.id)&&!replacements.some(replacement=>replacement.id===entity.id))for(const key of entity.getDynamicPropertyIds()){
-   const before=entity.getDynamicProperty(key),after=remapStormValue(before,ids);if(before!==after){external.push({entity,key,before});entity.setDynamicProperty(key,after)}
+   const before=entity.getDynamicProperty(key),after=remapProperty(key,before,ids);if(before!==after){external.push({entity,key,before});entity.setDynamicProperty(key,after)}
   }
   for(const key of world.getDynamicPropertyIds())if(key.startsWith("decayed:bowels_")||key.startsWith("decayed:legacy_catalyst_")||key.startsWith(REDIRECT)){
    const before=world.getDynamicProperty(key),after=remapStormValue(before,ids);if(before!==after){worldChanges.push({key,before});world.setDynamicProperty(key,after)}
@@ -258,8 +260,8 @@ export const remapLoadedStormLinks=(entity:Entity):void=>{
    if(/^[\[{]/.test(value))try{visit(JSON.parse(value))}catch(error){if(!(error instanceof SyntaxError))throw error}
   }else if(Array.isArray(value))for(const item of value)visit(item);else if(value&&typeof value==="object")for(const item of Object.values(value))visit(item);
  };
- for(const key of entity.getDynamicPropertyIds())visit(entity.getDynamicProperty(key));
- if(ids.size)for(const key of entity.getDynamicPropertyIds()){const before=entity.getDynamicProperty(key),after=remapStormValue(before,ids);if(before!==after)entity.setDynamicProperty(key,after)}
+ for(const key of entity.getDynamicPropertyIds())if(key!==STORM_CORRUPTION_ID)visit(entity.getDynamicProperty(key));
+ if(ids.size)for(const key of entity.getDynamicPropertyIds()){const before=entity.getDynamicProperty(key),after=remapProperty(key,before,ids);if(before!==after)entity.setDynamicProperty(key,after)}
 };
 world.afterEvents.entityLoad.subscribe(({entity})=>{
  const redirect=world.getDynamicProperty(REDIRECT+entity.id),replacement=typeof redirect==="string"?world.getEntity(redirect):undefined;

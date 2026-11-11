@@ -1,6 +1,6 @@
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
-import { EquipmentSlot,system,world } from "@minecraft/server";
+import { EquipmentSlot,EntityDamageCause,system,world } from "@minecraft/server";
 import type { Entity } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { getSchedulerHealth,scheduleInterval,scheduleTimeout } from "../core/Scheduler.js";
@@ -10,7 +10,7 @@ import { distanceSquared,sicknessMobTypes } from "./rules.js";
 import {SICKNESS_OWNER} from "../core/stormEncounterIdentity.js";
 import {enrollWitheredTerrain,witheredTerrainHurt} from "./witheredTerrain.js";
 import { addSicknessExposure,canSickenMob,sicknessEnabled,updateSickness } from "./sickness.js";
-import {infectionProgress,sickenedMobType} from "./infection.js";
+import {infectionProgress,infectionMovement,phaseReplacementChances,sickenedMobType} from "./infection.js";
 import {queueTerrainCorruption} from "../content/tainted.js";
 const types=sicknessMobTypes;
 const witheredMobs=new Set(types.values());
@@ -21,7 +21,7 @@ const susceptible=new Map<string,Entity>(),lastSickness=new WeakMap<Entity,numbe
 const aggressionEntities=new Map<string,Entity>();
 let cursor=0,particleCursor=0,mobCursor=0,discoveryCursor=0;
 const enroll=(e:Entity):void=>{if(!e.isValid)return;if(sickenedMobType(e.typeId)){if(sickened.has(e.id)||sickened.size<256){sickened.set(e.id,e);if(!infectionLast.has(e))infectionLast.set(e,system.currentTick)}return}enrollWitheredTerrain(e);if(types.has(e.typeId)){if(susceptible.size>=256){const oldest=susceptible.keys().next().value;if(oldest)susceptible.delete(oldest)}if(susceptible.size<256){susceptible.set(e.id,e);if(!lastSickness.has(e))lastSickness.set(e,system.currentTick)}return}if(!witheredMobs.has(e.typeId))return;if(sick.size<256)sick.set(e.id,e);if(aggressionEntities.size<1024)aggressionEntities.set(e.id,e)};
-world.afterEvents.entitySpawn.subscribe(profileCallback("biology/mobs/event:EntitySpawnAfterEventSignal",({entity})=>enroll(entity)));
+world.afterEvents.entitySpawn.subscribe(profileCallback("biology/mobs/event:EntitySpawnAfterEventSignal",({entity,cause})=>{enroll(entity);if(String(cause)==="Spawned"&&types.has(entity.typeId)&&sicknessEnabled())replaceNatural(entity)}));
 world.afterEvents.entityLoad.subscribe(profileCallback("biology/mobs/event:EntityLoadAfterEventSignal",({entity})=>enroll(entity)));
 world.afterEvents.entityRemove.subscribe(profileCallback("biology/mobs/event:EntityRemoveAfterEventSignal",({removedEntityId})=>{const entity=sickened.get(removedEntityId);if(entity)infectionLast.delete(entity);sickened.delete(removedEntityId)}));
 const sicknessParticle=(entity:Entity):void=>{try{if(!entity.isValid)return;const dimension=entity.dimension,p=entity.location,location={x:p.x,y:p.y+.6,z:p.z};if(dimension.isChunkLoaded(location))dimension.spawnParticle("decayed:wither_sickness",location)}catch(error){if(entity.isValid&&!(error instanceof Error&&error.name==="LocationInUnloadedChunkError"))reportCaughtError("biology/mobs","sickness particle",error)}};
@@ -68,6 +68,22 @@ const convert=(entity:Entity,spores=false,fullyWithered=false):boolean=>{
   }catch(error){if(!committed&&replacement?.isValid)replacement.remove();reportCaughtError("biology/mobs","convert eligible wild mob",error);return committed}
 };
 export {convert as convertWitheredMob};
+const replaceNatural=(entity:Entity):void=>{
+ if(!entity.isValid)return;
+ try{
+  let phase=0,owner:Entity|undefined;
+  for(const storm of (cache.mainStormDragons??[]).slice(0,16)){
+   if(!storm.isValid||storm.dimension.id!==entity.dimension.id||(storm.getComponent("minecraft:health")?.currentValue??0)<=0)continue;
+   const cycle=storm.getProperty("decayed:storm_cycles"),stage=storm.getProperty("decayed:storm_phases");
+   if(cycle!=="destroyer"&&cycle!=="charged"&&cycle!=="devour")continue;
+   const variant=storm.getComponent("minecraft:variant")?.value??0,value=stage==="phase_devour"||stage==="phase5_5"?5.5:variant>=3&&variant<=6?4+(variant-1)/10:variant>=7&&variant<=12?5+(variant-7)/10:0;
+   if(value>phase){phase=value;owner=storm}
+  }
+  const chance=phaseReplacementChances(phase);if(!owner||!chance.withered)return;
+  const withered=Math.random()<chance.withered;
+  if(withered||Math.random()<chance.sickened){const identity=owner.getDynamicProperty("decayed:decadence_storm_id")??owner.id,previous=entity.getDynamicProperty(SICKNESS_OWNER);if(typeof identity==="string")entity.setDynamicProperty(SICKNESS_OWNER,identity);if(!convert(entity,false,withered)&&entity.isValid)entity.setDynamicProperty(SICKNESS_OWNER,previous)}
+ }catch(error){reportCaughtError("biology/mobs","replace natural phase spawn",error)}
+};
 scheduleInterval("biology/sickened","gameplay",()=>{
  const tracked=[...sickened.values()];
  for(let i=0;i<Math.min(8,tracked.length);i++){
@@ -81,6 +97,10 @@ scheduleInterval("biology/sickened","gameplay",()=>{
    const duration=Number(Config.get("sickness.sickened_duration_ticks",6600)),progress=infectionProgress(age,duration);
    if(entity.getProperty("decayed:infection")!==progress)entity.setProperty("decayed:infection",progress);
    if(progress>=1){convert(entity,false,true);continue}
+   const multiplier=(key:string,fallback:number)=>{const value=Config.get(key,fallback);return typeof value==="number"&&Number.isFinite(value)?Math.max(.05,Math.min(1,value)):fallback};
+   const movement=entity.getComponent("minecraft:movement");
+   const configuredRate=Number(Config.get("sickness.mob_particle_rate",1)),particleRate=Math.max(0,Math.min(2,Number.isFinite(configuredRate)?configuredRate:1))*Math.min(1,32/Math.max(1,sickened.size));if(Math.abs(Number(entity.getProperty("decayed:sickness_particle_rate"))-particleRate)>.01){countRuntimeOperation("propertyWrites");entity.setProperty("decayed:sickness_particle_rate",particleRate)}
+   if(movement){const early=multiplier("sickness.movement_early",.9),middle=Math.min(early,multiplier("sickness.movement_middle",.6)),late=Math.min(middle,multiplier("sickness.movement_late",.25)),speed=movement.defaultValue*infectionMovement(progress,early,middle,late);if(Math.abs(movement.currentValue-speed)>.001)movement.setCurrentValue(speed)}
    if(getSchedulerHealth().pressure>=2)continue;
    countRuntimeOperation("entityQueries");
    for(const target of entity.dimension.getEntities({location:entity.location,maxDistance:3,closest:4,families:["mob"]}))if(types.has(target.typeId))addSicknessExposure(target,100,"sickened-proximity",entity);
@@ -121,8 +141,8 @@ scheduleInterval("biology/mobSickness","gameplay",()=>{
     }catch(error){reportCaughtError("biology/mobs","update persistent mob sickness",error)}
   }
 },20);
-world.afterEvents.entityHurt.subscribe(profileCallback("biology/mobs/event:EntityHurtAfterEventSignal",({hurtEntity,damageSource})=>{
-  witheredTerrainHurt(hurtEntity);
+world.afterEvents.entityHurt.subscribe(profileCallback("biology/mobs/event:EntityHurtAfterEventSignal",({hurtEntity,damageSource,damage})=>{
+  if(damage>0&&[EntityDamageCause.entityAttack,EntityDamageCause.projectile].includes(damageSource.cause)&&damageSource.damagingEntity?.isValid)witheredTerrainHurt(hurtEntity);
   const attacker=damageSource.damagingEntity;if(!attacker||!witheredMobs.has(attacker.typeId)&&!sickenedMobType(attacker.typeId))return;
   if(hurtEntity.typeId==="minecraft:player"&&attacker.hasTag("decayed:spore_origin"))return;
   try{addSicknessExposure(hurtEntity,100,"sickened-attack",attacker)}
@@ -141,7 +161,7 @@ scheduleInterval("biology/witheringAggression","gameplay",()=>{
     const entity=tracked[aggressionCursor++%tracked.length];
     try{
       if(!entity.isValid){aggressionEntities.delete(entity.id);aggressionMode.delete(entity.id);continue}
-      const aggressive=isControlled(entity);
+      const aggressive=isControlled(entity)||entity.hasTag("decayed:outbreak_encounter");
       if(aggressionMode.get(entity.id)===aggressive)continue;
       entity.triggerEvent(aggressive?"decayed:storm_aggression_on":"decayed:storm_aggression_off");
       aggressionMode.set(entity.id,aggressive);

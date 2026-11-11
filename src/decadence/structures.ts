@@ -3,17 +3,18 @@ import type {DecadenceBiome} from "./palette.js";
 import type {DecadenceSourceFamily} from "./materials.js";
 import {materialHash} from "./materials.js";
 export type DecadenceStructureRule={enabled:boolean;structure:string;chance:number;minStrength:number;maxStrength:number;regions:readonly DecadenceBiome[];sourceFamilies:readonly DecadenceSourceFamily[];minY:number;maxY:number;minDistanceFromStarter:number;maxDistanceFromStarter:number;minSpacing:number;rotation:"random_cardinal"|"none";yOffset:number;requireTopSurface:boolean;requireLoadedFootprint:boolean;minProceduralPoints:number};
-// Put the file in BP/structures, then enable its rule. Coordinates start above the converted ground.
+// The reviewed stone totem reuses the supplied template; coordinates start above converted ground.
 export const DECADENCE_STRUCTURE_RULES:readonly DecadenceStructureRule[]=[
+ {enabled:true,structure:"decayed:outbreak_totem",chance:.025,minStrength:1,maxStrength:999,regions:["soil","stone","charred","root","transition"],sourceFamilies:["soil","grass","stone"],minY:-64,maxY:300,minDistanceFromStarter:12,maxDistanceFromStarter:80,minSpacing:80,rotation:"random_cardinal",yOffset:0,requireTopSurface:true,requireLoadedFootprint:true,minProceduralPoints:0},
  {enabled:false,structure:"decayed:my_structure",chance:.01,minStrength:2,maxStrength:999,regions:["soil"],sourceFamilies:["soil","grass"],minY:-64,maxY:320,minDistanceFromStarter:32,maxDistanceFromStarter:600,minSpacing:80,rotation:"random_cardinal",yOffset:0,requireTopSurface:true,requireLoadedFootprint:true,minProceduralPoints:0},
  {enabled:false,structure:"decayed:stone_ruin",chance:.005,minStrength:3,maxStrength:999,regions:["stone","charred"],sourceFamilies:["stone"],minY:-64,maxY:320,minDistanceFromStarter:48,maxDistanceFromStarter:600,minSpacing:96,rotation:"random_cardinal",yOffset:0,requireTopSurface:true,requireLoadedFootprint:true,minProceduralPoints:0},
  {enabled:false,structure:"decayed:root_shrine",chance:.003,minStrength:4,maxStrength:999,regions:["root","transition"],sourceFamilies:["soil","grass"],minY:-64,maxY:320,minDistanceFromStarter:64,maxDistanceFromStarter:600,minSpacing:128,rotation:"none",yOffset:0,requireTopSurface:true,requireLoadedFootprint:true,minProceduralPoints:0}
 ];
-export type StructureSite={colony:number;dimension:string;pos:Position;origin:Position;strength:number;region:DecadenceBiome;sourceFamily:DecadenceSourceFamily;top:boolean;proceduralPoints:number};
+export type StructureSite={encounter?:boolean;colony:number;dimension:string;pos:Position;origin:Position;strength:number;region:DecadenceBiome;sourceFamily:DecadenceSourceFamily;top:boolean;proceduralPoints:number};
 export type StructureMark={colony:number;dimension:string;pos:Position};
 export const structureRuleEligible=(rule:DecadenceStructureRule,site:StructureSite,marks:readonly StructureMark[]):boolean=>{
  const distance=Math.hypot(site.pos.x-site.origin.x,site.pos.z-site.origin.z);
- return rule.enabled&&/^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(rule.structure)&&Number.isFinite(rule.chance)&&rule.chance>0&&rule.chance<=1&&Number.isFinite(rule.minSpacing)&&rule.minSpacing>=1&&site.strength>=rule.minStrength&&site.strength<=rule.maxStrength&&site.pos.y>=rule.minY&&site.pos.y<=rule.maxY&&distance>=rule.minDistanceFromStarter&&distance<=rule.maxDistanceFromStarter&&rule.regions.includes(site.region)&&rule.sourceFamilies.includes(site.sourceFamily)&&(!rule.requireTopSurface||site.top)&&site.proceduralPoints>=rule.minProceduralPoints&&marks.every(mark=>mark.dimension!==site.dimension||Math.hypot(mark.pos.x-site.pos.x,mark.pos.z-site.pos.z)>=rule.minSpacing)&&materialHash(site.pos.x,site.pos.y,site.pos.z,site.colony)/4294967296<rule.chance;
+ return (rule.structure!=="decayed:outbreak_totem"||!!site.encounter)&&(!site.encounter||!marks.some(mark=>mark.colony===site.colony))&&rule.enabled&&/^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(rule.structure)&&Number.isFinite(rule.chance)&&rule.chance>0&&rule.chance<=1&&Number.isFinite(rule.minSpacing)&&rule.minSpacing>=1&&site.strength>=rule.minStrength&&site.strength<=rule.maxStrength&&site.pos.y>=rule.minY&&site.pos.y<=rule.maxY&&distance>=rule.minDistanceFromStarter&&distance<=rule.maxDistanceFromStarter&&rule.regions.includes(site.region)&&rule.sourceFamilies.includes(site.sourceFamily)&&(!rule.requireTopSurface||site.top)&&site.proceduralPoints>=rule.minProceduralPoints&&marks.every(mark=>mark.dimension!==site.dimension||Math.hypot(mark.pos.x-site.pos.x,mark.pos.z-site.pos.z)>=rule.minSpacing)&&materialHash(site.pos.x,site.pos.y,site.pos.z,site.colony)/4294967296<rule.chance;
 };
 export const structurePosition=(pos:Position,size:Position,rotation:number):Position=>rotation===1?{x:size.z-1-pos.z,y:pos.y,z:pos.x}:rotation===2?{x:size.x-1-pos.x,y:pos.y,z:size.z-1-pos.z}:rotation===3?{x:pos.z,y:pos.y,z:size.x-1-pos.x}:{...pos};
 export const structureStates=(states:Record<string,string|number|boolean>,rotation:number):Record<string,string|number|boolean>=>{
@@ -24,7 +25,7 @@ export const structureStates=(states:Record<string,string|number|boolean>,rotati
 };
 type StructureCell={pos:Position;type:string;states:Record<string,string|number|boolean>};
 type StructureSource={size:Position;cell:(pos:Position)=>Omit<StructureCell,"pos">|undefined};
-export interface StructureEnvironment{source:(id:string)=>StructureSource|undefined;read:(dimension:string,pos:Position)=>"air"|"blocked"|"defer";place:(site:StructureSite,cell:StructureCell)=>"placed"|"blocked"|"defer";save:(marks:readonly StructureMark[])=>void;allowed:(type:string)=>boolean;valid:(colony:number)=>boolean;error:(error:unknown)=>void;}
+export interface StructureEnvironment{support?:(dimension:string,pos:Position)=>"supported"|"blocked"|"defer";completed?:(site:StructureSite)=>void;source:(id:string)=>StructureSource|undefined;read:(dimension:string,pos:Position)=>"air"|"blocked"|"defer";place:(site:StructureSite,cell:StructureCell)=>"placed"|"blocked"|"defer";save:(marks:readonly StructureMark[])=>void;allowed:(type:string)=>boolean;valid:(colony:number)=>boolean;error:(error:unknown)=>void;}
 export class DecadenceStructures{
  private job:{site:StructureSite;rule:DecadenceStructureRule;source:StructureSource;rotation:number;scan:number;checked:number;cursor:number;cells:StructureCell[];reserved:boolean}|undefined;
  private marks:StructureMark[]=[];
@@ -48,11 +49,11 @@ export class DecadenceStructures{
    }
    if(job.scan<volume)return;
    if(!job.rule.requireLoadedFootprint)job.checked=job.cells.length;
-   for(let i=0;i<8&&job.checked<job.cells.length;i++,job.checked++){const result=env.read(job.site.dimension,job.cells[job.checked].pos);if(result==="defer")return;if(result!=="air")throw new Error("Structure footprint is obstructed.")}
+   for(let i=0;i<8&&job.checked<job.cells.length;i++,job.checked++){const result=env.read(job.site.dimension,job.cells[job.checked].pos);if(result==="defer")return;if(result!=="air")throw new Error("Structure footprint is obstructed.");const cell=job.cells[job.checked];if(env.support&&cell.pos.y===job.site.pos.y+1+job.rule.yOffset){const support=env.support(job.site.dimension,{...cell.pos,y:cell.pos.y-1});if(support==="defer")return;if(support!=="supported")throw new Error("Structure foundation is unsupported.")}}
    if(job.checked<job.cells.length)return;if(!job.cells.length)throw new Error("Structure has no placeable corruption blocks.");
    if(!job.reserved){const marks=[...this.marks,{colony:job.site.colony,dimension:job.site.dimension,pos:{...job.site.pos}}];env.save(marks);this.marks=marks;job.reserved=true}
    const result=env.place(job.site,job.cells[job.cursor]);if(result==="defer")return;if(result==="blocked")throw new Error("Structure footprint changed during placement.");
-   if(++job.cursor===job.cells.length){this.metrics.structurePlacements++;this.job=undefined}
+   if(++job.cursor===job.cells.length){this.metrics.structurePlacements++;this.job=undefined;env.completed?.(job.site)}
   }catch(error){this.job=undefined;this.metrics.structureRejected++;env.error(error)}
  };
  retire=(colony:number,env:StructureEnvironment):void=>{const marks=this.marks.filter(mark=>mark.colony!==colony);if(marks.length!==this.marks.length){env.save(marks);this.marks=marks}};

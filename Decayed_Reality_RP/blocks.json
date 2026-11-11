@@ -1772,5 +1772,8 @@
 	},
 	"decayed:huge_house_painting_landmark": {
 		"sound": "wood"
+	},
+	"decayed:withering_grass_block": {
+		"sound": "grass"
 	}
 }

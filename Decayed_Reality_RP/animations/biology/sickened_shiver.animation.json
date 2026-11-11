@@ -1,0 +1,18 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.decayed.sickened.shiver": {
+      "loop": true,
+      "animation_length": 7,
+      "bones": {
+        "head": {
+          "rotation": [
+            0,
+            "math.mod(q.life_time, 7.0) < 0.55 ? math.sin(q.life_time * 1700.0) * 1.5 : 0.0",
+            "math.mod(q.life_time, 7.0) < 0.55 ? math.cos(q.life_time * 1700.0) * 1.0 : 0.0"
+          ]
+        }
+      }
+    }
+  }
+}

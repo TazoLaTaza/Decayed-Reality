@@ -2,8 +2,8 @@ import { system } from "@minecraft/server";
 import type { BlockCustomComponent, ItemCustomComponent } from "@minecraft/server";
 declare global{const __DECAYED_DEVELOPMENT__:boolean;}
 
-export type RuntimeCounter="entityQueries"|"blockQueries"|"raycasts"|"dynamicReads"|"dynamicWrites"|"propertyWrites"|"deferredJobs"|"failedOperations"|"allocatedObjects"|"entityCandidates"|"cacheHits"|"cacheMisses"|"entityEvents"|"inventoryReads"|"particleSpawns"|"explosions";
-export type RuntimeGauge="activeEntities"|"queueDepth"|"retainedEntries";
+export type RuntimeCounter="entityQueries"|"blockQueries"|"blockWrites"|"raycasts"|"dynamicReads"|"dynamicWrites"|"propertyWrites"|"deferredJobs"|"failedOperations"|"allocatedObjects"|"entityCandidates"|"cacheHits"|"cacheMisses"|"entityEvents"|"inventoryReads"|"particleSpawns"|"explosions";
+export type RuntimeGauge="activeEntities"|"queueDepth"|"queueDelayTicks"|"retainedEntries";
 export interface RuntimeDistribution{samples:number;retainedSamples:number;totalMs:number;averageMs:number;p50Ms:number;p95Ms:number;p99Ms:number;maxMs:number;}
 interface DistributionState{values:number[];cursor:number;count:number;total:number;max:number;}
 interface ScopeState{duration:DistributionState;self:DistributionState;errors:number;asyncCallbacks:number;counters:Partial<Record<RuntimeCounter,number>>;gauges:Partial<Record<RuntimeGauge,number>>;}
@@ -14,6 +14,9 @@ export interface RuntimeProfileReport{enabled:boolean;label:string;clock:"perfor
 
 const TICK_CAPACITY=1200,EXECUTION_CAPACITY=256,SCOPE_CAPACITY=256;
 const scopes=new Map<string,ScopeState>(),spans:Span[]=[],profiledCallbacks=new WeakSet<Function>();
+let live=false;
+let liveTicks:TickSample[]=[];
+export const setRuntimeLive=(value:boolean):void=>{live=value;liveTicks=[]};
 let enabled=false,generation=0,label="",startedTick=-1,startedWall=0,stoppedWall=0,current:TickSample|undefined,lastWall=0,lastSampleTick=-1;
 let unwrappedComponentCallbacks=0;
 let ticks:TickSample[]=[],tickCursor=0,completedTicks=0,droppedScopes=0,totalMs=0,maxMs=0,driftTotal=0,driftMax=0;
@@ -42,6 +45,14 @@ const scopeState=(scope:string):ScopeState|undefined=>{
 };
 const flush=():void=>{
   if(!current)return;
+  if(live){
+    liveTicks.push(current);
+    if(liveTicks.length>=20){
+      const costs=new Map<string,number>();for(const tick of liveTicks)for(const [scope,ms]of Object.entries(tick.scopes))costs.set(scope,(costs.get(scope)??0)+ms);
+      const spike=liveTicks.reduce((a,b)=>a.totalMs>b.totalMs?a:b),top=[...costs].sort((a,b)=>b[1]-a[1]).slice(0,8).map(([scope,ms])=>({scope,ms,calls:scopes.get(scope)?.duration.count??0,operations:scopes.get(scope)?.counters,gauges:scopes.get(scope)?.gauges}));
+      console.info("[DecayedReality:RuntimeLive] "+JSON.stringify({tick:current.tick,label,clock:clockKind(),ticks:liveTicks.length,coveredMs:liveTicks.reduce((n,t)=>n+t.totalMs,0),spike:{tick:spike.tick,ms:spike.totalMs,scopes:Object.entries(spike.scopes).sort((a,b)=>b[1]-a[1]).slice(0,8)},top,operations:"cumulative instrumented attempts; nested durations overlap"}));liveTicks=[];
+    }
+  }
   ticks[tickCursor]=current;tickCursor=(tickCursor+1)%TICK_CAPACITY;completedTicks++;
   totalMs+=current.totalMs;maxMs=Math.max(maxMs,current.totalMs);driftTotal+=current.driftMs;driftMax=Math.max(driftMax,current.driftMs);current=undefined;
 };
@@ -57,6 +68,7 @@ export const startRuntimeProfile=(name="capture"):void=>{
   if(typeof name!=="string"||name.length>160)throw new RangeError("profile label must be at most 160 characters");
   if(typeof __DECAYED_DEVELOPMENT__!=="undefined"&&!__DECAYED_DEVELOPMENT__)return;
   enabled=true;generation++;label=name;startedTick=system.currentTick+1;startedWall=Date.now();stoppedWall=0;lastWall=startedWall;lastSampleTick=-1;
+  liveTicks=[];
   scopes.clear();spans.length=0;ticks=[];tickCursor=0;current=undefined;completedTicks=0;droppedScopes=0;totalMs=0;maxMs=0;driftTotal=0;driftMax=0;
 };
 export const getRuntimeProfileReport=():RuntimeProfileReport=>{
@@ -70,7 +82,7 @@ export const getRuntimeProfileReport=():RuntimeProfileReport=>{
 };
 export const stopRuntimeProfile=():RuntimeProfileReport=>{
   if(current&&current.tick<system.currentTick)flush();
-  enabled=false;stoppedWall=Date.now();generation++;spans.length=0;current=undefined;return getRuntimeProfileReport();
+  enabled=false;live=false;liveTicks=[];stoppedWall=Date.now();generation++;spans.length=0;current=undefined;return getRuntimeProfileReport();
 };
 export const addRuntimeCounter=(scope:string,counter:RuntimeCounter,amount=1):void=>{
   if(typeof __DECAYED_DEVELOPMENT__!=="undefined"&&!__DECAYED_DEVELOPMENT__)return;

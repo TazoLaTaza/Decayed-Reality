@@ -16,6 +16,15 @@
           ],
           "default": "0.0",
           "client_sync": true
+        },
+        "decayed:sickness_particle_rate": {
+          "type": "float",
+          "range": [
+            0.0,
+            2.0
+          ],
+          "default": "1.0",
+          "client_sync": true
         }
       }
     },
@@ -124,7 +133,7 @@
         "table": "loot_tables/sickened/vindicator.json"
       },
       "minecraft:movement": {
-        "value": 0.24499999999999997
+        "value": 0.35
       },
       "minecraft:movement.basic": {},
       "minecraft:nameable": {

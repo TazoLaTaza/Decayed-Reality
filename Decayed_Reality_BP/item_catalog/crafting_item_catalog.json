@@ -426,6 +426,22 @@
               "decayed:rogue_flint_and_steel",
               "decayed:stormed_flint_and_steel"
             ]
+          },
+          {
+            "group_identifier": {
+              "icon": "decayed:sickened_beef",
+              "name": "decayed:itemGroup.sickened_foods"
+            },
+            "items": [
+              "decayed:sickened_beef",
+              "decayed:cooked_sickened_beef",
+              "decayed:sickened_porkchop",
+              "decayed:cooked_sickened_porkchop",
+              "decayed:sickened_chicken",
+              "decayed:cooked_sickened_chicken",
+              "decayed:sickened_mutton",
+              "decayed:cooked_sickened_mutton"
+            ]
           }
         ]
       },

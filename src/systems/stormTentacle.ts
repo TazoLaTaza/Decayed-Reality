@@ -1,3 +1,4 @@
+import {registerTentacleCandidates,tentacleSelected,tentacleEncounter} from "./stormTentacleSelection.js";
 import { isDevourTentacleForm } from "./stormTentacleForms.js";
 import {refreshTentacleWither} from "./tentacleWither.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
@@ -310,6 +311,8 @@ export const runStormA1Anchors=()=>{
   const condition=state.poseCondition;
   if(condition.disabled){if(state.target||state.victim||state.mode!=="panic"){release(state,"A1 severed");transition(state,"panic");}state.localHealth=0;advanceMotion(state);if(condition.regrowing||state.blendProgress>0||system.currentTick-state.passiveTick>=10){state.chain=fk(state);state.passiveTick=system.currentTick;syncHitbox(state);}syncAction(state);continue;}
   if(condition.until){(countRuntimeOperation("dynamicWrites"),state.storm.setDynamicProperty(`decayed:a${state.owner}_sever_until`,undefined));state.poseCondition=undefined;state.localHealth=STORM_A1_MAX_HEALTH;(countRuntimeOperation("dynamicWrites"),state.storm.setDynamicProperty(`decayed:a${state.owner}_health`,state.localHealth));state.stretch=1;transition(state,"recovery");state.reason="regrowth complete";}
+  if(system.currentTick>=state.nextRegen&&state.localHealth<STORM_A1_MAX_HEALTH){state.localHealth=Math.min(STORM_A1_MAX_HEALTH,state.localHealth+1);state.nextRegen=system.currentTick+TENTACLE_DEFENSE.REGEN_INTERVAL;(countRuntimeOperation("dynamicWrites"),state.storm.setDynamicProperty(`decayed:a${state.owner}_health`,state.localHealth));record(state,"regeneration",String(state.localHealth));}
+  if(!tentacleSelected(state.key)){if(state.target||state.victim||offensive(state)||state.mode==="attack")release(state,"three tentacle selection");state.blendProgress=state.blendGoal=0;state.mode="idle";state.command={...STORM_POSE_REST};state.motion={...STORM_POSE_REST};state.sampled={...STORM_POSE_REST};state.chain=undefined;if(system.currentTick%10===state.owner%10)state.passiveChain=fk(state,STORM_POSE_REST);removeHitbox(state);syncAction(state);continue;}
   if(!isTentacleManaged(state.storm,state.channel)||isTentacleDebugActive(state.storm)){forget(state,"ownership changed");continue;}
   const expected=state.visual;
   if(getTentacleActionValues(state.storm)[state.owner-1]!==expected&&!(state.mode==="attack"&&system.currentTick-state.entered>=stormTentacleAttackTicks(state.owner))){release(state,"action changed");continue;}
@@ -320,7 +323,6 @@ export const runStormA1Anchors=()=>{
   const proximityChain=state.chain??state.passiveChain;if(proximityChain)refreshTentacleWither(state.storm,proximityChain.points,STORM_TENTACLE_COMBAT.contactRadius*state.scale);
   if(state.mode==="attack")sampleBreach(state);
   if(state.mode==="holding")anchor(state);
-  if(system.currentTick>=state.nextRegen&&state.localHealth<STORM_A1_MAX_HEALTH){state.localHealth=Math.min(STORM_A1_MAX_HEALTH,state.localHealth+1);state.nextRegen=system.currentTick+TENTACLE_DEFENSE.REGEN_INTERVAL;(countRuntimeOperation("dynamicWrites"),state.storm.setDynamicProperty(`decayed:a${state.owner}_health`,state.localHealth));record(state,"regeneration",String(state.localHealth));}
   if(state.mode==="hurt"&&system.currentTick-state.entered>=TENTACLE_DEFENSE.HURT_TICKS)transition(state,"recovery");
   syncAction(state);
  }catch(error){forget(state,"runtime error");reportCaughtError("systems/stormTentacle","anchor A1",error,{cooldownTicks:100});}finally{state.anchorExecutionMs=Date.now()-ownerStarted;}}
@@ -499,7 +501,7 @@ export const runStormA1Control=()=>{
   if(stormA1CombatDisabled(storm,owner)){state.mode="panic";state.localHealth=0;}
   state.passiveChain=fk(state,STORM_POSE_REST);states.set(key,state);registerStormTentacleReservation(key,id=>state.storm.isValid&&(state.target===id||state.victim===id));manageTentacle(storm,channel,true);write(state,undefined);setTentacleActions(storm,{[state.channel]:"auto"});if(state.mode==="panic")write(state,state.command);syncHitbox(state);syncAction(state);
  }
- for(const state of states.values()){const ownerStarted=Date.now();try{update(state);syncAction(state);state.lastControlTick=system.currentTick;}catch(error){forget(state,"control error");reportCaughtError("systems/stormTentacle","control A1",error,{cooldownTicks:100});}finally{state.executionMs=Date.now()-ownerStarted;if(system.currentTick<(state.profileUntil??0)){const ms=state.executionMs+(state.anchorExecutionMs??0);state.profilePeak=Math.max(state.profilePeak??0,ms);if(ms>=(state.profileThreshold??50)&&system.currentTick-(state.profileLoggedAt??-Infinity)>=20){state.profileLoggedAt=system.currentTick;console.warn("[Storm A"+state.owner+" spike] "+JSON.stringify(stormA1Diagnostic(state.storm,state.owner)));}}}}
+ for(const state of states.values()){if(!tentacleSelected(state.key))continue;const ownerStarted=Date.now();try{update(state);syncAction(state);state.lastControlTick=system.currentTick;}catch(error){forget(state,"control error");reportCaughtError("systems/stormTentacle","control A1",error,{cooldownTicks:100});}finally{state.executionMs=Date.now()-ownerStarted;if(system.currentTick<(state.profileUntil??0)){const ms=state.executionMs+(state.anchorExecutionMs??0);state.profilePeak=Math.max(state.profilePeak??0,ms);if(ms>=(state.profileThreshold??50)&&system.currentTick-(state.profileLoggedAt??-Infinity)>=20){state.profileLoggedAt=system.currentTick;console.warn("[Storm A"+state.owner+" spike] "+JSON.stringify(stormA1Diagnostic(state.storm,state.owner)));}}}}
  if(system.currentTick>=nextCleanup){nextCleanup=system.currentTick+200;for(const id of targetPools.keys())if(!cache.mainStormDragons.some(storm=>storm.id===id)){targetPools.delete(id);mobClaims.delete(id);retryTargets.delete(id);}for(const[id,retries]of retryTargets){for(const[target,until]of retries)if(until<=system.currentTick)retries.delete(target);if(!retries.size)retryTargets.delete(id);}for(const dimension of new Set([...cache.mainStormDragons.filter(e=>e.isValid).map(e=>e.dimension),...["overworld","nether","the_end"].map(id=>world.getDimension(id))]))for(const e of (countRuntimeOperation("entityQueries"),dimension.getEntities({type:HITBOX})))if(!hitboxOwners.has(e.id)&&!(countRuntimeOperation("dynamicReads"),e.getDynamicProperty("decayed:giant_owner")))e.remove();}
  flushFrames();const elapsed=Date.now()-started;tickStats.ms+=elapsed;STORM_A1_METRICS.updates++;STORM_A1_METRICS.totalMs+=elapsed;STORM_A1_METRICS.peakMs=Math.max(STORM_A1_METRICS.peakMs,elapsed);
 };
@@ -620,3 +622,5 @@ registerTickTask({id:"stormTentacle:A1:debug",interval:10,lane:"visual",priority
  }
 }});
 onStormReloadCleanup(ids=>{for(const state of [...states.values()])if(ids.has(state.storm.id))forget(state,'reload');for(const id of ids){targetPools.delete(id);mobClaims.delete(id);retryTargets.delete(id)}});
+
+registerTentacleCandidates(()=>[...states.values()].flatMap(s=>{try{return s.storm.isValid&&stormA1Eligible(s.storm)&&!stormA1CombatDisabled(s.storm,s.owner)?[{key:s.key,encounter:tentacleEncounter(s.storm),dimension:s.storm.dimension.id,points:(s.chain??s.passiveChain??fk(s,STORM_POSE_REST)).points}]:[]}catch(error){reportCaughtError("tentacleSelection","sample chain",error,{cooldownTicks:100});return[]}}));

@@ -1,77 +1,97 @@
 {
-	"format_version": "1.21.90",
-	"minecraft:block": {
-		"description": {
-			"identifier": "decayed:decayed_leaves",
-			"menu_category": {
-				"category": "nature"
-			},
-			"states": {
-				"decayed:persistent": [
-					false,
-					true
-				],
-				"decayed:leaf_distance": [
-					7,
-					6,
-					5,
-					4,
-					3,
-					2,
-					1
-				],
-				"decayed:leaf_checked": [
-					false,
-					true
-				]
-			}
-		},
-		"components": {
-			"minecraft:destructible_by_mining": {
-				"item_specific_speeds": [
-					{
-						"destroy_speed": 0.7,
-						"item": {
-							"tags": "q.any_tag('minecraft:is_shears')"
-						}
-					},
-					{
-						"destroy_speed": 0.5,
-						"item": {
-							"tags": "q.any_tag('minecraft:is_axe')"
-						}
-					}
-				],
-				"seconds_to_destroy": 1
-			},
-			"minecraft:destructible_by_explosion": true,
-			"minecraft:friction": 0.4,
-			"minecraft:map_color": "#A42C90",
-			"minecraft:loot": "loot_tables/blocks/decayed_blocks/decayed_decayed_leaves.json",
-			"minecraft:geometry": "minecraft:geometry.full_block",
-			"minecraft:light_dampening": 1,
-			"minecraft:light_emission": 0,
-			"minecraft:collision_box": true,
-			"minecraft:selection_box": {
-				"origin": [
-					-8,
-					0,
-					-8
-				],
-				"size": [
-					16,
-					16,
-					16
-				]
-			},
-			"minecraft:material_instances": {
-				"*": {
-					"texture": "decayed_leaves",
-					"render_method": "alpha_test_to_opaque"
-				}
-			},
-			"tag:leaves": {},
-			"decayed:leaves_support": {}
-		}
-	}
+  "format_version": "1.21.90",
+  "minecraft:block": {
+    "description": {
+      "identifier": "decayed:decayed_leaves",
+      "menu_category": {
+        "category": "nature"
+      },
+      "states": {
+        "decayed:persistent": [
+          false,
+          true
+        ],
+        "decayed:leaf_distance": [
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "decayed:leaf_checked": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:destructible_by_mining": {
+        "item_specific_speeds": [
+          {
+            "destroy_speed": 0.7,
+            "item": {
+              "tags": "q.any_tag('minecraft:is_shears')"
+            }
+          },
+          {
+            "destroy_speed": 0.5,
+            "item": {
+              "tags": "q.any_tag('minecraft:is_axe')"
+            }
+          }
+        ],
+        "seconds_to_destroy": 1
+      },
+      "minecraft:destructible_by_explosion": true,
+      "minecraft:friction": 0.4,
+      "minecraft:map_color": "#A42C90",
+      "minecraft:loot": "loot_tables/blocks/decayed_blocks/decayed_decayed_leaves.json",
+      "minecraft:geometry": {
+        "identifier": "geometry.decayed_decayed_leaves",
+        "culling": "decayed:content_withered_leaves",
+        "culling_layer": "minecraft:culling_layer.leaves"
+      },
+      "minecraft:light_dampening": 1,
+      "minecraft:light_emission": 0,
+      "minecraft:collision_box": true,
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          16,
+          16
+        ]
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "decayed_leaves",
+          "render_method": "alpha_test_to_opaque",
+          "ambient_occlusion": 0.8
+        }
+      },
+      "tag:leaves": {},
+      "decayed:leaves_support": {},
+      "minecraft:item_visual": {
+        "geometry": "geometry.decayed_decayed_leaves",
+        "material_instances": {
+          "*": {
+            "texture": "decayed_leaves",
+            "render_method": "alpha_test_single_sided"
+          }
+        }
+      },
+      "minecraft:redstone_conductivity": {
+        "redstone_conductor": false
+      },
+      "minecraft:destruction_particles": {
+        "texture": "decayed_leaves"
+      }
+    }
+  }
 }

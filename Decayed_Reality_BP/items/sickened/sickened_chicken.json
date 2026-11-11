@@ -1,11 +1,8 @@
 {
-  "format_version": "1.21.40",
+  "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "decayed:sickened_chicken",
-      "menu_category": {
-        "category": "items"
-      }
+      "identifier": "decayed:sickened_chicken"
     },
     "components": {
       "minecraft:icon": "sickened_chicken",

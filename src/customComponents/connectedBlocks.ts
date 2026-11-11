@@ -12,7 +12,7 @@ import {surfacePlants} from "../content/plantSupport.js";
 onFallingTerrainChanged((dimension,pos)=>connectedBlocks.changed(dimension,pos));
 const changed=(block:Block)=>connectedBlocks.changed(block.dimension.id,block.location);
 export const plantSupportComponent:BlockCustomComponent={onPlace:({block})=>changed(block),onBreak:({block})=>changed(block),onRandomTick:({block})=>connectedBlocks.enqueue(block.dimension.id,block.location)};
-export const leavesSupportComponent:BlockCustomComponent={...plantSupportComponent,beforeOnPlayerPlace:event=>{event.permutationToPlace=withState(event.permutationToPlace,"decayed:persistent",true)},onRandomTick:({block})=>connectedBlocks.enqueue(block.dimension.id,block.location,true)};
+
 export const grassVariantsComponent:BlockCustomComponent={beforeOnPlayerPlace:event=>{const p=event.block.location;event.permutationToPlace=withState(event.permutationToPlace,"decayed:variant",corruptionHash(p.x,p.y,p.z,0)%5)},onPlace:({block})=>{const p=block.location,variant=corruptionHash(p.x,p.y,p.z,0)%5;if(state(block.permutation,"decayed:variant")!==variant)block.setPermutation(withState(block.permutation,"decayed:variant",variant))}};
 const onBlockChanged=profileCallback("blocks/connections/change",({block}:{block:Block})=>changed(block));
 for(const event of [world.afterEvents.playerPlaceBlock,world.afterEvents.playerBreakBlock,world.afterEvents.blockExplode])event.subscribe(onBlockChanged);

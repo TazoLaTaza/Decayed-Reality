@@ -92,22 +92,6 @@
           "chance": 0.35
         }
       ]
-    },
-    {
-      "rolls": 1,
-      "conditions": [
-        {
-          "condition": "random_chance",
-          "chance": 0.04
-        }
-      ],
-      "entries": [
-        {
-          "type": "item",
-          "name": "decayed:withered_blood",
-          "weight": 1
-        }
-      ]
     }
   ]
 }

@@ -4,7 +4,7 @@ import { Config } from "../customComponents/config.js";
 import { CLUSTER_WATCHDOG_LIMITS_ENABLED, getSchedulerDiagnostics, getSchedulerHealth, registerScheduledTask, startScheduler, stopScheduler } from "../core/Scheduler.js";
 import type { ScheduledInterval, SchedulerContext, SchedulerLane, SchedulerTaskDiagnostics } from "../core/Scheduler.js";
 import { logDiagnostic, reportCaughtError, setDiagnosticLevel } from "../core/diagnostics.js";
-import { getRuntimeProfileReport, profileCallback, startRuntimeProfile, stopRuntimeProfile } from "../core/RuntimePerformance.js";
+import { getRuntimeProfileReport, profileCallback, startRuntimeProfile, stopRuntimeProfile,setRuntimeLive } from "../core/RuntimePerformance.js";
 
 export type RuntimeLogLevel="debug"|"info"|"warn"|"error";
 export type StormTriggerKind="procedural_weather"|"procedural_destruction"|"procedural_difficulty"|"procedural_reset";
@@ -70,8 +70,9 @@ const startDebugEvents=():void=>{
       if(event.id==="decayed:runtime_profile"){
         if(typeof __DECAYED_DEVELOPMENT__!=="undefined"&&!__DECAYED_DEVELOPMENT__)return;
         const [action,...words]=event.message.trim().split(/\s+/);
+        if(action==="live"){startRuntimeProfile(words.join(" ")||"live");setRuntimeLive(true);reply("Runtime live diagnostics enabled: one record per 20 measured ticks. Native profiler still required.");return}
         if(action==="start"){startRuntimeProfile(words.join(" ")||"capture");reply("§bRuntime capture starts next tick. Native profiler still required for full CPU coverage.");return}
-        if(!["stop","read","export"].includes(action)){reply("§7runtime_profile: start [label], stop, read [scope prefix], export");return}
+        if(!["stop","read","export"].includes(action)){reply("§7runtime_profile: start [label], live [label], stop, read [scope prefix], export");return}
         const report=action==="read"?getRuntimeProfileReport():stopRuntimeProfile(),total=report.coveredSynchronous;
         reply(`§bCovered synchronous ticks=${total.samples} retained=${total.retainedSamples} p50=${total.p50Ms.toFixed(2)} p95=${total.p95Ms.toFixed(2)} p99=${total.p99Ms.toFixed(2)} max=${total.maxMs.toFixed(2)} ms | ${report.clock}`);
         reply(`§7Capture=${report.label} active=${report.enabled} scopes=${report.systems.length} dropped=${report.droppedScopes} componentGaps=${report.unwrappedComponentCallbacks} | drift p95=${report.tickDrift.p95Ms.toFixed(2)}ms. Async continuations excluded.`);

@@ -7,7 +7,7 @@ export type OutbreakPlan={player?:string;underground?:true;scanY?:number;id:numb
 export type CorruptionEpoch={host?:{dimension:string;pos:Position;growth:number;active:boolean};cooldowns?:[string,number][];plantedStarters?:number;suspendedPlans?:OutbreakPlan[];completedRegions?:string[];growth?:number;focusSequence?:number;undergroundSkipped?:number;lastExpansion?:number;version:1;spacing:number;seed:number;sequence:number;completed:number;rejected:number;cursor:number;nextTick:number;plans:OutbreakPlan[]};
 export type DirectorEnvironment={
  owned?:boolean;cooldown?:number;
- hosts:readonly {storm?:string;dimension:string;pos:Position;growth?:number}[];
+ hosts:readonly {loaded?:boolean;storm?:string;dimension:string;pos:Position;growth?:number}[];
  players?:readonly {id?:string;dimension:string;pos:Position}[];
  planning?:boolean;
  register:(colony:Colony)=>void;
@@ -61,7 +61,7 @@ export class DecadenceDirector{
   const localPlayers=players.filter(p=>p.dimension===colony.dimension&&(!env.owned||env.hosts.some(host=>host.storm===colony.storm&&distantPlayer(p,host)))),focused=localPlayers.length>0;
   const awayFromPlayers=(pos:Position)=>players.filter(p=>p.dimension===colony.dimension).every(player=>Math.hypot(player.pos.x-pos.x,player.pos.z-pos.z)>=C.directorMinPlayerDistance);
   const focusRadius=Math.max(epoch.spacing*3,(Math.ceil(C.directorMinPlayerDistance/epoch.spacing)+1)*epoch.spacing);
-  const nearby=(pos:Position)=>localPlayers.some(player=>Math.abs(player.pos.x-pos.x)<=focusRadius&&Math.abs(player.pos.z-pos.z)<=focusRadius);
+  const nearby=(pos:Position)=>localPlayers.some(player=>Math.abs(player.pos.x-pos.x)<=focusRadius&&Math.abs(player.pos.z-pos.z)<=focusRadius)||!!liveHost&&liveHost.loaded!==false&&liveHost.dimension===colony.dimension&&Math.hypot(liveHost.pos.x-pos.x,liveHost.pos.z-pos.z)<=100;
   if(env.players){const distant=stamps.find(s=>!nearby(s.center));if(distant){colony.parked??={jobs:[],stamps:[]};colony.parked.stamps.push(distant);this.network.stamps.splice(this.network.stamps.indexOf(distant),1);this.network.dirty=true;return true}}
   const details=stamps.filter(s=>s.detailCursor!==undefined);
   if(details.length>8&&stamps.length+epoch.plans.length>=C.directorPatches){colony.parked??={jobs:[],stamps:[]};const stamp=details[details.length-1];colony.parked.stamps.push(stamp);this.network.stamps.splice(this.network.stamps.indexOf(stamp),1);this.network.dirty=true;return true}
@@ -72,8 +72,8 @@ export class DecadenceDirector{
   if(restored>=0&&epoch.plans.length+stamps.length<C.directorPatches){const plan=epoch.suspendedPlans!.splice(restored,1)[0];plan.retryAt=tick;epoch.plans.push(plan);this.network.dirty=true;return true}
   if(focused){const stale=epoch.plans.findIndex(p=>!nearby(p.center));if(stale>=0&&(epoch.suspendedPlans?.length??0)<128){epoch.suspendedPlans??=[];epoch.suspendedPlans.push(epoch.plans.splice(stale,1)[0]);epoch.nextTick=Math.min(epoch.nextTick,tick);this.network.dirty=true;return true}}
   // shortcut: retained patches share the node cap; use paged suspension if sustained travel exhausts it.
-  if(env.planning!==false&&(env.players?focused||!!env.owned&&env.hosts.some(candidate=>candidate.storm===colony.storm&&candidate.dimension===colony.dimension):env.hosts.some(candidate=>candidate.dimension===colony.dimension))&&tick>=epoch.nextTick&&epoch.plans.length+stamps.length<C.directorPatches&&epoch.plans.length+colony.nodes.length<C.maxNodes){
-   const id=epoch.sequence++,ringIndex=id<4?id*2+1:id<8?(id-4)*2+2:id+1;
+  if(env.planning!==false&&(env.players?focused||!!env.owned&&env.hosts.some(candidate=>candidate.loaded!==false&&candidate.storm===colony.storm&&candidate.dimension===colony.dimension):env.hosts.some(candidate=>candidate.dimension===colony.dimension))&&tick>=epoch.nextTick&&!epoch.plans.some(plan=>plan.retryAt<=tick)&&epoch.plans.length+stamps.length<C.directorPatches&&epoch.plans.length+colony.nodes.length<C.maxNodes){
+   const id=epoch.sequence++,cell=env.owned?id%49:id,ringIndex=cell<4?cell*2+1:cell<8?(cell-4)*2+2:cell+1;
    const focus=epoch.focusSequence??0,target=focused&&(!env.owned||focus%4!==3)?localPlayers[focus%localPlayers.length]:undefined,ring=Math.max(1,Math.ceil(C.directorMinPlayerDistance/epoch.spacing)),index=target?(2*ring-1)**2+Math.floor(focus/localPlayers.length)%(ring*8):ringIndex;
    if(focused)epoch.focusSequence=focus+1;
    if(env.owned&&target?.id&&(epoch.cooldowns??[]).some(([id,next])=>id===target.id&&next>tick)){epoch.rejected++;epoch.nextTick=tick+20;this.network.dirty=true;return false}
@@ -81,9 +81,10 @@ export class DecadenceDirector{
    const radius=Math.ceil((Math.sqrt(index+1)-1)/2),slot=(index-(2*radius-1)**2+radius)%(radius*8),side=radius*2;
    const x=radius===0?0:slot<side?radius:slot<side*2?radius-(slot-side):slot<side*3?-radius:-radius+(slot-side*3);
    const z=radius===0?0:slot<side?-radius+slot:slot<side*2?radius:slot<side*3?radius-(slot-side*2):-radius;
-   const spacing=epoch.spacing,anchor=target?{x:Math.floor(target.pos.x/spacing)*spacing,y:target.pos.y,z:Math.floor(target.pos.z/spacing)*spacing}:colony.origin;
+   const spacing=epoch.spacing,anchor=target?{x:Math.floor(target.pos.x/spacing)*spacing,y:target.pos.y,z:Math.floor(target.pos.z/spacing)*spacing}:liveHost&&liveHost.dimension===colony.dimension?liveHost.pos:colony.origin;
    const seed=target?corruptionHash(anchor.x+x*spacing,0,anchor.z+z*spacing,epoch.seed):corruptionHash(id,0,0,epoch.seed);
    const center={x:anchor.x+x*spacing+(seed%5-2),y:anchor.y,z:anchor.z+z*spacing+((seed>>>8)%5-2)};
+   if(env.owned&&!target&&Math.hypot(center.x-anchor.x,center.z-anchor.z)>100){epoch.rejected++;epoch.nextTick=tick+4;this.network.dirty=true;return true}
    if(!awayFromPlayers(center)){epoch.rejected++;epoch.nextTick=tick+4;this.network.dirty=true;return true}
    if(!position(center)){epoch.rejected++;epoch.nextTick=tick+env.interval;this.network.dirty=true;return true}
    if(epoch.completedRegions?.includes(center.x+","+center.z)||[...epoch.plans,...epoch.suspendedPlans??[],...stamps,...colony.parked?.stamps??[]].some(p=>!p.underground&&Math.abs(p.center.x-center.x)<spacing/2&&Math.abs(p.center.z-center.z)<spacing/2)){epoch.rejected++;epoch.nextTick=tick+4;this.network.dirty=true;return false}
@@ -92,7 +93,8 @@ export class DecadenceDirector{
    epoch.nextTick=tick+(epoch.sequence<4?Math.min(4,interval):interval);this.network.dirty=true;return true;
   }
   if(!epoch.plans.length||this.network.stamps.length>=C.maxStamps-2||!env.plant&&!this.network.canAdmitStamp(colony.id)||colony.nodes.length>=C.maxNodes)return false;
-  const surfacePlans=epoch.plans.filter(p=>!p.underground),eligible=surfacePlans.length&&epoch.cursor%4!==3?surfacePlans:epoch.plans;
+  const ready=epoch.plans.filter(p=>p.retryAt<=tick);if(!ready.length)return false;
+   const surfacePlans=ready.filter(p=>!p.underground),eligible=surfacePlans.length&&epoch.cursor%4!==3?surfacePlans:ready;
   const plan=eligible[epoch.cursor++%eligible.length];if(plan.retryAt>tick)return false;
   if(!awayFromPlayers(plan.center)){plan.retryAt=tick+C.chunkRetryInterval;this.network.dirty=true;return false}
   const point=env.surface(colony.dimension,plan.center,plan);

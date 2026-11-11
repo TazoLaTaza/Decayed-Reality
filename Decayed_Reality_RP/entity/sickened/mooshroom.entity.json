@@ -20,7 +20,9 @@
         "baby_transform": "animation.mooshroom.baby_transform",
         "legacy_setup": "controller.animation.mooshroom.setup",
         "legacy_move": "controller.animation.mooshroom.move",
-        "legacy_baby": "controller.animation.mooshroom.baby"
+        "legacy_baby": "controller.animation.mooshroom.baby",
+        "decayed_sickness": "animation.decayed.sickened.particles",
+        "decayed_shiver": "animation.decayed.sickened.shiver"
       },
       "render_controllers": [
         "controller.render.decayed.sickened_mooshroom_0"
@@ -33,7 +35,11 @@
         "animate": [
           "legacy_setup",
           "legacy_move",
-          "legacy_baby"
+          "legacy_baby",
+          {
+            "decayed_sickness": "q.is_alive && q.distance_from_camera < 48.0 && q.property('decayed:sickness_particle_rate') > 0.0"
+          },
+          "decayed_shiver"
         ],
         "initialize": [
           "v.decayed_infection = math.clamp(q.property('decayed:infection'), 0.0, 1.0);"
@@ -41,6 +47,9 @@
         "pre_animation": [
           "v.decayed_infection = math.clamp(math.lerp(v.decayed_infection, q.property('decayed:infection'), math.min(1.0, q.delta_time * 2.0)), 0.0, 1.0);"
         ]
+      },
+      "particle_effects": {
+        "decayed_sickness": "decayed:wither_sickness"
       }
     }
   }

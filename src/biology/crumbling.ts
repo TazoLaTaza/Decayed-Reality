@@ -1,7 +1,7 @@
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
 import { BlockPermutation,EquipmentSlot,ItemStack,world } from "@minecraft/server";
-import type { Block,Entity } from "@minecraft/server";
+import type { Block,Entity,Vector3 } from "@minecraft/server";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { crumblingBlocks } from "./rules.js";
 import {NATURAL_COLLAPSE_TYPES} from "../decadence/naturalCollapse.js";
@@ -9,14 +9,15 @@ const PAYLOAD="decayed:cave_payload",DONE="decayed:cave_landed";
 const live=new Map<string,Entity>();
 world.afterEvents.entityLoad.subscribe(profileCallback("biology/crumbling/event:EntityLoadAfterEventSignal",({entity})=>{if(entity.typeId==="decayed:falling_block"&&isCrumblingBlock(entity))live.set(entity.id,entity)}));
 export const isCrumblingBlock=(entity:Entity):boolean=>typeof (countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(PAYLOAD))==="string";
-export const spawnCrumblingBlock=(block:Block,natural=false,support?:Block,payload?:BlockPermutation):boolean=>{
+export const spawnCrumblingBlock=(block:Block,natural=false,support?:Block,payload?:BlockPermutation,release?:Vector3):boolean=>{
   for(const [id,e] of live)if(!e.isValid)live.delete(id);
   if(live.size>=32||!world.gameRules.mobGriefing||!(natural?NATURAL_COLLAPSE_TYPES:crumblingBlocks).has(block.typeId)||!natural&&!(support??block.below())?.isAir||block.isWaterlogged||block.getComponent("minecraft:inventory"))return false;
   const permutation=block.permutation,type=block.typeId,states=permutation.getAllStates();
   let entity:Entity|undefined;
   try{
     const target=payload??permutation,item=new ItemStack(target.type.id);
-    entity=block.dimension.spawnEntity("decayed:falling_block",{x:block.x+0.5,y:block.y,z:block.z+0.5},{spawnEvent:"cave_blocks"});
+    if(release){if(!block.dimension.isChunkLoaded(release))return false;const opening=block.dimension.getBlock(release);if(!opening?.isAir||!opening.below()?.isAir||Math.abs(release.x-block.x)+Math.abs(release.y-block.y)+Math.abs(release.z-block.z)!==1)return false}
+    entity=block.dimension.spawnEntity("decayed:falling_block",{x:(release?.x??block.x)+0.5,y:release?.y??block.y,z:(release?.z??block.z)+0.5},{spawnEvent:"cave_blocks"});
     (countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty(PAYLOAD,JSON.stringify({type:target.type.id,states:target.getAllStates(),...(natural&&support&&!support.isAir?{rubble:true}:{})})));
     (countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty("decayed:storm_falling_block_type",target.type.id));
     if(!entity.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Mainhand,item)){

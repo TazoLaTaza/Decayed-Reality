@@ -179,7 +179,7 @@ world.beforeEvents.explosion.subscribe(profileCallback("clusters/floatingChunks/
   event.setImpactedBlocks(world.gameRules.mobGriefing?event.getImpactedBlocks().filter(block=>isTerrainClusterSourceBlock(block.typeId)&&!block.getComponent("minecraft:inventory")&&!reservedBlocks.has(reservationKey(block.dimension,block.x,block.y,block.z))).slice(0,TERRAIN_CLUSTER_CONFIG.explosionMaxBlocks):[]);
  }catch(error){event.cancel=true;reportCaughtError("clusters/floatingChunks","filter tiny terrain explosion",error,{cooldownTicks:100})}
 }));
-export const terrainImpactDiagnostics=()=>({pendingRecovery:terrainRecovery.size,pendingCreations:terrainCreations.length,atomicAdmissionTick:atomicCreationTick,jobs:terrainImpacts.map(job=>({cluster:job.cluster.id,variant:job.variant,flatVariant:job.flatVariant,origin:job.center,footprintDimensions:["x","y","z"].map(axis=>Math.max(...job.offsets.map(p=>p[axis as keyof Vector3]))-Math.min(...job.offsets.map(p=>p[axis as keyof Vector3]))+1),scheduled:job.offsets.length,removed:job.removed,remaining:job.offsets.length-job.index,dimension:job.dimension.id}))});
+export const terrainImpactDiagnostics=()=>({extractionGaps:{pending:extractionGaps.length,cleared:gapCleared,probes:gapProbes,oldestTicks:Math.max(0,...extractionGaps.map(job=>system.currentTick-(job.expires-1200))),maxBlocksPerGap:TERRAIN_CLUSTER_CONFIG.explosionMaxBlocks},pendingRecovery:terrainRecovery.size,pendingCreations:terrainCreations.length,atomicAdmissionTick:atomicCreationTick,jobs:terrainImpacts.map(job=>({cluster:job.cluster.id,variant:job.variant,flatVariant:job.flatVariant,origin:job.center,footprintDimensions:["x","y","z"].map(axis=>Math.max(...job.offsets.map(p=>p[axis as keyof Vector3]))-Math.min(...job.offsets.map(p=>p[axis as keyof Vector3]))+1),scheduled:job.offsets.length,removed:job.removed,remaining:job.offsets.length-job.index,dimension:job.dimension.id}))});
 
 const memberLimit=(source:Entity,spec:WaveSpec):number=>{
   const skin=getComponentValue(source,"minecraft:skin_id",1),phase=getComponentValue(source,"minecraft:variant",1);
@@ -265,15 +265,28 @@ const activateCommandedCluster=(cluster:Entity,source:Entity):void=>{
   const target=clusterAbsorptionTarget(source),dx=target.x-cluster.location.x,dy=target.y-cluster.location.y,dz=target.z-cluster.location.z,length=Math.hypot(dx,dy,dz)||1;
   try{cluster.applyImpulse({x:dx/length*.16,y:dy/length*.16,z:dz/length*.16})}catch(error){reportCaughtError("clusters/floatingChunks","start commanded proximity pull",error,{cooldownTicks:100})}
 };
+const extractionGaps:{dimension:Dimension;center:Vector3;cursor:number;removed:number;expires:number}[]=[];
+const gapRadius=TERRAIN_CLUSTER_CONFIG.explosionRadius,gapSide=gapRadius*2+1,gapVolume=gapSide**3;
+const gapOffsets=Array.from({length:gapVolume},(_,index)=>({x:index%gapSide-gapRadius,y:Math.floor(index/(gapSide*gapSide))-gapRadius,z:Math.floor(index/gapSide)%gapSide-gapRadius})).filter(p=>p.x*p.x+p.y*p.y+p.z*p.z<=gapRadius*gapRadius).sort((a,b)=>a.x*a.x+a.y*a.y+a.z*a.z-b.x*b.x-b.y*b.y-b.z*b.z);
+let gapCleared=0,gapProbes=0;
 export const explodeTerrainExtraction=(entity:Entity,dimension:Dimension,position:Vector3):void=>{
- if(TERRAIN_CLUSTER_CONFIG.carveFootprint||!validEntity(entity))return;
- extractionExplosions.add(entity.id);
- try{
-  countRuntimeOperation("explosions");
-  if(!dimension.createExplosion({x:position.x+.5,y:position.y+.5,z:position.z+.5},TERRAIN_CLUSTER_CONFIG.explosionRadius,{source:entity,breaksBlocks:world.gameRules.mobGriefing,causesFire:false}))throw new Error("Tiny terrain explosion was rejected.");
- }catch(error){reportCaughtError("clusters/floatingChunks","tiny terrain extraction explosion",error,{cooldownTicks:100})}
- finally{extractionExplosions.delete(entity.id)}
+ if(TERRAIN_CLUSTER_CONFIG.carveFootprint||!validEntity(entity)||!world.gameRules.mobGriefing||extractionGaps.length>=TERRAIN_CLUSTER_CONFIG.destructionQueueLimit)return;
+ const center={x:Math.floor(position.x),y:Math.floor(position.y),z:Math.floor(position.z)};
+ if(extractionGaps.some(job=>job.dimension.id===dimension.id&&Math.hypot(job.center.x-center.x,job.center.y-center.y,job.center.z-center.z)<gapRadius))return;
+ extractionGaps.push({dimension,center,cursor:0,removed:0,expires:system.currentTick+1200});
 };
+scheduleInterval("clusters/extraction-gaps","background",()=>{
+ if(!world.gameRules.mobGriefing){extractionGaps.length=0;return}if(getSchedulerHealth().pressure>=2)return;
+ let probes=0,writes=0;
+ while(extractionGaps.length&&probes<TERRAIN_CLUSTER_CONFIG.destructionProbesPerTick&&writes<TERRAIN_CLUSTER_CONFIG.destructionBlocksPerTick){
+  const job=extractionGaps.shift()!;if(job.expires<system.currentTick||job.cursor>=gapOffsets.length||job.removed>=TERRAIN_CLUSTER_CONFIG.explosionMaxBlocks)continue;extractionGaps.push(job);
+  const {x,y,z}=gapOffsets[job.cursor++];probes++;gapProbes++;
+  try{const p={x:job.center.x+x,y:job.center.y+y,z:job.center.z+z};if(!job.dimension.isChunkLoaded(p))continue;const block=(countRuntimeOperation("blockQueries"),job.dimension.getBlock(p));
+   if(!block||!isTerrainClusterSourceBlock(block.typeId)||!isValidTerrainBlock(block)||block.getComponent("minecraft:inventory")||reservedBlocks.has(reservationKey(block.dimension,block.x,block.y,block.z)))continue;
+   block.setType("minecraft:air");writes++;job.removed++;gapCleared++;
+  }catch(error){if(!isChunkError(error))reportCaughtError("clusters/floatingChunks","clear extraction gap",error,{cooldownTicks:100})}
+ }
+},1);
 const commitTerrainCreation=(job:typeof terrainCreations[number]):Entity|undefined=>{
  if(atomicCreationTick===system.currentTick||!validSource(job.source,job.mode)||job.source.dimension.id!==job.dimensionId)return;
  const dimension=job.source.dimension,block=terrainAt(dimension,job.position.x,job.position.y,job.position.z);if(!block||block.typeId!==job.sourceType)return;

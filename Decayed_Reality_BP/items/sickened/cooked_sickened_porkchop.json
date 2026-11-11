@@ -1,11 +1,8 @@
 {
-  "format_version": "1.21.40",
+  "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "decayed:cooked_sickened_porkchop",
-      "menu_category": {
-        "category": "items"
-      }
+      "identifier": "decayed:cooked_sickened_porkchop"
     },
     "components": {
       "minecraft:icon": "cooked_sickened_porkchop",

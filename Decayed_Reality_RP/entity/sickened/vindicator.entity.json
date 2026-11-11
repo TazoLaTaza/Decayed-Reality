@@ -16,7 +16,11 @@
         "scale": "0.9375",
         "animate": [
           "legacy_look_at_target",
-          "legacy_vindicator_base"
+          "legacy_vindicator_base",
+          {
+            "decayed_sickness": "q.is_alive && q.distance_from_camera < 48.0 && q.property('decayed:sickness_particle_rate') > 0.0"
+          },
+          "decayed_shiver"
         ],
         "initialize": [
           "v.decayed_infection = math.clamp(q.property('decayed:infection'), 0.0, 1.0);"
@@ -33,7 +37,9 @@
         "vindicator_attack": "animation.vindicator.attack",
         "vindicator_walk": "animation.vindicator.walk",
         "legacy_look_at_target": "controller.animation.humanoid.look_at_target",
-        "legacy_vindicator_base": "controller.animation.vindicator.base.v1.0"
+        "legacy_vindicator_base": "controller.animation.vindicator.base.v1.0",
+        "decayed_sickness": "animation.decayed.sickened.particles",
+        "decayed_shiver": "animation.decayed.sickened.shiver"
       },
       "render_controllers": [
         "controller.render.decayed.sickened_vindicator_0"
@@ -43,7 +49,10 @@
         "texture": "spawn_egg",
         "texture_index": 39
       },
-      "hide_armor": true
+      "hide_armor": true,
+      "particle_effects": {
+        "decayed_sickness": "decayed:wither_sickness"
+      }
     }
   }
 }

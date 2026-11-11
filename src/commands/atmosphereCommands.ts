@@ -1,0 +1,7 @@
+import {ADMIN,commandGroup,intParam} from "./common.js";
+import {sourcePlayer} from "../systems/commandHelpers.js";
+import {triggerRumble} from "../shake.js";
+import {startStormPursuit} from "../systems/stormPursuit.js";
+import {isStormHuntEligible} from "../systems/stormHuntEligibility.js";
+import {cache} from "../clusters/cache.js";
+export default [commandGroup({group:"witherstorm_rumble",description:"Trigger nearby falling rumble clusters",permissionLevel:ADMIN,defaultAction:"trigger",parameters:[intParam("intensity",true),intParam("radius",true)],commands:{trigger:{run:ctx=>{const player=sourcePlayer(ctx.origin);if(!player)throw Error("A player must execute this command.");return "Queued "+triggerRumble(player,Number(ctx.args.intensity??2),Number(ctx.args.radius??16))+" falling cluster candidates."}}}}),commandGroup({group:"witherstorm_pursuit",description:"Activate 15 seconds of pursuit and head barrage",permissionLevel:ADMIN,defaultAction:"trigger",parameters:[],commands:{trigger:{run:ctx=>{const player=sourcePlayer(ctx.origin);if(!player)throw Error("A player must execute this command.");const p=player.location,storm=cache.mainStormDragons.filter(s=>isStormHuntEligible(s)&&s.dimension.id===player.dimension.id&&Math.hypot(s.location.x-p.x,s.location.y-p.y,s.location.z-p.z)<=256).sort((a,b)=>Math.hypot(a.location.x-p.x,a.location.z-p.z)-Math.hypot(b.location.x-p.x,b.location.z-p.z))[0];if(!storm||!startStormPursuit(storm))throw Error("No eligible nearby Storm, or pursuit already active.");return "Pursuit active for 15 seconds."}}}})];

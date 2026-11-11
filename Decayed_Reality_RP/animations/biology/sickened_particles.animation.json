@@ -1,0 +1,17 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.decayed.sickened.particles": {
+      "loop": true,
+      "animation_length": 3,
+      "anim_time_update": "q.anim_time + q.delta_time * math.max(0.1, q.property('decayed:sickness_particle_rate')) * (1.0 + 0.5 * v.decayed_infection)",
+      "particle_effects": {
+        "0.0": [
+          {
+            "effect": "decayed_sickness"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -15,6 +15,7 @@ import musicCommands from "./musicCommands.js";
 import debugCommands from "./debugCommands.js";
 import configCommands from "./configCommands.js";
 import decadenceCommands from "./decadenceCommands.js";
+import atmosphereCommands from "./atmosphereCommands.js";
 import "./decadenceDiagnostics.js";
 
 const GROUPS = [
@@ -27,6 +28,7 @@ const GROUPS = [
   debugCommands,
   configCommands,
   decadenceCommands,
+  atmosphereCommands,
 ].flatMap((g) => Array.isArray(g) ? g : [g]).filter(Boolean);
 
 const GROUP_LOOKUP = new Map();

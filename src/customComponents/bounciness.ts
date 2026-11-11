@@ -36,7 +36,8 @@ system.beforeEvents.startup.subscribe(profileCallback("customComponents/bouncine
 let playerCursor=0;
 const protectedTag="decayed:bounce_no_fall_damage";
 world.beforeEvents.entityHurt.subscribe(profileCallback("customComponents/bounciness/fall-protection",event=>{
-  if(event.hurtEntity.typeId==="minecraft:player"&&event.damageSource.cause==="fall"&&(event.hurtEntity.hasTag(protectedTag)||event.hurtEntity.hasTag("decayed:beam_no_fall_damage")))event.cancel=true;
+  if(event.damageSource.cause!=="fall")return;
+  const player=event.hurtEntity;if(player.typeId==="minecraft:player"&&(player.hasTag(protectedTag)||player.hasTag("decayed:beam_no_fall_damage")))event.cancel=true;
 }));
 world.afterEvents.playerSpawn.subscribe(profileCallback("customComponents/bounciness/event:PlayerSpawnAfterEventSignal",({player})=>{player.removeTag(protectedTag)}));
 scheduleInterval("customComponents/bounciness","gameplay",()=>{

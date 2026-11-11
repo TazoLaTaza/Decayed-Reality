@@ -1024,6 +1024,23 @@
               "test": "distance_to_nearest_player",
               "operator": ">",
               "value": 128
+            },
+            {
+              "all_of": [
+                {
+                  "test": "inactivity_timer",
+                  "value": 30
+                },
+                {
+                  "test": "random_chance",
+                  "value": 800
+                },
+                {
+                  "test": "distance_to_nearest_player",
+                  "operator": ">",
+                  "value": 32
+                }
+              ]
             }
           ]
         }

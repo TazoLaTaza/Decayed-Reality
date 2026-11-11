@@ -24,7 +24,11 @@
           "v.decayed_infection = math.clamp(math.lerp(v.decayed_infection, q.property('decayed:infection'), math.min(1.0, q.delta_time * 2.0)), 0.0, 1.0);"
         ],
         "animate": [
-          "pillager_root_controller"
+          "pillager_root_controller",
+          {
+            "decayed_sickness": "q.is_alive && q.distance_from_camera < 48.0 && q.property('decayed:sickness_particle_rate') > 0.0"
+          },
+          "decayed_shiver"
         ],
         "initialize": [
           "v.decayed_infection = math.clamp(q.property('decayed:infection'), 0.0, 1.0);"
@@ -52,13 +56,18 @@
         "controller_bob": "controller.animation.humanoid.bob",
         "controller_pillager_attack": "controller.animation.pillager.attack",
         "pillager_root_controller": "controller.animation.pillager.root",
-        "riding.body": "animation.humanoid.riding.body"
+        "riding.body": "animation.humanoid.riding.body",
+        "decayed_sickness": "animation.decayed.sickened.particles",
+        "decayed_shiver": "animation.decayed.sickened.shiver"
       },
       "render_controllers": [
         "controller.render.decayed.sickened_pillager_0"
       ],
       "enable_attachables": true,
-      "hide_armor": true
+      "hide_armor": true,
+      "particle_effects": {
+        "decayed_sickness": "decayed:wither_sickness"
+      }
     }
   }
 }
