@@ -39,7 +39,7 @@
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 0.6
       },
-      "minecraft:friction": 0.6,
+      "minecraft:friction": 0.3,
       "minecraft:map_color": "#777371",
       "minecraft:loot": "loot_tables/blocks/withering_grass_block.json",
       "tag:minecraft:dirt": {},
