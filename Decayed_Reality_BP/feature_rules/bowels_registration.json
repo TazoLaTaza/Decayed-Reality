@@ -1,0 +1,26 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:feature_rules": {
+    "description": {
+      "identifier": "decayed:bowels_registration",
+      "places_feature": "decayed:bowels/register_all"
+    },
+    "conditions": {
+      "placement_pass": "first_pass",
+      "minecraft:biome_filter": [
+        {
+          "test": "has_biome_tag",
+          "operator": "==",
+          "value": "decayed_bowels_registration_only"
+        }
+      ]
+    },
+    "distribution": {
+      "iterations": 1,
+      "coordinate_eval_order": "xzy",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  }
+}

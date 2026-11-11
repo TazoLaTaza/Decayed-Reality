@@ -1,0 +1,16 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "decayed:bowels/place_floor_top"
+    },
+    "places_feature": "decayed:bowels/pick_floor_top",
+    "distribution": {
+      "iterations": "(t.has_shell == 1 && t.in_sanctum_pit == 0) ? 1 : 0",
+      "coordinate_eval_order": "xzy",
+      "x": 0,
+      "y": "t.floor_y",
+      "z": 0
+    }
+  }
+}

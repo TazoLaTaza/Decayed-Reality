@@ -1,0 +1,17 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:aggregate_feature": {
+    "description": {
+      "identifier": "decayed:bowels/pick_road_top"
+    },
+    "early_out": "first_success",
+    "features": [
+      "decayed:bowels/gates/road_sanctum_inner",
+      "decayed:bowels/gates/road_sanctum_outer",
+      "decayed:bowels/gates/road_necrotic",
+      "decayed:bowels/gates/road_debris",
+      "decayed:bowels/gates/road_flesh",
+      "decayed:bowels/blocks/hardened_storm_flesh"
+    ]
+  }
+}

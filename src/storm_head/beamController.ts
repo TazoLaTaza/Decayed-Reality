@@ -29,6 +29,11 @@ const sourceSlices=new Map<string,number>();
 let sourceScanCursor=0,clusterLockCursor=0,entityLockCursor=0,playerCursor=0;
 const ACQUISITION_CANDIDATE_LIMIT=64,CLUSTER_BEAM_LOCKS_PER_TICK=96,ORBIT_COS=Math.cos(0.22),ORBIT_SIN=Math.sin(0.22);
 const ACQUISITION_EXCLUDED_TYPES=["minecraft:wither","minecraft:falling_block","minecraft:armor_stand","minecraft:ender_dragon","decayed:storm_head","decayed:wither_storm","decayed:primed_formidibomb","decayed:skybox","misc:dark_sky","misc:sky","misc:sky_ambient","decayed:firework_bundle","misc:beam","misc:crystal","misc:raycast"];
+const MOUTH_SWALLOW_DISTANCE=3.8,MOUTH_PREWARM_DISTANCE=14.0,MOUTH_SWALLOW_DWELL_TICKS=10;
+type DwellBeamLock=BeamLock&{mouthDwellTicks?:number;prewarmedAt?:number};
+export interface BeamMouthSwallowCallbacks{canSwallow:(player:Player,owner:Entity)=>boolean;onApproach?:(player:Player,owner:Entity)=>void;swallow:(player:Player,owner:Entity)=>void;}
+let beamMouthSwallowCallbacks:BeamMouthSwallowCallbacks|undefined;
+export const registerBeamMouthSwallow=(callbacks:BeamMouthSwallowCallbacks):void=>{beamMouthSwallowCallbacks=callbacks;};
 
 export const beamRadiusAt=(source:BeamSourceData,t:number):number=>{
   const length=Math.max(.001,source.length),d=clamp(t,0,length);return source.radius+(source.endRadius-source.radius)*(d/length);
@@ -107,7 +112,7 @@ export const captureBeamLock=(entity:Entity,source:Entity,origin?:Vector3,direct
     const delta=sub(point,o),distance=mag(delta);
     try{if(distance>.5&&(countRuntimeOperation("raycasts"),source.dimension.getBlockFromRay(o,normalize(delta),{maxDistance:distance-.5,includePassableBlocks:false,includeLiquidBlocks:false})))return false;}catch(error){reportCaughtError("storm_head/beamController","validate player pickup beyond beam endpoint",error);return false;}
   }
-  const state:BeamLock={entity,source,beam:entity instanceof Player?sourceData:undefined,ownerId:bodyForBeam(source)?.id,beamT:t,initialBeamT:t,capturedTick:system.currentTick,lastHitTick:system.currentTick,lastMoveTick:system.currentTick,lastLocation:location,lastSource:{...o},manualTicks:0,lastFeedbackTick:0};
+  const state:DwellBeamLock={entity,source,beam:entity instanceof Player?sourceData:undefined,ownerId:bodyForBeam(source)?.id,beamT:t,initialBeamT:t,capturedTick:system.currentTick,lastHitTick:system.currentTick,lastMoveTick:system.currentTick,lastLocation:location,lastSource:{...o},manualTicks:0,lastFeedbackTick:0,mouthDwellTicks:0};
   beamLocks.set(entity.id,state);if(entity.typeId==="decayed:cluster")(countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty("decayed:beam_body_owner",state.ownerId));setLockMetadata(entity,source,true);
   sicknessExposure.add(entity,100,"beam",source);
   if(entity instanceof Player&&isSurvival(entity)){protectPlayer(entity);showBeamOverlay(entity);try{entity.playSound("mob.wither_storm.tractor_beam.activate",{volume:.7})}catch(error){reportCaughtError("storm_head/beamController","play capture feedback",error)}}
@@ -154,7 +159,7 @@ const bodyForBeam=(source:Entity):Entity|undefined=>{
   if(isCatalystState(source))return valid(source)?source:undefined;
   if(isCommandedHead(source))return commandedHeadOwner(source);
   if(typeof (countRuntimeOperation("dynamicReads"),source.getDynamicProperty(STORM_HEAD_OWNER))==="string")return stormHeadOwner(source);
-  const stormId=headBindings.get(source.id)??headStates.get(source.id)?.stormId,linked=stormId?cache.stormDragonDataById?.get(stormId)?.entity:undefined;
+  const stormId=headBindings.get(source.id)??headStates.get(source.id)?.stormId,linked=stormId?(cache.stormDragonDataById?.get(stormId)?.entity??(cache.dragons??[]).find(d=>d.id===stormId)):undefined;
   if(valid(linked)&&linked.dimension.id===source.dimension.id)return linked;
   if(stormId)return undefined;const candidates=(cache.mainStormDragons??[]).filter(body=>valid(body)&&body.dimension.id===source.dimension.id);if(candidates.length===1){headBindings.set(source.id,candidates[0].id);return candidates[0]}return undefined;
 };
@@ -267,6 +272,29 @@ const tickBeamLocksFiltered=(clustersOnly:boolean|undefined):void=>{
       else alive=applyEntityPull(entity,source.origin,source.entity);
       if(handoff){releaseLock(id,80);if(valid(entity)){markClusterActivated(entity);setClusterPullOwner(entity,"vortex",handoff.id)}continue}
       if(!alive){if(valid(entity)&&entity.typeId==="decayed:cluster")releaseLock(id,BEAM_CFG.clusterReleaseCooldownTicks);else releaseLock(id,BEAM_CFG.escapeCooldownTicks,entity instanceof Player&&state.manualTicks>=BEAM_CFG.manualEscapeTicks);continue}
+      if(entity instanceof Player){
+        const dwellState=state as DwellBeamLock;
+        const mouthDist=Math.min(dist(targetPoint(entity),source.entity.location),dist(entity.location,source.entity.location));
+        if(mouthDist<=MOUTH_PREWARM_DISTANCE&&beamMouthSwallowCallbacks?.onApproach&&(dwellState.prewarmedAt===undefined||system.currentTick-dwellState.prewarmedAt>=60)){
+          const owner=bodyForBeam(source.entity);
+          if(owner&&beamMouthSwallowCallbacks.canSwallow(entity,owner)){dwellState.prewarmedAt=system.currentTick;beamMouthSwallowCallbacks.onApproach(entity,owner);}
+        }
+        if(mouthDist<=MOUTH_SWALLOW_DISTANCE){
+          const nextDwell=(dwellState.mouthDwellTicks??0)+1;
+          dwellState.mouthDwellTicks=nextDwell;
+          if(nextDwell>=MOUTH_SWALLOW_DWELL_TICKS&&beamMouthSwallowCallbacks){
+            const owner=bodyForBeam(source.entity);
+            if(owner&&beamMouthSwallowCallbacks.canSwallow(entity,owner)){
+              dwellState.mouthDwellTicks=0;
+              releaseLock(id,0,false);
+              beamMouthSwallowCallbacks.swallow(entity,owner);
+              continue;
+            }
+          }
+        }else{
+          dwellState.mouthDwellTicks=0;
+        }
+      }
       updateAttackTarget(state);state.lastLocation={...entity.location};state.lastSource={...source.origin};state.lastMoveTick=system.currentTick;
     }catch(error){reportCaughtError("storm_head/beamController","advance beam lock",error,{cooldownTicks:40,details:{entityId:id,sourceId:state.source.id}});if(state.entity instanceof Player&&valid(state.entity)&&valid(state.source)){state.missingSince??=system.currentTick;if(system.currentTick-state.missingSince<8)continue;}releaseLock(id,BEAM_CFG.escapeCooldownTicks)}
   }

@@ -1,0 +1,16 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "decayed:bowels/gates/ceil_flesh_f"
+    },
+    "places_feature": "decayed:bowels/blocks/storm_flesh_f",
+    "distribution": {
+      "iterations": "(t.mat == 1 && v.n3 > 0.0) ? 1 : 0",
+      "coordinate_eval_order": "xzy",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  }
+}

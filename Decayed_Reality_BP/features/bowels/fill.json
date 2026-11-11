@@ -1,0 +1,20 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:aggregate_feature": {
+    "description": {
+      "identifier": "decayed:bowels/fill"
+    },
+    "features": [
+      "decayed:bowels/place_sentinel_floor",
+      "decayed:bowels/run_basal_crust",
+      "decayed:bowels/pick_subfloor",
+      "decayed:bowels/place_floor_top",
+      "decayed:bowels/run_pool",
+      "decayed:bowels/run_rib_pillar",
+      "decayed:bowels/place_ceil_skin",
+      "decayed:bowels/pick_ceil_crust",
+      "decayed:bowels/decor_floor",
+      "decayed:bowels/decor_ceiling"
+    ]
+  }
+}

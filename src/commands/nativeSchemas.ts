@@ -17,6 +17,7 @@ export const nativeVariants=(group:CommandGroupSpec):Variant[]=>{
    make("beam",[choice("storm_beam","operation",["on","off","auto"],false),...scope()]),
    make("target",[choice("storm_target","operation",["set","clear"],false),playerParam("player",true),...scope()]),
    ...["health","vortex"].map(action=>make(action,[choice("storm_"+action,"operation",["set"],false),floatParam("value"),...scope()])),
+   make("bowels",[choice("storm_bowels","operation",["enter","exit"]),...scope()]),
    make("tp",[locParam("location",true),...scope()]),
    make("info",scope(),"manage",undefined,["info","remove"]),
    make("debug",[choice("storm_debug","operation",["on","off"],false)])

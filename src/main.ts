@@ -61,23 +61,29 @@ import { fixStormDistance } from "./respawn.js"
 import { Player, system, world } from "@minecraft/server";
 import { overworld as getOverworld } from "./core/world.js";
 
+const BOWELS_DIMENSION_ID = "decayed:bowels";
+
 const repairStormDistance=(player:Player,dimension:Parameters<typeof fixStormDistance>[1],shouldRespawn?:boolean):void=>{
+  if (dimension.id === BOWELS_DIMENSION_ID || player.dimension.id === BOWELS_DIMENSION_ID) return;
   void fixStormDistance(player,dimension,shouldRespawn).catch(profileCallback("main/catch:0",error=>reportCaughtError("main","repair storm distance",error,{level:"error",cooldownTicks:40})));
 };
 
 world.afterEvents.playerSpawn.subscribe(profileCallback("main/event:PlayerSpawnAfterEventSignal",({ player, initialSpawn }) => {
   if (!initialSpawn) return;
 
-  repairStormDistance(player, player.dimension, true)
+  if (player.dimension.id !== BOWELS_DIMENSION_ID) {
+    repairStormDistance(player, player.dimension, true);
+  }
   scheduleTimeout("main/load-message","background",() => {
     console.info("Main.js systems loaded successfully");
   }, 60);
 }));
-world.afterEvents.playerDimensionChange.subscribe(profileCallback("main/event:PlayerDimensionChangeAfterEventSignal",({ player, toDimension }) =>
-  repairStormDistance(player, toDimension))
-);
+world.afterEvents.playerDimensionChange.subscribe(profileCallback("main/event:PlayerDimensionChangeAfterEventSignal",({ player, toDimension }) => {
+  if (toDimension.id === BOWELS_DIMENSION_ID || player.dimension.id === BOWELS_DIMENSION_ID) return;
+  repairStormDistance(player, toDimension);
+}));
 system.afterEvents.scriptEventReceive.subscribe(profileCallback("main/event:ScriptEventCommandMessageAfterEventSignal",({sourceEntity, id})=> {
-  if (!(sourceEntity instanceof Player) || id !== "test:playerjoin") return;
+  if (!(sourceEntity instanceof Player) || id !== "test:playerjoin" || sourceEntity.dimension.id === BOWELS_DIMENSION_ID) return;
   repairStormDistance(sourceEntity, sourceEntity.dimension, true);
 }))
 

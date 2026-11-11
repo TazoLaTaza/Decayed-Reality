@@ -1,0 +1,16 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "decayed:bowels/ceil_col_burned"
+    },
+    "places_feature": "decayed:bowels/blocks/burned_storm_flesh",
+    "distribution": {
+      "iterations": "t.column_y = (t.ceil_y + 1) - 1; return math.max(0, (t.inside == 1 && t.in_sanctum_spire == 0) ? 4 : 0);",
+      "coordinate_eval_order": "xzy",
+      "x": 0,
+      "y": "t.column_y = t.column_y + 1; return t.column_y;",
+      "z": 0
+    }
+  }
+}

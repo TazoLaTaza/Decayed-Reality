@@ -1,0 +1,16 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "decayed:bowels/gates/road_sanctum_inner"
+    },
+    "places_feature": "decayed:bowels/blocks/withered_tiles",
+    "distribution": {
+      "iterations": "(t.in_sanctum == 1 && t.dist <= 6.5) ? 1 : 0",
+      "coordinate_eval_order": "xzy",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  }
+}

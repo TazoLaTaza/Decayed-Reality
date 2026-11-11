@@ -1,0 +1,16 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "decayed:bowels/gates/sub_col_necrotic"
+    },
+    "places_feature": "decayed:bowels/sub_col_necrotic",
+    "distribution": {
+      "iterations": "(t.mat == 3 || (t.necrotic == 1 && v.n2 < (-0.1))) ? 1 : 0",
+      "coordinate_eval_order": "xzy",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  }
+}

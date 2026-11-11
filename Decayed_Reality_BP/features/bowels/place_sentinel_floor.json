@@ -1,0 +1,16 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "decayed:bowels/place_sentinel_floor"
+    },
+    "places_feature": "decayed:bowels/blocks/hardened_storm_flesh",
+    "distribution": {
+      "iterations": 1,
+      "coordinate_eval_order": "xzy",
+      "x": 0,
+      "y": 44,
+      "z": 0
+    }
+  }
+}

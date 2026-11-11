@@ -1,0 +1,20 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:single_block_feature": {
+    "description": {
+      "identifier": "decayed:bowels/blocks/withered_stalagmite_floor"
+    },
+    "places_block": {
+      "name": "decayed:withered_stalagmite",
+      "states": {
+        "minecraft:block_face": "up",
+        "decayed:segment": "tip"
+      }
+    },
+    "enforce_placement_rules": false,
+    "enforce_survivability_rules": false,
+    "may_replace": [
+      "minecraft:air"
+    ]
+  }
+}
