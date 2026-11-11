@@ -1,4 +1,4 @@
-import { isClusterSourceBlockType } from "../clusters/sourceEligibility.js";
+import { isClusterSourceBlockType, isStormTerrainException } from "../clusters/sourceEligibility.js";
 
 const protectedBlocks=new Set(["air","obsidian","cave_air","void_air","water","flowing_water","lava","flowing_lava","bedrock","barrier","structure_void","structure_block","command_block","chain_command_block","repeating_command_block","jigsaw","allow","deny","border_block"]);
 const furnishings=new Set(["crafting_table","smithing_table","cartography_table","fletching_table","enchanting_table","enchantment_table","stonecutter","stonecutter_block","loom","grindstone","lectern","composter","furnace","blast_furnace","smoker","brewing_stand","chest","trapped_chest","ender_chest","barrel","bookshelf","chiseled_bookshelf","anvil","chipped_anvil","damaged_anvil","bell","cauldron","hopper","dispenser","dropper","piston","sticky_piston","observer","beacon","lodestone","respawn_anchor","jukebox","noteblock","target","redstone_lamp","lit_redstone_lamp","daylight_detector","repeater","comparator","lever","scaffolding"]);
@@ -39,6 +39,7 @@ export const isTerrainTreeBlock=(typeId:string):boolean=>{
 
 export const isTerrainClusterSourceBlock=(typeId:string):boolean=>{
   if(!isClusterSourceBlockType(typeId))return false;
+  if(isStormTerrainException(typeId))return true;
   const id=typeId.startsWith("minecraft:")?typeId.slice(10):typeId;
   if(!id||id.includes(":")||constructionWeight(typeId)>0)return false;
   return naturalTerrain.has(id)||isTerrainTreeBlock(typeId)||/_ore$/.test(id);
