@@ -1,0 +1,11 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:single_block_feature": {
+    "description": {
+      "identifier": "decayed:bowels/blocks/burned_storm_flesh"
+    },
+    "places_block": "decayed:burned_storm_flesh",
+    "enforce_placement_rules": false,
+    "enforce_survivability_rules": false
+  }
+}

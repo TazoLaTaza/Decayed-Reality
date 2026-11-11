@@ -1,0 +1,16 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "decayed:bowels/gates/sub_sinew_even"
+    },
+    "places_feature": "decayed:bowels/blocks/storm_flesh_e",
+    "distribution": {
+      "iterations": "(t.mat == 1 && math.mod(v.worldy, 2) == 0) ? 1 : 0",
+      "coordinate_eval_order": "xzy",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  }
+}

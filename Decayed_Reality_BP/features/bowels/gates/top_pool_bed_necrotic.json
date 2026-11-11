@@ -1,0 +1,16 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "decayed:bowels/gates/top_pool_bed_necrotic"
+    },
+    "places_feature": "decayed:bowels/blocks/burned_storm_flesh",
+    "distribution": {
+      "iterations": "(t.has_pool > 0 && t.necrotic == 1) ? 1 : 0",
+      "coordinate_eval_order": "xzy",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  }
+}

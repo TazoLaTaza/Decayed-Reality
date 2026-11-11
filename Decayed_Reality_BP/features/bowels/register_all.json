@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:aggregate_feature": {
+    "description": {
+      "identifier": "decayed:bowels/register_all"
+    },
+    "features": [
+      "decayed:bowels/chunk_s0",
+      "decayed:bowels/chunk_s1",
+      "decayed:bowels/chunk_s2",
+      "decayed:bowels/chunk_s3",
+      "decayed:bowels/chunk_s4",
+      "decayed:bowels/chunk_s5",
+      "decayed:bowels/chunk_s6",
+      "decayed:bowels/chunk_s7",
+      "decayed:bowels/chunk_s8"
+    ]
+  }
+}

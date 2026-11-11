@@ -1,0 +1,10 @@
+[
+  {
+    "name": "bowels-features",
+    "command": "node tools/gen/bowels-features.mjs",
+    "outputs": [
+      "Decayed_Reality_BP/feature_rules/bowels_registration.json",
+      "Decayed_Reality_BP/features/bowels/**/*.json"
+    ]
+  }
+]

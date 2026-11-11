@@ -1,0 +1,16 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "decayed:bowels/gates/top_slime"
+    },
+    "places_feature": "decayed:bowels/blocks/wither_slime",
+    "distribution": {
+      "iterations": "(t.mat == 5) ? 1 : 0",
+      "coordinate_eval_order": "xzy",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  }
+}

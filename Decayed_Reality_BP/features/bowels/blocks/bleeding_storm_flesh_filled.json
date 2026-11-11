@@ -1,0 +1,16 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:single_block_feature": {
+    "description": {
+      "identifier": "decayed:bowels/blocks/bleeding_storm_flesh_filled"
+    },
+    "places_block": {
+      "name": "decayed:bleeding_storm_flesh",
+      "states": {
+        "decayed:bloodness": "filled"
+      }
+    },
+    "enforce_placement_rules": false,
+    "enforce_survivability_rules": false
+  }
+}

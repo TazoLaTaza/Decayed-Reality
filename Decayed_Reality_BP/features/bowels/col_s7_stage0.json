@@ -1,0 +1,16 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "decayed:bowels/col_s7_stage0"
+    },
+    "places_feature": "decayed:bowels/col_s7_stage1",
+    "distribution": {
+      "iterations": "t.column_y = 44; t.lx = math.mod(math.mod(v.worldx, 8192) + 8192, 8192) - 4210; t.lz = math.mod(math.mod(v.worldz, 8192) + 8192, 8192) - 4128; t.dist = math.sqrt(t.lx * t.lx + t.lz * t.lz); v.n1 = q.noise(v.worldx * 0.031 + 17.3, v.worldz * 0.031 - 41.7); v.rx = 0.8 * v.worldx + 0.6 * v.worldz; v.rz = (-0.6) * v.worldx + 0.8 * v.worldz; v.n2 = q.noise(v.rx * 0.067 - 23.1, v.rz * 0.067 + 59.4); v.n3 = q.noise(v.worldx * 0.14 + 7.5, v.worldz * 0.14 + 13.9); t.in_corridor = (math.abs(t.lx) <= 5.5 || math.abs(t.lz) <= 5.5) ? 1 : 0; t.in_sanctum = (t.dist <= 13.0) ? 1 : 0; t.wall_r = 272.0 * (0.86 + 0.18 * v.n1 + 0.08 * v.n2) + (t.in_corridor ? 4.0 : 0.0); t.inside = (t.dist < t.wall_r) ? 1 : 0; t.edge = math.clamp((t.wall_r - t.dist) / 8.0, 0.0, 1.0); t.rib_wave = math.sin(t.dist * 24.0 + v.n2 * 45.0); t.necrotic = 0; return 1;",
+      "coordinate_eval_order": "xzy",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  }
+}

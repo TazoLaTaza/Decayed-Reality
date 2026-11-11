@@ -1,0 +1,24 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:aggregate_feature": {
+    "description": {
+      "identifier": "decayed:bowels/pick_floor_top"
+    },
+    "early_out": "first_success",
+    "features": [
+      "decayed:bowels/gates/top_outer_seal",
+      "decayed:bowels/gates/top_road",
+      "decayed:bowels/gates/top_pool_bed_necrotic",
+      "decayed:bowels/gates/top_pool_bed",
+      "decayed:bowels/gates/top_bleeding_filled",
+      "decayed:bowels/gates/top_bleeding_most",
+      "decayed:bowels/gates/top_burned",
+      "decayed:bowels/gates/top_debris",
+      "decayed:bowels/gates/top_slime",
+      "decayed:bowels/gates/top_flesh_e",
+      "decayed:bowels/gates/top_flesh_f",
+      "decayed:bowels/gates/top_withered_flesh",
+      "decayed:bowels/blocks/storm_flesh_a"
+    ]
+  }
+}

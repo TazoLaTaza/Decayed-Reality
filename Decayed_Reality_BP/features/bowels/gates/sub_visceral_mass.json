@@ -1,0 +1,16 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "decayed:bowels/gates/sub_visceral_mass"
+    },
+    "places_feature": "decayed:bowels/blocks/withered_flesh_block",
+    "distribution": {
+      "iterations": "(t.mat == 5 && v.worldy >= 62) ? 1 : 0",
+      "coordinate_eval_order": "xzy",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  }
+}
