@@ -1,4 +1,5 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import {pursuitActive,pursuitShotDue,pursuitShotAllowed} from "./stormPursuit.js";
 import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
@@ -10,7 +11,7 @@ import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } fr
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import type { Entity, Vector3 } from "@minecraft/server";
-import { attackTargets, headAimTargets } from "../storm_head/state.js";
+import { headBindings,explicitHeadTargets,headCandidatePools,attackTargets, headAimTargets } from "../storm_head/state.js";
 import { beamOrigin, beamDirection, canBeamTarget, isBeamSource, isHeadActive } from "../storm_head/source.js";
 import { system, world } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
@@ -281,9 +282,11 @@ const lastHeadShot=new Map<string,number>();
 onStormReloadCleanup(ids=>{for(const id of ids){active.delete(id);senseCache.delete(id);nextDash.delete(id);lastHeadShot.delete(id);commandedDashes.delete(id)}});
 export const fireStormHeadSkull=(s:Entity,aim?:Vector3,terrain=false):boolean=>{
   const c=CC();if(!s?.isValid||!c.enabled||!c.skull.enabled)return false;
+  const pursuitOwner=headBindings.get(s.id);if(pursuitOwner&&pursuitActive(pursuitOwner)&&!pursuitShotAllowed(pursuitOwner,s.id))return false;
   const isStormHead=s.typeId===c.skull.onlyFrom;
   const isHeadDragon=s.typeId==="minecraft:ender_dragon"&&StormAI.getSkinId(s)===10;
   if((!isStormHead&&!isHeadDragon)||!isHeadActive(s)) return false;
+  if(pursuitOwner&&pursuitActive(pursuitOwner)&&!pursuitShotDue(pursuitOwner,s.id))return false;
 
   const dim=s.dimension; if(!dim) return false;
   let projId=c.skull.projectile;
@@ -300,10 +303,12 @@ export const fireStormHeadSkull=(s:Entity,aim?:Vector3,terrain=false):boolean=>{
 let headShotCursor=0,nextHeadShotCheck=0;
 export const tickHeadSkulls=():void=>{
   const tick=system.currentTick;if(tick<nextHeadShotCheck)return;nextHeadShotCheck=tick+20;
-  const heads=cache.stormHeadDragons??[],alive=new Set(heads.map((head:Entity)=>head.id));
+  const heads=cache.stormHeadDragons??[];
+  for(const head of heads.slice(0,48)){const owner=headBindings.get(head.id);if(!owner||!pursuitActive(owner)||!head?.isValid||!isHeadActive(head))continue;const pool=headCandidatePools.get(head.id),target=[explicitHeadTargets.get(head.id),attackTargets.get(head.id),headAimTargets.get(head.id),...(pool&&tick-pool.tick<=80?pool.entities.slice(0,8):[]),...(cache.players??[])].find(e=>e?.isValid&&e.dimension.id===head.dimension.id&&d2(e.location,head.location)<=128*128&&canBeamTarget(head,e));if(!target||!pursuitShotAllowed(owner,head.id))continue;try{fireStormHeadSkull(head,target.getHeadLocation())}catch(error){reportCaughtError("storm/pursuit","fire one head skull",error,{cooldownTicks:100})}finally{pursuitShotDue(owner,head.id)}}
+  const alive=new Set(heads.map((head:Entity)=>head.id));
   for(const id of lastHeadShot.keys())if(!alive.has(id))lastHeadShot.delete(id);
   for(let checked=0;checked<Math.min(4,heads.length);checked++){
-    const head=heads[headShotCursor++%heads.length];if(!head?.isValid||!isHeadActive(head))continue;
+    const head=heads[headShotCursor++%heads.length];if(!head?.isValid||!isHeadActive(head)||pursuitActive(headBindings.get(head.id)??""))continue;
     const beam=isBeamSource(head),cooldown=beam?400:100;
     if(tick-(lastHeadShot.get(head.id)??-cooldown)<cooldown)continue;
     if(beam&&Math.random()>=.2)continue;

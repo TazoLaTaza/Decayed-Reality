@@ -4167,6 +4167,118 @@
 		},
 		"huge_house_painting_landmark": {
 			"textures": "textures/blocks/storymode/huge_storymode_house_painting_Landmark"
+		},
+		"withering_grass_top": {
+			"textures": {
+				"variations": [
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass (1)",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass (2)",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass1",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass10",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass11",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass12",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass13",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass14",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass15",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass16",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass17",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass18",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass19",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass2",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass20",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass21",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass22",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass3",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass4",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass5",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass6",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass7",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass8",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/withering_grass_block/grass9",
+						"weight": 1
+					}
+				]
+			}
+		},
+		"withering_grass_side": {
+			"textures": "textures/blocks/variation/withering_grass_block/grass_side"
+		},
+		"withering_grass_bottom": {
+			"textures": "textures/blocks/variation/withering_grass_block/grass_bottom"
 		}
 	}
 }

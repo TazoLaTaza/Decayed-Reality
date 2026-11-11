@@ -31,7 +31,11 @@
         "animate": [
           "legacy_creeper_head",
           "legacy_creeper_legs",
-          "legacy_creeper_swelling"
+          "legacy_creeper_swelling",
+          {
+            "decayed_sickness": "q.is_alive && q.distance_from_camera < 48.0 && q.property('decayed:sickness_particle_rate') > 0.0"
+          },
+          "decayed_shiver"
         ],
         "initialize": [
           "v.decayed_infection = math.clamp(q.property('decayed:infection'), 0.0, 1.0);"
@@ -43,12 +47,17 @@
         "creeper_swelling": "animation.creeper.swelling",
         "legacy_creeper_head": "controller.animation.creeper.head",
         "legacy_creeper_legs": "controller.animation.creeper.legs",
-        "legacy_creeper_swelling": "controller.animation.creeper.swelling"
+        "legacy_creeper_swelling": "controller.animation.creeper.swelling",
+        "decayed_sickness": "animation.decayed.sickened.particles",
+        "decayed_shiver": "animation.decayed.sickened.shiver"
       },
       "render_controllers": [
         "controller.render.decayed.sickened_creeper_0",
         "controller.render.decayed.sickened_creeper_1"
-      ]
+      ],
+      "particle_effects": {
+        "decayed_sickness": "decayed:wither_sickness"
+      }
     }
   }
 }

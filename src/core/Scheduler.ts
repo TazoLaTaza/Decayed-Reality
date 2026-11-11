@@ -1,6 +1,6 @@
 import { system } from "@minecraft/server";
 import { logDiagnostic, reportCaughtError } from "./diagnostics.js";
-import { addRuntimeCounter, profileCallback } from "./RuntimePerformance.js";
+import { addRuntimeCounter, profileCallback,setRuntimeGauge } from "./RuntimePerformance.js";
 
 // Dev test: false bypasses Decayed's cluster scheduler/time/count watchdog throttles. Bedrock's engine watchdog still applies.
 export const CLUSTER_WATCHDOG_LIMITS_ENABLED=true;
@@ -115,7 +115,7 @@ const settleAsync=(task:SchedulerTask,startedTick:number,taskGeneration:number,e
 const runTask=(task:SchedulerTask,tick:number):void=>{
   let interval:number;
   try{interval=resolveInterval(task.interval)}catch(error){recordFailure(task,"interval resolution",error,tick);return}
-  task.nextTick=tick+interval;
+  setRuntimeGauge(task.scope,"queueDelayTicks",Math.max(0,tick-task.nextTick));task.nextTick=tick+interval;
   if(task.enabled){try{if(!task.enabled())return}catch(error){recordFailure(task,"enabled check",error,tick);return}}
   const started=clockNow(),taskGeneration=task.generation;
   task.running=true;task.runningSinceTick=tick;

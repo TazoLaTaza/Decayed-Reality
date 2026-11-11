@@ -17,6 +17,15 @@
           ],
           "default": "0.0",
           "client_sync": true
+        },
+        "decayed:sickness_particle_rate": {
+          "type": "float",
+          "range": [
+            0.0,
+            2.0
+          ],
+          "default": "1.0",
+          "client_sync": true
         }
       }
     },
@@ -186,7 +195,7 @@
         "table": "loot_tables/sickened/creeper.json"
       },
       "minecraft:movement": {
-        "value": 0.13999999999999999
+        "value": 0.2
       },
       "minecraft:movement.basic": {},
       "minecraft:nameable": {},

@@ -34,7 +34,11 @@
           "legacy_swimming",
           "legacy_use_item_progress",
           "legacy_zombie_attack_bare_hand",
-          "legacy_zombie_swimming"
+          "legacy_zombie_swimming",
+          {
+            "decayed_sickness": "q.is_alive && q.distance_from_camera < 48.0 && q.property('decayed:sickness_particle_rate') > 0.0"
+          },
+          "decayed_shiver"
         ],
         "initialize": [
           "v.decayed_infection = math.clamp(q.property('decayed:infection'), 0.0, 1.0);"
@@ -77,7 +81,9 @@
         "legacy_swimming": "controller.animation.humanoid.swimming",
         "legacy_use_item_progress": "controller.animation.humanoid.use_item_progress",
         "legacy_zombie_attack_bare_hand": "controller.animation.zombie.attack_bare_hand",
-        "legacy_zombie_swimming": "controller.animation.zombie.swimming"
+        "legacy_zombie_swimming": "controller.animation.zombie.swimming",
+        "decayed_sickness": "animation.decayed.sickened.particles",
+        "decayed_shiver": "animation.decayed.sickened.shiver"
       },
       "render_controllers": [
         "controller.render.decayed.sickened_zombie_0"
@@ -86,6 +92,9 @@
       "spawn_egg": {
         "texture": "spawn_egg",
         "texture_index": 12
+      },
+      "particle_effects": {
+        "decayed_sickness": "decayed:wither_sickness"
       }
     }
   }

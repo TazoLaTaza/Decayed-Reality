@@ -1,4 +1,5 @@
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import {routeOwnedMobDecay} from "../decadence/mobDecay.js";
 import { profileBlockComponent, profileCallback } from "../core/RuntimePerformance.js";
 import { state, withState } from "./blockState.js";
 import { BlockPermutation,Direction, GameMode, system, world } from "@minecraft/server";
@@ -90,6 +91,7 @@ export const queueTerrainCorruption=(dimension:Dimension,location:Vector3,radius
   if(!world.gameRules.mobGriefing||corruptionJobs.length>=8||!Number.isInteger(radius)||radius<0||radius>8)return false;
   if(![location.x,location.y,location.z].every(Number.isFinite))return false;
   const center={x:Math.floor(location.x),y:Math.floor(location.y),z:Math.floor(location.z)};
+   if(withered){const owned=routeOwnedMobDecay(dimension,center,radius,cue);if(owned!==undefined)return owned}
   if(withered&&corruptionJobs.some(job=>job.withered&&job.cue===cue&&job.dimension.id===dimension.id&&job.center.x===center.x&&job.center.y===center.y&&job.center.z===center.z))return false;
   corruptionJobs.push({dimension,center,radius,cursor:0,withered,cue});return true;
 };

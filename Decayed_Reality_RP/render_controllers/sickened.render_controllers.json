@@ -75,6 +75,24 @@
         "a": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.55 * v.decayed_infection)"
       }
     },
+    "controller.render.decayed.sickened_cat_sickness": {
+      "geometry": "query.is_baby ? Geometry.sickness_baby : Geometry.sickness_default",
+      "materials": [
+        {
+          "*": "Material.sickness"
+        }
+      ],
+      "textures": [
+        "Texture.sickness"
+      ],
+      "color": {
+        "r": "1.0",
+        "g": "1.0",
+        "b": "1.0",
+        "a": "0.75 * v.decayed_infection"
+      },
+      "light_color_multiplier": "math.clamp(1.0 - 0.8 * v.decayed_infection, 0.2, 1.0)"
+    },
     "controller.render.decayed.sickened_chicken_0": {
       "geometry": "geometry.default",
       "materials": [
@@ -490,6 +508,24 @@
         "b": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.32)",
         "a": "q.hurt_time > 0.0 || q.is_on_fire ? this : (0.55 * v.decayed_infection)"
       }
+    },
+    "controller.render.decayed.sickened_wolf_sickness": {
+      "geometry": "query.is_baby ? Geometry.sickness_baby : Geometry.sickness_default",
+      "materials": [
+        {
+          "*": "Material.sickness"
+        }
+      ],
+      "textures": [
+        "Texture.sickness"
+      ],
+      "color": {
+        "r": "1.0",
+        "g": "1.0",
+        "b": "1.0",
+        "a": "0.75 * v.decayed_infection"
+      },
+      "light_color_multiplier": "math.clamp(1.0 - 0.8 * v.decayed_infection, 0.2, 1.0)"
     },
     "controller.render.decayed.sickened_zombie_0": {
       "geometry": "Geometry.default",

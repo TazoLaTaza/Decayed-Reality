@@ -4,7 +4,8 @@
     "description": {
       "identifier": "decayed:sickened_wolf",
       "materials": {
-        "default": "wolf"
+        "default": "wolf",
+        "sickness": "entity_alphablend"
       },
       "textures": {
         "default": "textures/entity/sickened/wolf/sickened_wolf",
@@ -63,11 +64,14 @@
         "baby_striped_tame": "textures/entity/sickened/wolf/sickened_wolf_baby_striped_tame",
         "baby_woods_default": "textures/entity/sickened/wolf/sickened_wolf_baby_woods_default",
         "baby_woods_angry": "textures/entity/sickened/wolf/sickened_wolf_baby_woods_angry",
-        "baby_woods_tame": "textures/entity/sickened/wolf/sickened_wolf_baby_woods_tame"
+        "baby_woods_tame": "textures/entity/sickened/wolf/sickened_wolf_baby_woods_tame",
+        "sickness": "textures/entity/effects/wither_sickness_overlay"
       },
       "geometry": {
         "default": "geometry.wolf",
-        "baby": "geometry.wolf.baby"
+        "baby": "geometry.wolf.baby",
+        "sickness_default": "geometry.decayed.sickened_overlay.wolf",
+        "sickness_baby": "geometry.decayed.sickened_overlay.wolf.baby"
       },
       "scripts": {
         "pre_animation": [
@@ -90,7 +94,11 @@
           "legacy_wolf_tail_default",
           "legacy_wolf_angry",
           "legacy_wolf_sitting",
-          "legacy_wolf_shaking"
+          "legacy_wolf_shaking",
+          {
+            "decayed_sickness": "q.is_alive && q.distance_from_camera < 48.0 && q.property('decayed:sickness_particle_rate') > 0.0"
+          },
+          "decayed_shiver"
         ],
         "initialize": [
           "v.decayed_infection = math.clamp(q.property('decayed:infection'), 0.0, 1.0);"
@@ -113,15 +121,23 @@
         "legacy_wolf_tail_default": "controller.animation.wolf.tail_default",
         "legacy_wolf_angry": "controller.animation.wolf.angry",
         "legacy_wolf_sitting": "controller.animation.wolf.sitting",
-        "legacy_wolf_shaking": "controller.animation.wolf.shaking"
+        "legacy_wolf_shaking": "controller.animation.wolf.shaking",
+        "decayed_sickness": "animation.decayed.sickened.particles",
+        "decayed_shiver": "animation.decayed.sickened.shiver"
       },
       "render_controllers": [
-        "controller.render.decayed.sickened_wolf_0"
+        "controller.render.decayed.sickened_wolf_0",
+        {
+          "controller.render.decayed.sickened_wolf_sickness": "v.decayed_infection > 0.0"
+        }
       ],
       "spawn_egg": {
         "texture": "spawn_egg_wolf"
       },
-      "enable_attachables": true
+      "enable_attachables": true,
+      "particle_effects": {
+        "decayed_sickness": "decayed:wither_sickness"
+      }
     }
   }
 }

@@ -15,6 +15,15 @@
           ],
           "default": "0.0",
           "client_sync": true
+        },
+        "decayed:sickness_particle_rate": {
+          "type": "float",
+          "range": [
+            0.0,
+            2.0
+          ],
+          "default": "1.0",
+          "client_sync": true
         }
       }
     },
@@ -235,7 +244,7 @@
         "table": "loot_tables/sickened/iron_golem.json"
       },
       "minecraft:movement": {
-        "value": 0.175
+        "value": 0.25
       },
       "minecraft:movement.basic": {},
       "minecraft:nameable": {},

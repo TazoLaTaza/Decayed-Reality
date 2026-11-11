@@ -1,4 +1,5 @@
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import {expireRumbleCluster,landRumbleCluster} from "./rumbleClusters.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { CLUSTER_WATCHDOG_LIMITS_ENABLED, scheduleInterval } from "../core/Scheduler.js";
@@ -58,10 +59,12 @@ const stopped=(entity:Entity):boolean=>{
 };
 
 const fallCluster=(leader:Entity):void=>{
+  if(expireRumbleCluster(leader))return;
   const state=getClusterState(leader);
   if(!state)return;
   const contact=findClusterGroundContact(leader);
   if(contact){
+    if(landRumbleCluster(leader,contact.block.location))return;
     if(restoreClusterGroup(leader,contact)>0)return;
     try{leader.applyImpulse({x:(Math.random()-0.5)*0.025,y:0.08,z:(Math.random()-0.5)*0.025})}catch(error){reportCaughtError("clusters/clusterSpawn","leader.applyImpulse({x:(Math.random()-0.5)*0.025,y:0.08,z:(Math.random()-0.5)*0.025}) at source line 53",error);}
     return;

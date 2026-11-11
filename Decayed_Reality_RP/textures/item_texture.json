@@ -489,9 +489,6 @@
 },
 "cooked_sickened_mutton": {
 	"textures": "textures/items/sickened/sickened_mutton_cooked"
-},
-"withered_blood": {
-	"textures": "textures/items/redstone_dust"
 }
 	},
 	"resource_pack_name": "New Project",

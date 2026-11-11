@@ -24,6 +24,15 @@
           ],
           "default": "0.0",
           "client_sync": true
+        },
+        "decayed:sickness_particle_rate": {
+          "type": "float",
+          "range": [
+            0.0,
+            2.0
+          ],
+          "default": "1.0",
+          "client_sync": true
         }
       },
       "runtime_identifier": "minecraft:cat"
@@ -638,7 +647,7 @@
         ]
       },
       "minecraft:movement": {
-        "value": 0.21
+        "value": 0.3
       },
       "minecraft:navigation.walk": {
         "can_float": true,
@@ -675,7 +684,8 @@
       },
       "minecraft:behavior.panic": {
         "priority": 1,
-        "speed_multiplier": 1.25
+        "speed_multiplier": 1.25,
+        "ignore_mob_damage": true
       },
       "minecraft:behavior.mount_pathing": {
         "priority": 1,

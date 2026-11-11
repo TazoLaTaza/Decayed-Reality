@@ -26,7 +26,11 @@
         ],
         "animate": [
           "legacy_setup",
-          "legacy_move"
+          "legacy_move",
+          {
+            "decayed_sickness": "q.is_alive && q.distance_from_camera < 48.0 && q.property('decayed:sickness_particle_rate') > 0.0"
+          },
+          "decayed_shiver"
         ],
         "initialize": [
           "v.decayed_infection = math.clamp(q.property('decayed:infection'), 0.0, 1.0);"
@@ -41,13 +45,18 @@
         "standing": "animation.parrot.standing",
         "look_at_target": "animation.common.look_at_target",
         "legacy_setup": "controller.animation.parrot.setup",
-        "legacy_move": "controller.animation.parrot.move"
+        "legacy_move": "controller.animation.parrot.move",
+        "decayed_sickness": "animation.decayed.sickened.particles",
+        "decayed_shiver": "animation.decayed.sickened.shiver"
       },
       "render_controllers": [
         "controller.render.decayed.sickened_parrot_0"
       ],
       "spawn_egg": {
         "texture": "spawn_egg_parrot"
+      },
+      "particle_effects": {
+        "decayed_sickness": "decayed:wither_sickness"
       }
     }
   }

@@ -27,7 +27,9 @@
         "move_controller": "controller.animation.iron_golem.move",
         "arm_controller": "controller.animation.iron_golem.arm_movement",
         "legacy_move": "controller.animation.iron_golem.move",
-        "legacy_arm": "controller.animation.iron_golem.arm_movement"
+        "legacy_arm": "controller.animation.iron_golem.arm_movement",
+        "decayed_sickness": "animation.decayed.sickened.particles",
+        "decayed_shiver": "animation.decayed.sickened.shiver"
       },
       "render_controllers": [
         "controller.render.decayed.sickened_iron_golem_0",
@@ -41,7 +43,11 @@
         "animate": [
           "look_at_target",
           "move_controller",
-          "arm_controller"
+          "arm_controller",
+          {
+            "decayed_sickness": "q.is_alive && q.distance_from_camera < 48.0 && q.property('decayed:sickness_particle_rate') > 0.0"
+          },
+          "decayed_shiver"
         ],
         "initialize": [
           "v.decayed_infection = math.clamp(q.property('decayed:infection'), 0.0, 1.0);"
@@ -49,6 +55,9 @@
       },
       "spawn_egg": {
         "texture": "spawn_egg_iron_golem"
+      },
+      "particle_effects": {
+        "decayed_sickness": "decayed:wither_sickness"
       }
     }
   }

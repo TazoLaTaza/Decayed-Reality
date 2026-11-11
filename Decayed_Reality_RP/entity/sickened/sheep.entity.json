@@ -22,7 +22,9 @@
         "walk": "animation.quadruped.walk",
         "look_at_target": "animation.common.look_at_target",
         "baby_transform": "animation.sheep.baby_transform",
-        "move": "controller.animation.sheep.move"
+        "move": "controller.animation.sheep.move",
+        "decayed_sickness": "animation.decayed.sickened.particles",
+        "decayed_shiver": "animation.decayed.sickened.shiver"
       },
       "scripts": {
         "animate": [
@@ -31,7 +33,11 @@
           "move",
           {
             "baby_transform": "query.is_baby"
-          }
+          },
+          {
+            "decayed_sickness": "q.is_alive && q.distance_from_camera < 48.0 && q.property('decayed:sickness_particle_rate') > 0.0"
+          },
+          "decayed_shiver"
         ],
         "initialize": [
           "v.decayed_infection = math.clamp(q.property('decayed:infection'), 0.0, 1.0);"
@@ -46,6 +52,9 @@
       "spawn_egg": {
         "texture": "spawn_egg",
         "texture_index": 3
+      },
+      "particle_effects": {
+        "decayed_sickness": "decayed:wither_sickness"
       }
     }
   }

@@ -1,0 +1,50 @@
+{
+  "format_version": "1.21.110",
+  "minecraft:block": {
+    "description": {
+      "identifier": "decayed:withering_grass_block",
+      "menu_category": {
+        "category": "nature"
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "withering_grass_side",
+          "render_method": "opaque"
+        },
+        "up": {
+          "texture": "withering_grass_top",
+          "render_method": "opaque"
+        },
+        "down": {
+          "texture": "withering_grass_bottom",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:collision_box": true,
+      "minecraft:selection_box": true,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.6,
+        "item_specific_speeds": [
+          {
+            "item": {
+              "tags": "q.any_tag('minecraft:is_shovel')"
+            },
+            "destroy_speed": 0.2
+          }
+        ]
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.6
+      },
+      "minecraft:friction": 0.6,
+      "minecraft:map_color": "#777371",
+      "minecraft:loot": "loot_tables/blocks/withering_grass_block.json",
+      "tag:minecraft:dirt": {},
+      "tag:minecraft:grass": {},
+      "decayed:withering_grass": {}
+    }
+  }
+}
