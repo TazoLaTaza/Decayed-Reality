@@ -6,7 +6,7 @@
     },
     "places_feature": "decayed:bowels/pick_rib_pillar",
     "distribution": {
-      "iterations": "t.column_y = (t.floor_y + 1) - 1; return math.max(0, (t.inside == 1 && t.rib_col == 1) ? (t.ceil_y - t.floor_y - 1) : 0);",
+      "iterations": "t.column_y = (t.floor_y + 1) - 1; return math.max(0, (t.rib_col == 1) ? (t.ceil_y - t.floor_y - 1) : 0);",
       "coordinate_eval_order": "xzy",
       "x": 0,
       "y": "t.column_y = t.column_y + 1; return t.column_y;",

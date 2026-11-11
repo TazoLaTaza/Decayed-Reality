@@ -29,9 +29,9 @@ const sourceSlices=new Map<string,number>();
 let sourceScanCursor=0,clusterLockCursor=0,entityLockCursor=0,playerCursor=0;
 const ACQUISITION_CANDIDATE_LIMIT=64,CLUSTER_BEAM_LOCKS_PER_TICK=96,ORBIT_COS=Math.cos(0.22),ORBIT_SIN=Math.sin(0.22);
 const ACQUISITION_EXCLUDED_TYPES=["minecraft:wither","minecraft:falling_block","minecraft:armor_stand","minecraft:ender_dragon","decayed:storm_head","decayed:wither_storm","decayed:primed_formidibomb","decayed:skybox","misc:dark_sky","misc:sky","misc:sky_ambient","decayed:firework_bundle","misc:beam","misc:crystal","misc:raycast"];
-const MOUTH_SWALLOW_DISTANCE=3.8,MOUTH_SWALLOW_DWELL_TICKS=10;
-type DwellBeamLock=BeamLock&{mouthDwellTicks?:number};
-export interface BeamMouthSwallowCallbacks{canSwallow:(player:Player,owner:Entity)=>boolean;swallow:(player:Player,owner:Entity)=>void;}
+const MOUTH_SWALLOW_DISTANCE=3.8,MOUTH_PREWARM_DISTANCE=14.0,MOUTH_SWALLOW_DWELL_TICKS=10;
+type DwellBeamLock=BeamLock&{mouthDwellTicks?:number;prewarmedAt?:number};
+export interface BeamMouthSwallowCallbacks{canSwallow:(player:Player,owner:Entity)=>boolean;onApproach?:(player:Player,owner:Entity)=>void;swallow:(player:Player,owner:Entity)=>void;}
 let beamMouthSwallowCallbacks:BeamMouthSwallowCallbacks|undefined;
 export const registerBeamMouthSwallow=(callbacks:BeamMouthSwallowCallbacks):void=>{beamMouthSwallowCallbacks=callbacks;};
 
@@ -275,6 +275,10 @@ const tickBeamLocksFiltered=(clustersOnly:boolean|undefined):void=>{
       if(entity instanceof Player){
         const dwellState=state as DwellBeamLock;
         const mouthDist=Math.min(dist(targetPoint(entity),source.entity.location),dist(entity.location,source.entity.location));
+        if(mouthDist<=MOUTH_PREWARM_DISTANCE&&beamMouthSwallowCallbacks?.onApproach&&(dwellState.prewarmedAt===undefined||system.currentTick-dwellState.prewarmedAt>=60)){
+          const owner=bodyForBeam(source.entity);
+          if(owner&&beamMouthSwallowCallbacks.canSwallow(entity,owner)){dwellState.prewarmedAt=system.currentTick;beamMouthSwallowCallbacks.onApproach(entity,owner);}
+        }
         if(mouthDist<=MOUTH_SWALLOW_DISTANCE){
           const nextDwell=(dwellState.mouthDwellTicks??0)+1;
           dwellState.mouthDwellTicks=nextDwell;

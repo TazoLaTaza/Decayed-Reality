@@ -6,7 +6,7 @@
     },
     "places_feature": "decayed:bowels/pick_floor_top",
     "distribution": {
-      "iterations": 1,
+      "iterations": "(t.has_shell == 1 && t.in_sanctum_pit == 0) ? 1 : 0",
       "coordinate_eval_order": "xzy",
       "x": 0,
       "y": "t.floor_y",

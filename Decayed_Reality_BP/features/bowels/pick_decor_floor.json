@@ -6,10 +6,10 @@
     },
     "early_out": "first_success",
     "features": [
-      "decayed:bowels/gates/decor_mushroom",
-      "decayed:bowels/gates/decor_sprout",
-      "decayed:bowels/gates/decor_watcher",
-      "decayed:bowels/blocks/rotted_vine_floor"
+      "decayed:bowels/gates/decor_stalagmite",
+      "decayed:bowels/gates/decor_pillar",
+      "decayed:bowels/gates/decor_fungus",
+      "decayed:bowels/blocks/crimson_roots"
     ]
   }
 }

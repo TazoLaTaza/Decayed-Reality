@@ -6,7 +6,7 @@
     },
     "places_feature": "decayed:bowels/blocks/withered_bone_block",
     "distribution": {
-      "iterations": "(v.worldy <= (t.ceil_y + 1) && t.rib_wave > 0.65) ? 1 : 0",
+      "iterations": "(t.rib_wave > 0.65) ? 1 : 0",
       "coordinate_eval_order": "xzy",
       "x": 0,
       "y": 0,

@@ -6,7 +6,7 @@
     },
     "places_feature": "decayed:bowels/blocks/bleeding_storm_flesh_filled",
     "distribution": {
-      "iterations": "(v.worldy == t.ceil_y && t.mat == 2 && v.n3 > 0.15) ? 1 : 0",
+      "iterations": "(t.mat == 2 && v.n3 > 0.15) ? 1 : 0",
       "coordinate_eval_order": "xzy",
       "x": 0,
       "y": 0,

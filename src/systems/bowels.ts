@@ -40,7 +40,6 @@ import {
 } from "../storm_head/beamController.js";
 import { playBowelsCoreHitFeedback } from "../content/bowels.js";
 import {
-  BOWELS_CAVERN_TILES,
   BOWELS_COMMAND_BLOCK_REL,
   BOWELS_DIMENSION,
   BOWELS_FALL_Y,
@@ -59,7 +58,6 @@ import type { BowelsMetrics, BowelsReturn, BowelsTier } from "./bowelsLayout.js"
 import {
   forgetBowelsWorldgenPlayer,
   isFootprintLoaded,
-  isTile1FootprintLoaded,
   primeBowelsArrival,
   tickBowelsWorldgen
 } from "./bowelsWorldgen.js";
@@ -120,6 +118,9 @@ const exitGraceUntil = new Map<string, number>();
 const pendingFallbackTouchdown = new Map<string, TouchdownPending>();
 const arrivalAreaTimers = new Map<string, number>();
 const returnAreaTimers = new Map<string, number>();
+const prewarmCooldownByStorm = new Map<string, number>();
+const prewarmInFlight = new Set<string>();
+const pendingArrivalAreas = new Map<string, Promise<void>>();
 const coreShieldHp = new Map<string, number>();
 const evacuateAt = new Map<string, number>();
 const nextHazardCheckTick = new Map<string, number>();
@@ -481,7 +482,7 @@ const levelOf = (parent: Entity): number =>
 const inferredSavedTier = (instance: Instance): BowelsTier => {
   if (instance.maxTier !== undefined) return instance.maxTier;
   if (instance.tier !== undefined) return instance.tier;
-  if (instance.completed.includes("tile_1")) return 5;
+  if (instance.completed.includes("tile_1") || instance.completed.includes("c_7_2")) return 5;
   const lvl = Math.max(0, Math.min(8, instance.level));
   if (lvl === 0) return 1;
   if (lvl <= 2) return 4;
@@ -1207,86 +1208,125 @@ const coreAndHazards = (
 
 const areArrivalChunksLoaded = (
   dim: Dimension,
-  origin: Vector3,
-  metrics: BowelsMetrics,
-  instance: Instance,
+  _origin: Vector3,
+  _metrics: BowelsMetrics,
+  _instance: Instance,
   arrivalPos: Vector3
 ): boolean => {
   const from = { x: arrivalPos.x - 16, y: 64, z: arrivalPos.z - 16 };
   const to = { x: arrivalPos.x + 16, y: 64, z: arrivalPos.z + 16 };
-  if (!isFootprintLoaded(dim, from, to)) return false;
-
-  const corePos = {
-    x: origin.x + BOWELS_COMMAND_BLOCK_REL.x,
-    y: 74,
-    z: origin.z + BOWELS_COMMAND_BLOCK_REL.z
-  };
-  if (!dim.isChunkLoaded(corePos)) return false;
-
-  if (metrics.useSanctumStructure && !instance.completed.includes("tile_1")) {
-    return isTile1FootprintLoaded(dim, origin);
-  }
-  return true;
+  return isFootprintLoaded(dim, from, to);
 };
 
 const computeArrivalAreaChunks = (
-  origin: Vector3,
-  metrics: BowelsMetrics,
-  instance: Instance,
   arrivalPos: Vector3
 ): { minCx: number; maxCx: number; minCz: number; maxCz: number } => {
   const arrivalCx = Math.floor(arrivalPos.x / 16);
   const arrivalCz = Math.floor(arrivalPos.z / 16);
-  const coreCx = Math.floor((origin.x + BOWELS_COMMAND_BLOCK_REL.x) / 16);
-  const coreCz = Math.floor((origin.z + BOWELS_COMMAND_BLOCK_REL.z) / 16);
+  return {
+    minCx: arrivalCx - 1,
+    maxCx: arrivalCx + 1,
+    minCz: arrivalCz - 1,
+    maxCz: arrivalCz + 1
+  };
+};
 
-  let avail = 90;
+const ensureArrivalTickingArea = (
+  areaId: string,
+  bowelsDim: Dimension,
+  arrivalPos: Vector3
+): Promise<void> => {
+  const existing = pendingArrivalAreas.get(areaId);
+  if (existing) return existing;
+
+  const prevTimer = arrivalAreaTimers.get(areaId);
+  if (prevTimer !== undefined) {
+    clearScheduledRun(prevTimer);
+    arrivalAreaTimers.delete(areaId);
+  }
+
+  const chunkBounds = computeArrivalAreaChunks(arrivalPos);
+  if (world.tickingAreaManager.hasTickingArea(areaId)) {
+    const resolved = Promise.resolve();
+    scheduleArrivalAreaCleanup(areaId, ARRIVAL_AREA_HOLD_TICKS);
+    return resolved;
+  }
+
+  const promise = world.tickingAreaManager.createTickingArea(areaId, {
+    dimension: bowelsDim,
+    from: { x: chunkBounds.minCx * 16, y: 0, z: chunkBounds.minCz * 16 },
+    to: { x: chunkBounds.maxCx * 16 + 15, y: 240, z: chunkBounds.maxCz * 16 + 15 }
+  }).then(() => {
+    pendingArrivalAreas.delete(areaId);
+    scheduleArrivalAreaCleanup(areaId, ARRIVAL_AREA_HOLD_TICKS);
+  }, error => {
+    pendingArrivalAreas.delete(areaId);
+    throw error;
+  });
+
+  pendingArrivalAreas.set(areaId, promise);
+  return promise;
+};
+
+export const prewarmBowelsForStorm = (rawParent: Entity, entrant?: Entity): void => {
+  const bowelsDim = ensureBowelsDimension();
+  if (!bowelsDim) return;
+  const parent = resolveBowelsTarget(rawParent);
+  if (!parent || !isBowelsParent(parent)) return;
+
+  const tick = system.currentTick;
+  if ((prewarmCooldownByStorm.get(parent.id) ?? 0) > tick || prewarmInFlight.has(parent.id)) return;
+  prewarmCooldownByStorm.set(parent.id, tick + 80);
+
+  let instance: Instance;
+  try {
+    instance = ensure(parent, entrant);
+  } catch {
+    return;
+  }
+
+  const metrics = syncInstanceMetrics(instance, parent);
+  const origin = originOf(instance);
+  const arrivalPos: Vector3 = {
+    x: origin.x + metrics.arrivalRel.x,
+    y: origin.y + metrics.arrivalRel.y,
+    z: origin.z + metrics.arrivalRel.z
+  };
+
+  if (areArrivalChunksLoaded(bowelsDim, origin, metrics, instance, arrivalPos)) {
+    primeBowelsArrival(bowelsDim, origin, metrics, instance, () => save(instance));
+    return;
+  }
+
+  const areaId = "bwl_in_" + instance.id;
+  if (pendingArrivalAreas.has(areaId) || world.tickingAreaManager.hasTickingArea(areaId)) return;
+
   try {
     const maxChunks = world.tickingAreaManager.maxChunkCount;
     const usedChunks = world.tickingAreaManager.chunkCount;
-    if (typeof maxChunks === "number" && maxChunks > 0 && typeof usedChunks === "number" && usedChunks >= 0) {
-      avail = Math.min(90, Math.max(9, maxChunks - usedChunks));
+    if (typeof maxChunks === "number" && typeof usedChunks === "number" && maxChunks - usedChunks < 9) {
+      return;
     }
   } catch {}
 
-  let minCx = arrivalCx - 2;
-  let maxCx = arrivalCx + 2;
-  let minCz = arrivalCz - 2;
-  let maxCz = arrivalCz + 2;
-
-  if ((maxCx - minCx + 1) * (maxCz - minCz + 1) > avail) {
-    return {
-      minCx: arrivalCx - 1,
-      maxCx: arrivalCx + 1,
-      minCz: arrivalCz - 1,
-      maxCz: arrivalCz + 1
-    };
+  prewarmInFlight.add(parent.id);
+  try {
+    ensureArrivalTickingArea(areaId, bowelsDim, arrivalPos).then(() => {
+      prewarmInFlight.delete(parent.id);
+      if (instance.dead) return;
+      const freshMetrics = syncInstanceMetrics(instance);
+      const readyArrivalPos: Vector3 = {
+        x: origin.x + freshMetrics.arrivalRel.x,
+        y: origin.y + freshMetrics.arrivalRel.y,
+        z: origin.z + freshMetrics.arrivalRel.z
+      };
+      primeBowelsArrival(bowelsDim, origin, freshMetrics, instance, () => save(instance));
+    }).catch(() => {
+      prewarmInFlight.delete(parent.id);
+    });
+  } catch {
+    prewarmInFlight.delete(parent.id);
   }
-
-  if (metrics.useSanctumStructure && !instance.completed.includes("tile_1")) {
-    const t1 = BOWELS_CAVERN_TILES[1];
-    const t1MinCx = Math.floor((origin.x + t1.offset[0]) / 16);
-    const t1MaxCx = Math.floor((origin.x + t1.offset[0] + t1.size[0] - 1) / 16);
-    const t1MinCz = Math.floor((origin.z + t1.offset[2]) / 16);
-    const t1MaxCz = Math.floor((origin.z + t1.offset[2] + t1.size[2] - 1) / 16);
-    const uMinCx = Math.min(minCx, t1MinCx);
-    const uMaxCx = Math.max(maxCx, t1MaxCx);
-    const uMinCz = Math.min(minCz, t1MinCz);
-    const uMaxCz = Math.max(maxCz, t1MaxCz);
-    if ((uMaxCx - uMinCx + 1) * (uMaxCz - uMinCz + 1) <= avail) {
-      return { minCx: uMinCx, maxCx: uMaxCx, minCz: uMinCz, maxCz: uMaxCz };
-    }
-  }
-
-  const cMinCx = Math.min(minCx, coreCx);
-  const cMaxCx = Math.max(maxCx, coreCx);
-  const cMinCz = Math.min(minCz, coreCz);
-  const cMaxCz = Math.max(maxCz, coreCz);
-  if ((cMaxCx - cMinCx + 1) * (cMaxCz - cMinCz + 1) <= avail) {
-    return { minCx: cMinCx, maxCx: cMaxCx, minCz: cMinCz, maxCz: cMaxCz };
-  }
-
-  return { minCx, maxCx, minCz, maxCz };
 };
 
 const completeArrivalTeleport = (
@@ -1421,26 +1461,10 @@ export const enterBowels = (entity: Entity, targetParent: Entity): void => {
 
   inFlightEntries.add(entity.id);
   const areaId = "bwl_in_" + instance.id;
-  const prevTimer = arrivalAreaTimers.get(areaId);
-  if (prevTimer !== undefined) {
-    clearScheduledRun(prevTimer);
-    arrivalAreaTimers.delete(areaId);
-  }
-
-  const chunkBounds = computeArrivalAreaChunks(origin, metrics, instance, arrivalPos);
 
   try {
-    if (world.tickingAreaManager.hasTickingArea(areaId)) {
-      world.tickingAreaManager.removeTickingArea(areaId);
-    }
-
-    world.tickingAreaManager.createTickingArea(areaId, {
-      dimension: bowelsDim,
-      from: { x: chunkBounds.minCx * 16, y: 0, z: chunkBounds.minCz * 16 },
-      to: { x: chunkBounds.maxCx * 16 + 15, y: 240, z: chunkBounds.maxCz * 16 + 15 }
-    }).then(() => {
+    ensureArrivalTickingArea(areaId, bowelsDim, arrivalPos).then(() => {
       inFlightEntries.delete(entity.id);
-      scheduleArrivalAreaCleanup(areaId, ARRIVAL_AREA_HOLD_TICKS);
 
       if (
         !entity.isValid
@@ -1801,6 +1825,7 @@ const tickNaturalBowelsEntry = (): void => {
     const pDim = player.dimension.id;
 
     let matchedStorm: Entity | undefined;
+    let prewarmStorm: Entity | undefined;
 
     for (const pool of [dragons, commanded]) {
       if (matchedStorm) break;
@@ -1808,11 +1833,11 @@ const tickNaturalBowelsEntry = (): void => {
         const cand = pool[dIdx];
         if (!cand?.isValid || cand.dimension.id !== pDim || !isStormBodyDragon(cand)) continue;
         const dy = py - cand.location.y;
-        if (dy < -3 || dy > 9) continue;
+        if (dy < -4 || dy > 12) continue;
         const dx = px - cand.location.x;
         const dz = pz - cand.location.z;
         const horizSq = dx * dx + dz * dz;
-        if (horizSq > 7.5 * 7.5) continue;
+        if (horizSq > 14.0 * 14.0) continue;
 
         if (!isBowelsParent(cand)) continue;
         const playDead = isPlayDeadStorm(cand);
@@ -1821,9 +1846,12 @@ const tickNaturalBowelsEntry = (): void => {
             matchedStorm = cand;
             break;
           }
+          prewarmStorm ??= cand;
         } else if (horizSq <= 4.2 * 4.2 && dy >= -2 && dy <= 5) {
           matchedStorm = cand;
           break;
+        } else if (horizSq <= 12.0 * 12.0 && dy >= -3 && dy <= 9) {
+          prewarmStorm ??= cand;
         }
       }
     }
@@ -1834,6 +1862,8 @@ const tickNaturalBowelsEntry = (): void => {
       } catch (error) {
         reportCaughtError(SCOPE, "natural bowels breach or maw entry", error, { cooldownTicks: 60 });
       }
+    } else if (prewarmStorm) {
+      prewarmBowelsForStorm(prewarmStorm, player);
     }
   }
 };
@@ -1951,6 +1981,11 @@ registerBeamMouthSwallow({
     && player.dimension.id !== BOWELS_DIMENSION
     && player.dimension.id === owner.dimension.id
     && isBowelsParent(owner),
+  onApproach: (player, owner) => {
+    try {
+      prewarmBowelsForStorm(owner, player);
+    } catch {}
+  },
   swallow: (player, owner) => {
     try {
       enterBowels(player, owner);
@@ -2194,7 +2229,7 @@ world.afterEvents.entityRemove.subscribe(
   })
 );
 
-scheduleInterval(SCOPE + "/worldgen", "critical", runWorldgenCoordinator, 1, 95);
+scheduleInterval(SCOPE + "/worldgen", "critical", runWorldgenCoordinator, 2, 95);
 scheduleInterval(SCOPE + "/natural-entry", "gameplay", tickNaturalBowelsEntry, 4, 60);
 scheduleInterval(SCOPE + "/transport", "critical", tickPlayers, 5, 100);
 scheduleInterval(SCOPE + "/fall", "critical", fallEntities, 20, 40);

@@ -98,28 +98,15 @@ export const parseBowelsReturn = (raw: unknown): BowelsReturn | undefined => {
   return undefined;
 };
 
+export { BOWELS_SANCTUM_SLICES, BOWELS_SANCTUM_SLICE_BY_CHUNK } from "./bowelsSanctum.generated.js";
+export type { BowelsSanctumSliceMeta } from "./bowelsSanctum.generated.js";
+
 // Hand-built Bowels Cavern Metadata extracted from b.mcworld
 export const BOWELS_CAVERN_ORIGIN_MIN = { x: 369, y: 62, z: 390 } as const;
 export const BOWELS_CAVERN_ORIGIN_MAX = { x: 597, y: 202, z: 449 } as const;
 export const BOWELS_CAVERN_SIZE = { x: 229, y: 141, z: 60 } as const;
 export const BOWELS_COMMAND_BLOCK_REL = { x: 114, y: 10, z: 32 } as const;
 export const BOWELS_LANDING_REL = { x: 114.5, y: 7, z: 42.5 } as const;
-
-export interface BowelsCavernTileMeta {
-  readonly id: string;
-  readonly name: string;
-  readonly file: string;
-  readonly size: readonly [number, number, number];
-  readonly offset: readonly [number, number, number];
-  readonly nonAirBlocks: number;
-}
-
-export const BOWELS_CAVERN_TILES: readonly BowelsCavernTileMeta[] = [
-  { id: "decayed:bowels/tile_0", name: "tile_0", file: "tile_0.mcstructure", size: [64, 141, 60], offset: [0, 0, 0], nonAirBlocks: 4070 },
-  { id: "decayed:bowels/tile_1", name: "tile_1", file: "tile_1.mcstructure", size: [64, 141, 60], offset: [64, 0, 0], nonAirBlocks: 14371 },
-  { id: "decayed:bowels/tile_2", name: "tile_2", file: "tile_2.mcstructure", size: [64, 141, 60], offset: [128, 0, 0], nonAirBlocks: 5261 },
-  { id: "decayed:bowels/tile_3", name: "tile_3", file: "tile_3.mcstructure", size: [37, 141, 60], offset: [192, 0, 0], nonAirBlocks: 2745 }
-] as const;
 
 const clampTier = (value: number | undefined): BowelsTier => {
   if (typeof value !== "number" || !Number.isFinite(value)) return 0;
