@@ -4,24 +4,39 @@ import {cache} from "../clusters/cache.js";
 import {scheduleInterval} from "../core/Scheduler.js";
 import {countRuntimeOperation,profileCallback} from "../core/RuntimePerformance.js";
 import {reportCaughtError} from "../core/diagnostics.js";
-import {state} from "./blockState.js";
+import {fluidAt,surfaceHeightAt} from "../fluids/fluid_api.js";
 import {fluidKind,fluidHeight,fluidDamage,fluidImpulse} from "./fluidContact.js";
 const fogs=new WeakMap<Player,string>(),damageAt=new WeakMap<Entity,number>();
 let playerCursor=0,entityCursor=0;
+const isFluidSurfaceEntity=(entity:Entity):boolean=>{
+ if(entity.typeId.startsWith("decayed:fluid_"))return true;
+ try{return entity.matches({families:["fluid_surface"]})}catch{return false}
+};
 const sample=(entity:Entity,p:Vector3):{id:string;top:number}|undefined=>{
  const pos={x:Math.floor(p.x),y:Math.floor(p.y),z:Math.floor(p.z)},dimension=entity.dimension;
  if(pos.y<dimension.heightRange.min||pos.y>=dimension.heightRange.max||!dimension.isChunkLoaded(pos))return;
- countRuntimeOperation("blockQueries");const block=dimension.getBlock(pos);if(!block||!fluidKind(block.typeId))return;
- const top=pos.y+fluidHeight({id:block.typeId,level:Number(state(block.permutation,"decayed:level"))||0,falling:state(block.permutation,"decayed:falling")===true,covered:state(block.permutation,"decayed:covered")===true});
- return p.y<top?{id:block.typeId,top}:undefined;
+ countRuntimeOperation("blockQueries");
+ const fs=fluidAt(dimension,pos);
+ if(!fs||!fluidKind(fs.type))return;
+ const h=surfaceHeightAt(dimension,pos,p.x-pos.x,p.z-pos.z)
+  ??fluidHeight({id:fs.type,amount:fs.amount,falling:fs.falling,covered:false});
+ const top=pos.y+h;
+ return p.y<top?{id:fs.type,top}:undefined;
 };
-const clearFog=(player:Player):void=>{if(!player.isValid)return;player.runCommand("fog @s remove decayed-fluid");fogs.set(player,"")};
+const clearFog=(player:Player):void=>{
+ if(!player.isValid)return;
+ try{player.runCommand("fog @s remove decayed-fluid")}catch{/* ignore */}
+ fogs.set(player,"");
+};
 const updateFog=(player:Player,id:string):void=>{
- if(fogs.get(player)===id)return;clearFog(player);
- if(id)player.runCommand(`fog @s push decayed:fluid_${id} decayed-fluid`);fogs.set(player,id);
+ if(fogs.get(player)===id)return;
+ clearFog(player);
+ if(id){try{player.runCommand(`fog @s push decayed:fluid_${id} decayed-fluid`)}catch{/* ignore */}}
+ fogs.set(player,id);
 };
 const expose=(entity:Entity,player?:Player):void=>{
  if(!entity.isValid)return;
+ if(isFluidSurfaceEntity(entity))return;
  if(!player&&entity.typeId!=="minecraft:item"&&(!entity.getComponent("minecraft:health")||entity.getComponent("minecraft:type_family")?.hasTypeFamily("inanimate")))return;
  const mode=player?.getGameMode(),immune=mode===GameMode.Creative||mode===GameMode.Spectator;
  if(mode===GameMode.Spectator){updateFog(player!,"");return}
@@ -44,8 +59,8 @@ scheduleInterval("content/fluid-contact","gameplay",()=>{
  for(let i=0;i<Math.min(4,players.length);i++){const player=players[playerCursor++%players.length];try{expose(player,player)}catch(error){reportCaughtError("content/fluids","player immersion",error)}}
  if(system.currentTick%4||!players.length)return;
  const player=players[entityCursor++%players.length];countRuntimeOperation("entityQueries");
- for(const entity of player.dimension.getEntities({location:player.location,maxDistance:12,closest:32})){
-  if(entity.typeId==="minecraft:player"||entity.typeId==="minecraft:ender_dragon"||entity.typeId==="minecraft:wither")continue;
+ for(const entity of player.dimension.getEntities({location:player.location,maxDistance:12,closest:32,excludeFamilies:["fluid_surface"]})){
+  if(entity.typeId==="minecraft:player"||entity.typeId==="minecraft:ender_dragon"||entity.typeId==="minecraft:wither"||isFluidSurfaceEntity(entity))continue;
   try{expose(entity)}catch(error){reportCaughtError("content/fluids","entity immersion",error)}
  }
 },2);

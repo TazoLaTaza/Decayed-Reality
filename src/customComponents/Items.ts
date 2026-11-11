@@ -135,11 +135,19 @@ world.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/even
     if (itemStack?.typeId !== "decayed:command_block")
         return;
     // Get the first entity the player is looking at within 15 blocks
+    const isFluidSurface = (entity: { typeId: string; matches?: (opts: { families: string[] }) => boolean }): boolean => {
+        if (entity.typeId.startsWith("decayed:fluid_")) return true;
+        try {
+            return !!entity.matches?.({ families: ["fluid_surface"] });
+        } catch {
+            return false;
+        }
+    };
     const targets = (countRuntimeOperation("raycasts"),player.getEntitiesFromViewDirection({
         maxDistance: 15
     }));
-    // Find the first non-player entity (ignore self)
-    const target = targets.find(t => t.entity.id !== player.id)?.entity;
+    // Find the first non-player entity (ignore self and fluid surface displays)
+    const target = targets.find(t => t.entity.id !== player.id && !isFluidSurface(t.entity))?.entity;
     if (!target)
         return;
     // List of protected entity types
@@ -147,10 +155,12 @@ world.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/even
         "decayed:storm_head",
         "minecraft:ender_dragon",
         "decayed:direction_helper",
-        "decayed:cluster"
+        "decayed:cluster",
+        "decayed:command_block_bowels",
+        "decayed:command_block_visuals"
     ];
     // Do not remove protected entities
-    if (protectedEntities.includes(target.typeId))
+    if (protectedEntities.includes(target.typeId) || isFluidSurface(target))
         return;
     // Remove the target entity
     target.remove();

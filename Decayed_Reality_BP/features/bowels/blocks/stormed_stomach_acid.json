@@ -7,10 +7,10 @@
     "places_block": {
       "name": "decayed:stormed_stomach_acid",
       "states": {
-        "decayed:source": true,
-        "decayed:level": 0,
-        "decayed:falling": false,
-        "decayed:covered": false
+        "decayed:fluid_amount": 8,
+        "decayed:fluid_falling": false,
+        "decayed:fluid_covered": false,
+        "decayed:fluid_shaped": false
       }
     },
     "enforce_placement_rules": false,

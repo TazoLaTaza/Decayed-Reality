@@ -159,7 +159,7 @@ const cleanupCommandBlockVisuals=():void=>{
   const dimension=getOverworld();
   if(!dimension)return;
   for(const visual of localCache.commandVisuals){
-    if(!valid(visual))continue;
+    if(!valid(visual)||visual.dimension.id==="decayed:bowels"||visual.dimension.id!==dimension.id)continue;
     const block=getBlockSafe(dimension,floorPosition(visual.location));
     if(block?.typeId==="decayed:command_block")continue;
     try{visual.triggerEvent("instant_despawn")}catch(error){reportCaughtError("world_mechanics/worldTweaks","visual.triggerEvent(\"instant_despawn\") at source line 122",error);try{visual.runCommand("event entity @s instant_despawn")}catch(error){reportCaughtError("world_mechanics/worldTweaks","visual.runCommand(\"event entity @s instant_despawn\") at source line 122",error);}}

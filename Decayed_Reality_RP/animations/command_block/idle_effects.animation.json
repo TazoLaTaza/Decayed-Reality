@@ -1,9 +1,9 @@
 {
   "format_version": "1.8.0",
   "animations": {
-    "animation.decayed.command_block.idle_effects": {
+    "animation.decayed.command_block.relocate": {
       "loop": true,
-      "animation_length": 12,
+      "animation_length": 4.8963,
       "bones": {
         "front_pulsate": {
           "position": [
@@ -78,14 +78,6 @@
         "command_glow4B": {
           "scale": 0
         },
-        "command_glow12": {
-          "position": [
-            -3.925,
-            0,
-            0
-          ],
-          "scale": 0
-        },
         "command_glow5B": {
           "position": [
             -0.3,
@@ -99,11 +91,12 @@
             0,
             0
           ]
-        },
-        "command_glow13": {
-          "scale": 0
         }
-      },
+      }
+    },
+    "animation.decayed.command_block.idle_effects": {
+      "loop": true,
+      "animation_length": 12,
       "particle_effects": {
         "0": {
           "effect": "command_block"

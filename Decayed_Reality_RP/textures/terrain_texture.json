@@ -4167,6 +4167,9 @@
 		},
 		"huge_house_painting_landmark": {
 			"textures": "textures/blocks/storymode/huge_storymode_house_painting_Landmark"
+		},
+		"bowels_aura_light": {
+			"textures": "textures/items/weakness"
 		}
 	}
 }

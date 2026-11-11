@@ -9,12 +9,17 @@ export const playBowelsCoreHitFeedback=(hurtEntity:Entity):void=>{
   try{
     hurtEntity.playAnimation("animation.decayed_content.command_blockbowels.hit");
     hurtEntity.dimension.playSound("decayed:bowels.hurt",hurtEntity.location);
+    hurtEntity.dimension.playSound("decayed:command_block.hit",hurtEntity.location,{volume:1.0,pitch:1.05});
     hurtEntity.dimension.playSound("block.command_block_pulse",hurtEntity.location,{volume:1.0,pitch:1.2});
-    hurtEntity.dimension.spawnParticle("minecraft:heart_particle",{
+    const burstPos={
       x:hurtEntity.location.x,
       y:hurtEntity.location.y+0.5,
       z:hurtEntity.location.z
-    },new MolangVariableMap());
+    };
+    const vars=new MolangVariableMap();
+    hurtEntity.dimension.spawnParticle("decayed:command_block_shockwave",burstPos,vars);
+    hurtEntity.dimension.spawnParticle("decayed:falling_sparks",burstPos,vars);
+    hurtEntity.dimension.spawnParticle("decayed:withered_wire_dust_particle",burstPos,vars);
   }catch{}
 };
 

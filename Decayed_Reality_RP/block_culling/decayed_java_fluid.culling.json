@@ -1,0 +1,560 @@
+{
+    "format_version": "1.21.80",
+    "minecraft:block_culling_rules": {
+        "description": {
+            "identifier": "decayed:culling.java_fluid"
+        },
+        "rules": [
+            {
+                "geometry_part": {
+                    "bone": "a1",
+                    "cube": 0,
+                    "face": "north"
+                },
+                "direction": "north",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a1",
+                    "cube": 0,
+                    "face": "south"
+                },
+                "direction": "south",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a1",
+                    "cube": 0,
+                    "face": "east"
+                },
+                "direction": "east",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a1",
+                    "cube": 0,
+                    "face": "west"
+                },
+                "direction": "west",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a1",
+                    "cube": 0,
+                    "face": "up"
+                },
+                "direction": "up",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": false
+            },
+            {
+                "geometry_part": {
+                    "bone": "a1",
+                    "cube": 0,
+                    "face": "down"
+                },
+                "direction": "down",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a2",
+                    "cube": 0,
+                    "face": "north"
+                },
+                "direction": "north",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a2",
+                    "cube": 0,
+                    "face": "south"
+                },
+                "direction": "south",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a2",
+                    "cube": 0,
+                    "face": "east"
+                },
+                "direction": "east",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a2",
+                    "cube": 0,
+                    "face": "west"
+                },
+                "direction": "west",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a2",
+                    "cube": 0,
+                    "face": "up"
+                },
+                "direction": "up",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": false
+            },
+            {
+                "geometry_part": {
+                    "bone": "a2",
+                    "cube": 0,
+                    "face": "down"
+                },
+                "direction": "down",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a3",
+                    "cube": 0,
+                    "face": "north"
+                },
+                "direction": "north",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a3",
+                    "cube": 0,
+                    "face": "south"
+                },
+                "direction": "south",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a3",
+                    "cube": 0,
+                    "face": "east"
+                },
+                "direction": "east",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a3",
+                    "cube": 0,
+                    "face": "west"
+                },
+                "direction": "west",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a3",
+                    "cube": 0,
+                    "face": "up"
+                },
+                "direction": "up",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": false
+            },
+            {
+                "geometry_part": {
+                    "bone": "a3",
+                    "cube": 0,
+                    "face": "down"
+                },
+                "direction": "down",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a4",
+                    "cube": 0,
+                    "face": "north"
+                },
+                "direction": "north",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a4",
+                    "cube": 0,
+                    "face": "south"
+                },
+                "direction": "south",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a4",
+                    "cube": 0,
+                    "face": "east"
+                },
+                "direction": "east",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a4",
+                    "cube": 0,
+                    "face": "west"
+                },
+                "direction": "west",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a4",
+                    "cube": 0,
+                    "face": "up"
+                },
+                "direction": "up",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": false
+            },
+            {
+                "geometry_part": {
+                    "bone": "a4",
+                    "cube": 0,
+                    "face": "down"
+                },
+                "direction": "down",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a5",
+                    "cube": 0,
+                    "face": "north"
+                },
+                "direction": "north",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a5",
+                    "cube": 0,
+                    "face": "south"
+                },
+                "direction": "south",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a5",
+                    "cube": 0,
+                    "face": "east"
+                },
+                "direction": "east",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a5",
+                    "cube": 0,
+                    "face": "west"
+                },
+                "direction": "west",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a5",
+                    "cube": 0,
+                    "face": "up"
+                },
+                "direction": "up",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": false
+            },
+            {
+                "geometry_part": {
+                    "bone": "a5",
+                    "cube": 0,
+                    "face": "down"
+                },
+                "direction": "down",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a6",
+                    "cube": 0,
+                    "face": "north"
+                },
+                "direction": "north",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a6",
+                    "cube": 0,
+                    "face": "south"
+                },
+                "direction": "south",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a6",
+                    "cube": 0,
+                    "face": "east"
+                },
+                "direction": "east",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a6",
+                    "cube": 0,
+                    "face": "west"
+                },
+                "direction": "west",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a6",
+                    "cube": 0,
+                    "face": "up"
+                },
+                "direction": "up",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": false
+            },
+            {
+                "geometry_part": {
+                    "bone": "a6",
+                    "cube": 0,
+                    "face": "down"
+                },
+                "direction": "down",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a7",
+                    "cube": 0,
+                    "face": "north"
+                },
+                "direction": "north",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a7",
+                    "cube": 0,
+                    "face": "south"
+                },
+                "direction": "south",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a7",
+                    "cube": 0,
+                    "face": "east"
+                },
+                "direction": "east",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a7",
+                    "cube": 0,
+                    "face": "west"
+                },
+                "direction": "west",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a7",
+                    "cube": 0,
+                    "face": "up"
+                },
+                "direction": "up",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": false
+            },
+            {
+                "geometry_part": {
+                    "bone": "a7",
+                    "cube": 0,
+                    "face": "down"
+                },
+                "direction": "down",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a8",
+                    "cube": 0,
+                    "face": "north"
+                },
+                "direction": "north",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a8",
+                    "cube": 0,
+                    "face": "south"
+                },
+                "direction": "south",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a8",
+                    "cube": 0,
+                    "face": "east"
+                },
+                "direction": "east",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a8",
+                    "cube": 0,
+                    "face": "west"
+                },
+                "direction": "west",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "a8",
+                    "cube": 0,
+                    "face": "up"
+                },
+                "direction": "up",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": false
+            },
+            {
+                "geometry_part": {
+                    "bone": "a8",
+                    "cube": 0,
+                    "face": "down"
+                },
+                "direction": "down",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "full",
+                    "cube": 0,
+                    "face": "north"
+                },
+                "direction": "north",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "full",
+                    "cube": 0,
+                    "face": "south"
+                },
+                "direction": "south",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "full",
+                    "cube": 0,
+                    "face": "east"
+                },
+                "direction": "east",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "full",
+                    "cube": 0,
+                    "face": "west"
+                },
+                "direction": "west",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "full",
+                    "cube": 0,
+                    "face": "up"
+                },
+                "direction": "up",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "full",
+                    "cube": 0,
+                    "face": "down"
+                },
+                "direction": "down",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            },
+            {
+                "geometry_part": {
+                    "bone": "floor",
+                    "cube": 0,
+                    "face": "down"
+                },
+                "direction": "down",
+                "condition": "same_block",
+                "cull_against_full_and_opaque": true
+            }
+        ]
+    }
+}

@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.90",
+	"format_version": "1.26.30",
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:withered_bush_bottom",
@@ -55,7 +55,9 @@
 					"render_method": "alpha_test_to_opaque"
 				}
 			},
-			"tag:plant": {},
+			"minecraft:tags": [
+				"plant"
+			],
 			"minecraft:placement_filter": {
 				"conditions": [
 					{

@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.90",
+  "format_version": "1.26.30",
   "minecraft:block": {
     "description": {
       "identifier": "decayed:rotted_vine",
@@ -74,12 +74,14 @@
         ]
       },
       "minecraft:replaceable": {},
-      "tag:replaceable": {},
+      "minecraft:tags": [
+        "replaceable"
+      ],
       "minecraft:material_instances": {
         "*": {
           "texture": "decadence_rotted_vine_0",
           "render_method": "alpha_test",
-          "ambient_occlusion": true,
+          "ambient_occlusion": 1.0,
           "face_dimming": true
         }
       },
@@ -225,7 +227,7 @@
             "*": {
               "texture": "decadence_rotted_vine_0",
               "render_method": "alpha_test",
-              "ambient_occlusion": true,
+              "ambient_occlusion": 1.0,
               "face_dimming": true
             }
           }
@@ -238,7 +240,7 @@
             "*": {
               "texture": "decadence_rotted_vine_1",
               "render_method": "alpha_test",
-              "ambient_occlusion": true,
+              "ambient_occlusion": 1.0,
               "face_dimming": true
             }
           }
@@ -251,7 +253,7 @@
             "*": {
               "texture": "decadence_rotted_vine_2",
               "render_method": "alpha_test",
-              "ambient_occlusion": true,
+              "ambient_occlusion": 1.0,
               "face_dimming": true
             }
           }
@@ -264,7 +266,7 @@
             "*": {
               "texture": "decadence_rotted_vine_3",
               "render_method": "alpha_test",
-              "ambient_occlusion": true,
+              "ambient_occlusion": 1.0,
               "face_dimming": true
             }
           }

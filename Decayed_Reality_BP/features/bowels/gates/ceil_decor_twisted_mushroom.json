@@ -1,0 +1,16 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "decayed:bowels/gates/ceil_decor_twisted_mushroom"
+    },
+    "places_feature": "decayed:bowels/blocks/twisted_withered_mushroom_ceiling",
+    "distribution": {
+      "iterations": "(t.ceil_decor_kind == 1) ? 1 : 0",
+      "coordinate_eval_order": "xzy",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  }
+}

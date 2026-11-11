@@ -1,0 +1,16 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "decayed:bowels/gates/decor_mushroom_model_s"
+    },
+    "places_feature": "decayed:bowels/blocks/withered_mushroom_model_south",
+    "distribution": {
+      "iterations": "(t.decor_kind == 3) ? 1 : 0",
+      "coordinate_eval_order": "xzy",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  }
+}

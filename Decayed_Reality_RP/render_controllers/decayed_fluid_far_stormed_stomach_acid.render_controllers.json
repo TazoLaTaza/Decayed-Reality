@@ -1,0 +1,1957 @@
+{
+    "format_version": "1.8.0",
+    "render_controllers": {
+        "controller.render.decayed.fluid_far.stormed_stomach_acid.top_0": {
+            "geometry": "Geometry.top",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.default"
+            ],
+            "part_visibility": [
+                {
+                    "*": false
+                },
+                {
+                    "u1_0": "v.g0 == 0"
+                },
+                {
+                    "u2_0": "v.g0 == 0"
+                },
+                {
+                    "u1_1": "v.g1 == 0"
+                },
+                {
+                    "u2_1": "v.g1 == 0"
+                },
+                {
+                    "u1_2": "v.g2 == 0"
+                },
+                {
+                    "u2_2": "v.g2 == 0"
+                },
+                {
+                    "u1_3": "v.g3 == 0"
+                },
+                {
+                    "u2_3": "v.g3 == 0"
+                },
+                {
+                    "u1_4": "v.g4 == 0"
+                },
+                {
+                    "u2_4": "v.g4 == 0"
+                },
+                {
+                    "u1_5": "v.g5 == 0"
+                },
+                {
+                    "u2_5": "v.g5 == 0"
+                },
+                {
+                    "u1_6": "v.g6 == 0"
+                },
+                {
+                    "u2_6": "v.g6 == 0"
+                },
+                {
+                    "u1_7": "v.g7 == 0"
+                },
+                {
+                    "u2_7": "v.g7 == 0"
+                },
+                {
+                    "u1_8": "v.g8 == 0"
+                },
+                {
+                    "u2_8": "v.g8 == 0"
+                },
+                {
+                    "u1_9": "v.g9 == 0"
+                },
+                {
+                    "u2_9": "v.g9 == 0"
+                },
+                {
+                    "u1_10": "v.g10 == 0"
+                },
+                {
+                    "u2_10": "v.g10 == 0"
+                },
+                {
+                    "u1_11": "v.g11 == 0"
+                },
+                {
+                    "u2_11": "v.g11 == 0"
+                },
+                {
+                    "u1_12": "v.g12 == 0"
+                },
+                {
+                    "u2_12": "v.g12 == 0"
+                },
+                {
+                    "u1_13": "v.g13 == 0"
+                },
+                {
+                    "u2_13": "v.g13 == 0"
+                },
+                {
+                    "u1_14": "v.g14 == 0"
+                },
+                {
+                    "u2_14": "v.g14 == 0"
+                },
+                {
+                    "u1_15": "v.g15 == 0"
+                },
+                {
+                    "u2_15": "v.g15 == 0"
+                }
+            ],
+            "uv_anim": {
+                "offset": [
+                    "math.mod((v.cell0 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)), 64) / 64",
+                    "math.floor((v.cell0 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)) / 64) / 6"
+                ],
+                "scale": [
+                    1,
+                    1
+                ]
+            }
+        },
+        "controller.render.decayed.fluid_far.stormed_stomach_acid.top_1": {
+            "geometry": "Geometry.top",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.default"
+            ],
+            "part_visibility": [
+                {
+                    "*": false
+                },
+                {
+                    "u1_0": "v.g0 == 1"
+                },
+                {
+                    "u2_0": "v.g0 == 1"
+                },
+                {
+                    "u1_1": "v.g1 == 1"
+                },
+                {
+                    "u2_1": "v.g1 == 1"
+                },
+                {
+                    "u1_2": "v.g2 == 1"
+                },
+                {
+                    "u2_2": "v.g2 == 1"
+                },
+                {
+                    "u1_3": "v.g3 == 1"
+                },
+                {
+                    "u2_3": "v.g3 == 1"
+                },
+                {
+                    "u1_4": "v.g4 == 1"
+                },
+                {
+                    "u2_4": "v.g4 == 1"
+                },
+                {
+                    "u1_5": "v.g5 == 1"
+                },
+                {
+                    "u2_5": "v.g5 == 1"
+                },
+                {
+                    "u1_6": "v.g6 == 1"
+                },
+                {
+                    "u2_6": "v.g6 == 1"
+                },
+                {
+                    "u1_7": "v.g7 == 1"
+                },
+                {
+                    "u2_7": "v.g7 == 1"
+                },
+                {
+                    "u1_8": "v.g8 == 1"
+                },
+                {
+                    "u2_8": "v.g8 == 1"
+                },
+                {
+                    "u1_9": "v.g9 == 1"
+                },
+                {
+                    "u2_9": "v.g9 == 1"
+                },
+                {
+                    "u1_10": "v.g10 == 1"
+                },
+                {
+                    "u2_10": "v.g10 == 1"
+                },
+                {
+                    "u1_11": "v.g11 == 1"
+                },
+                {
+                    "u2_11": "v.g11 == 1"
+                },
+                {
+                    "u1_12": "v.g12 == 1"
+                },
+                {
+                    "u2_12": "v.g12 == 1"
+                },
+                {
+                    "u1_13": "v.g13 == 1"
+                },
+                {
+                    "u2_13": "v.g13 == 1"
+                },
+                {
+                    "u1_14": "v.g14 == 1"
+                },
+                {
+                    "u2_14": "v.g14 == 1"
+                },
+                {
+                    "u1_15": "v.g15 == 1"
+                },
+                {
+                    "u2_15": "v.g15 == 1"
+                }
+            ],
+            "uv_anim": {
+                "offset": [
+                    "math.mod((v.cell1 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)), 64) / 64",
+                    "math.floor((v.cell1 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)) / 64) / 6"
+                ],
+                "scale": [
+                    1,
+                    1
+                ]
+            }
+        },
+        "controller.render.decayed.fluid_far.stormed_stomach_acid.top_2": {
+            "geometry": "Geometry.top",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.default"
+            ],
+            "part_visibility": [
+                {
+                    "*": false
+                },
+                {
+                    "u1_0": "v.g0 == 2"
+                },
+                {
+                    "u2_0": "v.g0 == 2"
+                },
+                {
+                    "u1_1": "v.g1 == 2"
+                },
+                {
+                    "u2_1": "v.g1 == 2"
+                },
+                {
+                    "u1_2": "v.g2 == 2"
+                },
+                {
+                    "u2_2": "v.g2 == 2"
+                },
+                {
+                    "u1_3": "v.g3 == 2"
+                },
+                {
+                    "u2_3": "v.g3 == 2"
+                },
+                {
+                    "u1_4": "v.g4 == 2"
+                },
+                {
+                    "u2_4": "v.g4 == 2"
+                },
+                {
+                    "u1_5": "v.g5 == 2"
+                },
+                {
+                    "u2_5": "v.g5 == 2"
+                },
+                {
+                    "u1_6": "v.g6 == 2"
+                },
+                {
+                    "u2_6": "v.g6 == 2"
+                },
+                {
+                    "u1_7": "v.g7 == 2"
+                },
+                {
+                    "u2_7": "v.g7 == 2"
+                },
+                {
+                    "u1_8": "v.g8 == 2"
+                },
+                {
+                    "u2_8": "v.g8 == 2"
+                },
+                {
+                    "u1_9": "v.g9 == 2"
+                },
+                {
+                    "u2_9": "v.g9 == 2"
+                },
+                {
+                    "u1_10": "v.g10 == 2"
+                },
+                {
+                    "u2_10": "v.g10 == 2"
+                },
+                {
+                    "u1_11": "v.g11 == 2"
+                },
+                {
+                    "u2_11": "v.g11 == 2"
+                },
+                {
+                    "u1_12": "v.g12 == 2"
+                },
+                {
+                    "u2_12": "v.g12 == 2"
+                },
+                {
+                    "u1_13": "v.g13 == 2"
+                },
+                {
+                    "u2_13": "v.g13 == 2"
+                },
+                {
+                    "u1_14": "v.g14 == 2"
+                },
+                {
+                    "u2_14": "v.g14 == 2"
+                },
+                {
+                    "u1_15": "v.g15 == 2"
+                },
+                {
+                    "u2_15": "v.g15 == 2"
+                }
+            ],
+            "uv_anim": {
+                "offset": [
+                    "math.mod((v.cell2 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)), 64) / 64",
+                    "math.floor((v.cell2 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)) / 64) / 6"
+                ],
+                "scale": [
+                    1,
+                    1
+                ]
+            }
+        },
+        "controller.render.decayed.fluid_far.stormed_stomach_acid.top_3": {
+            "geometry": "Geometry.top",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.default"
+            ],
+            "part_visibility": [
+                {
+                    "*": false
+                },
+                {
+                    "u1_0": "v.g0 == 3"
+                },
+                {
+                    "u2_0": "v.g0 == 3"
+                },
+                {
+                    "u1_1": "v.g1 == 3"
+                },
+                {
+                    "u2_1": "v.g1 == 3"
+                },
+                {
+                    "u1_2": "v.g2 == 3"
+                },
+                {
+                    "u2_2": "v.g2 == 3"
+                },
+                {
+                    "u1_3": "v.g3 == 3"
+                },
+                {
+                    "u2_3": "v.g3 == 3"
+                },
+                {
+                    "u1_4": "v.g4 == 3"
+                },
+                {
+                    "u2_4": "v.g4 == 3"
+                },
+                {
+                    "u1_5": "v.g5 == 3"
+                },
+                {
+                    "u2_5": "v.g5 == 3"
+                },
+                {
+                    "u1_6": "v.g6 == 3"
+                },
+                {
+                    "u2_6": "v.g6 == 3"
+                },
+                {
+                    "u1_7": "v.g7 == 3"
+                },
+                {
+                    "u2_7": "v.g7 == 3"
+                },
+                {
+                    "u1_8": "v.g8 == 3"
+                },
+                {
+                    "u2_8": "v.g8 == 3"
+                },
+                {
+                    "u1_9": "v.g9 == 3"
+                },
+                {
+                    "u2_9": "v.g9 == 3"
+                },
+                {
+                    "u1_10": "v.g10 == 3"
+                },
+                {
+                    "u2_10": "v.g10 == 3"
+                },
+                {
+                    "u1_11": "v.g11 == 3"
+                },
+                {
+                    "u2_11": "v.g11 == 3"
+                },
+                {
+                    "u1_12": "v.g12 == 3"
+                },
+                {
+                    "u2_12": "v.g12 == 3"
+                },
+                {
+                    "u1_13": "v.g13 == 3"
+                },
+                {
+                    "u2_13": "v.g13 == 3"
+                },
+                {
+                    "u1_14": "v.g14 == 3"
+                },
+                {
+                    "u2_14": "v.g14 == 3"
+                },
+                {
+                    "u1_15": "v.g15 == 3"
+                },
+                {
+                    "u2_15": "v.g15 == 3"
+                }
+            ],
+            "uv_anim": {
+                "offset": [
+                    "math.mod((v.cell3 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)), 64) / 64",
+                    "math.floor((v.cell3 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)) / 64) / 6"
+                ],
+                "scale": [
+                    1,
+                    1
+                ]
+            }
+        },
+        "controller.render.decayed.fluid_far.stormed_stomach_acid.top_4": {
+            "geometry": "Geometry.top",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.default"
+            ],
+            "part_visibility": [
+                {
+                    "*": false
+                },
+                {
+                    "u1_0": "v.g0 == 4"
+                },
+                {
+                    "u2_0": "v.g0 == 4"
+                },
+                {
+                    "u1_1": "v.g1 == 4"
+                },
+                {
+                    "u2_1": "v.g1 == 4"
+                },
+                {
+                    "u1_2": "v.g2 == 4"
+                },
+                {
+                    "u2_2": "v.g2 == 4"
+                },
+                {
+                    "u1_3": "v.g3 == 4"
+                },
+                {
+                    "u2_3": "v.g3 == 4"
+                },
+                {
+                    "u1_4": "v.g4 == 4"
+                },
+                {
+                    "u2_4": "v.g4 == 4"
+                },
+                {
+                    "u1_5": "v.g5 == 4"
+                },
+                {
+                    "u2_5": "v.g5 == 4"
+                },
+                {
+                    "u1_6": "v.g6 == 4"
+                },
+                {
+                    "u2_6": "v.g6 == 4"
+                },
+                {
+                    "u1_7": "v.g7 == 4"
+                },
+                {
+                    "u2_7": "v.g7 == 4"
+                },
+                {
+                    "u1_8": "v.g8 == 4"
+                },
+                {
+                    "u2_8": "v.g8 == 4"
+                },
+                {
+                    "u1_9": "v.g9 == 4"
+                },
+                {
+                    "u2_9": "v.g9 == 4"
+                },
+                {
+                    "u1_10": "v.g10 == 4"
+                },
+                {
+                    "u2_10": "v.g10 == 4"
+                },
+                {
+                    "u1_11": "v.g11 == 4"
+                },
+                {
+                    "u2_11": "v.g11 == 4"
+                },
+                {
+                    "u1_12": "v.g12 == 4"
+                },
+                {
+                    "u2_12": "v.g12 == 4"
+                },
+                {
+                    "u1_13": "v.g13 == 4"
+                },
+                {
+                    "u2_13": "v.g13 == 4"
+                },
+                {
+                    "u1_14": "v.g14 == 4"
+                },
+                {
+                    "u2_14": "v.g14 == 4"
+                },
+                {
+                    "u1_15": "v.g15 == 4"
+                },
+                {
+                    "u2_15": "v.g15 == 4"
+                }
+            ],
+            "uv_anim": {
+                "offset": [
+                    "math.mod((v.cell4 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)), 64) / 64",
+                    "math.floor((v.cell4 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)) / 64) / 6"
+                ],
+                "scale": [
+                    1,
+                    1
+                ]
+            }
+        },
+        "controller.render.decayed.fluid_far.stormed_stomach_acid.top_5": {
+            "geometry": "Geometry.top",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.default"
+            ],
+            "part_visibility": [
+                {
+                    "*": false
+                },
+                {
+                    "u1_0": "v.g0 == 5"
+                },
+                {
+                    "u2_0": "v.g0 == 5"
+                },
+                {
+                    "u1_1": "v.g1 == 5"
+                },
+                {
+                    "u2_1": "v.g1 == 5"
+                },
+                {
+                    "u1_2": "v.g2 == 5"
+                },
+                {
+                    "u2_2": "v.g2 == 5"
+                },
+                {
+                    "u1_3": "v.g3 == 5"
+                },
+                {
+                    "u2_3": "v.g3 == 5"
+                },
+                {
+                    "u1_4": "v.g4 == 5"
+                },
+                {
+                    "u2_4": "v.g4 == 5"
+                },
+                {
+                    "u1_5": "v.g5 == 5"
+                },
+                {
+                    "u2_5": "v.g5 == 5"
+                },
+                {
+                    "u1_6": "v.g6 == 5"
+                },
+                {
+                    "u2_6": "v.g6 == 5"
+                },
+                {
+                    "u1_7": "v.g7 == 5"
+                },
+                {
+                    "u2_7": "v.g7 == 5"
+                },
+                {
+                    "u1_8": "v.g8 == 5"
+                },
+                {
+                    "u2_8": "v.g8 == 5"
+                },
+                {
+                    "u1_9": "v.g9 == 5"
+                },
+                {
+                    "u2_9": "v.g9 == 5"
+                },
+                {
+                    "u1_10": "v.g10 == 5"
+                },
+                {
+                    "u2_10": "v.g10 == 5"
+                },
+                {
+                    "u1_11": "v.g11 == 5"
+                },
+                {
+                    "u2_11": "v.g11 == 5"
+                },
+                {
+                    "u1_12": "v.g12 == 5"
+                },
+                {
+                    "u2_12": "v.g12 == 5"
+                },
+                {
+                    "u1_13": "v.g13 == 5"
+                },
+                {
+                    "u2_13": "v.g13 == 5"
+                },
+                {
+                    "u1_14": "v.g14 == 5"
+                },
+                {
+                    "u2_14": "v.g14 == 5"
+                },
+                {
+                    "u1_15": "v.g15 == 5"
+                },
+                {
+                    "u2_15": "v.g15 == 5"
+                }
+            ],
+            "uv_anim": {
+                "offset": [
+                    "math.mod((v.cell5 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)), 64) / 64",
+                    "math.floor((v.cell5 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)) / 64) / 6"
+                ],
+                "scale": [
+                    1,
+                    1
+                ]
+            }
+        },
+        "controller.render.decayed.fluid_far.stormed_stomach_acid.top_6": {
+            "geometry": "Geometry.top",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.default"
+            ],
+            "part_visibility": [
+                {
+                    "*": false
+                },
+                {
+                    "u1_0": "v.g0 == 6"
+                },
+                {
+                    "u2_0": "v.g0 == 6"
+                },
+                {
+                    "u1_1": "v.g1 == 6"
+                },
+                {
+                    "u2_1": "v.g1 == 6"
+                },
+                {
+                    "u1_2": "v.g2 == 6"
+                },
+                {
+                    "u2_2": "v.g2 == 6"
+                },
+                {
+                    "u1_3": "v.g3 == 6"
+                },
+                {
+                    "u2_3": "v.g3 == 6"
+                },
+                {
+                    "u1_4": "v.g4 == 6"
+                },
+                {
+                    "u2_4": "v.g4 == 6"
+                },
+                {
+                    "u1_5": "v.g5 == 6"
+                },
+                {
+                    "u2_5": "v.g5 == 6"
+                },
+                {
+                    "u1_6": "v.g6 == 6"
+                },
+                {
+                    "u2_6": "v.g6 == 6"
+                },
+                {
+                    "u1_7": "v.g7 == 6"
+                },
+                {
+                    "u2_7": "v.g7 == 6"
+                },
+                {
+                    "u1_8": "v.g8 == 6"
+                },
+                {
+                    "u2_8": "v.g8 == 6"
+                },
+                {
+                    "u1_9": "v.g9 == 6"
+                },
+                {
+                    "u2_9": "v.g9 == 6"
+                },
+                {
+                    "u1_10": "v.g10 == 6"
+                },
+                {
+                    "u2_10": "v.g10 == 6"
+                },
+                {
+                    "u1_11": "v.g11 == 6"
+                },
+                {
+                    "u2_11": "v.g11 == 6"
+                },
+                {
+                    "u1_12": "v.g12 == 6"
+                },
+                {
+                    "u2_12": "v.g12 == 6"
+                },
+                {
+                    "u1_13": "v.g13 == 6"
+                },
+                {
+                    "u2_13": "v.g13 == 6"
+                },
+                {
+                    "u1_14": "v.g14 == 6"
+                },
+                {
+                    "u2_14": "v.g14 == 6"
+                },
+                {
+                    "u1_15": "v.g15 == 6"
+                },
+                {
+                    "u2_15": "v.g15 == 6"
+                }
+            ],
+            "uv_anim": {
+                "offset": [
+                    "math.mod((v.cell6 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)), 64) / 64",
+                    "math.floor((v.cell6 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)) / 64) / 6"
+                ],
+                "scale": [
+                    1,
+                    1
+                ]
+            }
+        },
+        "controller.render.decayed.fluid_far.stormed_stomach_acid.top_7": {
+            "geometry": "Geometry.top",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.default"
+            ],
+            "part_visibility": [
+                {
+                    "*": false
+                },
+                {
+                    "u1_0": "v.g0 == 7"
+                },
+                {
+                    "u2_0": "v.g0 == 7"
+                },
+                {
+                    "u1_1": "v.g1 == 7"
+                },
+                {
+                    "u2_1": "v.g1 == 7"
+                },
+                {
+                    "u1_2": "v.g2 == 7"
+                },
+                {
+                    "u2_2": "v.g2 == 7"
+                },
+                {
+                    "u1_3": "v.g3 == 7"
+                },
+                {
+                    "u2_3": "v.g3 == 7"
+                },
+                {
+                    "u1_4": "v.g4 == 7"
+                },
+                {
+                    "u2_4": "v.g4 == 7"
+                },
+                {
+                    "u1_5": "v.g5 == 7"
+                },
+                {
+                    "u2_5": "v.g5 == 7"
+                },
+                {
+                    "u1_6": "v.g6 == 7"
+                },
+                {
+                    "u2_6": "v.g6 == 7"
+                },
+                {
+                    "u1_7": "v.g7 == 7"
+                },
+                {
+                    "u2_7": "v.g7 == 7"
+                },
+                {
+                    "u1_8": "v.g8 == 7"
+                },
+                {
+                    "u2_8": "v.g8 == 7"
+                },
+                {
+                    "u1_9": "v.g9 == 7"
+                },
+                {
+                    "u2_9": "v.g9 == 7"
+                },
+                {
+                    "u1_10": "v.g10 == 7"
+                },
+                {
+                    "u2_10": "v.g10 == 7"
+                },
+                {
+                    "u1_11": "v.g11 == 7"
+                },
+                {
+                    "u2_11": "v.g11 == 7"
+                },
+                {
+                    "u1_12": "v.g12 == 7"
+                },
+                {
+                    "u2_12": "v.g12 == 7"
+                },
+                {
+                    "u1_13": "v.g13 == 7"
+                },
+                {
+                    "u2_13": "v.g13 == 7"
+                },
+                {
+                    "u1_14": "v.g14 == 7"
+                },
+                {
+                    "u2_14": "v.g14 == 7"
+                },
+                {
+                    "u1_15": "v.g15 == 7"
+                },
+                {
+                    "u2_15": "v.g15 == 7"
+                }
+            ],
+            "uv_anim": {
+                "offset": [
+                    "math.mod((v.cell7 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)), 64) / 64",
+                    "math.floor((v.cell7 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)) / 64) / 6"
+                ],
+                "scale": [
+                    1,
+                    1
+                ]
+            }
+        },
+        "controller.render.decayed.fluid_far.stormed_stomach_acid.top_8": {
+            "geometry": "Geometry.top",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.default"
+            ],
+            "part_visibility": [
+                {
+                    "*": false
+                },
+                {
+                    "u1_0": "v.g0 == 8"
+                },
+                {
+                    "u2_0": "v.g0 == 8"
+                },
+                {
+                    "u1_1": "v.g1 == 8"
+                },
+                {
+                    "u2_1": "v.g1 == 8"
+                },
+                {
+                    "u1_2": "v.g2 == 8"
+                },
+                {
+                    "u2_2": "v.g2 == 8"
+                },
+                {
+                    "u1_3": "v.g3 == 8"
+                },
+                {
+                    "u2_3": "v.g3 == 8"
+                },
+                {
+                    "u1_4": "v.g4 == 8"
+                },
+                {
+                    "u2_4": "v.g4 == 8"
+                },
+                {
+                    "u1_5": "v.g5 == 8"
+                },
+                {
+                    "u2_5": "v.g5 == 8"
+                },
+                {
+                    "u1_6": "v.g6 == 8"
+                },
+                {
+                    "u2_6": "v.g6 == 8"
+                },
+                {
+                    "u1_7": "v.g7 == 8"
+                },
+                {
+                    "u2_7": "v.g7 == 8"
+                },
+                {
+                    "u1_8": "v.g8 == 8"
+                },
+                {
+                    "u2_8": "v.g8 == 8"
+                },
+                {
+                    "u1_9": "v.g9 == 8"
+                },
+                {
+                    "u2_9": "v.g9 == 8"
+                },
+                {
+                    "u1_10": "v.g10 == 8"
+                },
+                {
+                    "u2_10": "v.g10 == 8"
+                },
+                {
+                    "u1_11": "v.g11 == 8"
+                },
+                {
+                    "u2_11": "v.g11 == 8"
+                },
+                {
+                    "u1_12": "v.g12 == 8"
+                },
+                {
+                    "u2_12": "v.g12 == 8"
+                },
+                {
+                    "u1_13": "v.g13 == 8"
+                },
+                {
+                    "u2_13": "v.g13 == 8"
+                },
+                {
+                    "u1_14": "v.g14 == 8"
+                },
+                {
+                    "u2_14": "v.g14 == 8"
+                },
+                {
+                    "u1_15": "v.g15 == 8"
+                },
+                {
+                    "u2_15": "v.g15 == 8"
+                }
+            ],
+            "uv_anim": {
+                "offset": [
+                    "math.mod((v.cell8 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)), 64) / 64",
+                    "math.floor((v.cell8 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)) / 64) / 6"
+                ],
+                "scale": [
+                    1,
+                    1
+                ]
+            }
+        },
+        "controller.render.decayed.fluid_far.stormed_stomach_acid.top_9": {
+            "geometry": "Geometry.top",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.default"
+            ],
+            "part_visibility": [
+                {
+                    "*": false
+                },
+                {
+                    "u1_0": "v.g0 == 9"
+                },
+                {
+                    "u2_0": "v.g0 == 9"
+                },
+                {
+                    "u1_1": "v.g1 == 9"
+                },
+                {
+                    "u2_1": "v.g1 == 9"
+                },
+                {
+                    "u1_2": "v.g2 == 9"
+                },
+                {
+                    "u2_2": "v.g2 == 9"
+                },
+                {
+                    "u1_3": "v.g3 == 9"
+                },
+                {
+                    "u2_3": "v.g3 == 9"
+                },
+                {
+                    "u1_4": "v.g4 == 9"
+                },
+                {
+                    "u2_4": "v.g4 == 9"
+                },
+                {
+                    "u1_5": "v.g5 == 9"
+                },
+                {
+                    "u2_5": "v.g5 == 9"
+                },
+                {
+                    "u1_6": "v.g6 == 9"
+                },
+                {
+                    "u2_6": "v.g6 == 9"
+                },
+                {
+                    "u1_7": "v.g7 == 9"
+                },
+                {
+                    "u2_7": "v.g7 == 9"
+                },
+                {
+                    "u1_8": "v.g8 == 9"
+                },
+                {
+                    "u2_8": "v.g8 == 9"
+                },
+                {
+                    "u1_9": "v.g9 == 9"
+                },
+                {
+                    "u2_9": "v.g9 == 9"
+                },
+                {
+                    "u1_10": "v.g10 == 9"
+                },
+                {
+                    "u2_10": "v.g10 == 9"
+                },
+                {
+                    "u1_11": "v.g11 == 9"
+                },
+                {
+                    "u2_11": "v.g11 == 9"
+                },
+                {
+                    "u1_12": "v.g12 == 9"
+                },
+                {
+                    "u2_12": "v.g12 == 9"
+                },
+                {
+                    "u1_13": "v.g13 == 9"
+                },
+                {
+                    "u2_13": "v.g13 == 9"
+                },
+                {
+                    "u1_14": "v.g14 == 9"
+                },
+                {
+                    "u2_14": "v.g14 == 9"
+                },
+                {
+                    "u1_15": "v.g15 == 9"
+                },
+                {
+                    "u2_15": "v.g15 == 9"
+                }
+            ],
+            "uv_anim": {
+                "offset": [
+                    "math.mod((v.cell9 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)), 64) / 64",
+                    "math.floor((v.cell9 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)) / 64) / 6"
+                ],
+                "scale": [
+                    1,
+                    1
+                ]
+            }
+        },
+        "controller.render.decayed.fluid_far.stormed_stomach_acid.top_10": {
+            "geometry": "Geometry.top",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.default"
+            ],
+            "part_visibility": [
+                {
+                    "*": false
+                },
+                {
+                    "u1_0": "v.g0 == 10"
+                },
+                {
+                    "u2_0": "v.g0 == 10"
+                },
+                {
+                    "u1_1": "v.g1 == 10"
+                },
+                {
+                    "u2_1": "v.g1 == 10"
+                },
+                {
+                    "u1_2": "v.g2 == 10"
+                },
+                {
+                    "u2_2": "v.g2 == 10"
+                },
+                {
+                    "u1_3": "v.g3 == 10"
+                },
+                {
+                    "u2_3": "v.g3 == 10"
+                },
+                {
+                    "u1_4": "v.g4 == 10"
+                },
+                {
+                    "u2_4": "v.g4 == 10"
+                },
+                {
+                    "u1_5": "v.g5 == 10"
+                },
+                {
+                    "u2_5": "v.g5 == 10"
+                },
+                {
+                    "u1_6": "v.g6 == 10"
+                },
+                {
+                    "u2_6": "v.g6 == 10"
+                },
+                {
+                    "u1_7": "v.g7 == 10"
+                },
+                {
+                    "u2_7": "v.g7 == 10"
+                },
+                {
+                    "u1_8": "v.g8 == 10"
+                },
+                {
+                    "u2_8": "v.g8 == 10"
+                },
+                {
+                    "u1_9": "v.g9 == 10"
+                },
+                {
+                    "u2_9": "v.g9 == 10"
+                },
+                {
+                    "u1_10": "v.g10 == 10"
+                },
+                {
+                    "u2_10": "v.g10 == 10"
+                },
+                {
+                    "u1_11": "v.g11 == 10"
+                },
+                {
+                    "u2_11": "v.g11 == 10"
+                },
+                {
+                    "u1_12": "v.g12 == 10"
+                },
+                {
+                    "u2_12": "v.g12 == 10"
+                },
+                {
+                    "u1_13": "v.g13 == 10"
+                },
+                {
+                    "u2_13": "v.g13 == 10"
+                },
+                {
+                    "u1_14": "v.g14 == 10"
+                },
+                {
+                    "u2_14": "v.g14 == 10"
+                },
+                {
+                    "u1_15": "v.g15 == 10"
+                },
+                {
+                    "u2_15": "v.g15 == 10"
+                }
+            ],
+            "uv_anim": {
+                "offset": [
+                    "math.mod((v.cell10 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)), 64) / 64",
+                    "math.floor((v.cell10 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)) / 64) / 6"
+                ],
+                "scale": [
+                    1,
+                    1
+                ]
+            }
+        },
+        "controller.render.decayed.fluid_far.stormed_stomach_acid.top_11": {
+            "geometry": "Geometry.top",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.default"
+            ],
+            "part_visibility": [
+                {
+                    "*": false
+                },
+                {
+                    "u1_0": "v.g0 == 11"
+                },
+                {
+                    "u2_0": "v.g0 == 11"
+                },
+                {
+                    "u1_1": "v.g1 == 11"
+                },
+                {
+                    "u2_1": "v.g1 == 11"
+                },
+                {
+                    "u1_2": "v.g2 == 11"
+                },
+                {
+                    "u2_2": "v.g2 == 11"
+                },
+                {
+                    "u1_3": "v.g3 == 11"
+                },
+                {
+                    "u2_3": "v.g3 == 11"
+                },
+                {
+                    "u1_4": "v.g4 == 11"
+                },
+                {
+                    "u2_4": "v.g4 == 11"
+                },
+                {
+                    "u1_5": "v.g5 == 11"
+                },
+                {
+                    "u2_5": "v.g5 == 11"
+                },
+                {
+                    "u1_6": "v.g6 == 11"
+                },
+                {
+                    "u2_6": "v.g6 == 11"
+                },
+                {
+                    "u1_7": "v.g7 == 11"
+                },
+                {
+                    "u2_7": "v.g7 == 11"
+                },
+                {
+                    "u1_8": "v.g8 == 11"
+                },
+                {
+                    "u2_8": "v.g8 == 11"
+                },
+                {
+                    "u1_9": "v.g9 == 11"
+                },
+                {
+                    "u2_9": "v.g9 == 11"
+                },
+                {
+                    "u1_10": "v.g10 == 11"
+                },
+                {
+                    "u2_10": "v.g10 == 11"
+                },
+                {
+                    "u1_11": "v.g11 == 11"
+                },
+                {
+                    "u2_11": "v.g11 == 11"
+                },
+                {
+                    "u1_12": "v.g12 == 11"
+                },
+                {
+                    "u2_12": "v.g12 == 11"
+                },
+                {
+                    "u1_13": "v.g13 == 11"
+                },
+                {
+                    "u2_13": "v.g13 == 11"
+                },
+                {
+                    "u1_14": "v.g14 == 11"
+                },
+                {
+                    "u2_14": "v.g14 == 11"
+                },
+                {
+                    "u1_15": "v.g15 == 11"
+                },
+                {
+                    "u2_15": "v.g15 == 11"
+                }
+            ],
+            "uv_anim": {
+                "offset": [
+                    "math.mod((v.cell11 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)), 64) / 64",
+                    "math.floor((v.cell11 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)) / 64) / 6"
+                ],
+                "scale": [
+                    1,
+                    1
+                ]
+            }
+        },
+        "controller.render.decayed.fluid_far.stormed_stomach_acid.top_12": {
+            "geometry": "Geometry.top",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.default"
+            ],
+            "part_visibility": [
+                {
+                    "*": false
+                },
+                {
+                    "u1_0": "v.g0 == 12"
+                },
+                {
+                    "u2_0": "v.g0 == 12"
+                },
+                {
+                    "u1_1": "v.g1 == 12"
+                },
+                {
+                    "u2_1": "v.g1 == 12"
+                },
+                {
+                    "u1_2": "v.g2 == 12"
+                },
+                {
+                    "u2_2": "v.g2 == 12"
+                },
+                {
+                    "u1_3": "v.g3 == 12"
+                },
+                {
+                    "u2_3": "v.g3 == 12"
+                },
+                {
+                    "u1_4": "v.g4 == 12"
+                },
+                {
+                    "u2_4": "v.g4 == 12"
+                },
+                {
+                    "u1_5": "v.g5 == 12"
+                },
+                {
+                    "u2_5": "v.g5 == 12"
+                },
+                {
+                    "u1_6": "v.g6 == 12"
+                },
+                {
+                    "u2_6": "v.g6 == 12"
+                },
+                {
+                    "u1_7": "v.g7 == 12"
+                },
+                {
+                    "u2_7": "v.g7 == 12"
+                },
+                {
+                    "u1_8": "v.g8 == 12"
+                },
+                {
+                    "u2_8": "v.g8 == 12"
+                },
+                {
+                    "u1_9": "v.g9 == 12"
+                },
+                {
+                    "u2_9": "v.g9 == 12"
+                },
+                {
+                    "u1_10": "v.g10 == 12"
+                },
+                {
+                    "u2_10": "v.g10 == 12"
+                },
+                {
+                    "u1_11": "v.g11 == 12"
+                },
+                {
+                    "u2_11": "v.g11 == 12"
+                },
+                {
+                    "u1_12": "v.g12 == 12"
+                },
+                {
+                    "u2_12": "v.g12 == 12"
+                },
+                {
+                    "u1_13": "v.g13 == 12"
+                },
+                {
+                    "u2_13": "v.g13 == 12"
+                },
+                {
+                    "u1_14": "v.g14 == 12"
+                },
+                {
+                    "u2_14": "v.g14 == 12"
+                },
+                {
+                    "u1_15": "v.g15 == 12"
+                },
+                {
+                    "u2_15": "v.g15 == 12"
+                }
+            ],
+            "uv_anim": {
+                "offset": [
+                    "math.mod((v.cell12 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)), 64) / 64",
+                    "math.floor((v.cell12 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)) / 64) / 6"
+                ],
+                "scale": [
+                    1,
+                    1
+                ]
+            }
+        },
+        "controller.render.decayed.fluid_far.stormed_stomach_acid.top_13": {
+            "geometry": "Geometry.top",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.default"
+            ],
+            "part_visibility": [
+                {
+                    "*": false
+                },
+                {
+                    "u1_0": "v.g0 == 13"
+                },
+                {
+                    "u2_0": "v.g0 == 13"
+                },
+                {
+                    "u1_1": "v.g1 == 13"
+                },
+                {
+                    "u2_1": "v.g1 == 13"
+                },
+                {
+                    "u1_2": "v.g2 == 13"
+                },
+                {
+                    "u2_2": "v.g2 == 13"
+                },
+                {
+                    "u1_3": "v.g3 == 13"
+                },
+                {
+                    "u2_3": "v.g3 == 13"
+                },
+                {
+                    "u1_4": "v.g4 == 13"
+                },
+                {
+                    "u2_4": "v.g4 == 13"
+                },
+                {
+                    "u1_5": "v.g5 == 13"
+                },
+                {
+                    "u2_5": "v.g5 == 13"
+                },
+                {
+                    "u1_6": "v.g6 == 13"
+                },
+                {
+                    "u2_6": "v.g6 == 13"
+                },
+                {
+                    "u1_7": "v.g7 == 13"
+                },
+                {
+                    "u2_7": "v.g7 == 13"
+                },
+                {
+                    "u1_8": "v.g8 == 13"
+                },
+                {
+                    "u2_8": "v.g8 == 13"
+                },
+                {
+                    "u1_9": "v.g9 == 13"
+                },
+                {
+                    "u2_9": "v.g9 == 13"
+                },
+                {
+                    "u1_10": "v.g10 == 13"
+                },
+                {
+                    "u2_10": "v.g10 == 13"
+                },
+                {
+                    "u1_11": "v.g11 == 13"
+                },
+                {
+                    "u2_11": "v.g11 == 13"
+                },
+                {
+                    "u1_12": "v.g12 == 13"
+                },
+                {
+                    "u2_12": "v.g12 == 13"
+                },
+                {
+                    "u1_13": "v.g13 == 13"
+                },
+                {
+                    "u2_13": "v.g13 == 13"
+                },
+                {
+                    "u1_14": "v.g14 == 13"
+                },
+                {
+                    "u2_14": "v.g14 == 13"
+                },
+                {
+                    "u1_15": "v.g15 == 13"
+                },
+                {
+                    "u2_15": "v.g15 == 13"
+                }
+            ],
+            "uv_anim": {
+                "offset": [
+                    "math.mod((v.cell13 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)), 64) / 64",
+                    "math.floor((v.cell13 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)) / 64) / 6"
+                ],
+                "scale": [
+                    1,
+                    1
+                ]
+            }
+        },
+        "controller.render.decayed.fluid_far.stormed_stomach_acid.top_14": {
+            "geometry": "Geometry.top",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.default"
+            ],
+            "part_visibility": [
+                {
+                    "*": false
+                },
+                {
+                    "u1_0": "v.g0 == 14"
+                },
+                {
+                    "u2_0": "v.g0 == 14"
+                },
+                {
+                    "u1_1": "v.g1 == 14"
+                },
+                {
+                    "u2_1": "v.g1 == 14"
+                },
+                {
+                    "u1_2": "v.g2 == 14"
+                },
+                {
+                    "u2_2": "v.g2 == 14"
+                },
+                {
+                    "u1_3": "v.g3 == 14"
+                },
+                {
+                    "u2_3": "v.g3 == 14"
+                },
+                {
+                    "u1_4": "v.g4 == 14"
+                },
+                {
+                    "u2_4": "v.g4 == 14"
+                },
+                {
+                    "u1_5": "v.g5 == 14"
+                },
+                {
+                    "u2_5": "v.g5 == 14"
+                },
+                {
+                    "u1_6": "v.g6 == 14"
+                },
+                {
+                    "u2_6": "v.g6 == 14"
+                },
+                {
+                    "u1_7": "v.g7 == 14"
+                },
+                {
+                    "u2_7": "v.g7 == 14"
+                },
+                {
+                    "u1_8": "v.g8 == 14"
+                },
+                {
+                    "u2_8": "v.g8 == 14"
+                },
+                {
+                    "u1_9": "v.g9 == 14"
+                },
+                {
+                    "u2_9": "v.g9 == 14"
+                },
+                {
+                    "u1_10": "v.g10 == 14"
+                },
+                {
+                    "u2_10": "v.g10 == 14"
+                },
+                {
+                    "u1_11": "v.g11 == 14"
+                },
+                {
+                    "u2_11": "v.g11 == 14"
+                },
+                {
+                    "u1_12": "v.g12 == 14"
+                },
+                {
+                    "u2_12": "v.g12 == 14"
+                },
+                {
+                    "u1_13": "v.g13 == 14"
+                },
+                {
+                    "u2_13": "v.g13 == 14"
+                },
+                {
+                    "u1_14": "v.g14 == 14"
+                },
+                {
+                    "u2_14": "v.g14 == 14"
+                },
+                {
+                    "u1_15": "v.g15 == 14"
+                },
+                {
+                    "u2_15": "v.g15 == 14"
+                }
+            ],
+            "uv_anim": {
+                "offset": [
+                    "math.mod((v.cell14 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)), 64) / 64",
+                    "math.floor((v.cell14 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)) / 64) / 6"
+                ],
+                "scale": [
+                    1,
+                    1
+                ]
+            }
+        },
+        "controller.render.decayed.fluid_far.stormed_stomach_acid.top_15": {
+            "geometry": "Geometry.top",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.default"
+            ],
+            "part_visibility": [
+                {
+                    "*": false
+                },
+                {
+                    "u1_0": "v.g0 == 15"
+                },
+                {
+                    "u2_0": "v.g0 == 15"
+                },
+                {
+                    "u1_1": "v.g1 == 15"
+                },
+                {
+                    "u2_1": "v.g1 == 15"
+                },
+                {
+                    "u1_2": "v.g2 == 15"
+                },
+                {
+                    "u2_2": "v.g2 == 15"
+                },
+                {
+                    "u1_3": "v.g3 == 15"
+                },
+                {
+                    "u2_3": "v.g3 == 15"
+                },
+                {
+                    "u1_4": "v.g4 == 15"
+                },
+                {
+                    "u2_4": "v.g4 == 15"
+                },
+                {
+                    "u1_5": "v.g5 == 15"
+                },
+                {
+                    "u2_5": "v.g5 == 15"
+                },
+                {
+                    "u1_6": "v.g6 == 15"
+                },
+                {
+                    "u2_6": "v.g6 == 15"
+                },
+                {
+                    "u1_7": "v.g7 == 15"
+                },
+                {
+                    "u2_7": "v.g7 == 15"
+                },
+                {
+                    "u1_8": "v.g8 == 15"
+                },
+                {
+                    "u2_8": "v.g8 == 15"
+                },
+                {
+                    "u1_9": "v.g9 == 15"
+                },
+                {
+                    "u2_9": "v.g9 == 15"
+                },
+                {
+                    "u1_10": "v.g10 == 15"
+                },
+                {
+                    "u2_10": "v.g10 == 15"
+                },
+                {
+                    "u1_11": "v.g11 == 15"
+                },
+                {
+                    "u2_11": "v.g11 == 15"
+                },
+                {
+                    "u1_12": "v.g12 == 15"
+                },
+                {
+                    "u2_12": "v.g12 == 15"
+                },
+                {
+                    "u1_13": "v.g13 == 15"
+                },
+                {
+                    "u2_13": "v.g13 == 15"
+                },
+                {
+                    "u1_14": "v.g14 == 15"
+                },
+                {
+                    "u2_14": "v.g14 == 15"
+                },
+                {
+                    "u1_15": "v.g15 == 15"
+                },
+                {
+                    "u2_15": "v.g15 == 15"
+                }
+            ],
+            "uv_anim": {
+                "offset": [
+                    "math.mod((v.cell15 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)), 64) / 64",
+                    "math.floor((v.cell15 * 4 + math.mod(math.floor((q.property('decayed:phase') + q.life_time * 20) / 3), 4)) / 64) / 6"
+                ],
+                "scale": [
+                    1,
+                    1
+                ]
+            }
+        }
+    }
+}

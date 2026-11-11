@@ -66,8 +66,8 @@ var onStormReloadRemap = (handler) => {
 var resumeStormReload = (entities) => {
   for (const handler of resume) handler(entities);
 };
-var remapStormReload = (ids2) => {
-  for (const handler of remap) handler(ids2);
+var remapStormReload = (ids) => {
+  for (const handler of remap) handler(ids);
 };
 
 // src/core/diagnostics.ts
@@ -460,8 +460,8 @@ var severeDriftTicks = 0;
 var generation2 = 0;
 var clockNow2 = () => {
   try {
-    const perf = globalThis.performance;
-    if (typeof perf?.now === "function") return perf.now();
+    const perf2 = globalThis.performance;
+    if (typeof perf2?.now === "function") return perf2.now();
   } catch {
   }
   return Date.now();
@@ -1102,8 +1102,8 @@ var wrap180 = (v) => {
 var lerpAngle = (a, b2, t) => wrap180(a + wrap180(b2 - a) * t);
 var halfLifeAlpha = (halfLife, deltaTicks = 1) => 1 - Math.pow(0.5, deltaTicks / Math.max(1e-3, halfLife));
 var easedAngularStep = (error, velocity, alpha, maxStep, acceleration) => {
-  const desired = clamp(error * alpha, -maxStep, maxStep), step3 = clamp(velocity + clamp(desired - velocity, -acceleration, acceleration), -maxStep, maxStep);
-  return error * step3 >= 0 && Math.abs(step3) > Math.abs(error) ? error : step3;
+  const desired = clamp(error * alpha, -maxStep, maxStep), step2 = clamp(velocity + clamp(desired - velocity, -acceleration, acceleration), -maxStep, maxStep);
+  return error * step2 >= 0 && Math.abs(step2) > Math.abs(error) ? error : step2;
 };
 var add = (a, b2) => ({ x: a.x + b2.x, y: a.y + b2.y, z: a.z + b2.z });
 var sub = (a, b2) => ({ x: a.x - b2.x, y: a.y - b2.y, z: a.z - b2.z });
@@ -1645,17 +1645,17 @@ var pruneRuntimeState = (tick4) => {
   for (const [id, state2] of outageStates) if (!valid(state2.entity) || tick4 - state2.lastSeen > 80) outageStates.delete(id);
   for (const [id, until] of escapeCooldowns) if (tick4 >= until) escapeCooldowns.delete(id);
 };
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) {
+onStormReloadCleanup((ids) => {
+  for (const id of ids) {
     clearHeadRuntime(id);
     carrierStates.delete(id);
     beamForceModes.delete(id);
     outageStates.delete(id);
     escapeCooldowns.delete(id);
   }
-  for (const [head, owner] of headBindings) if (ids2.has(owner)) clearHeadRuntime(head);
-  for (const [id, lock] of beamLocks) if (ids2.has(lock.source.id) || ids2.has(lock.ownerId ?? "")) beamLocks.delete(id);
-  for (const map of [explicitHeadTargets, headAimTargets, attackTargets]) for (const [id, target] of map) if (ids2.has(target.id)) map.delete(id);
+  for (const [head, owner] of headBindings) if (ids.has(owner)) clearHeadRuntime(head);
+  for (const [id, lock] of beamLocks) if (ids.has(lock.source.id) || ids.has(lock.ownerId ?? "")) beamLocks.delete(id);
+  for (const map of [explicitHeadTargets, headAimTargets, attackTargets]) for (const [id, target] of map) if (ids.has(target.id)) map.delete(id);
 });
 
 // src/decadence/palette.ts
@@ -5769,16 +5769,16 @@ var isSurvival = (player) => {
   }
 };
 var excludedTypes = /* @__PURE__ */ new Set(["minecraft:wither", "minecraft:falling_block", "minecraft:armor_stand", "decayed:storm_head", "decayed:wither_storm", "decayed:primed_formidibomb", "decayed:skybox", "misc:dark_sky", "misc:sky", "misc:sky_ambient", "decayed:firework_bundle", "misc:beam", "misc:crystal", "misc:raycast"]);
-var canBeamTarget = (source, target, visual = false) => {
-  if (!visual && target.typeId !== "decayed:cluster" && headStates.get(source.id)?.visualOnlyTarget) return false;
-  if (!valid2(target) || target.id === source.id || isStormAbsorptionProtectedEntity(target) || stormTentacleVictims.has(target.id) || excludedTypes.has(target.typeId)) return false;
-  if (target.typeId === "minecraft:ender_dragon" || hasFamily(target, "wither_storm") || hasFamily(target, "main_wither_storm")) return false;
+var canBeamTarget = (source2, target, visual = false) => {
+  if (!visual && target.typeId !== "decayed:cluster" && headStates.get(source2.id)?.visualOnlyTarget) return false;
+  if (!valid2(target) || target.id === source2.id || isStormAbsorptionProtectedEntity(target) || stormTentacleVictims.has(target.id) || excludedTypes.has(target.typeId) || target.typeId.startsWith("decayed:fluid_")) return false;
+  if (target.typeId === "minecraft:ender_dragon" || hasFamily(target, "wither_storm") || hasFamily(target, "main_wither_storm") || hasFamily(target, "fluid_surface")) return false;
   try {
     if (target.hasComponent("projectile")) return false;
   } catch (error) {
     reportCaughtError("storm_head/source", "check projectile component while filtering beam target", error);
   }
-  if (target instanceof Player) return isSurvival(target) && !hasTag(source, "symbiont");
+  if (target instanceof Player) return isSurvival(target) && !hasTag(source2, "symbiont");
   if (target.typeId === "decayed:cluster") {
     try {
       return target.getProperty("decayed:pullable") === true && !hasTag(target, "cluster_child") && !hasTag(target, "cluster_glued_child");
@@ -6000,8 +6000,8 @@ var startStormTiltControls = () => {
     if (id === "decayed:storm_tilt") runStormTiltControl(message, sourceEntity);
   }));
 };
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) stormOrientations.delete(id);
+onStormReloadCleanup((ids) => {
+  for (const id of ids) stormOrientations.delete(id);
 });
 
 // src/storm_head/beamShape.ts
@@ -6023,17 +6023,17 @@ var playerBeamIntersectsBounds = (s, b2, retaining = false) => {
 };
 var beamIntersectsBounds = (s, b2, scale = 1) => {
   if (s.length <= 0) return false;
-  const { u, v } = beamBasis(s.direction), d = s.direction, h = (s.height ?? s.radius) * scale, H = (s.endHeight ?? s.endRadius) * scale, w = s.radius * scale, W = s.endRadius * scale;
+  const { u, v } = beamBasis(s.direction), d = s.direction, h = (s.height ?? s.radius) * scale, H2 = (s.endHeight ?? s.endRadius) * scale, w = s.radius * scale, W = s.endRadius * scale;
   const verts = [];
-  for (const t of [0, 1]) for (const x of [-1, 1]) for (const y of [-1, 1]) verts.push({ x: s.origin.x + d.x * s.length * t + u.x * x * (t ? W : w) + v.x * y * (t ? H : h), y: s.origin.y + d.y * s.length * t + u.y * x * (t ? W : w) + v.y * y * (t ? H : h), z: s.origin.z + d.z * s.length * t + u.z * x * (t ? W : w) + v.z * y * (t ? H : h) });
-  const world92 = [{ x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 1 }], axes = [...world92, d];
+  for (const t of [0, 1]) for (const x of [-1, 1]) for (const y of [-1, 1]) verts.push({ x: s.origin.x + d.x * s.length * t + u.x * x * (t ? W : w) + v.x * y * (t ? H2 : h), y: s.origin.y + d.y * s.length * t + u.y * x * (t ? W : w) + v.y * y * (t ? H2 : h), z: s.origin.z + d.z * s.length * t + u.z * x * (t ? W : w) + v.z * y * (t ? H2 : h) });
+  const world95 = [{ x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 1 }], axes = [...world95, d];
   for (const sign of [-1, 1]) {
     axes.push({ x: u.x * sign - d.x * (W - w) / s.length, y: u.y * sign - d.y * (W - w) / s.length, z: u.z * sign - d.z * (W - w) / s.length });
-    axes.push({ x: v.x * sign - d.x * (H - h) / s.length, y: v.y * sign - d.y * (H - h) / s.length, z: v.z * sign - d.z * (H - h) / s.length });
+    axes.push({ x: v.x * sign - d.x * (H2 - h) / s.length, y: v.y * sign - d.y * (H2 - h) / s.length, z: v.z * sign - d.z * (H2 - h) / s.length });
   }
   const edges = [u, v];
   for (let i2 = 0; i2 < 4; i2++) edges.push({ x: verts[i2 + 4].x - verts[i2].x, y: verts[i2 + 4].y - verts[i2].y, z: verts[i2 + 4].z - verts[i2].z });
-  for (const edge of edges) for (const axis2 of world92) axes.push(cross2(edge, axis2));
+  for (const edge of edges) for (const axis2 of world95) axes.push(cross2(edge, axis2));
   for (const axis2 of axes) {
     if (dot2(axis2, axis2) < 1e-12) continue;
     let low = Infinity, high = -Infinity;
@@ -6298,7 +6298,7 @@ var clusterPhaseProgress = (entity) => {
 
 // src/clusters/variantSelection.ts
 var isGrassTerrain = (id) => id === "minecraft:grass_block" || id === "minecraft:grass";
-var isDestroyerClusterSource = (source) => source.typeId === "minecraft:ender_dragon" && source.getComponent("minecraft:skin_id")?.value === 1;
+var isDestroyerClusterSource = (source2) => source2.typeId === "minecraft:ender_dragon" && source2.getComponent("minecraft:skin_id")?.value === 1;
 var NORMAL_CLUSTER_VARIANTS = 11;
 var FLAT_CLUSTER_VARIANTS = 14;
 var destroyerProgress = (phase3) => Math.max(0, Math.min(1, ((Number.isFinite(phase3) ? phase3 : 1) - 1) / 11));
@@ -6895,11 +6895,11 @@ var activeCatalystPulls = /* @__PURE__ */ new Map();
 var canPullCatalystCluster = (entity, owner) => {
   if (!isCatalystState(owner)) return true;
   if ((owner.getComponent("minecraft:health")?.currentValue ?? 0) <= 1) return false;
-  const ids2 = /* @__PURE__ */ new Set();
-  for (const [id, pull] of activeCatalystPulls) if (validEntity(pull.entity) && pull.sourceId === owner.id) ids2.add(id);
-  for (const [id, lock] of beamLocks) if (validEntity(lock.entity) && lock.entity.typeId === CLUSTER_ENTITY_TYPE && lock.ownerId === owner.id) ids2.add(id);
-  ids2.delete(entity.id);
-  return ids2.size < CATALYST_CLUSTER_CONFIG.maxActivePulls;
+  const ids = /* @__PURE__ */ new Set();
+  for (const [id, pull] of activeCatalystPulls) if (validEntity(pull.entity) && pull.sourceId === owner.id) ids.add(id);
+  for (const [id, lock] of beamLocks) if (validEntity(lock.entity) && lock.entity.typeId === CLUSTER_ENTITY_TYPE && lock.ownerId === owner.id) ids.add(id);
+  ids.delete(entity.id);
+  return ids.size < CATALYST_CLUSTER_CONFIG.maxActivePulls;
 };
 var avoidance = /* @__PURE__ */ new Map();
 var motion = /* @__PURE__ */ new Map();
@@ -6959,12 +6959,12 @@ var bodySources = () => {
 var nearestStorm = (entity, sources) => {
   const position3 = entity.location, dimensionId = entity.dimension.id;
   let best, bestDistance = Infinity;
-  for (const source of sources) {
-    if (source.dimensionId !== dimensionId) continue;
-    const dx = source.location.x - position3.x, dy = source.vortexY - position3.y, dz = source.location.z - position3.z, d22 = dx * dx + dy * dy + dz * dz;
+  for (const source2 of sources) {
+    if (source2.dimensionId !== dimensionId) continue;
+    const dx = source2.location.x - position3.x, dy = source2.vortexY - position3.y, dz = source2.location.z - position3.z, d22 = dx * dx + dy * dy + dz * dz;
     if (d22 < bestDistance) {
       bestDistance = d22;
-      best = source;
+      best = source2;
     }
   }
   return best;
@@ -6977,11 +6977,11 @@ var sourceFor = (entity, sources, byId2) => {
   if (typeof sourceId === "string" && sourceId) return resolved?.dimensionId === entity.dimension.id ? resolved : void 0;
   return nearestStorm(entity, sources);
 };
-var ensureVortexOwner = (entity, source) => {
+var ensureVortexOwner = (entity, source2) => {
   if (entity.typeId !== CLUSTER_ENTITY_TYPE) return;
   const { mode, sourceId } = getClusterPullOwner(entity);
-  if (mode !== "vortex" || sourceId !== source.id)
-    setClusterPullOwner(entity, "vortex", source.id);
+  if (mode !== "vortex" || sourceId !== source2.id)
+    setClusterPullOwner(entity, "vortex", source2.id);
 };
 var cellKey = (entity, location, size) => `${entity.dimension.id}|${Math.floor(location.x / size)}|${Math.floor(location.y / size)}|${Math.floor(location.z / size)}`;
 var buildSpatialGrid = (leaders, size) => {
@@ -7096,7 +7096,7 @@ var avoidTerrain = (entity, impulse, config3) => {
   };
 };
 var slowFactor = (entity) => hasTag3(entity, "no_suck_slow") ? 0.28 : 1;
-var eventHorizonFor = (source, config3) => isCatalystState(source.entity) ? clusterAbsorptionConfig(source.entity).radius : config3.eventHorizon;
+var eventHorizonFor = (source2, config3) => isCatalystState(source2.entity) ? clusterAbsorptionConfig(source2.entity).radius : config3.eventHorizon;
 var verticalControl = (currentY, targetY, currentVelocity, config3, deadband = 0) => {
   const error = targetY - currentY, desired = Math.abs(error) <= deadband ? 0 : clamp2(
     error * config3.verticalGain,
@@ -7109,8 +7109,8 @@ var verticalControl = (currentY, targetY, currentVelocity, config3, deadband = 0
     config3.verticalMaxAcceleration
   );
 };
-var motionState = (entity, source) => {
-  const sourceKey2 = `vortex:${source.id}`;
+var motionState = (entity, source2) => {
+  const sourceKey2 = `vortex:${source2.id}`;
   let state2 = motion.get(entity.id);
   if (!state2 || state2.sourceKey !== sourceKey2) {
     state2 = {
@@ -7133,9 +7133,9 @@ var rampStrength = (state2, target, acceleration, deceleration = acceleration * 
   );
   return state2.strength;
 };
-var oscillationFor = (entity, source, distance8, fastBoundary, config3) => {
-  const phase3 = system8.currentTick * config3.oscillationSpeed + hashAngle(entity.id + source.id), sign = hashAngle(entity.id) < Math.PI ? 1 : -1;
-  const eventHorizon = eventHorizonFor(source, config3), coreFade = clamp2(
+var oscillationFor = (entity, source2, distance8, fastBoundary, config3) => {
+  const phase3 = system8.currentTick * config3.oscillationSpeed + hashAngle(entity.id + source2.id), sign = hashAngle(entity.id) < Math.PI ? 1 : -1;
+  const eventHorizon = eventHorizonFor(source2, config3), coreFade = clamp2(
     (distance8 - eventHorizon) / Math.max(1, fastBoundary - eventHorizon),
     0,
     1
@@ -7145,7 +7145,7 @@ var oscillationFor = (entity, source, distance8, fastBoundary, config3) => {
     0.35,
     1
   );
-  const strength = config3.oscillationStrength * source.intensity * coreFade * rangeScale;
+  const strength = config3.oscillationStrength * source2.intensity * coreFade * rangeScale;
   return {
     x: Math.sin(phase3) * strength * sign,
     y: Math.sin(phase3 * 0.65 + 1.2) * strength * config3.verticalOscillationScale,
@@ -7178,28 +7178,28 @@ var applyImpulse = (entity, impulse, config3) => {
   }
   if (entity.typeId === CLUSTER_ENTITY_TYPE) markClusterPulled(entity);
 };
-var applyVortexPull = (entity, source, separation, config3, state2, sizeFactor) => {
-  const position3 = entity.location, velocity = velocityOf(entity), center2 = { x: source.location.x, y: source.vortexY, z: source.location.z };
+var applyVortexPull = (entity, source2, separation, config3, state2, sizeFactor) => {
+  const position3 = entity.location, velocity = velocityOf(entity), center3 = { x: source2.location.x, y: source2.vortexY, z: source2.location.z };
   const centerDelta = {
-    x: center2.x - position3.x,
-    y: center2.y - position3.y,
-    z: center2.z - position3.z
+    x: center3.x - position3.x,
+    y: center3.y - position3.y,
+    z: center3.z - position3.z
   }, distance8 = Math.hypot(centerDelta.x, centerDelta.y, centerDelta.z);
   if (!distance8) return;
-  const fastBoundary = config3.fastPullRadius * source.radiusMultiplier, farBoundary = config3.farRadius * source.radiusMultiplier, innerBoundary = config3.innerRadius * source.radiusMultiplier;
-  const collapseBoundary = config3.collapseRadius * source.radiusMultiplier, collapseStart = (config3.farRadius + config3.collapseRange) * source.radiusMultiplier;
-  const wave = oscillationFor(entity, source, distance8, fastBoundary, config3);
+  const fastBoundary = config3.fastPullRadius * source2.radiusMultiplier, farBoundary = config3.farRadius * source2.radiusMultiplier, innerBoundary = config3.innerRadius * source2.radiusMultiplier;
+  const collapseBoundary = config3.collapseRadius * source2.radiusMultiplier, collapseStart = (config3.farRadius + config3.collapseRange) * source2.radiusMultiplier;
+  const wave = oscillationFor(entity, source2, distance8, fastBoundary, config3);
   state2.nearTicks = distance8 < fastBoundary ? state2.nearTicks + 1 : 0;
   const leafDebris = hasTag3(entity, "decayed:leaf_debris");
-  if (!leafDebris && position3.y > source.vortexY + config3.directPullHeight && distance8 > fastBoundary) {
+  if (!leafDebris && position3.y > source2.vortexY + config3.directPullHeight && distance8 > fastBoundary) {
     const direction2 = normalize3(centerDelta), targetSpeed2 = Math.min(
       config3.maxPull,
-      config3.directPullSpeed * source.intensity * source.pullMultiplier
+      config3.directPullSpeed * source2.intensity * source2.pullMultiplier
     ) * sizeFactor;
     const speed2 = rampStrength(state2, targetSpeed2, config3.pullAcceleration);
     applyImpulse(entity, {
       x: direction2.x * speed2 - velocity.x * config3.directPullDamping + separation.x * 0.35 + wave.x,
-      y: verticalControl(position3.y, source.vortexY, velocity.y, config3) + separation.y * 0.2 + wave.y,
+      y: verticalControl(position3.y, source2.vortexY, velocity.y, config3) + separation.y * 0.2 + wave.y,
       z: direction2.z * speed2 - velocity.z * config3.directPullDamping + separation.z * 0.35 + wave.z
     }, config3);
     return;
@@ -7207,7 +7207,7 @@ var applyVortexPull = (entity, source, separation, config3, state2, sizeFactor) 
   if (!leafDebris && (distance8 <= fastBoundary || state2.nearTicks >= 18)) {
     const direction2 = normalize3(centerDelta), core = 1 - clamp2(distance8 / Math.max(1, fastBoundary), 0, 1);
     const damping = config3.velocityDamping * (1 + core * 1.75);
-    const targetSpeed2 = config3.fastPullSpeed * source.intensity * source.pullMultiplier * (1 + core * config3.coreSpeedBoost) * sizeFactor;
+    const targetSpeed2 = config3.fastPullSpeed * source2.intensity * source2.pullMultiplier * (1 + core * config3.coreSpeedBoost) * sizeFactor;
     const speed2 = rampStrength(
       state2,
       targetSpeed2,
@@ -7218,7 +7218,7 @@ var applyVortexPull = (entity, source, separation, config3, state2, sizeFactor) 
       entity,
       {
         x: direction2.x * speed2 - velocity.x * damping + separation.x * 0.22 + wave.x * 0.2,
-        y: verticalControl(position3.y, source.vortexY, velocity.y, config3) + separation.y * 0.12 + wave.y * 0.2,
+        y: verticalControl(position3.y, source2.vortexY, velocity.y, config3) + separation.y * 0.12 + wave.y * 0.2,
         z: direction2.z * speed2 - velocity.z * damping + separation.z * 0.22 + wave.z * 0.2
       },
       config3
@@ -7229,13 +7229,13 @@ var applyVortexPull = (entity, source, separation, config3, state2, sizeFactor) 
     (distance8 - fastBoundary) / Math.max(1, farBoundary - fastBoundary),
     0,
     1
-  ), baseLaneAngle = hashAngle(entity.id + source.id), spreadBias = Math.sin(
-    (position3.x + position3.z + source.location.x + source.location.z) * 0.31 + source.progress * 8.6
+  ), baseLaneAngle = hashAngle(entity.id + source2.id), spreadBias = Math.sin(
+    (position3.x + position3.z + source2.location.x + source2.location.z) * 0.31 + source2.progress * 8.6
   ), laneAngle = baseLaneAngle + spreadBias * 1.3, lane = config3.laneRadius * (0.6 + laneFade * 0.9);
   const laneTarget = {
-    x: center2.x + Math.cos(laneAngle) * lane + spreadBias * 0.75,
-    y: center2.y + Math.sin(baseLaneAngle + source.progress) * 0.5,
-    z: center2.z + Math.sin(laneAngle) * lane + spreadBias * 0.75
+    x: center3.x + Math.cos(laneAngle) * lane + spreadBias * 0.75,
+    y: center3.y + Math.sin(baseLaneAngle + source2.progress) * 0.5,
+    z: center3.z + Math.sin(laneAngle) * lane + spreadBias * 0.75
   };
   const rx = laneTarget.x - position3.x, rz = laneTarget.z - position3.z, horizontalDistance = Math.hypot(rx, rz);
   const radial = horizontalDistance > 0.05 ? { x: rx / horizontalDistance, y: 0, z: rz / horizontalDistance } : { x: Math.cos(laneAngle), y: 0, z: Math.sin(laneAngle) };
@@ -7280,9 +7280,9 @@ var applyVortexPull = (entity, source, separation, config3, state2, sizeFactor) 
   });
   const targetSpeed = Math.min(
     config3.maxPull,
-    config3.basePull * speedScale * source.intensity * source.pullMultiplier
+    config3.basePull * speedScale * source2.intensity * source2.pullMultiplier
   ) * sizeFactor;
-  const speed = rampStrength(state2, targetSpeed, config3.pullAcceleration), pullBoost = state2.mustPull ? 1.15 : 1, orbitY = source.vortexY - config3.orbitYOffset;
+  const speed = rampStrength(state2, targetSpeed, config3.pullAcceleration), pullBoost = state2.mustPull ? 1.15 : 1, orbitY = source2.vortexY - config3.orbitYOffset;
   const impulse = {
     x: direction.x * speed * pullBoost - velocity.x * config3.velocityDamping + separation.x + wave.x,
     y: verticalControl(
@@ -7298,43 +7298,43 @@ var applyVortexPull = (entity, source, separation, config3, state2, sizeFactor) 
   const desired = Math.abs(direction.x * speed) + Math.abs(direction.z * speed), current2 = Math.abs(velocity.x) + Math.abs(velocity.z);
   state2.mustPull = desired > 0.035 && current2 < 0.025;
 };
-var applyPull = (entity, source, separation, groupSize = 1) => {
+var applyPull = (entity, source2, separation, groupSize = 1) => {
   const config3 = getClusterPullConfig(), position3 = entity.location;
-  const dx = source.location.x - position3.x, dy = source.vortexY - position3.y, dz = source.location.z - position3.z, distance8 = Math.hypot(dx, dy, dz);
-  const activeRadius = config3.minimumPullRadius + (config3.maxDistance - config3.minimumPullRadius) * Math.pow(source.progress, 0.72);
+  const dx = source2.location.x - position3.x, dy = source2.vortexY - position3.y, dz = source2.location.z - position3.z, distance8 = Math.hypot(dx, dy, dz);
+  const activeRadius = config3.minimumPullRadius + (config3.maxDistance - config3.minimumPullRadius) * Math.pow(source2.progress, 0.72);
   if (distance8 > activeRadius) return void 0;
-  if ((entity.typeId !== CLUSTER_ENTITY_TYPE || isCatalystState(source.entity)) && distance8 <= eventHorizonFor(source, config3)) {
+  if ((entity.typeId !== CLUSTER_ENTITY_TYPE || isCatalystState(source2.entity)) && distance8 <= eventHorizonFor(source2, config3)) {
     try {
       const represented = consumeClusterGroup(entity);
-      if (represented && isCatalystState(source.entity)) feedAbsorbedEntity(source.entity, represented);
+      if (represented && isCatalystState(source2.entity)) feedAbsorbedEntity(source2.entity, represented);
     } catch (error) {
       reportCaughtError("clusters/clusterPull", "entity.remove(); at source line 649", error);
     }
     return void 0;
   }
-  if (isCatalystState(source.entity)) {
-    if (!canPullCatalystCluster(entity, source.entity)) {
+  if (isCatalystState(source2.entity)) {
+    if (!canPullCatalystCluster(entity, source2.entity)) {
       entity.clearVelocity();
       return void 0;
     }
-    activeCatalystPulls.set(entity.id, { entity, sourceId: source.id });
+    activeCatalystPulls.set(entity.id, { entity, sourceId: source2.id });
   }
-  ensureVortexOwner(entity, source);
+  ensureVortexOwner(entity, source2);
   const sizeFactor = 1 / Math.sqrt(1 + Math.max(0, groupSize - 1) * config3.groupMassInfluence);
   applyVortexPull(
     entity,
-    source,
+    source2,
     separation,
     config3,
-    motionState(entity, source),
+    motionState(entity, source2),
     sizeFactor
   );
   return distance8;
 };
-var updateVisuals = (leader, source, distance8, config3, trailBudget) => {
-  const tick4 = system8.currentTick, hash7 = Math.floor(hashAngle(leader.id) * 1e3), phase3 = hashAngle(leader.id + source.id) + tick4 * config3.oscillationSpeed * 0.75;
+var updateVisuals = (leader, source2, distance8, config3, trailBudget) => {
+  const tick4 = system8.currentTick, hash7 = Math.floor(hashAngle(leader.id) * 1e3), phase3 = hashAngle(leader.id + source2.id) + tick4 * config3.oscillationSpeed * 0.75;
   if (trailBudget.value > 0 && distance8 <= config3.trailDistance && (tick4 + hash7) % config3.trailInterval === 0) {
-    const p = leader.location, r = config3.trailRadius * (0.8 + source.progress * 0.35);
+    const p = leader.location, r = config3.trailRadius * (0.8 + source2.progress * 0.35);
   }
   if ((tick4 + hash7) % config3.rotationInterval !== 0) return;
   const members2 = getClusterMembers(leader).slice(
@@ -7346,7 +7346,7 @@ var updateVisuals = (leader, source, distance8, config3, trailBudget) => {
       const memberPhase = phase3 + index2 * 0.73;
       members2[index2].entity.setRotation({
         x: Math.sin(memberPhase * 0.7) * config3.rotationTilt,
-        y: (tick4 * config3.rotationSpeed * source.intensity + memberPhase * 57.2958) % 360
+        y: (tick4 * config3.rotationSpeed * source2.intensity + memberPhase * 57.2958) % 360
       });
     } catch (error) {
       reportCaughtError("clusters/clusterPull", "const memberPhase = phase + index * 0.73; members[index].entity.setRotation({ x: Math.sin(memberPhase * 0.7) * config.rotationTilt, y: (tick at source line 708", error);
@@ -7380,28 +7380,28 @@ var tickVortex = () => {
     activeCatalystPulls.clear();
     return;
   }
-  for (const [id, pull] of activeCatalystPulls) if (!validEntity(pull.entity) || !sources.some((source) => source.id === pull.sourceId && isCatalystState(source.entity)) || beamLocks.has(id)) activeCatalystPulls.delete(id);
-  const byId2 = new Map(sources.map((source) => [source.id, source])), leaders = collectLeaders(CLUSTER_WATCHDOG_LIMITS_ENABLED ? CLUSTER_RUNTIME_CONFIG.pullLeadersPerTick : (cache.clusterEntities ?? []).length), grid = buildSpatialGrid(leaders, config3.separationRadius), trailBudget = { value: config3.trailBudget };
-  for (const source of sources) {
-    const previous = (countRuntimeOperation("dynamicReads"), source.entity.getDynamicProperty("decayed:previous_commanded"));
-    if (typeof previous === "string" && !byId2.has(previous)) byId2.set(previous, source);
+  for (const [id, pull] of activeCatalystPulls) if (!validEntity(pull.entity) || !sources.some((source2) => source2.id === pull.sourceId && isCatalystState(source2.entity)) || beamLocks.has(id)) activeCatalystPulls.delete(id);
+  const byId2 = new Map(sources.map((source2) => [source2.id, source2])), leaders = collectLeaders(CLUSTER_WATCHDOG_LIMITS_ENABLED ? CLUSTER_RUNTIME_CONFIG.pullLeadersPerTick : (cache.clusterEntities ?? []).length), grid = buildSpatialGrid(leaders, config3.separationRadius), trailBudget = { value: config3.trailBudget };
+  for (const source2 of sources) {
+    const previous = (countRuntimeOperation("dynamicReads"), source2.entity.getDynamicProperty("decayed:previous_commanded"));
+    if (typeof previous === "string" && !byId2.has(previous)) byId2.set(previous, source2);
   }
   for (const [headId, ownerId] of headBindings) {
     const owner = byId2.get(ownerId);
     if (owner) byId2.set(headId, owner);
   }
   for (const leader of leaders) {
-    const source = sourceFor(leader, sources, byId2);
-    if (!source) continue;
+    const source2 = sourceFor(leader, sources, byId2);
+    if (!source2) continue;
     const members2 = getClusterMembers(leader), separation = separationFor(
       leader,
       grid,
       config3.separationRadius,
       config3.separationStrength
     );
-    const distance8 = applyPull(leader, source, separation, members2.length);
+    const distance8 = applyPull(leader, source2, separation, members2.length);
     if (distance8 !== void 0 && validEntity(leader))
-      updateVisuals(leader, source, distance8, config3, trailBudget);
+      updateVisuals(leader, source2, distance8, config3, trailBudget);
   }
   const misc = cache.clusterLikeEntities ?? [];
   if (misc.length) {
@@ -7413,8 +7413,8 @@ var tickVortex = () => {
       scanned++;
       if (!validEntity(candidate) || candidate.typeId === CLUSTER_ENTITY_TYPE || beamLocks.has(candidate.id)) continue;
       processed++;
-      const source = nearestStorm(candidate, sources);
-      if (source) applyPull(candidate, source, { x: 0, y: 0, z: 0 });
+      const source2 = nearestStorm(candidate, sources);
+      if (source2) applyPull(candidate, source2, { x: 0, y: 0, z: 0 });
     }
     miscCursor = (start + scanned) % misc.length;
   } else miscCursor = 0;
@@ -7431,9 +7431,9 @@ var startClusterPullSystem = () => {
   started = true;
   scheduleInterval("clusters/clusterPull", "cluster", tickVortex, 1, 90);
 };
-onStormReloadCleanup((ids2) => {
-  for (const [id, pull] of activeCatalystPulls) if (ids2.has(pull.sourceId)) activeCatalystPulls.delete(id);
-  for (const id of ids2) {
+onStormReloadCleanup((ids) => {
+  for (const [id, pull] of activeCatalystPulls) if (ids.has(pull.sourceId)) activeCatalystPulls.delete(id);
+  for (const id of ids) {
     avoidance.delete(id);
     motion.delete(id);
   }
@@ -7564,42 +7564,42 @@ var beamMouthSwallowCallbacks;
 var registerBeamMouthSwallow = (callbacks) => {
   beamMouthSwallowCallbacks = callbacks;
 };
-var beamRadiusAt = (source, t) => {
-  const length = Math.max(1e-3, source.length), d = clamp(t, 0, length);
-  return source.radius + (source.endRadius - source.radius) * (d / length);
+var beamRadiusAt = (source2, t) => {
+  const length = Math.max(1e-3, source2.length), d = clamp(t, 0, length);
+  return source2.radius + (source2.endRadius - source2.radius) * (d / length);
 };
-var insideBeam = (source, entity, radiusScale = 1, margin = 0) => {
-  const point3 = targetPoint(entity), t = closestRayT(point3, source.origin, source.direction), bounds = typeof entity.getAABB === "function" ? entity.getAABB() : { center: point3, extent: { x: 0, y: 0, z: 0 } };
-  if (entity instanceof Player3) return { inside: playerBeamIntersectsBounds(source, bounds, radiusScale > 1), t: clamp(t, 0, source.length) };
-  return { inside: beamIntersectsBounds(source, { center: bounds.center, extent: { x: bounds.extent.x + margin, y: bounds.extent.y + margin, z: bounds.extent.z + margin } }, radiusScale), t: clamp(t, 0, source.length) };
+var insideBeam = (source2, entity, radiusScale = 1, margin = 0) => {
+  const point3 = targetPoint(entity), t = closestRayT(point3, source2.origin, source2.direction), bounds = typeof entity.getAABB === "function" ? entity.getAABB() : { center: point3, extent: { x: 0, y: 0, z: 0 } };
+  if (entity instanceof Player3) return { inside: playerBeamIntersectsBounds(source2, bounds, radiusScale > 1), t: clamp(t, 0, source2.length) };
+  return { inside: beamIntersectsBounds(source2, { center: bounds.center, extent: { x: bounds.extent.x + margin, y: bounds.extent.y + margin, z: bounds.extent.z + margin } }, radiusScale), t: clamp(t, 0, source2.length) };
 };
-var getBeamHits = (source) => {
-  const slice = (sourceSlices.get(source.entity.id) ?? 0) % 4;
-  sourceSlices.set(source.entity.id, slice + 1);
-  const center2 = pointOnRay(source.origin, source.direction, source.length * (slice + 0.5) / 4), radius3 = Math.hypot(source.length / 8, source.endRadius, source.endHeight ?? source.endRadius) + 8;
+var getBeamHits = (source2) => {
+  const slice = (sourceSlices.get(source2.entity.id) ?? 0) % 4;
+  sourceSlices.set(source2.entity.id, slice + 1);
+  const center3 = pointOnRay(source2.origin, source2.direction, source2.length * (slice + 0.5) / 4), radius3 = Math.hypot(source2.length / 8, source2.endRadius, source2.endHeight ?? source2.endRadius) + 8;
   let entities = [];
   try {
-    entities = (countRuntimeOperation("entityQueries"), source.entity.dimension.getEntities({ location: center2, maxDistance: radius3, closest: ACQUISITION_CANDIDATE_LIMIT, excludeFamilies: ["wither_storm", "main_wither_storm"], excludeTypes: ACQUISITION_EXCLUDED_TYPES, excludeTags: ["decayed:tractor_locked"] }));
+    entities = (countRuntimeOperation("entityQueries"), source2.entity.dimension.getEntities({ location: center3, maxDistance: radius3, closest: ACQUISITION_CANDIDATE_LIMIT, excludeFamilies: ["wither_storm", "main_wither_storm"], excludeTypes: ACQUISITION_EXCLUDED_TYPES, excludeTags: ["decayed:tractor_locked"] }));
   } catch (error) {
     reportCaughtError("storm_head/beamController", "query bounded beam candidates", error);
     return [];
   }
   const hits = [];
   for (const entity of entities) {
-    if (!canBeamTarget(source.entity, entity)) continue;
-    const hit = insideBeam(source, entity);
+    if (!canBeamTarget(source2.entity, entity)) continue;
+    const hit = insideBeam(source2, entity);
     if (hit.inside) hits.push({ entity, t: hit.t });
   }
   hits.sort((a, b2) => a.t - b2.t);
   return hits;
 };
-var setLockMetadata = (entity, source, locked) => {
+var setLockMetadata = (entity, source2, locked) => {
   try {
     if (locked) {
       if (!entity.hasTag("decayed:tractor_locked")) entity.addTag("decayed:tractor_locked");
       if (!entity.hasTag("absorbed")) entity.addTag("absorbed");
-      countRuntimeOperation("dynamicWrites"), entity.setDynamicProperty("decayed:tractor_lock_source", source.id);
-      countRuntimeOperation("dynamicWrites"), entity.setDynamicProperty("headAbsorbId", source.id);
+      countRuntimeOperation("dynamicWrites"), entity.setDynamicProperty("decayed:tractor_lock_source", source2.id);
+      countRuntimeOperation("dynamicWrites"), entity.setDynamicProperty("headAbsorbId", source2.id);
     } else {
       if (entity.hasTag("decayed:tractor_locked")) entity.removeTag("decayed:tractor_locked");
       if (entity.hasTag("absorbed")) entity.removeTag("absorbed");
@@ -7680,22 +7680,22 @@ var releaseLock = (id, cooldown2 = 0, escaped2 = false) => {
   if (cooldown2 > 0) escapeCooldowns.set(id, system11.currentTick + cooldown2);
 };
 var releaseBeamLock = (entity, cooldown2 = true) => releaseLock(entity.id, cooldown2 ? BEAM_CFG.escapeCooldownTicks : 0);
-var releaseBeamLocksForSource = (source) => {
-  for (const [id, state2] of beamLocks) if (state2.source.id === source.id) releaseLock(id);
+var releaseBeamLocksForSource = (source2) => {
+  for (const [id, state2] of beamLocks) if (state2.source.id === source2.id) releaseLock(id);
 };
 var isBeamEscapeCooling = (entity) => (escapeCooldowns.get(entity.id) ?? 0) > system11.currentTick;
-var captureBeamLock = (entity, source, origin, direction, endPoint, clusterMargin = BEAM_CFG.clusterCaptureMargin) => {
+var captureBeamLock = (entity, source2, origin, direction, endPoint, clusterMargin = BEAM_CFG.clusterCaptureMargin) => {
   if (beamLocks.size >= BEAM_RUNTIME_TUNING.maxClusters && !beamLocks.has(entity.id)) return false;
-  if (!valid3(entity) || !valid3(source) || !canBeamTarget(source, entity) || isBeamEscapeCooling(entity)) return false;
-  const sourceData = makeBeamSource(source);
+  if (!valid3(entity) || !valid3(source2) || !canBeamTarget(source2, entity) || isBeamEscapeCooling(entity)) return false;
+  const sourceData = makeBeamSource(source2);
   if (!sourceData) return false;
   const existing = beamLocks.get(entity.id);
   if (existing && valid3(existing.source)) {
-    if (existing.source.id === source.id) existing.lastHitTick = system11.currentTick;
-    return existing.source.id === source.id;
+    if (existing.source.id === source2.id) existing.lastHitTick = system11.currentTick;
+    return existing.source.id === source2.id;
   }
   if (existing) releaseLock(entity.id);
-  const owner = bodyForBeam(source);
+  const owner = bodyForBeam(source2);
   if (entity.typeId === "decayed:cluster" && owner && !canPullCatalystCluster(entity, owner)) return false;
   const o = origin ?? sourceData.origin, d = normalize2(direction ?? sourceData.direction), point3 = endPoint ?? targetPoint(entity), location = { ...entity.location }, lockPoint = entity.typeId === "decayed:cluster" ? location : point3, rawT = closestRayT(lockPoint, o, d);
   if (entity.typeId === "decayed:cluster" && !insideBeam(sourceData, entity, 1, Math.min(6, Math.max(0, clusterMargin))).inside) return false;
@@ -7703,17 +7703,17 @@ var captureBeamLock = (entity, source, origin, direction, endPoint, clusterMargi
   if (entity instanceof Player3 && rawT > sourceData.length) {
     const delta = sub(point3, o), distance8 = mag(delta);
     try {
-      if (distance8 > 0.5 && (countRuntimeOperation("raycasts"), source.dimension.getBlockFromRay(o, normalize2(delta), { maxDistance: distance8 - 0.5, includePassableBlocks: false, includeLiquidBlocks: false }))) return false;
+      if (distance8 > 0.5 && (countRuntimeOperation("raycasts"), source2.dimension.getBlockFromRay(o, normalize2(delta), { maxDistance: distance8 - 0.5, includePassableBlocks: false, includeLiquidBlocks: false }))) return false;
     } catch (error) {
       reportCaughtError("storm_head/beamController", "validate player pickup beyond beam endpoint", error);
       return false;
     }
   }
-  const state2 = { entity, source, beam: entity instanceof Player3 ? sourceData : void 0, ownerId: bodyForBeam(source)?.id, beamT: t, initialBeamT: t, capturedTick: system11.currentTick, lastHitTick: system11.currentTick, lastMoveTick: system11.currentTick, lastLocation: location, lastSource: { ...o }, manualTicks: 0, lastFeedbackTick: 0, mouthDwellTicks: 0 };
+  const state2 = { entity, source: source2, beam: entity instanceof Player3 ? sourceData : void 0, ownerId: bodyForBeam(source2)?.id, beamT: t, initialBeamT: t, capturedTick: system11.currentTick, lastHitTick: system11.currentTick, lastMoveTick: system11.currentTick, lastLocation: location, lastSource: { ...o }, manualTicks: 0, lastFeedbackTick: 0, mouthDwellTicks: 0 };
   beamLocks.set(entity.id, state2);
   if (entity.typeId === "decayed:cluster") countRuntimeOperation("dynamicWrites"), entity.setDynamicProperty("decayed:beam_body_owner", state2.ownerId);
-  setLockMetadata(entity, source, true);
-  sicknessExposure.add(entity, 100, "beam", source);
+  setLockMetadata(entity, source2, true);
+  sicknessExposure.add(entity, 100, "beam", source2);
   if (entity instanceof Player3 && isSurvival(entity)) {
     protectPlayer(entity);
     showBeamOverlay(entity);
@@ -7724,7 +7724,7 @@ var captureBeamLock = (entity, source, origin, direction, endPoint, clusterMargi
     }
   }
   if (entity.typeId === "decayed:cluster") try {
-    setClusterPullOwner(entity, "beam", source.id);
+    setClusterPullOwner(entity, "beam", source2.id);
   } catch (error) {
     reportCaughtError("storm_head/beamController", 'setClusterPullOwner(entity,"beam",source.id) at source line 61', error);
   }
@@ -7735,15 +7735,15 @@ var relockGeneratedCluster = (entity, original, sources) => {
   if (existing && valid3(existing.source) && makeBeamSource(existing.source)) return true;
   if (existing) releaseLock(entity.id);
   const saved = (countRuntimeOperation("dynamicReads"), entity.getDynamicProperty("decayed:beam_body_owner")), owner = typeof saved === "string" ? saved : valid3(original) ? bodyForBeam(original)?.id : void 0;
-  const compatible = (source) => source.entity.dimension.id === entity.dimension.id && (!owner || bodyForBeam(source.entity)?.id === owner);
+  const compatible = (source2) => source2.entity.dimension.id === entity.dimension.id && (!owner || bodyForBeam(source2.entity)?.id === owner);
   const originalSource = valid3(original) ? makeBeamSource(original) : void 0;
   if (originalSource && compatible(originalSource) && captureBeamLock(entity, original, void 0, void 0, void 0, 6)) return true;
   let best, distance8 = Infinity;
-  for (const source of sources.slice(0, 32)) {
-    if (source.entity.id === original.id || !compatible(source) || !insideBeam(source, entity, 1, 6).inside) continue;
-    const t = clamp(closestRayT(entity.location, source.origin, source.direction), 0, source.length), gap = Math.max(0, dist(entity.location, pointOnRay(source.origin, source.direction, t)) - beamRadiusAt(source, t));
+  for (const source2 of sources.slice(0, 32)) {
+    if (source2.entity.id === original.id || !compatible(source2) || !insideBeam(source2, entity, 1, 6).inside) continue;
+    const t = clamp(closestRayT(entity.location, source2.origin, source2.direction), 0, source2.length), gap = Math.max(0, dist(entity.location, pointOnRay(source2.origin, source2.direction, t)) - beamRadiusAt(source2, t));
     if (gap < distance8) {
-      best = source;
+      best = source2;
       distance8 = gap;
     }
   }
@@ -7785,21 +7785,21 @@ var orbitBasis = (direction, state2) => {
   state2.orbitBasisU = u;
   return { u, v: normalize2(cross(direction, u)) };
 };
-var bodyForBeam = (source) => {
-  if (isCatalystState(source)) return valid3(source) ? source : void 0;
-  if (isCommandedHead(source)) return commandedHeadOwner(source);
-  if (typeof (countRuntimeOperation("dynamicReads"), source.getDynamicProperty(STORM_HEAD_OWNER)) === "string") return stormHeadOwner(source);
-  const stormId = headBindings.get(source.id) ?? headStates.get(source.id)?.stormId, linked = stormId ? cache.stormDragonDataById?.get(stormId)?.entity ?? (cache.dragons ?? []).find((d) => d.id === stormId) : void 0;
-  if (valid3(linked) && linked.dimension.id === source.dimension.id) return linked;
+var bodyForBeam = (source2) => {
+  if (isCatalystState(source2)) return valid3(source2) ? source2 : void 0;
+  if (isCommandedHead(source2)) return commandedHeadOwner(source2);
+  if (typeof (countRuntimeOperation("dynamicReads"), source2.getDynamicProperty(STORM_HEAD_OWNER)) === "string") return stormHeadOwner(source2);
+  const stormId = headBindings.get(source2.id) ?? headStates.get(source2.id)?.stormId, linked = stormId ? cache.stormDragonDataById?.get(stormId)?.entity ?? (cache.dragons ?? []).find((d) => d.id === stormId) : void 0;
+  if (valid3(linked) && linked.dimension.id === source2.dimension.id) return linked;
   if (stormId) return void 0;
-  const candidates2 = (cache.mainStormDragons ?? []).filter((body) => valid3(body) && body.dimension.id === source.dimension.id);
+  const candidates2 = (cache.mainStormDragons ?? []).filter((body) => valid3(body) && body.dimension.id === source2.dimension.id);
   if (candidates2.length === 1) {
-    headBindings.set(source.id, candidates2[0].id);
+    headBindings.set(source2.id, candidates2[0].id);
     return candidates2[0];
   }
   return void 0;
 };
-var applyPlayerPull = (player, state2, source, sourceDelta) => {
+var applyPlayerPull = (player, state2, source2, sourceDelta) => {
   if (!isSurvival(player)) return false;
   const manual2 = playerOverride(player);
   state2.manualTicks = manual2 ? state2.manualTicks + 1 : Math.max(0, state2.manualTicks - 1);
@@ -7812,7 +7812,7 @@ var applyPlayerPull = (player, state2, source, sourceDelta) => {
     reportCaughtError("storm_head/beamController", "velocity=player.getVelocity() at source line 83", error2);
   }
   const ramp = clamp((system11.currentTick - state2.capturedTick) / BEAM_CFG.playerRampTicks, 0, 1), strength = 0.25 + 0.75 * ramp * ramp * (3 - 2 * ramp);
-  const center2 = source.entity.location, point3 = typeof player.getAABB === "function" ? player.getAABB().center : targetPoint(player), error = sub(center2, point3), distance8 = mag(error);
+  const center3 = source2.entity.location, point3 = typeof player.getAABB === "function" ? player.getAABB().center : targetPoint(player), error = sub(center3, point3), distance8 = mag(error);
   const direction = distance8 > 1e-3 ? mul(error, 1 / distance8) : { x: 0, y: 0, z: 0 }, speed = Math.min(BEAM_CFG.playerMaxSpeed, Math.max(BEAM_CFG.playerNearSpeed, distance8 * BEAM_CFG.playerSpring)) * strength;
   const desired = mul(direction, speed), follow = sourceFollow(sourceDelta), limit = BEAM_CFG.playerMaxImpulse * (manual2 ? BEAM_CFG.playerManualPullScale : 1);
   const impulse = clampMagnitude(add({ x: (desired.x - velocity.x) * BEAM_CFG.playerDamping, y: (desired.y - velocity.y) * BEAM_CFG.playerDamping + BEAM_CFG.playerGravityCompensation, z: (desired.z - velocity.z) * BEAM_CFG.playerDamping }, follow), limit);
@@ -7823,7 +7823,7 @@ var applyPlayerPull = (player, state2, source, sourceDelta) => {
   }
   return true;
 };
-var applyEntityPull = (entity, target, source) => {
+var applyEntityPull = (entity, target, source2) => {
   let velocity = { x: 0, y: 0, z: 0 };
   try {
     velocity = entity.getVelocity();
@@ -7833,7 +7833,7 @@ var applyEntityPull = (entity, target, source) => {
   const error = sub(target, entity.location), length = mag(error);
   if (length <= BEAM_CFG.entityAbsorbDistance) {
     try {
-      const owner = bodyForBeam(source);
+      const owner = bodyForBeam(source2);
       entity.remove();
       if (owner?.isValid) {
         feedAbsorbedEntity(owner);
@@ -7854,16 +7854,16 @@ var applyEntityPull = (entity, target, source) => {
   }
   return true;
 };
-var applyClusterPull = (cluster, state2, source) => {
-  const dt = clamp(system11.currentTick - state2.lastMoveTick, 0, 4), location = cluster.location, projectedT = closestRayT(location, source.origin, source.direction), currentT = clamp(projectedT, 0, source.length);
-  if (dist(location, source.origin) <= BEAM_CFG.clusterHandoffDistance) {
-    const body = bodyForBeam(source.entity), owner = body && clusterVortexOwner(body);
+var applyClusterPull = (cluster, state2, source2) => {
+  const dt = clamp(system11.currentTick - state2.lastMoveTick, 0, 4), location = cluster.location, projectedT = closestRayT(location, source2.origin, source2.direction), currentT = clamp(projectedT, 0, source2.length);
+  if (dist(location, source2.origin) <= BEAM_CFG.clusterHandoffDistance) {
+    const body = bodyForBeam(source2.entity), owner = body && clusterVortexOwner(body);
     if (owner) return { active: false, handoff: owner };
   }
-  const currentAxis = pointOnRay(source.origin, source.direction, currentT), radial = sub(location, currentAxis), radialDistance = mag(radial), currentLimit = beamRadiusAt(source, currentT) * 0.9, outside = projectedT < 0 || projectedT > source.length || radialDistance > currentLimit;
+  const currentAxis = pointOnRay(source2.origin, source2.direction, currentT), radial = sub(location, currentAxis), radialDistance = mag(radial), currentLimit = beamRadiusAt(source2, currentT) * 0.9, outside = projectedT < 0 || projectedT > source2.length || radialDistance > currentLimit;
   const near2 = 1 - clamp(state2.beamT / BEAM_CFG.clusterNearDistance, 0, 1), shrink = lerp(BEAM_CFG.clusterBeamShrinkFar, BEAM_CFG.clusterBeamShrinkNear, near2) * (outside ? BEAM_CFG.clusterOutsideAxialScale : 1) * dt;
-  state2.beamT = Math.max(0, Math.min(state2.beamT, currentT, source.length) - shrink);
-  const axis2 = pointOnRay(source.origin, source.direction, state2.beamT), basis3 = orbitBasis(source.direction, state2), localRadius = beamRadiusAt(source, state2.beamT);
+  state2.beamT = Math.max(0, Math.min(state2.beamT, currentT, source2.length) - shrink);
+  const axis2 = pointOnRay(source2.origin, source2.direction, state2.beamT), basis3 = orbitBasis(source2.direction, state2), localRadius = beamRadiusAt(source2, state2.beamT);
   let target;
   if (outside) {
     const boundary = Math.max(0.08, localRadius * 0.82), radialDirection = radialDistance > 1e-3 ? mul(radial, 1 / radialDistance) : basis3.u;
@@ -7877,7 +7877,7 @@ var applyClusterPull = (cluster, state2, source) => {
       state2.orbitX = radialDistance > 0.05 ? dot(radial, basis3.u) / radialDistance : 1;
       state2.orbitY = radialDistance > 0.05 ? dot(radial, basis3.v) / radialDistance : 0;
       state2.orbitRadius = Math.min(radiusLimit, Math.max(0.12, radialDistance || 0.6));
-      state2.orbitSign = cluster.id.length + source.entity.id.length & 1 ? 1 : -1;
+      state2.orbitSign = cluster.id.length + source2.entity.id.length & 1 ? 1 : -1;
     }
     for (let i2 = 0; i2 < dt; i2++) {
       const x = state2.orbitX, y = state2.orbitY, sign = state2.orbitSign ?? 1;
@@ -7888,7 +7888,7 @@ var applyClusterPull = (cluster, state2, source) => {
     state2.orbitRadius = Math.min(radiusLimit, lerp(state2.orbitRadius ?? wanted, wanted, Math.min(1, 0.16 * Math.max(1, dt))));
     target = add(axis2, add(mul(basis3.u, state2.orbitX * state2.orbitRadius), mul(basis3.v, state2.orbitY * state2.orbitRadius)));
   }
-  const step3 = clampMagnitude(sub(target, location), BEAM_CFG.clusterBeamMaxStep * Math.max(1, dt)), next2 = add(location, step3);
+  const step2 = clampMagnitude(sub(target, location), BEAM_CFG.clusterBeamMaxStep * Math.max(1, dt)), next2 = add(location, step2);
   cluster.teleport(next2, { checkForBlocks: false, keepVelocity: false });
   cluster.clearVelocity();
   markClusterPulled(cluster);
@@ -7902,13 +7902,13 @@ var updateAttackTarget = (state2) => {
   attackTargets.set(state2.source.id, state2.entity);
 };
 var refreshHits = (sources) => {
-  for (const source of sources) {
-    for (const hit of getBeamHits(source)) {
+  for (const source2 of sources) {
+    for (const hit of getBeamHits(source2)) {
       const lock = beamLocks.get(hit.entity.id);
-      if (lock && lock.source.id !== source.entity.id && valid3(lock.source)) continue;
-      if (!lock) captureBeamLock(hit.entity, source.entity, source.origin, source.direction, pointOnRay(source.origin, source.direction, hit.t));
+      if (lock && lock.source.id !== source2.entity.id && valid3(lock.source)) continue;
+      if (!lock) captureBeamLock(hit.entity, source2.entity, source2.origin, source2.direction, pointOnRay(source2.origin, source2.direction, hit.t));
       const state2 = beamLocks.get(hit.entity.id);
-      if (state2 && state2.source.id === source.entity.id) {
+      if (state2 && state2.source.id === source2.entity.id) {
         state2.lastHitTick = system11.currentTick;
         if (state2.entity.typeId !== "decayed:cluster") state2.beamT = hit.t;
       }
@@ -7916,7 +7916,7 @@ var refreshHits = (sources) => {
   }
 };
 var tickBeamLocksFiltered = (clustersOnly) => {
-  const sources = collectBeamSources(), byId2 = new Map(sources.map((source) => [source.entity.id, source])), entries = [...beamLocks];
+  const sources = collectBeamSources(), byId2 = new Map(sources.map((source2) => [source2.entity.id, source2])), entries = [...beamLocks];
   let work = entries;
   if (clustersOnly === true && entries.length) {
     work = [];
@@ -7938,7 +7938,7 @@ var tickBeamLocksFiltered = (clustersOnly) => {
     try {
       if (state2.lastMoveTick === system11.currentTick) continue;
       const entity = state2.entity;
-      let source = byId2.get(state2.source.id);
+      let source2 = byId2.get(state2.source.id);
       if (!valid3(entity) || !valid3(state2.source) || entity.dimension.id !== state2.source.dimension.id) {
         releaseLock(id);
         continue;
@@ -7949,27 +7949,27 @@ var tickBeamLocksFiltered = (clustersOnly) => {
           releaseLock(id, BEAM_CFG.escapeCooldownTicks);
           continue;
         }
-        source ?? (source = makeBeamSource(state2.source));
-        if (source) {
-          state2.beam = source;
+        source2 ?? (source2 = makeBeamSource(state2.source));
+        if (source2) {
+          state2.beam = source2;
           state2.missingSince = void 0;
         } else {
           state2.missingSince ?? (state2.missingSince = system11.currentTick);
-          if (state2.beam && system11.currentTick - state2.missingSince < 8) source = { ...state2.beam, origin: beamOrigin(state2.source), direction: beamDirection(state2.source) };
+          if (state2.beam && system11.currentTick - state2.missingSince < 8) source2 = { ...state2.beam, origin: beamOrigin(state2.source), direction: beamDirection(state2.source) };
         }
       }
-      if (!source) {
+      if (!source2) {
         releaseLock(id, entity instanceof Player3 ? BEAM_CFG.escapeCooldownTicks : 0);
         continue;
       }
       const cluster = entity.typeId === "decayed:cluster";
       if (clustersOnly !== void 0 && cluster !== clustersOnly) continue;
-      if (entity instanceof Player3 && (entity.getComponent("minecraft:health")?.currentValue ?? 1) <= 0 || !canBeamTarget(source.entity, entity)) {
+      if (entity instanceof Player3 && (entity.getComponent("minecraft:health")?.currentValue ?? 1) <= 0 || !canBeamTarget(source2.entity, entity)) {
         releaseLock(id);
         continue;
       }
       if (entity instanceof Player3) {
-        const held = dist(targetPoint(entity), source.entity.location) < 4 || insideBeam(source, entity, 1.8, BEAM_CFG.playerReleaseMargin).inside;
+        const held = dist(targetPoint(entity), source2.entity.location) < 4 || insideBeam(source2, entity, 1.8, BEAM_CFG.playerReleaseMargin).inside;
         if (held) state2.outsideSince = void 0;
         else state2.outsideSince ?? (state2.outsideSince = system11.currentTick);
         if (state2.outsideSince !== void 0 && system11.currentTick - state2.outsideSince >= BEAM_CFG.playerEscapeGraceTicks) {
@@ -7977,7 +7977,7 @@ var tickBeamLocksFiltered = (clustersOnly) => {
           continue;
         }
       } else if (!cluster && system11.currentTick - state2.lastHitTick > BEAM_CFG.lockGraceTicks) {
-        const held = insideBeam(source, entity, BEAM_CFG.releaseRadiusScale);
+        const held = insideBeam(source2, entity, BEAM_CFG.releaseRadiusScale);
         if (!held.inside) {
           releaseLock(id);
           continue;
@@ -7987,18 +7987,18 @@ var tickBeamLocksFiltered = (clustersOnly) => {
         releaseLock(id, BEAM_CFG.escapeCooldownTicks);
         continue;
       }
-      const sourceDelta = sub(source.origin, state2.lastSource);
+      const sourceDelta = sub(source2.origin, state2.lastSource);
       if (mag(sourceDelta) > BEAM_CFG.sourceTeleportReleaseDistance) {
         releaseLock(id);
         continue;
       }
       let alive3 = true, handoff;
-      if (entity instanceof Player3) alive3 = applyPlayerPull(entity, state2, source, sourceDelta);
+      if (entity instanceof Player3) alive3 = applyPlayerPull(entity, state2, source2, sourceDelta);
       else if (entity.typeId === "decayed:cluster") {
-        const result = applyClusterPull(entity, state2, source);
+        const result = applyClusterPull(entity, state2, source2);
         alive3 = result.active;
         handoff = result.handoff;
-      } else alive3 = applyEntityPull(entity, source.origin, source.entity);
+      } else alive3 = applyEntityPull(entity, source2.origin, source2.entity);
       if (handoff) {
         releaseLock(id, 80);
         if (valid3(entity)) {
@@ -8014,9 +8014,9 @@ var tickBeamLocksFiltered = (clustersOnly) => {
       }
       if (entity instanceof Player3) {
         const dwellState = state2;
-        const mouthDist = Math.min(dist(targetPoint(entity), source.entity.location), dist(entity.location, source.entity.location));
+        const mouthDist = Math.min(dist(targetPoint(entity), source2.entity.location), dist(entity.location, source2.entity.location));
         if (mouthDist <= MOUTH_PREWARM_DISTANCE && beamMouthSwallowCallbacks?.onApproach && (dwellState.prewarmedAt === void 0 || system11.currentTick - dwellState.prewarmedAt >= 60)) {
-          const owner = bodyForBeam(source.entity);
+          const owner = bodyForBeam(source2.entity);
           if (owner && beamMouthSwallowCallbacks.canSwallow(entity, owner)) {
             dwellState.prewarmedAt = system11.currentTick;
             beamMouthSwallowCallbacks.onApproach(entity, owner);
@@ -8026,7 +8026,7 @@ var tickBeamLocksFiltered = (clustersOnly) => {
           const nextDwell = (dwellState.mouthDwellTicks ?? 0) + 1;
           dwellState.mouthDwellTicks = nextDwell;
           if (nextDwell >= MOUTH_SWALLOW_DWELL_TICKS && beamMouthSwallowCallbacks) {
-            const owner = bodyForBeam(source.entity);
+            const owner = bodyForBeam(source2.entity);
             if (owner && beamMouthSwallowCallbacks.canSwallow(entity, owner)) {
               dwellState.mouthDwellTicks = 0;
               releaseLock(id, 0, false);
@@ -8040,7 +8040,7 @@ var tickBeamLocksFiltered = (clustersOnly) => {
       }
       updateAttackTarget(state2);
       state2.lastLocation = { ...entity.location };
-      state2.lastSource = { ...source.origin };
+      state2.lastSource = { ...source2.origin };
       state2.lastMoveTick = system11.currentTick;
     } catch (error) {
       reportCaughtError("storm_head/beamController", "advance beam lock", error, { cooldownTicks: 40, details: { entityId: id, sourceId: state2.source.id } });
@@ -8073,9 +8073,9 @@ var tickBeamAcquisition = (maxSources = 1) => {
   for (const id of sourceSlices.keys()) if (!live2.has(id)) sourceSlices.delete(id);
   const players4 = cache.players ?? [], pairs = players4.length * sources.length;
   for (let i2 = 0, n2 = Math.min(128, pairs); i2 < n2; i2++) {
-    const pair = playerCursor++ % pairs, player = players4[Math.floor(pair / sources.length)], source = sources[pair % sources.length];
-    if (!valid3(player) || beamLocks.has(player.id) || isBeamEscapeCooling(player) || player.dimension.id !== source.entity.dimension.id) continue;
-    if (canBeamTarget(source.entity, player) && insideBeam(source, player).inside) captureBeamLock(player, source.entity);
+    const pair = playerCursor++ % pairs, player = players4[Math.floor(pair / sources.length)], source2 = sources[pair % sources.length];
+    if (!valid3(player) || beamLocks.has(player.id) || isBeamEscapeCooling(player) || player.dimension.id !== source2.entity.dimension.id) continue;
+    if (canBeamTarget(source2.entity, player) && insideBeam(source2, player).inside) captureBeamLock(player, source2.entity);
   }
   const count = Math.min(sources.length, Math.max(1, Math.floor(maxSources)));
   const selected = [];
@@ -8581,8 +8581,8 @@ var ensureStormBodyHeads = (body) => {
 };
 var removeStormBodyHeads = (owner) => {
   bodyOwners.delete(owner.id);
-  const ids2 = new Set(owner.isValid ? COMMANDED_SLOTS.map((slot) => (countRuntimeOperation("dynamicReads"), owner.getDynamicProperty("decayed:storm_head_" + slot))) : []);
-  for (const head of /* @__PURE__ */ new Set([...bodyHeads.values(), ...cache.stormHeadDragons ?? [], ...[...ids2].flatMap((id) => {
+  const ids = new Set(owner.isValid ? COMMANDED_SLOTS.map((slot) => (countRuntimeOperation("dynamicReads"), owner.getDynamicProperty("decayed:storm_head_" + slot))) : []);
+  for (const head of /* @__PURE__ */ new Set([...bodyHeads.values(), ...cache.stormHeadDragons ?? [], ...[...ids].flatMap((id) => {
     const saved = typeof id === "string" ? world8.getEntity(id) : void 0;
     return saved ? [saved] : [];
   })])) if (head.isValid && ((countRuntimeOperation("dynamicReads"), head.getDynamicProperty(STORM_HEAD_OWNER)) === owner.id || headBindings.get(head.id) === owner.id)) cleanupDeadHead(head);
@@ -8599,8 +8599,8 @@ var removeStormOwner = (owner) => {
     throw error;
   }
 };
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) {
+onStormReloadCleanup((ids) => {
+  for (const id of ids) {
     for (const map of [owners2, heads, bodyOwners, bodyHeads]) map.delete(id);
     birthStarted.delete(id);
     missing.delete(id);
@@ -8679,15 +8679,15 @@ var currentStormBodies = () => {
 };
 var currentHeads = () => {
   const out = [], seen = /* @__PURE__ */ new Set();
-  const add4 = (entity) => {
+  const add5 = (entity) => {
     if (!entity || seen.has(entity.id) || !isHead(entity) || isRetiredStormHead(entity) || (entity.getComponent("minecraft:health")?.currentValue ?? 1) <= 0) return;
     seen.add(entity.id);
     out.push(entity);
   };
-  for (const entity of [...managedCommandedHeads(), ...ownedStormHeads()]) add4(entity);
-  for (const entity of cache.stormHeads ?? []) add4(entity);
-  for (const entity of cache.stormHeadDragons ?? []) add4(entity);
-  for (const entity of cache.dragons ?? []) if (!seen.has(entity.id) && valid4(entity) && !stormGroup(entity) && (isSkin10Dragon(entity) || hasTag(entity, "dragon_head"))) add4(entity);
+  for (const entity of [...managedCommandedHeads(), ...ownedStormHeads()]) add5(entity);
+  for (const entity of cache.stormHeads ?? []) add5(entity);
+  for (const entity of cache.stormHeadDragons ?? []) add5(entity);
+  for (const entity of cache.dragons ?? []) if (!seen.has(entity.id) && valid4(entity) && !stormGroup(entity) && (isSkin10Dragon(entity) || hasTag(entity, "dragon_head"))) add5(entity);
   return out;
 };
 var nearestHelper = (storm, left) => {
@@ -8787,16 +8787,16 @@ var makeBeamSource = (entity) => {
 };
 var collectBeamSources = () => {
   const out = [], seen = /* @__PURE__ */ new Set();
-  const add4 = (entity) => {
+  const add5 = (entity) => {
     if (!entity || seen.has(entity.id)) return;
     const data = makeBeamSource(entity);
     if (!data) return;
     seen.add(entity.id);
     out.push(data);
   };
-  for (const entity of [...managedCommandedHeads(), ...ownedStormHeads()]) add4(entity);
-  for (const entity of cache.stormHeads ?? []) add4(entity);
-  for (const entity of cache.stormHeadDragons ?? []) add4(entity);
+  for (const entity of [...managedCommandedHeads(), ...ownedStormHeads()]) add5(entity);
+  for (const entity of cache.stormHeads ?? []) add5(entity);
+  for (const entity of cache.stormHeadDragons ?? []) add5(entity);
   return out;
 };
 
@@ -9321,10 +9321,10 @@ var refreshCore = () => {
   cache.vortexSources = [...cache.mainStormDragons.filter(isActiveMainStorm), ...cache.stormDragonData.filter((data) => data.skinId === 3 && [14, 15].includes(data.variant) && isSeveredClusterConsumer(data.entity)).map((data) => data.entity), ...cache.commandedWithers.filter(isPassiveCommandedStorm)];
   const seen = /* @__PURE__ */ new Set();
   cache.beamSources = [];
-  for (const source of [...cache.stormHeads, ...cache.stormHeadDragons, ...cache.commandedWithers]) {
-    if (seen.has(source.id) || !isBeamSource2(source)) continue;
-    seen.add(source.id);
-    cache.beamSources.push(source);
+  for (const source2 of [...cache.stormHeads, ...cache.stormHeadDragons, ...cache.commandedWithers]) {
+    if (seen.has(source2.id) || !isBeamSource2(source2)) continue;
+    seen.add(source2.id);
+    cache.beamSources.push(source2);
   }
 };
 var refreshClusters = () => {
@@ -9337,10 +9337,10 @@ var refreshClusters = () => {
   cache.shakingClusters = clusters;
   cache.clusterLikeEntities = clusterLike;
 };
-onStormReloadCleanup((ids2) => {
-  for (const key9 of ["dragons", "mainStormDragons", "stormHeadDragons", "auraStormDragons", "commandedWithers", "beamSources", "vortexSources"]) cache[key9] = cache[key9].filter((entity) => !ids2.has(entity.id));
-  cache.stormDragonData = cache.stormDragonData.filter((data) => !ids2.has(data.entity.id));
-  for (const id of ids2) cache.stormDragonDataById.delete(id);
+onStormReloadCleanup((ids) => {
+  for (const key9 of ["dragons", "mainStormDragons", "stormHeadDragons", "auraStormDragons", "commandedWithers", "beamSources", "vortexSources"]) cache[key9] = cache[key9].filter((entity) => !ids.has(entity.id));
+  cache.stormDragonData = cache.stormDragonData.filter((data) => !ids.has(data.entity.id));
+  for (const id of ids) cache.stormDragonDataById.delete(id);
 });
 onStormReloadResume(() => refreshCore());
 var started3 = false;
@@ -9394,11 +9394,11 @@ var stormReloadRole = (entity) => {
   if (skin2 === 2 && variant2 === 13) return "play_dead";
   if (skin2 === 3 && variant2 >= 16 && variant2 <= 22 && !entity.hasTag("s_l") && !entity.hasTag("s_r")) return "devour";
 };
-var remapStormValue = (value4, ids2) => {
+var remapStormValue = (value4, ids) => {
   if (typeof value4 !== "string") return value4;
-  if (ids2.has(value4)) return ids2.get(value4);
+  if (ids.has(value4)) return ids.get(value4);
   if (!/^[\[{]/.test(value4)) return value4;
-  const visit = (input) => typeof input === "string" ? ids2.get(input) ?? input : Array.isArray(input) ? input.map(visit) : input && typeof input === "object" ? Object.fromEntries(Object.entries(input).map(([key9, item]) => [ids2.get(key9) ?? key9, visit(item)])) : input;
+  const visit = (input) => typeof input === "string" ? ids.get(input) ?? input : Array.isArray(input) ? input.map(visit) : input && typeof input === "object" ? Object.fromEntries(Object.entries(input).map(([key9, item]) => [ids.get(key9) ?? key9, visit(item)])) : input;
   try {
     const result = JSON.stringify(visit(JSON.parse(value4)));
     return result === JSON.stringify(JSON.parse(value4)) ? value4 : result;
@@ -9587,7 +9587,7 @@ var RELOAD_AREA = "decayed_storm_reload_";
 var started4 = false;
 var transactions = 0;
 var isOwner = (entity) => ["catalyst", "destroyer", "play_dead", "devour"].includes(stormReloadRole(entity) ?? "");
-var copied = (node, ids2) => ({ ...node, dynamic: Object.fromEntries(Object.entries(node.dynamic).map(([key9, value4]) => [key9, remapStormValue(value4, ids2)])) });
+var copied = (node, ids) => ({ ...node, dynamic: Object.fromEntries(Object.entries(node.dynamic).map(([key9, value4]) => [key9, remapStormValue(value4, ids)])) });
 var loadCheckpoints = () => {
   if (checkpointLoaded) return;
   checkpointReadyAt = system16.currentTick + 200;
@@ -9617,7 +9617,7 @@ var stormRenderCheckpointTargets = () => {
   loadCheckpoints();
   return [...checkpoints.values()].flatMap((state2) => state2.encounter.nodes.filter((node) => !["storm_head", "commanded_head"].includes(node.role)).map((node) => ({ id: state2.staging[node.id] ?? node.id, dimension: state2.encounter.dimension, location: { ...node.position } })));
 };
-var mappedEncounter = (encounter, ids2) => ({ ...encounter, owner: ids2.get(encounter.owner) ?? encounter.owner, nodes: encounter.nodes.map((node) => ({ ...copied(node, ids2), id: ids2.get(node.id) ?? node.id })) });
+var mappedEncounter = (encounter, ids) => ({ ...encounter, owner: ids.get(encounter.owner) ?? encounter.owner, nodes: encounter.nodes.map((node) => ({ ...copied(node, ids), id: ids.get(node.id) ?? node.id })) });
 var recoverStormCheckpoint = async (key9, dimension) => {
   loadCheckpoints();
   if (checkpointActive.size) throw new Error("Storm checkpoint recovery already active");
@@ -9646,7 +9646,7 @@ var recoverStormCheckpoint = async (key9, dimension) => {
     return present;
   }
   checkpointActive.add(key9);
-  const actors = [], ids2 = /* @__PURE__ */ new Map(), staged = new Set(Object.values(state2.staging)), areaPrefix = RELOAD_AREA + ++checkpointAttempt + "_";
+  const actors = [], ids = /* @__PURE__ */ new Map(), staged = new Set(Object.values(state2.staging)), areaPrefix = RELOAD_AREA + ++checkpointAttempt + "_";
   try {
     const nodes = saved.nodes.map((node, index2) => {
       const entity = present[index2];
@@ -9689,7 +9689,7 @@ var recoverStormCheckpoint = async (key9, dimension) => {
           throw error;
         }
       }
-      ids2.set(node.id, entity.id);
+      ids.set(node.id, entity.id);
       actors.push(entity);
       guardStormReload(entity);
       entity.triggerEvent("decayed:reload_hold");
@@ -9698,33 +9698,33 @@ var recoverStormCheckpoint = async (key9, dimension) => {
     checkpoints.set(key9, state2);
     await system16.waitTicks(2);
     if (world13.getDynamicProperty(key9) === void 0) throw new Error("Storm checkpoint retired during recovery");
-    for (let i2 = 0; i2 < actors.length; i2++) restoreEntity(actors[i2], copied(nodes[i2], ids2));
+    for (let i2 = 0; i2 < actors.length; i2++) restoreEntity(actors[i2], copied(nodes[i2], ids));
     await system16.waitTicks(1);
     for (let i2 = 0; i2 < actors.length; i2++) {
-      const node = copied(nodes[i2], ids2);
+      const node = copied(nodes[i2], ids);
       actors[i2].teleport(node.position, { rotation: node.rotation, checkForBlocks: false });
       verifyNode(actors[i2], node);
     }
-    for (const [before, after] of ids2) if (before !== after) world13.setDynamicProperty(REDIRECT + before, after);
+    for (const [before, after] of ids) if (before !== after) world13.setDynamicProperty(REDIRECT + before, after);
     for (const other of dimensions()) for (const entity of other.getEntities()) remapLoadedStormLinks(entity);
     for (const property3 of world13.getDynamicPropertyIds()) if (property3.startsWith(REDIRECT) || property3.startsWith("decayed:bowels_") || property3.startsWith("decayed:legacy_catalyst_")) {
-      const before = world13.getDynamicProperty(property3), after = remapStormValue(before, ids2);
+      const before = world13.getDynamicProperty(property3), after = remapStormValue(before, ids);
       if (before !== after) world13.setDynamicProperty(property3, after);
     }
-    remapStormReload(ids2);
+    remapStormReload(ids);
     for (const entity of actors) entity.triggerEvent("decayed:reload_release");
     await system16.waitTicks(1);
     if (world13.getDynamicProperty(key9) === void 0) throw new Error("Storm checkpoint retired during recovery");
     for (let i2 = 0; i2 < actors.length; i2++) {
-      const node = copied(nodes[i2], ids2);
+      const node = copied(nodes[i2], ids);
       actors[i2].teleport(node.position, { rotation: node.rotation, checkForBlocks: false });
       verifyNode(actors[i2], node);
     }
-    for (const [before, after] of ids2) if (before !== after) {
+    for (const [before, after] of ids) if (before !== after) {
       const original = world13.getEntity(before);
       if (original?.isValid) original.remove();
     }
-    const committed = { version: 1, encounter: mappedEncounter(state2.encounter, ids2), staging: {} };
+    const committed = { version: 1, encounter: mappedEncounter(state2.encounter, ids), staging: {} };
     writeStormCheckpoint(key9, committed);
     checkpoints.set(key9, committed);
     checkpointRecovery.delete(key9);
@@ -9735,7 +9735,7 @@ var recoverStormCheckpoint = async (key9, dimension) => {
     }
     resumeStormReload(actors);
     transactions++;
-    console.info("[StormCheckpointRecovery] " + JSON.stringify({ key: key9, owner: saved.owner, ids: Object.fromEntries(ids2), count: actors.length }));
+    console.info("[StormCheckpointRecovery] " + JSON.stringify({ key: key9, owner: saved.owner, ids: Object.fromEntries(ids), count: actors.length }));
     return actors;
   } catch (error) {
     if (world13.getDynamicProperty(key9) === void 0) {
@@ -9888,7 +9888,7 @@ var repairLoadedStormEncounters = (dimension) => {
 };
 var remapLoadedStormLinks = (entity) => {
   if (!entity.isValid) return;
-  const ids2 = /* @__PURE__ */ new Map();
+  const ids = /* @__PURE__ */ new Map();
   const visit = (value4) => {
     if (typeof value4 === "string") {
       let current2 = value4;
@@ -9901,7 +9901,7 @@ var remapLoadedStormLinks = (entity) => {
         current2 = next2;
         if (depth === 63) throw new Error("Storm reload redirect depth exceeded");
       }
-      if (current2 !== value4) ids2.set(value4, current2);
+      if (current2 !== value4) ids.set(value4, current2);
       if (/^[\[{]/.test(value4)) try {
         visit(JSON.parse(value4));
       } catch (error) {
@@ -9911,8 +9911,8 @@ var remapLoadedStormLinks = (entity) => {
     else if (value4 && typeof value4 === "object") for (const item of Object.values(value4)) visit(item);
   };
   for (const key9 of entity.getDynamicPropertyIds()) visit(entity.getDynamicProperty(key9));
-  if (ids2.size) for (const key9 of entity.getDynamicPropertyIds()) {
-    const before = entity.getDynamicProperty(key9), after = remapStormValue(before, ids2);
+  if (ids.size) for (const key9 of entity.getDynamicPropertyIds()) {
+    const before = entity.getDynamicProperty(key9), after = remapStormValue(before, ids);
     if (before !== after) entity.setDynamicProperty(key9, after);
   }
 };
@@ -10325,9 +10325,9 @@ var stampArea = (stamp) => {
 };
 var stampOffset = (stamp, cursor15) => {
   if (stamp.kind === "vein") {
-    const radius3 = Math.floor(stamp.width / 2), width = radius3 * 2 + 1, step3 = Math.floor(cursor15 / width) + 1, slot = cursor15 % width, side3 = slot === 0 ? 0 : Math.ceil(slot / 2) * (slot % 2 ? 1 : -1), shift2 = Math.round((stamp.bend ?? 0) * step3 / (stamp.length ?? 4)), previousShift = Math.round((stamp.bend ?? 0) * (step3 - 1) / (stamp.length ?? 4)), x = stamp.center.x + stamp.heading.x * step3 - stamp.heading.z * (side3 + shift2), z = stamp.center.z + stamp.heading.z * step3 + stamp.heading.x * (side3 + shift2);
+    const radius3 = Math.floor(stamp.width / 2), width = radius3 * 2 + 1, step2 = Math.floor(cursor15 / width) + 1, slot = cursor15 % width, side3 = slot === 0 ? 0 : Math.ceil(slot / 2) * (slot % 2 ? 1 : -1), shift2 = Math.round((stamp.bend ?? 0) * step2 / (stamp.length ?? 4)), previousShift = Math.round((stamp.bend ?? 0) * (step2 - 1) / (stamp.length ?? 4)), x = stamp.center.x + stamp.heading.x * step2 - stamp.heading.z * (side3 + shift2), z = stamp.center.z + stamp.heading.z * step2 + stamp.heading.x * (side3 + shift2);
     if (radius3 >= 2) {
-      const edge2 = corruptionHash(stamp.center.x + stamp.heading.x * step3, 0, stamp.center.z + stamp.heading.z * step3, stamp.seed) % 3 - 1;
+      const edge2 = corruptionHash(stamp.center.x + stamp.heading.x * step2, 0, stamp.center.z + stamp.heading.z * step2, stamp.seed) % 3 - 1;
       if (edge2 && side3 === edge2 * radius3) return;
     } else if (side3 && side3 !== previousShift - shift2 && corruptionHash(x, 0, z, stamp.seed) % 17 === 0) return;
     return { x, y: stamp.visible?.y ?? stamp.center.y, z };
@@ -10339,8 +10339,8 @@ var stampOffset = (stamp, cursor15) => {
 
 // src/decadence/naturalCollapse.ts
 var NATURAL_COLLAPSE_TYPES = /* @__PURE__ */ new Set(["decayed:decayed_stone", "decayed:decayed_cobblestone", "decayed:decayed_dirt", "decayed:decayed_grass", "decayed:withered_stone"]);
-for (const [source, entry] of Object.entries(DECADENCE_PALETTE)) if (/(?:stone|brick|planks|concrete|terracotta|cobblestone|sandstone)/.test(source) && !/(?:slab|stairs|wall|button|pressure|infested)/.test(source) && Object.keys(entry.states).every((key9) => key9 === "decayed:variant")) {
-  NATURAL_COLLAPSE_TYPES.add(source);
+for (const [source2, entry] of Object.entries(DECADENCE_PALETTE)) if (/(?:stone|brick|planks|concrete|terracotta|cobblestone|sandstone)/.test(source2) && !/(?:slab|stairs|wall|button|pressure|infested)/.test(source2) && Object.keys(entry.states).every((key9) => key9 === "decayed:variant")) {
+  NATURAL_COLLAPSE_TYPES.add(source2);
   NATURAL_COLLAPSE_TYPES.add(entry.id);
 }
 var CAPACITY = 64;
@@ -10443,10 +10443,10 @@ var isCrumblingBlock = (entity) => typeof (countRuntimeOperation("dynamicReads")
 var spawnCrumblingBlock = (block2, natural2 = false, support, payload) => {
   for (const [id, e] of live) if (!e.isValid) live.delete(id);
   if (live.size >= 32 || !world17.gameRules.mobGriefing || !(natural2 ? NATURAL_COLLAPSE_TYPES : crumblingBlocks).has(block2.typeId) || !natural2 && !(support ?? block2.below())?.isAir || block2.isWaterlogged || block2.getComponent("minecraft:inventory")) return false;
-  const permutation2 = block2.permutation, type = block2.typeId, states16 = permutation2.getAllStates();
+  const permutation = block2.permutation, type = block2.typeId, states16 = permutation.getAllStates();
   let entity;
   try {
-    const target = payload ?? permutation2, item = new ItemStack(target.type.id);
+    const target = payload ?? permutation, item = new ItemStack(target.type.id);
     entity = block2.dimension.spawnEntity("decayed:falling_block", { x: block2.x + 0.5, y: block2.y, z: block2.z + 0.5 }, { spawnEvent: "cave_blocks" });
     countRuntimeOperation("dynamicWrites"), entity.setDynamicProperty(PAYLOAD, JSON.stringify({ type: target.type.id, states: target.getAllStates(), ...natural2 && support && !support.isAir ? { rubble: true } : {} }));
     countRuntimeOperation("dynamicWrites"), entity.setDynamicProperty("decayed:storm_falling_block_type", target.type.id);
@@ -10474,13 +10474,13 @@ var landCrumblingBlock = (entity) => {
     }
     const payload = JSON.parse(String((countRuntimeOperation("dynamicReads"), entity.getDynamicProperty(PAYLOAD))));
     if (!crumblingBlocks.has(payload.type) && !NATURAL_COLLAPSE_TYPES.has(payload.type)) throw new Error("Unknown cave payload");
-    const permutation2 = BlockPermutation.resolve(payload.type, payload.states), location = entity.location;
+    const permutation = BlockPermutation.resolve(payload.type, payload.states), location = entity.location;
     const base = { x: Math.floor(location.x), y: Math.floor(location.y + 0.05), z: Math.floor(location.z) };
     let placed = false;
     if (world17.gameRules.mobGriefing && !payload.rubble) for (const dy of [0, 1, -1]) {
       const target = (countRuntimeOperation("blockQueries"), entity.dimension.getBlock({ ...base, y: base.y + dy })), support = target?.below();
       if (target?.isAir && support && !support.isAir && !support.isLiquid) {
-        target.setPermutation(permutation2);
+        target.setPermutation(permutation);
         placed = true;
         break;
       }
@@ -10691,15 +10691,15 @@ var amuletTargets = (player, item) => {
   }
   return targets2.filter((entity) => entity.isValid && entity.dimension.id === dimension.id && new Vec3(player.location).distanceTo(entity.location) <= 99900);
 };
-world19.afterEvents.itemUse.subscribe(profileCallback("amulet/event:ItemUseAfterEventSignal", ({ source, itemStack }) => {
-  if (source.isSneaking && itemStack.typeId === AMULET_ITEM) {
-    const equipment = source.getComponent("inventory").container;
+world19.afterEvents.itemUse.subscribe(profileCallback("amulet/event:ItemUseAfterEventSignal", ({ source: source2, itemStack }) => {
+  if (source2.isSneaking && itemStack.typeId === AMULET_ITEM) {
+    const equipment = source2.getComponent("inventory").container;
     const swap = (countRuntimeOperation("dynamicReads"), itemStack.getDynamicProperty("decayed:swap"));
     const cooldown2 = itemStack.getComponent("cooldown");
-    if (cooldown2.getCooldownTicksRemaining(source) > 0)
+    if (cooldown2.getCooldownTicksRemaining(source2) > 0)
       return;
-    source.dimension.playSound("amulet.click", source.location, { pitch: 2 });
-    cooldown2.startCooldown(source);
+    source2.dimension.playSound("amulet.click", source2.location, { pitch: 2 });
+    cooldown2.startCooldown(source2);
     switch (swap) {
       default:
         countRuntimeOperation("dynamicWrites"), itemStack.setDynamicProperty("decayed:swap", 0);
@@ -10717,13 +10717,13 @@ world19.afterEvents.itemUse.subscribe(profileCallback("amulet/event:ItemUseAfter
         countRuntimeOperation("dynamicWrites"), itemStack.setDynamicProperty("decayed:swap", void 0);
         break;
     }
-    equipment.setItem(source.selectedSlotIndex, itemStack);
+    equipment.setItem(source2.selectedSlotIndex, itemStack);
     let swapProperty = (countRuntimeOperation("dynamicReads"), itemStack.getDynamicProperty("decayed:swap"));
     if (swapProperty === void 0)
       swapProperty = 0;
     else
       swapProperty = swapProperty + 1;
-    countRuntimeOperation("propertyWrites"), source.setProperty("decayed:swap", swapProperty);
+    countRuntimeOperation("propertyWrites"), source2.setProperty("decayed:swap", swapProperty);
   }
 }));
 function makeId() {
@@ -11117,10 +11117,10 @@ world21.afterEvents.itemStartUseOn.subscribe(profileCallback("customComponents/I
     targetBlock2.setType(upgradedType);
     const updatedBlock = (countRuntimeOperation("blockQueries"), dimension.getBlock(location));
     if (!updatedBlock) return;
-    const permutation2 = updatedBlock.permutation;
+    const permutation = updatedBlock.permutation;
     if (facing2 !== void 0) {
       try {
-        const updated = permutation2.withState("minecraft:block_face", facing2);
+        const updated = permutation.withState("minecraft:block_face", facing2);
         updatedBlock.setPermutation(updated);
       } catch (e) {
         console.warn("Could not apply facing:", facing2, e);
@@ -11130,88 +11130,88 @@ world21.afterEvents.itemStartUseOn.subscribe(profileCallback("customComponents/I
   }
 }));
 world21.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/event:ItemUseAfterEventSignal", (event) => {
-  const { itemStack: item, source } = event;
+  const { itemStack: item, source: source2 } = event;
   if (item.typeId == "decayed:tp_storm") {
-    for (const storm of cache.dragons) if ((isStormBodyDragon(storm) || isCatalystState(storm)) && storm.dimension.id === source.dimension.id) {
-      storm.teleport(source.location, { dimension: source.dimension });
+    for (const storm of cache.dragons) if ((isStormBodyDragon(storm) || isCatalystState(storm)) && storm.dimension.id === source2.dimension.id) {
+      storm.teleport(source2.location, { dimension: source2.dimension });
       reconcileCommandedHeads(storm);
       ensureStormBodyHeads(storm);
     }
   }
 }));
 world21.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/event:ItemUseAfterEventSignal", (event) => {
-  const { itemStack: item, source } = event;
+  const { itemStack: item, source: source2 } = event;
   if (item.typeId == "decayed:resolve_lag") {
-    source.runCommand("kill @e[type=item]");
-    source.runCommand("kill @e[family=block]");
-    source.runCommand("kill @e[type=decayed:cluster]");
-    source.runCommand("kill @e[family=projectile]");
-    source.runCommand("kill @e[type=falling_block]");
+    source2.runCommand("kill @e[type=item]");
+    source2.runCommand("kill @e[family=block]");
+    source2.runCommand("kill @e[type=decayed:cluster]");
+    source2.runCommand("kill @e[family=projectile]");
+    source2.runCommand("kill @e[type=falling_block]");
     world21.sendMessage({ rawtext: [{ text: "\xA7a<!>\xA7r The lag has been fixed!" }] });
   }
 }));
 var { afterEvents } = world21;
 afterEvents.itemCompleteUse.subscribe(profileCallback("customComponents/Items/event:ItemCompleteUseAfterEventSignal", (event) => {
-  const { itemStack: item, source } = event;
+  const { itemStack: item, source: source2 } = event;
   try {
-    applyTwistedMushroomEffect(item.typeId, source);
+    applyTwistedMushroomEffect(item.typeId, source2);
   } catch (error) {
     reportCaughtError("customComponents/Items", "apply twisted mushroom effect", error);
   }
   if (item.typeId == "decayed:raw_storm_flesh") {
-    source.addEffect("nausea", 15 * 20, {
+    source2.addEffect("nausea", 15 * 20, {
       amplifier: 1
     });
-    source.addEffect("weakness", 30 * 20, {
+    source2.addEffect("weakness", 30 * 20, {
       amplifier: 1
     });
-    source.addEffect("wither", 5 * 20, {
+    source2.addEffect("wither", 5 * 20, {
       amplifier: 1
     });
   }
   if (item.typeId == "decayed:withered_flesh") {
-    source.addEffect("nausea", 15 * 20, {
+    source2.addEffect("nausea", 15 * 20, {
       amplifier: 1
     });
-    source.addEffect("wither", 5 * 20, {
+    source2.addEffect("wither", 5 * 20, {
       amplifier: 1
     });
   }
   if (item.typeId == "decayed:withered_human_eye") {
-    source.addEffect("nausea", 15 * 20, {
+    source2.addEffect("nausea", 15 * 20, {
       amplifier: 1
     });
-    source.addEffect("strength", 30 * 20, {
+    source2.addEffect("strength", 30 * 20, {
       amplifier: 1
     });
-    source.addEffect("wither", 2 * 20, {
+    source2.addEffect("wither", 2 * 20, {
       amplifier: 1
     });
   }
   if (item.typeId == "decayed:storm_tendril") {
-    source.addEffect("nausea", 5 * 20, {
+    source2.addEffect("nausea", 5 * 20, {
       amplifier: 1
     });
-    source.addEffect("speed", 10 * 20, {
+    source2.addEffect("speed", 10 * 20, {
       amplifier: 2
     });
-    source.addEffect("wither", 5 * 20, {
+    source2.addEffect("wither", 5 * 20, {
       amplifier: 1
     });
   }
   if (item.typeId == "decayed:decayed_queso") {
-    source.addEffect("wither", 5 * 20, {
+    source2.addEffect("wither", 5 * 20, {
       amplifier: 1
     });
   }
   if (item.typeId == "decayed:withered_spider_eye") {
-    source.addEffect("nausea", 5 * 20, {
+    source2.addEffect("nausea", 5 * 20, {
       amplifier: 1
     });
-    source.addEffect("poison", 10 * 20, {
+    source2.addEffect("poison", 10 * 20, {
       amplifier: 1
     });
-    source.addEffect("wither", 5 * 20, {
+    source2.addEffect("wither", 5 * 20, {
       amplifier: 1
     });
   }
@@ -11220,19 +11220,29 @@ world21.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/ev
   const { source: player, itemStack } = event;
   if (itemStack?.typeId !== "decayed:command_block")
     return;
+  const isFluidSurface = (entity) => {
+    if (entity.typeId.startsWith("decayed:fluid_")) return true;
+    try {
+      return !!entity.matches?.({ families: ["fluid_surface"] });
+    } catch {
+      return false;
+    }
+  };
   const targets2 = (countRuntimeOperation("raycasts"), player.getEntitiesFromViewDirection({
     maxDistance: 15
   }));
-  const target = targets2.find((t) => t.entity.id !== player.id)?.entity;
+  const target = targets2.find((t) => t.entity.id !== player.id && !isFluidSurface(t.entity))?.entity;
   if (!target)
     return;
   const protectedEntities = [
     "decayed:storm_head",
     "minecraft:ender_dragon",
     "decayed:direction_helper",
-    "decayed:cluster"
+    "decayed:cluster",
+    "decayed:command_block_bowels",
+    "decayed:command_block_visuals"
   ];
-  if (protectedEntities.includes(target.typeId))
+  if (protectedEntities.includes(target.typeId) || isFluidSurface(target))
     return;
   target.remove();
   scheduleTimeout("customComponents/Items", "gameplay", () => {
@@ -11557,7 +11567,7 @@ var ensureCommandBlockVisual = (dimension, loc, playDeadOwner) => {
   if (block2?.typeId !== BLOCK_ID) return;
   addToIndex(dimension, pos);
   try {
-    const center2 = { x: pos.x + 0.5, y: pos.y, z: pos.z + 0.5 }, visual = (countRuntimeOperation("entityQueries"), dimension.getEntities({ type: VISUAL_ID, location: center2, maxDistance: 0.6, closest: 1 }))[0] ?? dimension.spawnEntity(VISUAL_ID, center2);
+    const center3 = { x: pos.x + 0.5, y: pos.y, z: pos.z + 0.5 }, visual = (countRuntimeOperation("entityQueries"), dimension.getEntities({ type: VISUAL_ID, location: center3, maxDistance: 0.6, closest: 1 }))[0] ?? dimension.spawnEntity(VISUAL_ID, center3);
     if (playDeadOwner) visual.setDynamicProperty("decayed:play_dead_visual_owner", playDeadOwner.id);
     const saved = visual.getDynamicProperty("decayed:play_dead_visual_owner"), owner = typeof saved === "string" ? world23.getEntity(saved) : void 0, paused2 = typeof saved === "string" && (!owner?.isValid || owner.getProperty("decayed:storm_cycles") === "play_dead");
     if (!paused2 && saved !== void 0) visual.setDynamicProperty("decayed:play_dead_visual_owner", void 0);
@@ -11590,11 +11600,11 @@ world23.afterEvents.entityLoad.subscribe(profileCallback("customComponents/comma
 }));
 system22.afterEvents.scriptEventReceive.subscribe(profileCallback("customComponents/commandBlock/event:ScriptEventCommandMessageAfterEventSignal", (event) => {
   if (event.id !== "decayed:play_dead_command_block") return;
-  const source = event.sourceEntity;
-  if (!source?.isValid) return;
-  const location = { x: Math.floor(source.location.x), y: Math.floor(source.location.y) + 8, z: Math.floor(source.location.z) };
+  const source2 = event.sourceEntity;
+  if (!source2?.isValid) return;
+  const location = { x: Math.floor(source2.location.x), y: Math.floor(source2.location.y) + 8, z: Math.floor(source2.location.z) };
   scheduleNextTick("customComponents/commandBlock", "gameplay", () => {
-    if (source.isValid) ensureCommandBlockVisual(source.dimension, location, source);
+    if (source2.isValid) ensureCommandBlockVisual(source2.dimension, location, source2);
   });
 }));
 world23.afterEvents.playerBreakBlock.subscribe(profileCallback("customComponents/commandBlock/event:PlayerBreakBlockAfterEventSignal", (ev) => {
@@ -11690,7 +11700,7 @@ scheduleInterval("customComponents/commandBlock", "gameplay", () => {
 }, 20);
 
 // src/customComponents/blockComponents.ts
-import { system as system25 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation5, system as system25 } from "@minecraft/server";
 
 // src/jukebox/jukeboxManager.ts
 import { EquipmentSlot as EquipmentSlot4, EntityEquippableComponent, GameMode as GameMode3, ItemStack as ItemStack2, BlockInventoryComponent } from "@minecraft/server";
@@ -11975,8 +11985,8 @@ var HopperLocations;
 var playingJukeboxes = {};
 var jukeboxManager = class _jukeboxManager {
   static tick(block2, dimension) {
-    const center2 = block2.center();
-    const players4 = this.getPlayersInRadius(center2, dimension, 40);
+    const center3 = block2.center();
+    const players4 = this.getPlayersInRadius(center3, dimension, 40);
     if (!players4[0])
       return;
     const isPlayingDisc = block2.permutation.getState(JukeboxStates.Playing_Disc);
@@ -12040,7 +12050,7 @@ var jukeboxManager = class _jukeboxManager {
   static interactWithJukebox(block2, player) {
     const dimension = block2.dimension;
     const disc = this.getPlayingDisc(block2.permutation);
-    const center2 = block2.center();
+    const center3 = block2.center();
     if (!disc) {
       const mainhand = player.getComponent(EntityEquippableComponent.componentId).getEquipmentSlot(EquipmentSlot4.Mainhand);
       if (!mainhand)
@@ -12055,9 +12065,9 @@ var jukeboxManager = class _jukeboxManager {
         mainhand.setItem();
       this.playDisc(block2, dimension, discdata, item.typeId);
     } else {
-      this.stopSoundInRadius(disc.data.sound.id, center2, dimension, 100);
+      this.stopSoundInRadius(disc.data.sound.id, center3, dimension, 100);
       const item = new ItemStack2(disc.id, 1);
-      const itemEntity = this.spawnItemAnywhere(item, { x: center2.x, y: center2.y + 0.5, z: center2.z }, block2.dimension);
+      const itemEntity = this.spawnItemAnywhere(item, { x: center3.x, y: center3.y + 0.5, z: center3.z }, block2.dimension);
       itemEntity.applyImpulse({ x: randomNum(-0.2, 0.2), y: 0.2, z: randomNum(-0.2, 0.2) });
       this.clearDisc(block2);
       this.stopPlayback(block2.location, dimension);
@@ -12139,15 +12149,15 @@ var jukeboxManager = class _jukeboxManager {
     return hopper;
   }
   static playDisc(block2, dimension, discdata, discName) {
-    const center2 = block2.center();
+    const center3 = block2.center();
     const location = block2.location;
     const key9 = `${dimension.id}.${JSON.stringify(location)}`;
     this.stopPlayback(location, dimension);
     const playback = {};
     playingJukeboxes[key9] = playback;
-    dimension.playSound(discdata.sound.id, center2, { volume: discdata.sound.volume });
+    dimension.playSound(discdata.sound.id, center3, { volume: discdata.sound.volume });
     this.setDisc(block2, discName);
-    this.getPlayersInRadius(center2, dimension, 20).forEach((player) => {
+    this.getPlayersInRadius(center3, dimension, 20).forEach((player) => {
       player.onScreenDisplay.setActionBar(`\xA7dNow Playing: ${discdata.musicName} - ${discdata.artist}`);
     });
     this.playNotes(location, dimension, discName, playback);
@@ -12210,7 +12220,7 @@ var jukeboxManager = class _jukeboxManager {
       if (newdiscdata.id != discName)
         return;
       newBlock.setPermutation(newBlock.permutation.withState(JukeboxStates.Playing_Disc, false));
-      this.stopSoundInRadius(newdiscdata.data.sound.id, center2, dimension, 100);
+      this.stopSoundInRadius(newdiscdata.data.sound.id, center3, dimension, 100);
     }, discdata.sound.tickLength);
   }
   static breakJukebox(data) {
@@ -12220,10 +12230,10 @@ var jukeboxManager = class _jukeboxManager {
     if (!playingDisc)
       return;
     const item = new ItemStack2(playingDisc.id, 1);
-    const center2 = block2.center();
-    const itemEntity = this.spawnItemAnywhere(item, { x: center2.x, y: center2.y, z: center2.z }, block2.dimension);
+    const center3 = block2.center();
+    const itemEntity = this.spawnItemAnywhere(item, { x: center3.x, y: center3.y, z: center3.z }, block2.dimension);
     itemEntity.applyImpulse({ x: randomNum(-0.2, 0.2), y: 0.2, z: randomNum(-0.2, 0.2) });
-    this.stopSoundInRadius(playingDisc.data.sound.id, center2, block2.dimension, 100);
+    this.stopSoundInRadius(playingDisc.data.sound.id, center3, block2.dimension, 100);
   }
   static stopSoundInRadius(soundID, location, dimension, radius3) {
     const players4 = this.getPlayersInRadius(location, dimension, 100);
@@ -12232,10 +12242,10 @@ var jukeboxManager = class _jukeboxManager {
         player.runCommand(`stopsound @s  ${soundID}`);
     }
   }
-  static getPlayingDisc(permutation2) {
+  static getPlayingDisc(permutation) {
     let disc = void 0;
     for (const state2 of states2) {
-      const data = permutation2.getState(state2);
+      const data = permutation.getState(state2);
       if (data != "none") {
         disc = { id: data, data: musicDiscs[data] };
         break;
@@ -12298,9 +12308,9 @@ var jukeboxManager = class _jukeboxManager {
           return;
         if (playingDisc.id != playingID)
           return;
-        const center2 = block2.center();
+        const center3 = block2.center();
         try {
-          dimension.spawnParticle("minecraft:note_particle", { x: center2.x, y: center2.y + 0.6, z: center2.z });
+          dimension.spawnParticle("minecraft:note_particle", { x: center3.x, y: center3.y + 0.6, z: center3.z });
         } catch (error) {
           reportCaughtError("jukebox/jukeboxManager", 'dimension.spawnParticle("minecraft:note_particle", { x: center.x, y: center.y + 0.6, z: center.z }); at source line 334', error);
         }
@@ -12844,15 +12854,15 @@ var veinRemnant = (pos, owner, face2 = 0) => {
 };
 var veinInnerBand = (pos, owner, face2, read7) => {
   const width = VEIN_INNER_WIDTH - corruptionHash(Math.floor(pos.x / 8), Math.floor(pos.y / 8), Math.floor(pos.z / 8), owner) % 2;
-  for (const [index2, direction] of VEIN_OFFSETS.entries()) if (index2 >> 1 !== face2 >> 1) for (let step3 = 1; step3 <= width; step3++) {
-    const cell2 = read7({ x: pos.x + direction.x * step3, y: pos.y + direction.y * step3, z: pos.z + direction.z * step3 });
+  for (const [index2, direction] of VEIN_OFFSETS.entries()) if (index2 >> 1 !== face2 >> 1) for (let step2 = 1; step2 <= width; step2++) {
+    const cell2 = read7({ x: pos.x + direction.x * step2, y: pos.y + direction.y * step2, z: pos.z + direction.z * step2 });
     if (cell2 === "defer") return cell2;
     if (typeof cell2 !== "string" && !cell2.corrupted && !isSurfaceLayer(cell2.type) && (cell2.type === "minecraft:air" || cell2.solid && cell2.terrain)) return true;
   }
   return false;
 };
 var veinProofPath = (pos, owner, read7, heading) => {
-  const cache2 = /* @__PURE__ */ new Map(), same2 = (a, b2) => a.x === b2.x && a.y === b2.y && a.z === b2.z;
+  const cache2 = /* @__PURE__ */ new Map(), same3 = (a, b2) => a.x === b2.x && a.y === b2.y && a.z === b2.z;
   let deferred = false, steps = 0;
   const nodes = (layer2) => {
     const key9 = layer2.x + "," + layer2.y + "," + layer2.z, known = cache2.get(key9);
@@ -12890,14 +12900,14 @@ var veinProofPath = (pos, owner, read7, heading) => {
         continue;
       }
       for (const child of children) {
-        const turn = same2(child.support, node.support);
-        if (path.some((old) => same2(old.layer, child.layer) && old.face === child.face) || !turn && path.some((old) => same2(old.support, child.support)) || Math.abs(child.support.x - node.support.x) + Math.abs(child.support.y - node.support.y) + Math.abs(child.support.z - node.support.z) > 2) continue;
+        const turn = same3(child.support, node.support);
+        if (path.some((old) => same3(old.layer, child.layer) && old.face === child.face) || !turn && path.some((old) => same3(old.support, child.support)) || Math.abs(child.support.x - node.support.x) + Math.abs(child.support.y - node.support.y) + Math.abs(child.support.z - node.support.z) > 2) continue;
         const distance8 = Math.abs(child.layer.x - node.layer.x) + Math.abs(child.layer.y - node.layer.y) + Math.abs(child.layer.z - node.layer.z);
         if (distance8 > 1 && child.face >> 1 === node.face >> 1) continue;
         let direction = forward;
         if (direction && child.face !== node.face) {
-          const step3 = turn ? { x: child.layer.x - node.layer.x, y: child.layer.y - node.layer.y, z: child.layer.z - node.layer.z } : { x: child.support.x - node.support.x, y: child.support.y - node.support.y, z: child.support.z - node.support.z };
-          if (step3.x * direction.x + step3.y * direction.y + step3.z * direction.z < 0) continue;
+          const step2 = turn ? { x: child.layer.x - node.layer.x, y: child.layer.y - node.layer.y, z: child.layer.z - node.layer.z } : { x: child.support.x - node.support.x, y: child.support.y - node.support.y, z: child.support.z - node.support.z };
+          if (step2.x * direction.x + step2.y * direction.y + step2.z * direction.z < 0) continue;
           direction = VEIN_OFFSETS[distance8 === 0 ? node.face ^ 1 : node.face];
         }
         if (direction && !turn) {
@@ -12917,11 +12927,11 @@ var veinProofPath = (pos, owner, read7, heading) => {
       deferred = true;
       continue;
     }
-    for (const root of roots) if (same2(root.support, pos)) {
+    for (const root of roots) if (same3(root.support, pos)) {
       for (const [index2, direction] of VEIN_OFFSETS.entries()) if (index2 >> 1 !== face2 >> 1 && (!heading || direction.x * heading.x + direction.y * heading.y + direction.z * heading.z >= 1)) {
         const path = [root];
-        for (let step3 = 1; step3 < 5; step3++) {
-          const next2 = nodes({ x: root.layer.x + direction.x * step3, y: root.layer.y + direction.y * step3, z: root.layer.z + direction.z * step3 });
+        for (let step2 = 1; step2 < 5; step2++) {
+          const next2 = nodes({ x: root.layer.x + direction.x * step2, y: root.layer.y + direction.y * step2, z: root.layer.z + direction.z * step2 });
           if (next2 === "defer") {
             deferred = true;
             break;
@@ -12940,7 +12950,7 @@ var veinProofPath = (pos, owner, read7, heading) => {
       deferred = true;
       continue;
     }
-    for (const root of roots) if (same2(root.support, pos)) {
+    for (const root of roots) if (same3(root.support, pos)) {
       const path = walk([root], heading);
       if (path) return path;
     }
@@ -13062,7 +13072,7 @@ var DecadenceFleshVeins = class {
     for (const i2 of face2 === void 0 ? [0, 1, 2, 3, 4, 5] : [face2 ^ 1]) this.enqueue({ dimension, pos: veinOffset(pos, i2), owner, depth: required && spread ? 0 : 4, tries: 0, refresh: false, type, required, direct: !spread });
   }
   invade(dimension, pos, owner, heading) {
-    for (let step3 = 0; step3 <= 4; step3++) for (const side2 of [0, -1, 1]) this.seed(dimension, { x: pos.x + heading.x * step3 - heading.z * side2, y: pos.y, z: pos.z + heading.z * step3 + heading.x * side2 }, owner, FLESH_VEINS, 0, true, false);
+    for (let step2 = 0; step2 <= 4; step2++) for (const side2 of [0, -1, 1]) this.seed(dimension, { x: pos.x + heading.x * step2 - heading.z * side2, y: pos.y, z: pos.z + heading.z * step2 + heading.x * side2 }, owner, FLESH_VEINS, 0, true, false);
   }
   trail(dimension, pos, owner, type = decadenceVine(pos, owner)) {
     this.changed(dimension, pos);
@@ -13334,7 +13344,7 @@ var ConnectedBlocks = class {
           states16["decayed:style"] = style;
         }
       } else if (surfacePlants.has(cell2.type)) {
-        const faces2 = ["down", "up", "north", "south", "east", "west"], face2 = faces2.indexOf(String(states16["minecraft:block_face"] ?? "up")), support = read7(job.dimension, veinOffset(job.pos, Math.max(0, face2) ^ 1));
+        const faces = ["down", "up", "north", "south", "east", "west"], face2 = faces.indexOf(String(states16["minecraft:block_face"] ?? "up")), support = read7(job.dimension, veinOffset(job.pos, Math.max(0, face2) ^ 1));
         if (!support) {
           this.enqueue(job.dimension, job.pos);
           continue;
@@ -13418,12 +13428,12 @@ var surfaceLayerComponent = (type) => ({ onPlace: ({ block: block2 }) => connect
       event.cancel = true;
       return;
     }
-    let permutation2 = event.permutationToPlace;
-    for (const [name, value4] of Object.entries(veinStates(existing | mask2))) permutation2 = permutation2.withState(name, value4);
+    let permutation = event.permutationToPlace;
+    for (const [name, value4] of Object.entries(veinStates(existing | mask2))) permutation = permutation.withState(name, value4);
     const p = event.block.location;
-    permutation2 = permutation2.withState("decayed:variant", corruptionHash(p.x, p.y, p.z, 0) % (type === FLESH_VEINS ? 5 : 4));
-    if (type === FLESH_VEINS) permutation2 = permutation2.withState("decayed:style", 8 + corruptionHash(p.x, p.y, p.z, 97) % 4);
-    event.permutationToPlace = permutation2;
+    permutation = permutation.withState("decayed:variant", corruptionHash(p.x, p.y, p.z, 0) % (type === FLESH_VEINS ? 5 : 4));
+    if (type === FLESH_VEINS) permutation = permutation.withState("decayed:style", 8 + corruptionHash(p.x, p.y, p.z, 97) % 4);
+    event.permutationToPlace = permutation;
   } catch (error) {
     event.cancel = true;
     reportCaughtError("decadence/veins", "resolve manual attachment", error);
@@ -13731,8 +13741,8 @@ scheduleInterval("decadence/surface-contact", "gameplay", () => {
 import { BlockPermutation as BlockPermutation3, system as system24, world as world24 } from "@minecraft/server";
 
 // src/content/blockState.ts
-var state = (permutation2, key9) => permutation2.getState(key9);
-var withState = (permutation2, key9, value4) => permutation2.withState(key9, value4);
+var state = (permutation, key9) => permutation.getState(key9);
+var withState = (permutation, key9, value4) => permutation.withState(key9, value4);
 
 // src/falling_block/terrainChanged.ts
 var handlers = /* @__PURE__ */ new Set();
@@ -13850,6 +13860,22 @@ var witheredTallGrassComponent = {
 
 // src/customComponents/blockComponents.ts
 var fireTimers = /* @__PURE__ */ new Map();
+var AURA_LIGHT_ID = "decayed:bowels_aura_light";
+var airPermutationCache2;
+var airPermutation2 = () => airPermutationCache2 ?? (airPermutationCache2 = BlockPermutation5.resolve("minecraft:air"));
+var bowelsAuraLightChecker;
+var setBowelsAuraLightChecker = (checker) => {
+  bowelsAuraLightChecker = checker;
+};
+var cleanupOrphanedBowelsAuraLight = (block2) => {
+  const { x, y, z } = block2.location;
+  if (bowelsAuraLightChecker?.(block2.dimension.id, x, y, z)) return;
+  try {
+    if (block2.typeId === AURA_LIGHT_ID) block2.setPermutation(airPermutation2());
+  } catch (error) {
+    reportCaughtError("customComponents/blockComponents", "clean up orphaned bowels aura light", error, { cooldownTicks: 200 });
+  }
+};
 var fireKey = (block2) => `${block2.dimension.id}:${block2.location.x},${block2.location.y},${block2.location.z}`;
 var clearFire = (block2) => {
   fireTimers.delete(fireKey(block2));
@@ -14060,6 +14086,17 @@ var blockComponents = [
         }
       }
     }
+  },
+  {
+    id: "decayed:bowels_aura_light_cleanup",
+    data: {
+      onTick(event) {
+        cleanupOrphanedBowelsAuraLight(event.block);
+      },
+      onRandomTick(event) {
+        cleanupOrphanedBowelsAuraLight(event.block);
+      }
+    }
   }
 ];
 system25.beforeEvents.startup.subscribe(profileCallback("customComponents/blockComponents/event:StartupBeforeEventSignal", (data) => {
@@ -14232,9 +14269,9 @@ var showGuidebook = async (player) => {
     reportCaughtError("Guide Book", "show documentation", error);
   }
 };
-world26.afterEvents.itemUse.subscribe(profileCallback("customComponents/guidebook/event:ItemUseAfterEventSignal", ({ source, itemStack }) => {
-  if (!(source instanceof Player7) || itemStack?.typeId !== GUIDEBOOK_ID) return;
-  scheduleNextTick("customComponents/guidebook", "gameplay", () => void showGuidebook(source));
+world26.afterEvents.itemUse.subscribe(profileCallback("customComponents/guidebook/event:ItemUseAfterEventSignal", ({ source: source2, itemStack }) => {
+  if (!(source2 instanceof Player7) || itemStack?.typeId !== GUIDEBOOK_ID) return;
+  scheduleNextTick("customComponents/guidebook", "gameplay", () => void showGuidebook(source2));
 }));
 world26.afterEvents.playerSpawn.subscribe(profileCallback("customComponents/guidebook/event:PlayerSpawnAfterEventSignal", ({ player, initialSpawn }) => {
   if (initialSpawn) scheduleTimeout("customComponents/guidebook", "gameplay", () => ensureGuidebook(player), 5);
@@ -14276,8 +14313,8 @@ import { system as system28 } from "@minecraft/server";
 system28.beforeEvents.startup.subscribe(profileCallback("customComponents/itemTriggers/event:StartupBeforeEventSignal", ({ itemComponentRegistry }) => {
   const register2 = (id, data) => itemComponentRegistry.registerCustomComponent(id, profileItemComponent("customComponents/itemTriggers/item", data));
   register2("decayed_enchanted_command_book:trigger", {
-    onUse: ({ source }) => {
-      source?.sendMessage("The command book hums with power.");
+    onUse: ({ source: source2 }) => {
+      source2?.sendMessage("The command book hums with power.");
     }
   });
 }));
@@ -14289,7 +14326,7 @@ import { EntityDamageCause as EntityDamageCause2, system as system30, world as w
 import { EquipmentSlot as EquipmentSlot5, ItemStack as ItemStack4, system as system29 } from "@minecraft/server";
 
 // src/clusters/blockConversion.ts
-import { BlockPermutation as BlockPermutation5 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation6 } from "@minecraft/server";
 var anchorOffsets = [];
 for (let x = -LIFECYCLE_CONFIG.placementRadius; x <= LIFECYCLE_CONFIG.placementRadius; x++)
   for (let y = -LIFECYCLE_CONFIG.placementRadius; y <= LIFECYCLE_CONFIG.placementRadius; y++)
@@ -14358,12 +14395,12 @@ var findClusterGroundContact = (leader) => {
 var permutationFor = (entity, typeId) => {
   const states16 = getStoredStates(entity);
   if (states16) try {
-    return BlockPermutation5.resolve(typeId, states16);
+    return BlockPermutation6.resolve(typeId, states16);
   } catch (error) {
     reportCaughtError("clusters/blockConversion", "return BlockPermutation.resolve(typeId,states) at source line 63", error);
   }
   try {
-    return BlockPermutation5.resolve(typeId);
+    return BlockPermutation6.resolve(typeId);
   } catch (error) {
     reportCaughtError("clusters/blockConversion", "return BlockPermutation.resolve(typeId) at source line 64", error);
     return void 0;
@@ -14433,9 +14470,9 @@ var restoreClusterGroup = (leader, contact3) => {
   for (let index2 = 0; index2 < members2.length; index2++) {
     const member2 = members2[index2], target = plan.targets[index2], typeId = getStoredBlockType(member2.entity);
     if (target && typeId) {
-      const permutation2 = permutationFor(member2.entity, typeId);
-      if (permutation2) try {
-        target.setPermutation(permutation2);
+      const permutation = permutationFor(member2.entity, typeId);
+      if (permutation) try {
+        target.setPermutation(permutation);
         placed++;
       } catch (error) {
         reportCaughtError("clusters/blockConversion", "target.setPermutation(permutation);placed++ at source line 117", error);
@@ -14781,12 +14818,12 @@ var tickDecayAura = () => {
     }
     return;
   }
-  const sourceIds = new Set(sources.map((source) => source.id));
+  const sourceIds = new Set(sources.map((source2) => source2.id));
   const seen = /* @__PURE__ */ new Map();
-  for (const source of sources) {
+  for (const source2 of sources) {
     let nearby = [];
     try {
-      nearby = (countRuntimeOperation("entityQueries"), source.dimension.getEntities({ location: source.location, maxDistance: AURA_RADIUS, closest: 32, families: ["mob"], excludeFamilies: ["wither_storm"], excludeTypes: ["minecraft:player", "decayed:cluster", "decayed:skybox", "decayed:attack_tentacle"] }));
+      nearby = (countRuntimeOperation("entityQueries"), source2.dimension.getEntities({ location: source2.location, maxDistance: AURA_RADIUS, closest: 32, families: ["mob"], excludeFamilies: ["wither_storm"], excludeTypes: ["minecraft:player", "decayed:cluster", "decayed:skybox", "decayed:attack_tentacle"] }));
     } catch (error) {
       reportCaughtError("world_mechanics/storm_related_scripts", 'nearby=source.dimension.getEntities({location:source.location,maxDistance:AURA_RADIUS,excludeTypes:["minecraft:player"]}) at source line 149', error);
       continue;
@@ -14911,7 +14948,7 @@ var reloadVortexConfig = () => {
     minimumHeads: clampInt(configNumber("beam.vortex.min_heads", VORTEX_DEFAULTS.minimumHeads, 1, 12), 1, 12)
   };
 };
-var runVortex = (dimension, center2, rate, radius3, focus = null) => {
+var runVortex = (dimension, center3, rate, radius3, focus = null) => {
   for (let index2 = 0; index2 < rate; index2++) {
     let best = null, bestY = -Infinity;
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -14922,11 +14959,11 @@ var runVortex = (dimension, center2, rate, radius3, focus = null) => {
         z = focus.z + Math.sin(angle) * distance8;
       } else {
         const angle = Math.random() * Math.PI * 2, distance8 = Math.random() * Math.random() * radius3;
-        x = center2.x + Math.cos(angle) * distance8;
-        z = center2.z + Math.sin(angle) * distance8;
+        x = center3.x + Math.cos(angle) * distance8;
+        z = center3.z + Math.sin(angle) * distance8;
       }
       try {
-        const block2 = (countRuntimeOperation("raycasts"), dimension.getBlockFromRay({ x, y: center2.y + 20, z }, { x: 0, y: -1, z: 0 }, { maxDistance: 60, includeLiquidBlocks: false, includePassableBlocks: false }))?.block;
+        const block2 = (countRuntimeOperation("raycasts"), dimension.getBlockFromRay({ x, y: center3.y + 20, z }, { x: 0, y: -1, z: 0 }, { maxDistance: 60, includeLiquidBlocks: false, includePassableBlocks: false }))?.block;
         if (block2 && !IGNORED_VORTEX_BLOCKS.has(block2.typeId) && block2.location.y > bestY) {
           best = block2;
           bestY = block2.location.y;
@@ -14947,14 +14984,14 @@ var runVortex = (dimension, center2, rate, radius3, focus = null) => {
 };
 var getBeamHeadsByDimension = () => {
   const grouped = /* @__PURE__ */ new Map();
-  const add4 = (entity) => {
+  const add5 = (entity) => {
     if (!valid7(entity)) return;
     const id = entity.dimension.id, list = grouped.get(id);
     if (list) list.push(entity);
     else grouped.set(id, [entity]);
   };
-  for (const head of cache.stormHeads ?? []) if (head.typeId === "decayed:storm_head") add4(head);
-  for (const dragon of cache.dragons ?? []) if (dragon.typeId === "minecraft:ender_dragon" && getSkinId2(dragon) === 10) add4(dragon);
+  for (const head of cache.stormHeads ?? []) if (head.typeId === "decayed:storm_head") add5(head);
+  for (const dragon of cache.dragons ?? []) if (dragon.typeId === "minecraft:ender_dragon" && getSkinId2(dragon) === 10) add5(dragon);
   return grouped;
 };
 var getMainStormInDimension = (dimensionId) => {
@@ -14973,18 +15010,18 @@ var averageHeadLocation = (heads2) => {
   }
   return { x: x / heads2.length, y: y / heads2.length, z: z / heads2.length };
 };
-var getPlayerFocus = (players4, dimensionId, center2, radius3) => {
+var getPlayerFocus = (players4, dimensionId, center3, radius3) => {
   let count = 0, x = 0, z = 0;
   const radiusSquared = radius3 * radius3;
   for (const player of players4) {
     if (!valid7(player) || player.dimension.id !== dimensionId) continue;
-    const location = player.location, dx = location.x - center2.x, dz = location.z - center2.z;
+    const location = player.location, dx = location.x - center3.x, dz = location.z - center3.z;
     if (dx * dx + dz * dz >= radiusSquared) continue;
     x += location.x;
     z += location.z;
     count++;
   }
-  return count ? { x: x / count, y: center2.y, z: z / count } : null;
+  return count ? { x: x / count, y: center3.y, z: z / count } : null;
 };
 var tickVortexSystem = () => {
   const tick4 = system30.currentTick;
@@ -15017,10 +15054,10 @@ var tickVortexSystem = () => {
         reportCaughtError("world_mechanics/storm_related_scripts", 'player.playSound("mob.wither_storm.evolve_important") at source line 370', error);
       }
     } else if (!allBlind && previouslyBlind) allBlindByDimension.delete(dimensionId);
-    const center2 = mainStorm?.location ?? averageHeadLocation(heads2);
+    const center3 = mainStorm?.location ?? averageHeadLocation(heads2);
     const rate = allBlind ? vortexConfig.blindRate : vortexConfig.rageRate;
     const radius3 = allBlind ? vortexConfig.blindRadius : vortexConfig.rageRadius;
-    runVortex(heads2[0].dimension, center2, rate, radius3, getPlayerFocus(players4, dimensionId, center2, radius3));
+    runVortex(heads2[0].dimension, center3, rate, radius3, getPlayerFocus(players4, dimensionId, center3, radius3));
   }
 };
 reloadBiteConfig();
@@ -15093,12 +15130,12 @@ var passesVerticalGate = (playerLocation, sourceLocation, maxBelow = MUSIC_MAX_B
   const dy = playerLocation.y - sourceLocation.y;
   return dy >= -maxBelow && dy <= maxAbove;
 };
-var ellipseValueXZ = (point3, center2, a, b2) => {
-  const dx = point3.x - center2.x, dz = point3.z - center2.z;
+var ellipseValueXZ = (point3, center3, a, b2) => {
+  const dx = point3.x - center3.x, dz = point3.z - center3.z;
   return dx * dx / (a * a) + dz * dz / (b2 * b2);
 };
-var isInsideEllipseXZ = (point3, center2, a, b2) => ellipseValueXZ(point3, center2, a, b2) <= 1;
-var isInsideAnnulusXZ = (point3, center2, minA, minB, maxA, maxB) => ellipseValueXZ(point3, center2, maxA, maxB) <= 1 && ellipseValueXZ(point3, center2, minA, minB) >= 1;
+var isInsideEllipseXZ = (point3, center3, a, b2) => ellipseValueXZ(point3, center3, a, b2) <= 1;
+var isInsideAnnulusXZ = (point3, center3, minA, minB, maxA, maxB) => ellipseValueXZ(point3, center3, maxA, maxB) <= 1 && ellipseValueXZ(point3, center3, minA, minB) >= 1;
 var stopMusic = (player, fadeSeconds = 1) => {
   try {
     player.runCommand(`music stop ${clamp6(fadeSeconds, 0, 10)}`);
@@ -15320,19 +15357,19 @@ scheduleInterval("world_mechanics/music_themes", "background", () => {
       if ((currentMode.get(id) ?? "none") !== "none") setModeForPlayer(player, id, "none");
       continue;
     }
-    const source = getCommandedMusicSource(player, withers);
-    if (!source) {
+    const source2 = getCommandedMusicSource(player, withers);
+    if (!source2) {
       commandedSourceId.delete(id);
       commandedIntroPlayed.delete(id);
       commandedIntroStartTick.delete(id);
-    } else if (commandedSourceId.get(id) !== source.id) {
+    } else if (commandedSourceId.get(id) !== source2.id) {
       if (commandedSourceId.has(id) && (currentMode.get(id) ?? "none").startsWith("commanded")) setModeForPlayer(player, id, "none");
-      commandedSourceId.set(id, source.id);
+      commandedSourceId.set(id, source2.id);
       commandedIntroPlayed.delete(id);
       commandedIntroStartTick.delete(id);
     }
     let desired = resolveStormMode(player, storms);
-    if (desired === "none" && source) {
+    if (desired === "none" && source2) {
       if (!commandedIntroPlayed.has(id)) {
         desired = "commanded_intro";
         commandedIntroPlayed.add(id);
@@ -15591,7 +15628,7 @@ var cleanupCommandBlockVisuals = () => {
   const dimension = overworld();
   if (!dimension) return;
   for (const visual of localCache.commandVisuals) {
-    if (!valid9(visual)) continue;
+    if (!valid9(visual) || visual.dimension.id === "decayed:bowels" || visual.dimension.id !== dimension.id) continue;
     const block2 = getBlockSafe2(dimension, floorPosition(visual.location));
     if (block2?.typeId === "decayed:command_block") continue;
     try {
@@ -15613,9 +15650,9 @@ var tickBuildTargets = () => {
   if (!dimension) return;
   const needsTarget = clusters.some((cluster) => valid9(cluster) && hasItemAnywhere(cluster, BUILD_ITEMS));
   if (needsTarget && !localCache.targets.length) {
-    const source = clusters.find((cluster) => valid9(cluster) && hasItemAnywhere(cluster, BUILD_ITEMS));
-    if (source) try {
-      dimension.spawnEntity("misc:target", source.location);
+    const source2 = clusters.find((cluster) => valid9(cluster) && hasItemAnywhere(cluster, BUILD_ITEMS));
+    if (source2) try {
+      dimension.spawnEntity("misc:target", source2.location);
     } catch (error) {
       reportCaughtError("world_mechanics/worldTweaks", 'dimension.spawnEntity("misc:target",source.location) at source line 134', error);
     }
@@ -15721,10 +15758,10 @@ var unindexPiston = (dimension, position3) => {
     reportCaughtError("world_mechanics/worldTweaks", "const positions=PISTON_INDEX.get(dimension.id); if(!positions)return; positions.delete(pistonKey(position)); if(!positions.size)PISTON_INDEX at source line 226", error);
   }
 };
-var discoverNearbyPistons = (dimension, center2, radius3, yRange) => {
+var discoverNearbyPistons = (dimension, center3, radius3, yRange) => {
   const found = [];
   for (let x = -radius3; x <= radius3; x++) for (let y = -yRange; y <= yRange; y++) for (let z = -radius3; z <= radius3; z++) {
-    const location = { x: Math.floor(center2.x + x), y: Math.floor(center2.y + y), z: Math.floor(center2.z + z) };
+    const location = { x: Math.floor(center3.x + x), y: Math.floor(center3.y + y), z: Math.floor(center3.z + z) };
     const block2 = getBlockSafe2(dimension, location);
     if (!block2 || !PISTON_TYPES.has(block2.typeId)) continue;
     found.push(location);
@@ -15732,12 +15769,12 @@ var discoverNearbyPistons = (dimension, center2, radius3, yRange) => {
   }
   return found;
 };
-var getIndexedNearbyPistons = (dimension, center2, radius3, yRange) => {
+var getIndexedNearbyPistons = (dimension, center3, radius3, yRange) => {
   const found = [], positions2 = PISTON_INDEX.get(dimension.id);
   if (!positions2) return found;
   for (const key9 of positions2) {
     const [x, y, z] = key9.split("|").map(Number);
-    if (Math.abs(center2.x - x) <= radius3 && Math.abs(center2.y - y) <= yRange && Math.abs(center2.z - z) <= radius3) found.push({ x, y, z });
+    if (Math.abs(center3.x - x) <= radius3 && Math.abs(center3.y - y) <= yRange && Math.abs(center3.z - z) <= radius3) found.push({ x, y, z });
   }
   return found;
 };
@@ -15750,9 +15787,9 @@ var tickPistonStoneBreaker = () => {
   if (!valid9(player)) return;
   const radius3 = boundedInt("piston_stone_breaker.radius", 4, 1, 16);
   const yRange = boundedInt("piston_stone_breaker.y_range", 2, 0, 16);
-  const dimension = player.dimension, center2 = player.location;
-  let pistons = getIndexedNearbyPistons(dimension, center2, radius3, yRange);
-  if (!pistons.length) pistons = discoverNearbyPistons(dimension, center2, radius3, yRange);
+  const dimension = player.dimension, center3 = player.location;
+  let pistons = getIndexedNearbyPistons(dimension, center3, radius3, yRange);
+  if (!pistons.length) pistons = discoverNearbyPistons(dimension, center3, radius3, yRange);
   for (const piston of pistons) for (const offset2 of PISTON_NEIGHBORS) {
     const block2 = getBlockSafe2(dimension, { x: piston.x + offset2.x, y: piston.y + offset2.y, z: piston.z + offset2.z });
     if (block2?.typeId === "minecraft:stone") try {
@@ -15779,9 +15816,9 @@ var replaceJukeboxItems = () => {
 };
 system32.afterEvents.scriptEventReceive.subscribe(profileCallback("world_mechanics/worldTweaks/event:ScriptEventCommandMessageAfterEventSignal", (event) => {
   if (event.id !== "decayed:play_dead_revive_cleanup") return;
-  const source = event.sourceEntity;
-  if (!source?.isValid) return;
-  startReviveCleanup(source);
+  const source2 = event.sourceEntity;
+  if (!source2?.isValid) return;
+  startReviveCleanup(source2);
 }));
 world28.afterEvents.entitySpawn.subscribe(profileCallback("world_mechanics/worldTweaks/event:EntitySpawnAfterEventSignal", ({ entity }) => {
   if (!enabled2("enabled", true) || !enabled2("flesh_deposit_impulse.enabled", true) || entity.typeId !== "decayed:flesh_deposit") return;
@@ -16038,21 +16075,21 @@ var buildPoint = (entity, config3, override) => ({
 var sourceKey = (mode, id) => `${mode}:${id}`;
 var collectSources = (config3) => {
   const vortex = [], beam = [], byOwner2 = /* @__PURE__ */ new Map(), seen = /* @__PURE__ */ new Set();
-  const add4 = (target, mode, source) => {
-    const key9 = `${source.kind}:${source.entity.id}`;
-    if (seen.has(key9) || !validEntity(source.entity)) return;
+  const add5 = (target, mode, source2) => {
+    const key9 = `${source2.kind}:${source2.entity.id}`;
+    if (seen.has(key9) || !validEntity(source2.entity)) return;
     seen.add(key9);
-    target.push(source);
-    const owner = sourceKey(mode, source.entity.id);
-    if (!byOwner2.has(owner)) byOwner2.set(owner, source);
+    target.push(source2);
+    const owner = sourceKey(mode, source2.entity.id);
+    if (!byOwner2.has(owner)) byOwner2.set(owner, source2);
   };
   for (const entity of cache.vortexSources ?? []) {
     if (!validEntity(entity)) continue;
-    if (isCatalystState(entity)) add4(vortex, "vortex", { entity, kind: "commanded", points: [buildPoint(entity, config3.commanded, rotateOffset(entity, config3.commanded.offset, true))] });
-    else add4(vortex, "vortex", { entity, kind: "body", points: [buildPoint(entity, config3.body[0], rotateOffset(entity, config3.body[0].offset, true)), buildPoint(entity, config3.body[1], rotateOffset(entity, config3.body[1].offset, true))] });
+    if (isCatalystState(entity)) add5(vortex, "vortex", { entity, kind: "commanded", points: [buildPoint(entity, config3.commanded, rotateOffset(entity, config3.commanded.offset, true))] });
+    else add5(vortex, "vortex", { entity, kind: "body", points: [buildPoint(entity, config3.body[0], rotateOffset(entity, config3.body[0].offset, true)), buildPoint(entity, config3.body[1], rotateOffset(entity, config3.body[1].offset, true))] });
   }
-  for (const entity of cache.stormHeads ?? []) if (validEntity(entity)) add4(vortex, "vortex", { entity, kind: "head", points: [buildPoint(entity, config3.head)] });
-  for (const entity of cache.dragons ?? []) if (validEntity(entity) && isSkin10Dragon2(entity)) add4(vortex, "vortex", { entity, kind: "head", points: [buildPoint(entity, config3.head)] });
+  for (const entity of cache.stormHeads ?? []) if (validEntity(entity)) add5(vortex, "vortex", { entity, kind: "head", points: [buildPoint(entity, config3.head)] });
+  for (const entity of cache.dragons ?? []) if (validEntity(entity) && isSkin10Dragon2(entity)) add5(vortex, "vortex", { entity, kind: "head", points: [buildPoint(entity, config3.head)] });
   for (const entity of cache.beamSources ?? []) {
     if (!validEntity(entity)) continue;
     let location;
@@ -16062,8 +16099,8 @@ var collectSources = (config3) => {
       reportCaughtError("clusters/clusterDarkness", "location=getBeamLoc(entity) at source line 114", error);
       location = entity.location;
     }
-    const source = { entity, kind: "beam", points: [buildPoint(entity, config3.beam, location)] };
-    add4(beam, "beam", source);
+    const source2 = { entity, kind: "beam", points: [buildPoint(entity, config3.beam, location)] };
+    add5(beam, "beam", source2);
   }
   return { vortex, beam, byOwner: byOwner2 };
 };
@@ -16073,36 +16110,36 @@ var normalizedDistance = (position3, point3, distance8) => {
   const dx = (position3.x - point3.location.x) / rx, dy = (position3.y - point3.location.y) / ry, dz = (position3.z - point3.location.z) / rx;
   return Math.sqrt(dx * dx + dy * dy + dz * dz);
 };
-var darknessAt = (position3, source, config3) => {
+var darknessAt = (position3, source2, config3) => {
   let normalized2 = Infinity;
-  for (const point3 of source.points) normalized2 = Math.min(normalized2, normalizedDistance(position3, point3, config3.distance));
+  for (const point3 of source2.points) normalized2 = Math.min(normalized2, normalizedDistance(position3, point3, config3.distance));
   return Math.min(config3.maxFrame, Math.max(0, (1 - Math.min(1, normalized2)) * config3.maxFrame));
 };
-var sourceScore = (position3, source, config3) => {
+var sourceScore = (position3, source2, config3) => {
   let score = Infinity;
-  for (const point3 of source.points) score = Math.min(score, normalizedDistance(position3, point3, config3.distance));
+  for (const point3 of source2.points) score = Math.min(score, normalizedDistance(position3, point3, config3.distance));
   return score;
 };
 var nearest = (entity, sources, config3) => {
   const position3 = entity.location, dimensionId = entity.dimension.id;
   let best, bestScore = Infinity;
-  for (const source of sources) {
-    if (source.entity.dimension.id !== dimensionId) continue;
-    const score = sourceScore(position3, source, config3);
+  for (const source2 of sources) {
+    if (source2.entity.dimension.id !== dimensionId) continue;
+    const score = sourceScore(position3, source2, config3);
     if (score < bestScore) {
       bestScore = score;
-      best = source;
+      best = source2;
     }
   }
   return best;
 };
-var groupDarknessFor = (leader, source, config3) => {
-  if (!source) return 0;
+var groupDarknessFor = (leader, source2, config3) => {
+  if (!source2) return 0;
   const base = leader.location;
   let value4 = 0;
   for (const member2 of getClusterMembers(leader)) {
     const position3 = { x: base.x + member2.offset.x, y: base.y + member2.offset.y, z: base.z + member2.offset.z };
-    value4 = Math.max(value4, darknessAt(position3, source, config3));
+    value4 = Math.max(value4, darknessAt(position3, source2, config3));
   }
   return value4;
 };
@@ -16158,10 +16195,10 @@ var tickDarkness = () => {
     seen.add(leader.id);
     const lock = beamLocks.get(leader.id), pullable = isClusterPullable(leader), owner = lock && validEntity(lock.source) ? { mode: "beam", sourceId: lock.source.id } : pullable ? getClusterPullOwner(leader) : { mode: "vortex", sourceId: void 0 };
     const pool = owner.mode === "beam" ? beam : vortex, linked = owner.sourceId ? byOwner2.get(sourceKey(owner.mode, owner.sourceId)) : void 0;
-    const source = pullable || owner.mode === "beam" ? owner.sourceId ? linked?.entity.dimension.id === leader.dimension.id ? linked : void 0 : nearest(leader, pool, config3) : void 0;
+    const source2 = pullable || owner.mode === "beam" ? owner.sourceId ? linked?.entity.dimension.id === leader.dimension.id ? linked : void 0 : nearest(leader, pool, config3) : void 0;
     const liveBeamTarget = owner.mode === "beam" ? beamDarknessFor(leader, owner.sourceId, config3) : void 0;
     if (liveBeamTarget !== void 0) beamTransitions.add(leader.id);
-    const target = liveBeamTarget ?? groupDarknessFor(leader, source, config3), previous = currentDarkness(leader), beamLimited = liveBeamTarget !== void 0 || beamTransitions.has(leader.id);
+    const target = liveBeamTarget ?? groupDarknessFor(leader, source2, config3), previous = currentDarkness(leader), beamLimited = liveBeamTarget !== void 0 || beamTransitions.has(leader.id);
     const value4 = beamLimited ? limitBeamDarkness(previous, target, config3.beamTravel.maxStep) : target >= config3.maxFrame - 0.01 ? config3.maxFrame : Math.min(config3.maxFrame, Math.max(0, previous + (target - previous) * config3.smoothing));
     if (liveBeamTarget === void 0 && beamTransitions.has(leader.id) && value4 >= target - config3.epsilon) beamTransitions.delete(leader.id);
     for (const { entity } of getClusterMembers(leader)) {
@@ -16240,9 +16277,9 @@ var seededRandom = (seed) => () => {
   return (seed >>> 0) / 4294967296;
 };
 var key3 = (x, y, z) => `${x}|${y}|${z}`;
-var blockAt = (dimension, center2, offset2) => {
+var blockAt = (dimension, center3, offset2) => {
   try {
-    return countRuntimeOperation("blockQueries"), dimension.getBlock({ x: center2.x + offset2.x, y: center2.y + offset2.y, z: center2.z + offset2.z });
+    return countRuntimeOperation("blockQueries"), dimension.getBlock({ x: center3.x + offset2.x, y: center3.y + offset2.y, z: center3.z + offset2.z });
   } catch (error) {
     reportCaughtError("clusters/clusterShape", "return dimension.getBlock({x:center.x+offset.x,y:center.y+offset.y,z:center.z+offset.z}) at source line 21", error);
     if (isChunkError(error)) return void 0;
@@ -16261,9 +16298,9 @@ var makeProfile = (random3, radius3) => {
     compactness: 0.85 + random3() * 0.45
   };
 };
-var exposedFaces = (dimension, center2, offset2, accept) => {
+var exposedFaces = (dimension, center3, offset2, accept) => {
   let exposed = 0;
-  for (const direction of CARDINALS2) if (!accept(blockAt(dimension, center2, { x: offset2.x + direction.x, y: offset2.y + direction.y, z: offset2.z + direction.z }))) exposed++;
+  for (const direction of CARDINALS2) if (!accept(blockAt(dimension, center3, { x: offset2.x + direction.x, y: offset2.y + direction.y, z: offset2.z + direction.z }))) exposed++;
   return exposed;
 };
 var selectedContacts = (candidate, selected) => {
@@ -16271,11 +16308,11 @@ var selectedContacts = (candidate, selected) => {
   for (const direction of CARDINALS2) if (selected.has(key3(candidate.x + direction.x, candidate.y + direction.y, candidate.z + direction.z))) contacts3++;
   return contacts3;
 };
-var scoreCandidate = (dimension, center2, candidate, selected, profile2, random3, accept) => {
+var scoreCandidate = (dimension, center3, candidate, selected, profile2, random3, accept) => {
   const nx = (candidate.x - profile2.biasX) / profile2.axisX, ny = candidate.y / profile2.axisY, nz = (candidate.z - profile2.biasZ) / profile2.axisZ;
   const ellipsoid = nx * nx + ny * ny + nz * nz;
   if (ellipsoid > 1.12) return -Infinity;
-  const contacts3 = selectedContacts(candidate, selected), exposure2 = exposedFaces(dimension, center2, candidate, accept), axisCount = [candidate.x !== 0 ? 1 : 0, candidate.y !== 0 ? 1 : 0, candidate.z !== 0 ? 1 : 0].reduce((sum, axis2) => sum + axis2, 0), linePenalty = axisCount === 1 ? 1.25 : 0, spreadBonus = Math.hypot(candidate.x, candidate.z) > 0 && Math.abs(candidate.y) <= Math.hypot(candidate.x, candidate.z) ? 0.25 : 0;
+  const contacts3 = selectedContacts(candidate, selected), exposure2 = exposedFaces(dimension, center3, candidate, accept), axisCount = [candidate.x !== 0 ? 1 : 0, candidate.y !== 0 ? 1 : 0, candidate.z !== 0 ? 1 : 0].reduce((sum, axis2) => sum + axis2, 0), linePenalty = axisCount === 1 ? 1.25 : 0, spreadBonus = Math.hypot(candidate.x, candidate.z) > 0 && Math.abs(candidate.y) <= Math.hypot(candidate.x, candidate.z) ? 0.25 : 0;
   const deepPenalty = candidate.y < 0 ? Math.abs(candidate.y) * 0.12 : 0;
   const depthReward = candidate.y < 0 ? Math.abs(candidate.y) * 0.22 : 0;
   const surfaceReward = candidate.y >= 0 ? profile2.surfaceBias * 0.22 : 0;
@@ -16283,9 +16320,9 @@ var scoreCandidate = (dimension, center2, candidate, selected, profile2, random3
   const branchPenalty = contacts3 === 1 ? 0.55 : 0;
   return random3() * 0.7 + compactReward + surfaceReward + exposure2 * 0.05 + depthReward + spreadBonus - branchPenalty - linePenalty - deepPenalty - ellipsoid * 0.28;
 };
-var createTerrainClusterShape = (dimension, center2, members2, radius3, seed, accept = isValidTerrainBlock) => {
+var createTerrainClusterShape = (dimension, center3, members2, radius3, seed, accept = isValidTerrainBlock) => {
   const limit = Math.max(1, Math.floor(members2)), r = Math.max(1, Math.floor(radius3)), random3 = seededRandom(seed);
-  if (!accept(blockAt(dimension, center2, { x: 0, y: 0, z: 0 }))) return [];
+  if (!accept(blockAt(dimension, center3, { x: 0, y: 0, z: 0 }))) return [];
   const profile2 = makeProfile(random3, r), selected = /* @__PURE__ */ new Set([key3(0, 0, 0)]);
   const offsets5 = [{ x: 0, y: 0, z: 0, d2: 0 }];
   let attempts = 0;
@@ -16296,11 +16333,11 @@ var createTerrainClusterShape = (dimension, center2, members2, radius3, seed, ac
       if (selected.has(id) || candidates2.has(id) || y < -1) continue;
       const d22 = x * x + y * y + z * z;
       if (d22 > SPAWN_CONFIG.shapeProbeRadius ** 2 && d22 > r * r * 2.1) continue;
-      const block2 = blockAt(dimension, center2, { x, y, z });
+      const block2 = blockAt(dimension, center3, { x, y, z });
       if (accept(block2)) candidates2.set(id, { x, y, z, d2: d22 });
     }
     if (!candidates2.size) break;
-    const ranked = [...candidates2.values()].map((candidate) => ({ candidate, score: scoreCandidate(dimension, center2, candidate, selected, profile2, random3, accept) })).filter((entry) => Number.isFinite(entry.score)).sort((a, b2) => b2.score - a.score).slice(0, Math.min(8, candidates2.size));
+    const ranked = [...candidates2.values()].map((candidate) => ({ candidate, score: scoreCandidate(dimension, center3, candidate, selected, profile2, random3, accept) })).filter((entry) => Number.isFinite(entry.score)).sort((a, b2) => b2.score - a.score).slice(0, Math.min(8, candidates2.size));
     if (!ranked.length) break;
     const pick = ranked[Math.floor(random3() * random3() * ranked.length)]?.candidate ?? ranked[0].candidate;
     offsets5.push(pick);
@@ -16631,8 +16668,8 @@ try {
 } catch (error) {
   reportCaughtError("systems/stormDistraction", 'scheduleInterval("systems/stormDistraction","gameplay",()=>{const now=system.currentTick;for(const [id,s] of states)if(now-s.lastSeenTick>TP at source line 193', error);
 }
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) states3.delete(id);
+onStormReloadCleanup((ids) => {
+  for (const id of ids) states3.delete(id);
 });
 
 // src/storm_head/structureTargets.ts
@@ -16737,7 +16774,7 @@ var acknowledgeHeadStructureConversion = (head, location) => {
 var scanHeadStructure = (state2, tick4, hint) => {
   const head = state2.entity;
   if (!head.isValid) return;
-  const source = { origin: beamOrigin(head), direction: beamDirection(head), maxDistance: STRUCTURE_TARGET_CFG.detectionDistance };
+  const source2 = { origin: beamOrigin(head), direction: beamDirection(head), maxDistance: STRUCTURE_TARGET_CFG.detectionDistance };
   const dimension = head.dimension, range2 = dimension.heightRange, seed = hash(head.id), carrier = state2.stormId ? carrierStates.get(state2.stormId) : void 0;
   const storm = currentStormBodies().find((body) => body.id === state2.stormId), severed = storm ? isSeveredPhase(phaseOf(storm)) : false;
   const yaw = carrier?.rotation.y ?? state2.rotation.y, yawLimit = severed ? HEAD_CFG.severedYawLimit : HEAD_CFG.yawLimit;
@@ -16746,11 +16783,11 @@ var scanHeadStructure = (state2, tick4, hint) => {
   if (tick4 < focus.nextCheck) return;
   focus.nextCheck = tick4 + STRUCTURE_SCAN_INTERVAL2;
   let rays = 0, probes3 = 0, best, bestBlock, bestScore = 0;
-  const reachable = (point3, maxDistance = source.maxDistance) => {
+  const reachable = (point3, maxDistance = source2.maxDistance) => {
     const rotation = beamAimRotation(head, state2.position, point3);
-    return distSq(point3, source.origin) <= maxDistance ** 2 && Math.abs(wrap180(rotation.y - yaw)) <= yawLimit && rotation.x >= (severed ? HEAD_CFG.severedPitchMin : HEAD_CFG.pitchMin) && rotation.x <= (severed ? HEAD_CFG.severedPitchMax : HEAD_CFG.pitchMax);
+    return distSq(point3, source2.origin) <= maxDistance ** 2 && Math.abs(wrap180(rotation.y - yaw)) <= yawLimit && rotation.x >= (severed ? HEAD_CFG.severedPitchMin : HEAD_CFG.pitchMin) && rotation.x <= (severed ? HEAD_CFG.severedPitchMax : HEAD_CFG.pitchMax);
   };
-  const cast = (origin, direction, maxDistance = source.maxDistance) => {
+  const cast = (origin, direction, maxDistance = source2.maxDistance) => {
     if (rays >= STRUCTURE_RAYS_PER_STEP) return;
     rays++;
     if (origin.y < range2.min || origin.y >= range2.max || !dimension.isChunkLoaded(origin)) return;
@@ -16762,7 +16799,7 @@ var scanHeadStructure = (state2, tick4, hint) => {
     if (!weight2) return;
     const point3 = blockPoint(block2);
     if (!reachable(point3)) return;
-    const score = weight2 / (1 + distSq(point3, source.origin) / 9216);
+    const score = weight2 / (1 + distSq(point3, source2.origin) / 9216);
     if (score > bestScore) {
       best = point3;
       bestBlock = { x: block2.x, y: block2.y, z: block2.z };
@@ -16800,7 +16837,7 @@ var scanHeadStructure = (state2, tick4, hint) => {
   };
   try {
     if (focus.anchor) {
-      if (tick4 >= focus.hardExpires || distSq(focus.anchor, source.origin) > STRUCTURE_TARGET_CFG.keepDistance ** 2) {
+      if (tick4 >= focus.hardExpires || distSq(focus.anchor, source2.origin) > STRUCTURE_TARGET_CFG.keepDistance ** 2) {
         clearFocus(state2, tick4 + STRUCTURE_SCAN_INTERVAL2);
         return;
       }
@@ -16835,13 +16872,13 @@ var scanHeadStructure = (state2, tick4, hint) => {
       }
       return;
     }
-    if (hint && reachable(hint)) sample3(cast(source.origin, normalize2(sub(hint, source.origin))));
-    else sample3(cast(source.origin, source.direction));
+    if (hint && reachable(hint)) sample3(cast(source2.origin, normalize2(sub(hint, source2.origin))));
+    else sample3(cast(source2.origin, source2.direction));
     while (!best && rays < STRUCTURE_RAYS_PER_STEP) {
       const n2 = focus.cursor++, slot = n2 % 7, angle = yaw + (slot === 0 ? 0 : Math.ceil(slot / 2) * (slot % 2 ? 1 : -1) * yawLimit / 3);
       const direction = directionFromRotation({ x: 0, y: angle }), radius3 = 16 + Math.floor(n2 / 7) % 6 * 16;
-      const origin = { x: source.origin.x + direction.x * radius3, y: clamp(source.origin.y + 24, range2.min, range2.max - 1), z: source.origin.z + direction.z * radius3 };
-      sample3(cast(origin, { x: 0, y: -1, z: 0 }, Math.min(source.maxDistance, origin.y - range2.min)));
+      const origin = { x: source2.origin.x + direction.x * radius3, y: clamp(source2.origin.y + 24, range2.min, range2.max - 1), z: source2.origin.z + direction.z * radius3 };
+      sample3(cast(origin, { x: 0, y: -1, z: 0 }, Math.min(source2.maxDistance, origin.y - range2.min)));
     }
     if (best && bestBlock) {
       const stored = { ...bestBlock };
@@ -16875,11 +16912,11 @@ var tickHeadStructureTargets = () => {
 };
 
 // src/clusters/atomicFootprint.ts
-var prepareClusterFootprint = (dimension, center2, offsets5, maxBlocks, allowTrees) => {
+var prepareClusterFootprint = (dimension, center3, offsets5, maxBlocks, allowTrees) => {
   if (!Number.isInteger(maxBlocks) || maxBlocks < 1 || maxBlocks > 64) return;
   const blocks = [], permutations = [], waterlogged = [], seen = /* @__PURE__ */ new Set();
   for (const offset2 of offsets5) {
-    const point3 = { x: center2.x + offset2.x, y: center2.y + offset2.y, z: center2.z + offset2.z }, key9 = point3.x + "," + point3.y + "," + point3.z;
+    const point3 = { x: center3.x + offset2.x, y: center3.y + offset2.y, z: center3.z + offset2.z }, key9 = point3.x + "," + point3.y + "," + point3.z;
     if (seen.has(key9)) continue;
     seen.add(key9);
     if (seen.size > 64 || point3.y < dimension.heightRange.min || point3.y >= dimension.heightRange.max || !dimension.isChunkLoaded(point3)) return;
@@ -16964,14 +17001,14 @@ var leafCursor = 0;
 var started7 = false;
 var reservationKey = (dimension, x, y, z) => `${dimension.id}|${x}|${y}|${z}`;
 var catalystOutput = /* @__PURE__ */ new Map();
-var outputFor = (source) => {
-  let state2 = catalystOutput.get(source.id);
+var outputFor = (source2) => {
+  let state2 = catalystOutput.get(source2.id);
   if (!state2) {
     state2 = { tick: system37.currentTick - Math.max(1, CATALYST_CLUSTER_CONFIG.interval), attempts: 0, generated: 0, attemptLimit: 0, generationLimit: 0, attemptCarry: 0, generationCarry: 0, live: /* @__PURE__ */ new Map() };
-    catalystOutput.set(source.id, state2);
+    catalystOutput.set(source2.id, state2);
   }
   if (system37.currentTick - state2.tick >= Math.max(1, CATALYST_CLUSTER_CONFIG.interval)) {
-    const scale = catalystOutputScale(getComponentValue(source, "minecraft:mark_variant")), attempts = CATALYST_CLUSTER_CONFIG.attemptsPerInterval * scale + state2.attemptCarry, generated = CATALYST_CLUSTER_CONFIG.maxGeneratedPerInterval * scale + state2.generationCarry;
+    const scale = catalystOutputScale(getComponentValue(source2, "minecraft:mark_variant")), attempts = CATALYST_CLUSTER_CONFIG.attemptsPerInterval * scale + state2.attemptCarry, generated = CATALYST_CLUSTER_CONFIG.maxGeneratedPerInterval * scale + state2.generationCarry;
     state2.attemptLimit = Math.floor(attempts + 1e-9);
     state2.generationLimit = Math.floor(generated + 1e-9);
     state2.attemptCarry = Math.max(0, attempts - state2.attemptLimit);
@@ -16982,66 +17019,66 @@ var outputFor = (source) => {
   }
   if (state2.snapshot !== cache.clusterEntities) {
     state2.snapshot = cache.clusterEntities;
-    for (const cluster of cache.clusterEntities ?? []) if (cluster.isValid && ((countRuntimeOperation("dynamicReads"), cluster.getDynamicProperty("decayed:catalyst_cluster_owner")) === source.id || (countRuntimeOperation("dynamicReads"), cluster.getDynamicProperty(CLUSTER_DYNAMIC.sourceId)) === source.id)) state2.live.set(cluster.id, cluster);
+    for (const cluster of cache.clusterEntities ?? []) if (cluster.isValid && ((countRuntimeOperation("dynamicReads"), cluster.getDynamicProperty("decayed:catalyst_cluster_owner")) === source2.id || (countRuntimeOperation("dynamicReads"), cluster.getDynamicProperty(CLUSTER_DYNAMIC.sourceId)) === source2.id)) state2.live.set(cluster.id, cluster);
   }
   for (const [id, entity] of state2.live) if (!entity.isValid) state2.live.delete(id);
   return state2;
 };
-var claimCatalystAttempt = (source) => {
-  if (!isCatalystState(source)) return true;
-  const state2 = outputFor(source);
+var claimCatalystAttempt = (source2) => {
+  if (!isCatalystState(source2)) return true;
+  const state2 = outputFor(source2);
   if (state2.attempts >= state2.attemptLimit) return false;
   state2.attempts++;
   return true;
 };
 var capacitySnapshot;
 var capacityCreations = 0;
-var createForSource = (source, block2, location, activationTicks) => {
+var createForSource = (source2, block2, location, activationTicks) => {
   if (capacitySnapshot !== cache.clusterEntities) {
     capacitySnapshot = cache.clusterEntities;
     capacityCreations = 0;
   }
   if (cache.clusterEntities.length + capacityCreations >= CLUSTER_TUNING.maxActive) return;
-  if (!isCatalystState(source)) {
+  if (!isCatalystState(source2)) {
     const entity2 = createClusterFromBlock(block2, location, activationTicks);
     if (entity2) capacityCreations++;
     return entity2;
   }
-  const state2 = outputFor(source);
-  if ((source.getComponent("minecraft:health")?.currentValue ?? 0) <= 1 || state2.live.size >= CATALYST_CLUSTER_CONFIG.maxLiveClusters || state2.generated >= state2.generationLimit) return;
+  const state2 = outputFor(source2);
+  if ((source2.getComponent("minecraft:health")?.currentValue ?? 0) <= 1 || state2.live.size >= CATALYST_CLUSTER_CONFIG.maxLiveClusters || state2.generated >= state2.generationLimit) return;
   const entity = createClusterFromBlock(block2, location, activationTicks);
   if (entity) {
     capacityCreations++;
-    countRuntimeOperation("dynamicWrites"), entity.setDynamicProperty("decayed:catalyst_cluster_owner", source.id);
+    countRuntimeOperation("dynamicWrites"), entity.setDynamicProperty("decayed:catalyst_cluster_owner", source2.id);
     state2.generated++;
     state2.live.set(entity.id, entity);
   }
   return entity;
 };
-var commandedRadialRadius = (source) => isCatalystState(source) ? commandedClusterRadius(getComponentValue(source, "minecraft:mark_variant")) : 0;
-var activeCommandedRadialSource = (source) => isPassiveCommandedStorm(source) && (source.getComponent("minecraft:health")?.currentValue ?? 0) > 1 && commandedRadialRadius(source) > 0;
-var activeBodySource = (source) => isBodyClusterStorm(source) || activeCommandedRadialSource(source);
-var activeLeafSource = (source) => isBodyClusterStorm(source) || isActiveCommandedStorm(source);
-var radialRadius = (source) => isCatalystState(source) ? commandedRadialRadius(source) : SPAWN_CONFIG.surfaceRadius;
-var minimumRadialRadius = (source) => isCatalystState(source) ? Math.min(CATALYST_CLUSTER_CONFIG.minimumRadius, Math.max(0, radialRadius(source) - 1)) : Math.min(SPAWN_CONFIG.minimumRadius, Math.max(0, radialRadius(source) - 1));
-var nearSurface = (source) => {
-  const radius3 = radialRadius(source);
+var commandedRadialRadius = (source2) => isCatalystState(source2) ? commandedClusterRadius(getComponentValue(source2, "minecraft:mark_variant")) : 0;
+var activeCommandedRadialSource = (source2) => isPassiveCommandedStorm(source2) && (source2.getComponent("minecraft:health")?.currentValue ?? 0) > 1 && commandedRadialRadius(source2) > 0;
+var activeBodySource = (source2) => isBodyClusterStorm(source2) || activeCommandedRadialSource(source2);
+var activeLeafSource = (source2) => isBodyClusterStorm(source2) || isActiveCommandedStorm(source2);
+var radialRadius = (source2) => isCatalystState(source2) ? commandedRadialRadius(source2) : SPAWN_CONFIG.surfaceRadius;
+var minimumRadialRadius = (source2) => isCatalystState(source2) ? Math.min(CATALYST_CLUSTER_CONFIG.minimumRadius, Math.max(0, radialRadius(source2) - 1)) : Math.min(SPAWN_CONFIG.minimumRadius, Math.max(0, radialRadius(source2) - 1));
+var nearSurface = (source2) => {
+  const radius3 = radialRadius(source2);
   if (radius3 <= 0) return false;
-  const cached5 = surfaceStates.get(source.id);
+  const cached5 = surfaceStates.get(source2.id);
   if (cached5 && cached5.radius === radius3 && system37.currentTick < cached5.nextTick) return cached5.near;
-  const near2 = hasAxisSurfaceWithin(source, radius3);
-  surfaceStates.set(source.id, { near: near2, radius: radius3, nextTick: system37.currentTick + SPAWN_CONFIG.surfaceCheckInterval });
+  const near2 = hasAxisSurfaceWithin(source2, radius3);
+  surfaceStates.set(source2.id, { near: near2, radius: radius3, nextTick: system37.currentTick + SPAWN_CONFIG.surfaceCheckInterval });
   return near2;
 };
-var validSource = (source, mode) => mode === "beam" ? validEntity(source) && isBeamSource2(source) : activeBodySource(source) && nearSurface(source);
-var withinBodyRadius = (source, point3) => pointWithinRadius(source.location, point3, radialRadius(source));
-var withinBodyBlock = (source, block2) => withinBodyRadius(source, { x: block2.x + 0.5, y: block2.y + 0.5, z: block2.z + 0.5 });
+var validSource = (source2, mode) => mode === "beam" ? validEntity(source2) && isBeamSource2(source2) : activeBodySource(source2) && nearSurface(source2);
+var withinBodyRadius = (source2, point3) => pointWithinRadius(source2.location, point3, radialRadius(source2));
+var withinBodyBlock = (source2, block2) => withinBodyRadius(source2, { x: block2.x + 0.5, y: block2.y + 0.5, z: block2.z + 0.5 });
 var randomInt2 = (min, max) => min + Math.floor(Math.random() * (Math.max(min, max) - min + 1));
 var randomWaveInterval = (spec) => Math.max(20, spec.interval + randomInt2(-spec.intervalVariance, spec.intervalVariance));
 var workNow = () => {
   try {
-    const perf = globalThis.performance;
-    if (typeof perf?.now === "function") return perf.now();
+    const perf2 = globalThis.performance;
+    if (typeof perf2?.now === "function") return perf2.now();
   } catch {
   }
   return Date.now();
@@ -17062,7 +17099,7 @@ var hashString = (value4) => {
   }
   return hash7 | 0;
 };
-var terrainSeed = (source, block2) => block2.x * 73856093 ^ block2.y * 19349663 ^ block2.z * 83492791 ^ hashString(source.id) | 0;
+var terrainSeed = (source2, block2) => block2.x * 73856093 ^ block2.y * 19349663 ^ block2.z * 83492791 ^ hashString(source2.id) | 0;
 var terrainSupport = (block2) => {
   if (!isTerrainGroundBlock(block2.typeId)) return { support: 0, flat: false, higher: false, exposed: true };
   let support = 0, exposed = 0, higher = false, centerExposed = false;
@@ -17081,18 +17118,18 @@ var terrainSupport = (block2) => {
   }
   return { support, flat: support >= 12 && exposed >= 12, higher, exposed: centerExposed };
 };
-var selectTerrainCluster = (source, block2, beamContact = false) => {
-  const sample3 = terrainSupport(block2), seed = terrainSeed(source, block2), grass = isGrassTerrain(block2.typeId);
+var selectTerrainCluster = (source2, block2, beamContact = false) => {
+  const sample3 = terrainSupport(block2), seed = terrainSeed(source2, block2), grass = isGrassTerrain(block2.typeId);
   if ((sample3.higher || !sample3.exposed) && (!beamContact || grass)) return;
   const grassFlat = grass && sample3.support >= 1;
-  const devour = getComponentValue(source, "minecraft:skin_id", 1) === 3, phase3 = getComponentValue(source, "minecraft:variant", 1);
+  const devour = getComponentValue(source2, "minecraft:skin_id", 1) === 3, phase3 = getComponentValue(source2, "minecraft:variant", 1);
   let growth2 = 0;
   if (devour) for (const axis2 of ["x", "y", "z"]) {
-    const value4 = source.getProperty("decayed:proc_scale_" + axis2);
+    const value4 = source2.getProperty("decayed:proc_scale_" + axis2);
     if (typeof value4 === "number" && Number.isFinite(value4)) growth2 = Math.max(growth2, value4);
   }
-  const stage2 = { devour, phase: isCatalystState(source) ? getComponentValue(source, "minecraft:mark_variant") : devour ? phase3 - 15 : phase3, growth: growth2, commanded: isCatalystState(source) };
-  const grassKind = grass && isDestroyerClusterSource(source) ? destroyerGrassKind(phase3, grassFlat, Math.imul(seed ^ 1374496523, 2246822507)) : void 0;
+  const stage2 = { devour, phase: isCatalystState(source2) ? getComponentValue(source2, "minecraft:mark_variant") : devour ? phase3 - 15 : phase3, growth: growth2, commanded: isCatalystState(source2) };
+  const grassKind = grass && isDestroyerClusterSource(source2) ? destroyerGrassKind(phase3, grassFlat, Math.imul(seed ^ 1374496523, 2246822507)) : void 0;
   if (grassKind === "single" || grassKind === "glue") return { shape: 0, flatVariant: 2, kind: grassKind };
   const flat = (grass ? grassFlat : sample3.flat) && (grassKind ? grassKind === "flat" : grass || (seed >>> 0) % 10 < 6);
   if (grass && !flat && !grassKind) return;
@@ -17100,13 +17137,13 @@ var selectTerrainCluster = (source, block2, beamContact = false) => {
   if (stage2.commanded && grass) return { shape: 0, flatVariant: 2, kind: (seed >>> 0) % 3 === 0 ? "single" : "glue" };
   return { shape: flat && !stage2.commanded ? 14 : variant2, flatVariant: flat ? variant2 : 2 };
 };
-var queueTerrainClusterImpact = (cluster, center2, variant2, sourceType = "", flatVariant = 2) => {
+var queueTerrainClusterImpact = (cluster, center3, variant2, sourceType = "", flatVariant = 2) => {
   if (!TERRAIN_CLUSTER_CONFIG.carveFootprint) return false;
   if (!validEntity(cluster) || terrainImpacts.length >= TERRAIN_CLUSTER_CONFIG.destructionQueueLimit) return false;
   if (terrainImpacts.some((job) => job.cluster.id === cluster.id)) return false;
-  const seed = Math.floor(center2.x) * 73856093 ^ Math.floor(center2.y) * 19349663 ^ Math.floor(center2.z) * 83492791 ^ cluster.id.length * 2654435761 | 0, spec = terrainClusterImpactSpec(variant2, flatVariant);
+  const seed = Math.floor(center3.x) * 73856093 ^ Math.floor(center3.y) * 19349663 ^ Math.floor(center3.z) * 83492791 ^ cluster.id.length * 2654435761 | 0, spec = terrainClusterImpactSpec(variant2, flatVariant);
   const offsets5 = createTerrainImpactShape(spec.radius, variant2, seed, spec.maxBlocks, cluster.getRotation().y, flatVariant);
-  terrainImpacts.push({ cluster, dimension: cluster.dimension, variant: variant2, flatVariant, center: { x: Math.floor(center2.x), y: Math.floor(center2.y), z: Math.floor(center2.z) }, offsets: offsets5, index: 0, removed: 0, maxBlocks: spec.maxBlocks, allowTreeBlocks: spec.size === "small" && isTerrainTreeBlock(sourceType) });
+  terrainImpacts.push({ cluster, dimension: cluster.dimension, variant: variant2, flatVariant, center: { x: Math.floor(center3.x), y: Math.floor(center3.y), z: Math.floor(center3.z) }, offsets: offsets5, index: 0, removed: 0, maxBlocks: spec.maxBlocks, allowTreeBlocks: spec.size === "small" && isTerrainTreeBlock(sourceType) });
   saveTerrainImpact(terrainImpacts[terrainImpacts.length - 1]);
   return true;
 };
@@ -17190,9 +17227,9 @@ world31.beforeEvents.explosion.subscribe(profileCallback("clusters/floatingChunk
   }
 }));
 var terrainImpactDiagnostics = () => ({ pendingRecovery: terrainRecovery.size, pendingCreations: terrainCreations.length, atomicAdmissionTick: atomicCreationTick, jobs: terrainImpacts.map((job) => ({ cluster: job.cluster.id, variant: job.variant, flatVariant: job.flatVariant, origin: job.center, footprintDimensions: ["x", "y", "z"].map((axis2) => Math.max(...job.offsets.map((p) => p[axis2])) - Math.min(...job.offsets.map((p) => p[axis2])) + 1), scheduled: job.offsets.length, removed: job.removed, remaining: job.offsets.length - job.index, dimension: job.dimension.id })) });
-var memberLimit = (source, spec) => {
-  const skin2 = getComponentValue(source, "minecraft:skin_id", 1), phase3 = getComponentValue(source, "minecraft:variant", 1);
-  const progress = isCatalystState(source) ? catalystProgress(getComponentValue(source, "minecraft:mark_variant")) : skin2 === 3 ? clamp2((phase3 - 16) / 6, 0, 1) : clamp2((phase3 - 1) / 11, 0, 1);
+var memberLimit = (source2, spec) => {
+  const skin2 = getComponentValue(source2, "minecraft:skin_id", 1), phase3 = getComponentValue(source2, "minecraft:variant", 1);
+  const progress = isCatalystState(source2) ? catalystProgress(getComponentValue(source2, "minecraft:mark_variant")) : skin2 === 3 ? clamp2((phase3 - 16) / 6, 0, 1) : clamp2((phase3 - 1) / 11, 0, 1);
   const groupChance = 0.68 + progress * 0.22;
   if (Math.random() > groupChance) return 1;
   const high = Math.round(spec.minMembers + (spec.maxMembers - spec.minMembers) * progress);
@@ -17220,39 +17257,39 @@ var pickTerrainBlockNear = (dimension, origin, radius3, preferCenter = false, mi
   }
   return best;
 };
-var pickBodyTerrainBlock = (source, origin = source.location, radius3 = radialRadius(source), preferCenter = true, minimumRadius = minimumRadialRadius(source)) => pickTerrainBlockNear(source.dimension, origin, radius3, isCatalystState(source) ? false : preferCenter, minimumRadius, (block2) => withinBodyBlock(source, block2));
-var reserveShape = (dimension, center2, offsets5) => {
-  const keys = offsets5.map((offset2) => reservationKey(dimension, center2.x + offset2.x, center2.y + offset2.y, center2.z + offset2.z));
+var pickBodyTerrainBlock = (source2, origin = source2.location, radius3 = radialRadius(source2), preferCenter = true, minimumRadius = minimumRadialRadius(source2)) => pickTerrainBlockNear(source2.dimension, origin, radius3, isCatalystState(source2) ? false : preferCenter, minimumRadius, (block2) => withinBodyBlock(source2, block2));
+var reserveShape = (dimension, center3, offsets5) => {
+  const keys = offsets5.map((offset2) => reservationKey(dimension, center3.x + offset2.x, center3.y + offset2.y, center3.z + offset2.z));
   if (keys.some((key9) => reservedBlocks.has(key9))) return void 0;
   for (const key9 of keys) reservedBlocks.add(key9);
   return keys;
 };
-var enqueueAtBlock = (source, mode, block2, members2, radius3) => {
-  if (isGrassTerrain(block2.typeId) && !isDestroyerClusterSource(source) && !isCatalystState(source) || jobs.length >= SPAWN_CONFIG.queueLimit || !validSource(source, mode)) return false;
-  const center2 = { x: block2.x, y: block2.y, z: block2.z };
-  if (mode === "vortex" && !withinBodyBlock(source, block2)) return false;
-  const seed = block2.x * 73856093 ^ block2.y * 19349663 ^ block2.z * 83492791 ^ system37.currentTick ^ source.id.length * 2654435761 | 0;
+var enqueueAtBlock = (source2, mode, block2, members2, radius3) => {
+  if (isGrassTerrain(block2.typeId) && !isDestroyerClusterSource(source2) && !isCatalystState(source2) || jobs.length >= SPAWN_CONFIG.queueLimit || !validSource(source2, mode)) return false;
+  const center3 = { x: block2.x, y: block2.y, z: block2.z };
+  if (mode === "vortex" && !withinBodyBlock(source2, block2)) return false;
+  const seed = block2.x * 73856093 ^ block2.y * 19349663 ^ block2.z * 83492791 ^ system37.currentTick ^ source2.id.length * 2654435761 | 0;
   const requested = Math.max(1, Math.floor(members2));
-  const rawOffsets = requested === 1 ? [{ x: 0, y: 0, z: 0, d2: 0 }] : createTerrainClusterShape(block2.dimension, center2, requested, radius3, seed);
-  const offsets5 = mode === "vortex" ? rawOffsets.filter((offset2) => withinBodyRadius(source, { x: center2.x + offset2.x + 0.5, y: center2.y + offset2.y + 0.5, z: center2.z + offset2.z + 0.5 })) : rawOffsets;
+  const rawOffsets = requested === 1 ? [{ x: 0, y: 0, z: 0, d2: 0 }] : createTerrainClusterShape(block2.dimension, center3, requested, radius3, seed);
+  const offsets5 = mode === "vortex" ? rawOffsets.filter((offset2) => withinBodyRadius(source2, { x: center3.x + offset2.x + 0.5, y: center3.y + offset2.y + 0.5, z: center3.z + offset2.z + 0.5 })) : rawOffsets;
   if (!offsets5.length) return false;
-  const reservationKeys = reserveShape(block2.dimension, center2, offsets5);
+  const reservationKeys = reserveShape(block2.dimension, center3, offsets5);
   if (!reservationKeys) return false;
-  jobs.push({ source, sourceId: source.id, sourceMode: mode, dimension: block2.dimension, center: center2, offsets: offsets5, reservationKeys, index: 0, spawned: 0, terrainExplosion: isTerrainGroundBlock(block2.typeId) });
+  jobs.push({ source: source2, sourceId: source2.id, sourceMode: mode, dimension: block2.dimension, center: center3, offsets: offsets5, reservationKeys, index: 0, spawned: 0, terrainExplosion: isTerrainGroundBlock(block2.typeId) });
   return true;
 };
-var enqueueSmallAtBlock = (source, block2) => {
-  if (smallJobs.length >= SMALL_INDIVIDUAL_CLUSTER_CONFIG.queueLimit || !validSource(source, "vortex") || isGrassTerrain(block2.typeId) && !isDestroyerClusterSource(source) && !isCatalystState(source) || !withinBodyBlock(source, block2)) return false;
-  const center2 = { x: block2.x, y: block2.y, z: block2.z }, offsets5 = [{ x: 0, y: 0, z: 0, d2: 0 }], reservationKeys = reserveShape(block2.dimension, center2, offsets5);
+var enqueueSmallAtBlock = (source2, block2) => {
+  if (smallJobs.length >= SMALL_INDIVIDUAL_CLUSTER_CONFIG.queueLimit || !validSource(source2, "vortex") || isGrassTerrain(block2.typeId) && !isDestroyerClusterSource(source2) && !isCatalystState(source2) || !withinBodyBlock(source2, block2)) return false;
+  const center3 = { x: block2.x, y: block2.y, z: block2.z }, offsets5 = [{ x: 0, y: 0, z: 0, d2: 0 }], reservationKeys = reserveShape(block2.dimension, center3, offsets5);
   if (!reservationKeys) return false;
-  smallJobs.push({ source, sourceId: source.id, sourceMode: "vortex", dimension: block2.dimension, center: center2, offsets: offsets5, reservationKeys, index: 0, spawned: 0, terrainExplosion: isTerrainGroundBlock(block2.typeId) });
+  smallJobs.push({ source: source2, sourceId: source2.id, sourceMode: "vortex", dimension: block2.dimension, center: center3, offsets: offsets5, reservationKeys, index: 0, spawned: 0, terrainExplosion: isTerrainGroundBlock(block2.typeId) });
   return true;
 };
-var activateCommandedCluster = (cluster, source) => {
-  if (!isCatalystState(source)) return;
+var activateCommandedCluster = (cluster, source2) => {
+  if (!isCatalystState(source2)) return;
   markClusterActivated(cluster);
   markClusterPulled(cluster);
-  const target = clusterAbsorptionTarget(source), dx = target.x - cluster.location.x, dy = target.y - cluster.location.y, dz = target.z - cluster.location.z, length = Math.hypot(dx, dy, dz) || 1;
+  const target = clusterAbsorptionTarget(source2), dx = target.x - cluster.location.x, dy = target.y - cluster.location.y, dz = target.z - cluster.location.z, length = Math.hypot(dx, dy, dz) || 1;
   try {
     cluster.applyImpulse({ x: dx / length * 0.16, y: dy / length * 0.16, z: dz / length * 0.16 });
   } catch (error) {
@@ -17295,38 +17332,38 @@ var commitTerrainCreation = (job) => {
     return;
   }
 };
-var spawnTerrainClusterAtBlock = (source, mode, block2) => {
-  if (!validSource(source, mode) || !isTerrainClusterSourceBlock(block2.typeId)) return;
-  const selection = selectTerrainCluster(source, block2);
+var spawnTerrainClusterAtBlock = (source2, mode, block2) => {
+  if (!validSource(source2, mode) || !isTerrainClusterSourceBlock(block2.typeId)) return;
+  const selection = selectTerrainCluster(source2, block2);
   if (!selection) return;
   if (selection.kind) {
-    enqueueAtBlock(source, mode, block2, selection.kind === "single" ? 1 : 2, selection.kind === "single" ? 1 : SPAWN_CONFIG.beam.radius);
+    enqueueAtBlock(source2, mode, block2, selection.kind === "single" ? 1 : 2, selection.kind === "single" ? 1 : SPAWN_CONFIG.beam.radius);
     return;
   }
   const { shape, flatVariant } = selection, spec = terrainClusterImpactSpec(shape, flatVariant), position3 = { x: block2.x, y: block2.y, z: block2.z };
-  const job = { dimensionId: block2.dimension.id, source, mode, position: position3, shape, flatVariant, offsets: TERRAIN_CLUSTER_CONFIG.carveFootprint ? createTerrainImpactShape(spec.radius, shape, terrainSeed(source, block2), spec.maxBlocks, 0, flatVariant) : [], sourceType: block2.typeId };
+  const job = { dimensionId: block2.dimension.id, source: source2, mode, position: position3, shape, flatVariant, offsets: TERRAIN_CLUSTER_CONFIG.carveFootprint ? createTerrainImpactShape(spec.radius, shape, terrainSeed(source2, block2), spec.maxBlocks, 0, flatVariant) : [], sourceType: block2.typeId };
   const entity = commitTerrainCreation(job);
-  if (!entity && terrainCreations.length < TERRAIN_CLUSTER_CONFIG.destructionQueueLimit && !terrainCreations.some((j) => j.source.id === source.id && j.position.x === position3.x && j.position.y === position3.y && j.position.z === position3.z)) terrainCreations.push(job);
+  if (!entity && terrainCreations.length < TERRAIN_CLUSTER_CONFIG.destructionQueueLimit && !terrainCreations.some((j) => j.source.id === source2.id && j.position.x === position3.x && j.position.y === position3.y && j.position.z === position3.z)) terrainCreations.push(job);
   return entity;
 };
-var summonStormGluedCluster = (source, options = {}) => {
-  if (!validSource(source, "vortex")) return false;
-  const block2 = options.center ? pickBodyTerrainBlock(source, options.center, 4, false, 0) : pickBodyTerrainBlock(source);
+var summonStormGluedCluster = (source2, options = {}) => {
+  if (!validSource(source2, "vortex")) return false;
+  const block2 = options.center ? pickBodyTerrainBlock(source2, options.center, 4, false, 0) : pickBodyTerrainBlock(source2);
   const members2 = clamp2(Math.floor(options.members ?? SPAWN_CONFIG.body.minMembers), 2, SPAWN_CONFIG.body.maxMembers);
   const radius3 = clamp2(Math.floor(options.radius ?? SPAWN_CONFIG.body.radius), 2, SPAWN_CONFIG.shapeProbeRadius);
-  return !!block2 && enqueueAtBlock(source, "vortex", block2, members2, radius3);
+  return !!block2 && enqueueAtBlock(source2, "vortex", block2, members2, radius3);
 };
-var pickSpacedBlock = (source, selected, spacingSq) => {
+var pickSpacedBlock = (source2, selected, spacingSq) => {
   let fallback2;
   for (let attempt = 0; attempt < 6; attempt++) {
-    const candidate = pickTerrainBlockNear(source.dimension, source.location, radialRadius(source), !isCatalystState(source), minimumRadialRadius(source), (block2) => withinBodyBlock(source, block2) && isTerrainClusterSourceBlock(block2.typeId));
+    const candidate = pickTerrainBlockNear(source2.dimension, source2.location, radialRadius(source2), !isCatalystState(source2), minimumRadialRadius(source2), (block2) => withinBodyBlock(source2, block2) && isTerrainClusterSourceBlock(block2.typeId));
     if (!candidate) continue;
     fallback2 ?? (fallback2 = candidate);
     if (selected.every((other) => (other.x - candidate.x) ** 2 + (other.z - candidate.z) ** 2 >= spacingSq)) return candidate;
   }
   return fallback2;
 };
-var scheduleWave = (source, spec) => {
+var scheduleWave = (source2, spec) => {
   const available2 = SPAWN_CONFIG.scheduledLimit - scheduledSpawns.length;
   if (available2 <= 0) return;
   const kinds = [];
@@ -17336,10 +17373,10 @@ var scheduleWave = (source, spec) => {
     const swap = randomInt2(0, index2);
     [kinds[index2], kinds[swap]] = [kinds[swap], kinds[index2]];
   }
-  const spawnChance = isCatalystState(source) ? 0.9 * CLUSTER_TUNING.generationMultiplier : SPAWN_CONFIG.bodySpawnChance * (isStructureAttackActive(source) ? CLUSTER_TUNING.generationMultiplier : SPAWN_CONFIG.generalSpawnScale);
+  const spawnChance = isCatalystState(source2) ? 0.9 * CLUSTER_TUNING.generationMultiplier : SPAWN_CONFIG.bodySpawnChance * (isStructureAttackActive(source2) ? CLUSTER_TUNING.generationMultiplier : SPAWN_CONFIG.generalSpawnScale);
   for (let index2 = kinds.length - 1; index2 >= 0; index2--) if (Math.random() > spawnChance) kinds.splice(index2, 1);
   kinds.length = Math.min(kinds.length, available2);
-  const batch = { source, sourceId: source.id, spec, selected: [], remaining: kinds.length };
+  const batch = { source: source2, sourceId: source2.id, spec, selected: [], remaining: kinds.length };
   let readyTick = system37.currentTick + randomInt2(0, spec.staggerMax);
   for (const kind of kinds) {
     readyTick += randomInt2(spec.staggerMin, spec.staggerMax);
@@ -17445,8 +17482,8 @@ var finishSmallJob = (index2) => {
 var processSmallIndividualClusters = () => {
   const health5 = getSchedulerHealth(), pressure = CLUSTER_WATCHDOG_LIMITS_ENABLED ? Math.max(0, Math.min(3, health5.pressure)) : 0, deadline = CLUSTER_WATCHDOG_LIMITS_ENABLED ? workNow() + SMALL_INDIVIDUAL_CLUSTER_CONFIG.sliceMs * SMALL_INDIVIDUAL_CLUSTER_CONFIG.pressureScale[pressure] : Infinity;
   for (let index2 = smallJobs.length - 1; index2 >= 0; index2--) {
-    const job = smallJobs[index2], center2 = { x: job.center.x + 0.5, y: job.center.y + 0.5, z: job.center.z + 0.5 };
-    if (job.source.id !== job.sourceId || !validSource(job.source, "vortex") || !withinBodyRadius(job.source, center2)) finishSmallJob(index2);
+    const job = smallJobs[index2], center3 = { x: job.center.x + 0.5, y: job.center.y + 0.5, z: job.center.z + 0.5 };
+    if (job.source.id !== job.sourceId || !validSource(job.source, "vortex") || !withinBodyRadius(job.source, center3)) finishSmallJob(index2);
   }
   let operations2 = CLUSTER_WATCHDOG_LIMITS_ENABLED ? SMALL_INDIVIDUAL_CLUSTER_CONFIG.operationsPerRun : Number.MAX_SAFE_INTEGER, spawned = 0;
   const drain2 = () => {
@@ -17461,18 +17498,18 @@ var processSmallIndividualClusters = () => {
   };
   drain2();
   if (workNow() >= deadline) return spawned;
-  const sources = [...cache.mainStormDragons ?? [], ...cache.commandedWithers ?? []].filter((source) => activeBodySource(source));
+  const sources = [...cache.mainStormDragons ?? [], ...cache.commandedWithers ?? []].filter((source2) => activeBodySource(source2));
   if (!sources.length) {
     smallSourceCursor = 0;
     return spawned;
   }
-  const progress = sources.reduce((best, source) => Math.max(best, clusterPhaseProgress(source)), 0), attempts = smallIndividualAttemptBudget(progress, pressure);
+  const progress = sources.reduce((best, source2) => Math.max(best, clusterPhaseProgress(source2)), 0), attempts = smallIndividualAttemptBudget(progress, pressure);
   for (let attempt = 0; attempt < attempts && smallJobs.length < SMALL_INDIVIDUAL_CLUSTER_CONFIG.queueLimit && workNow() < deadline; attempt++) {
-    const source = sources[smallSourceCursor % sources.length];
+    const source2 = sources[smallSourceCursor % sources.length];
     smallSourceCursor = (smallSourceCursor + 1) % sources.length;
-    if (!nearSurface(source) || !claimCatalystAttempt(source)) continue;
-    const block2 = pickTerrainBlockNear(source.dimension, source.location, radialRadius(source), !isCatalystState(source), minimumRadialRadius(source), (candidate) => withinBodyBlock(source, candidate) && isTerrainClusterSourceBlock(candidate.typeId), SMALL_INDIVIDUAL_CLUSTER_CONFIG.pickAttempts, deadline);
-    if (block2) enqueueSmallAtBlock(source, block2);
+    if (!nearSurface(source2) || !claimCatalystAttempt(source2)) continue;
+    const block2 = pickTerrainBlockNear(source2.dimension, source2.location, radialRadius(source2), !isCatalystState(source2), minimumRadialRadius(source2), (candidate) => withinBodyBlock(source2, candidate) && isTerrainClusterSourceBlock(candidate.typeId), SMALL_INDIVIDUAL_CLUSTER_CONFIG.pickAttempts, deadline);
+    if (block2) enqueueSmallAtBlock(source2, block2);
   }
   drain2();
   return spawned;
@@ -17485,37 +17522,37 @@ var activeLeafGroups = (sourceId) => {
   return count;
 };
 var leafOffsets = (members2) => LEAF_OFFSETS.slice(0, Math.max(1, Math.min(LEAF_OFFSETS.length, members2)));
-var enqueueLeafGroup = (source, block2) => {
-  if (leafJobs.length >= LEAF_ABSORPTION_CONFIG.maxQueuedGroups || activeLeafGroups(source.id) >= LEAF_ABSORPTION_CONFIG.maxGroupsPerStorm) return false;
-  const members2 = randomInt2(LEAF_ABSORPTION_CONFIG.membersMin, LEAF_ABSORPTION_CONFIG.membersMax), offsets5 = leafOffsets(members2), center2 = { x: block2.x, y: block2.y, z: block2.z }, reservationKeys = reserveShape(block2.dimension, center2, offsets5);
+var enqueueLeafGroup = (source2, block2) => {
+  if (leafJobs.length >= LEAF_ABSORPTION_CONFIG.maxQueuedGroups || activeLeafGroups(source2.id) >= LEAF_ABSORPTION_CONFIG.maxGroupsPerStorm) return false;
+  const members2 = randomInt2(LEAF_ABSORPTION_CONFIG.membersMin, LEAF_ABSORPTION_CONFIG.membersMax), offsets5 = leafOffsets(members2), center3 = { x: block2.x, y: block2.y, z: block2.z }, reservationKeys = reserveShape(block2.dimension, center3, offsets5);
   if (!reservationKeys) return false;
-  leafJobs.push({ source, sourceId: source.id, dimension: block2.dimension, center: center2, offsets: offsets5, reservationKeys, index: 0, spawned: 0 });
+  leafJobs.push({ source: source2, sourceId: source2.id, dimension: block2.dimension, center: center3, offsets: offsets5, reservationKeys, index: 0, spawned: 0 });
   return true;
 };
 var discoverLeaves = () => {
-  const tick4 = system37.currentTick, sources = (cache.vortexSources ?? []).filter((source) => activeLeafSource(source)), alive3 = new Set(sources.map((source) => source.id));
+  const tick4 = system37.currentTick, sources = (cache.vortexSources ?? []).filter((source2) => activeLeafSource(source2)), alive3 = new Set(sources.map((source2) => source2.id));
   let rayBudget = CLUSTER_WATCHDOG_LIMITS_ENABLED ? LEAF_ABSORPTION_CONFIG.maxDiscoveryRaysPerTick : sources.length * LEAF_ABSORPTION_CONFIG.scanRays;
-  for (const source of sources) {
-    let state2 = leafScanState.get(source.id);
+  for (const source2 of sources) {
+    let state2 = leafScanState.get(source2.id);
     if (!state2) {
-      state2 = { nextTick: tick4 + source.id.length % LEAF_ABSORPTION_CONFIG.scanInterval, cursor: 0 };
-      leafScanState.set(source.id, state2);
+      state2 = { nextTick: tick4 + source2.id.length % LEAF_ABSORPTION_CONFIG.scanInterval, cursor: 0 };
+      leafScanState.set(source2.id, state2);
     }
     if (rayBudget <= 0) break;
-    if (tick4 < state2.nextTick || activeLeafGroups(source.id) >= LEAF_ABSORPTION_CONFIG.maxGroupsPerStorm) continue;
+    if (tick4 < state2.nextTick || activeLeafGroups(source2.id) >= LEAF_ABSORPTION_CONFIG.maxGroupsPerStorm) continue;
     state2.nextTick = tick4 + LEAF_ABSORPTION_CONFIG.scanInterval;
-    const range2 = source.dimension.heightRange, span = LEAF_ABSORPTION_CONFIG.maxRadius - LEAF_ABSORPTION_CONFIG.minRadius;
-    for (let ray = 0; ray < LEAF_ABSORPTION_CONFIG.scanRays && rayBudget > 0 && activeLeafGroups(source.id) < LEAF_ABSORPTION_CONFIG.maxGroupsPerStorm; ray++) {
-      if (!claimCatalystAttempt(source)) break;
+    const range2 = source2.dimension.heightRange, span = LEAF_ABSORPTION_CONFIG.maxRadius - LEAF_ABSORPTION_CONFIG.minRadius;
+    for (let ray = 0; ray < LEAF_ABSORPTION_CONFIG.scanRays && rayBudget > 0 && activeLeafGroups(source2.id) < LEAF_ABSORPTION_CONFIG.maxGroupsPerStorm; ray++) {
+      if (!claimCatalystAttempt(source2)) break;
       rayBudget--;
-      const n2 = state2.cursor++, fraction = n2 * 0.61803398875 % 1, radius3 = LEAF_ABSORPTION_CONFIG.minRadius + Math.sqrt(fraction) * span, angle = n2 * GOLDEN_ANGLE2 + source.id.length % 31 * 0.17;
-      const origin = { x: source.location.x + Math.cos(angle) * radius3, y: Math.min(range2.max - 1, source.location.y + 48), z: source.location.z + Math.sin(angle) * radius3 };
-      if (origin.y < range2.min || !source.dimension.isChunkLoaded(origin)) continue;
+      const n2 = state2.cursor++, fraction = n2 * 0.61803398875 % 1, radius3 = LEAF_ABSORPTION_CONFIG.minRadius + Math.sqrt(fraction) * span, angle = n2 * GOLDEN_ANGLE2 + source2.id.length % 31 * 0.17;
+      const origin = { x: source2.location.x + Math.cos(angle) * radius3, y: Math.min(range2.max - 1, source2.location.y + 48), z: source2.location.z + Math.sin(angle) * radius3 };
+      if (origin.y < range2.min || !source2.dimension.isChunkLoaded(origin)) continue;
       try {
-        const hit = (countRuntimeOperation("raycasts"), source.dimension.getBlockFromRay(origin, { x: 0, y: -1, z: 0 }, { maxDistance: Math.min(192, origin.y - range2.min), includeLiquidBlocks: false, includePassableBlocks: true }))?.block;
-        if (isLeafBlock(hit) && (!isCatalystState(source) || withinBodyBlock(source, hit))) enqueueLeafGroup(source, hit);
+        const hit = (countRuntimeOperation("raycasts"), source2.dimension.getBlockFromRay(origin, { x: 0, y: -1, z: 0 }, { maxDistance: Math.min(192, origin.y - range2.min), includeLiquidBlocks: false, includePassableBlocks: true }))?.block;
+        if (isLeafBlock(hit) && (!isCatalystState(source2) || withinBodyBlock(source2, hit))) enqueueLeafGroup(source2, hit);
       } catch (error) {
-        reportCaughtError("clusters/floatingChunks", "discover leaf canopy", error, { cooldownTicks: 100, details: { stormId: source.id } });
+        reportCaughtError("clusters/floatingChunks", "discover leaf canopy", error, { cooldownTicks: 100, details: { stormId: source2.id } });
       }
     }
   }
@@ -17586,27 +17623,27 @@ var processLeafJobs = () => {
   return CLUSTER_WATCHDOG_LIMITS_ENABLED ? budget2 - operations2 : 0;
 };
 var scheduleWaves = () => {
-  const tick4 = system37.currentTick, sources = [...cache.mainStormDragons ?? [], ...cache.commandedWithers ?? []].filter((source) => activeBodySource(source));
+  const tick4 = system37.currentTick, sources = [...cache.mainStormDragons ?? [], ...cache.commandedWithers ?? []].filter((source2) => activeBodySource(source2));
   if (!sources.length) {
     nextWaveTick.clear();
     surfaceStates.clear();
     return;
   }
   const activeIds = /* @__PURE__ */ new Set();
-  for (const id of catalystOutput.keys()) if (!sources.some((source) => source.id === id && isCatalystState(source))) catalystOutput.delete(id);
-  for (const source of sources) {
-    activeIds.add(source.id);
-    if (!nearSurface(source)) continue;
-    const progress = clusterPhaseProgress(source), commandedStage3 = isCatalystState(source) ? normalizeCommandedStage(getComponentValue(source, "minecraft:mark_variant")) : 40, earlyCommanded = isCatalystState(source) && commandedStage3 < 16, spec = { ...SPAWN_CONFIG.body, groups: earlyCommanded ? SPAWN_CONFIG.body.groups * 3 : SPAWN_CONFIG.body.groups, singles: earlyCommanded ? SPAWN_CONFIG.body.singles * 3 : SPAWN_CONFIG.body.singles, interval: isCatalystState(source) ? CATALYST_CLUSTER_CONFIG.interval : Math.round(60 - 40 * progress), intervalVariance: 5 };
-    let next2 = nextWaveTick.get(source.id);
+  for (const id of catalystOutput.keys()) if (!sources.some((source2) => source2.id === id && isCatalystState(source2))) catalystOutput.delete(id);
+  for (const source2 of sources) {
+    activeIds.add(source2.id);
+    if (!nearSurface(source2)) continue;
+    const progress = clusterPhaseProgress(source2), commandedStage3 = isCatalystState(source2) ? normalizeCommandedStage(getComponentValue(source2, "minecraft:mark_variant")) : 40, earlyCommanded = isCatalystState(source2) && commandedStage3 < 16, spec = { ...SPAWN_CONFIG.body, groups: earlyCommanded ? SPAWN_CONFIG.body.groups * 3 : SPAWN_CONFIG.body.groups, singles: earlyCommanded ? SPAWN_CONFIG.body.singles * 3 : SPAWN_CONFIG.body.singles, interval: isCatalystState(source2) ? CATALYST_CLUSTER_CONFIG.interval : Math.round(60 - 40 * progress), intervalVariance: 5 };
+    let next2 = nextWaveTick.get(source2.id);
     if (next2 === void 0) {
-      nextWaveTick.set(source.id, tick4 + randomWaveInterval(spec));
-      scheduleWave(source, spec);
+      nextWaveTick.set(source2.id, tick4 + randomWaveInterval(spec));
+      scheduleWave(source2, spec);
       continue;
     }
     if (tick4 < next2) continue;
-    nextWaveTick.set(source.id, tick4 + randomWaveInterval(spec));
-    scheduleWave(source, spec);
+    nextWaveTick.set(source2.id, tick4 + randomWaveInterval(spec));
+    scheduleWave(source2, spec);
   }
   for (const id of nextWaveTick.keys()) if (!activeIds.has(id)) nextWaveTick.delete(id);
   for (const id of surfaceStates.keys()) if (!activeIds.has(id)) surfaceStates.delete(id);
@@ -17616,8 +17653,8 @@ var processJobs = () => {
   processScheduledSpawns();
   const leafOperations = processLeafJobs();
   for (let index2 = jobs.length - 1; index2 >= 0; index2--) {
-    const job = jobs[index2], center2 = { x: job.center.x + 0.5, y: job.center.y + 0.5, z: job.center.z + 0.5 };
-    if (job.source.id !== job.sourceId || !validSource(job.source, job.sourceMode) || job.sourceMode === "vortex" && !withinBodyRadius(job.source, center2)) finishJob(index2);
+    const job = jobs[index2], center3 = { x: job.center.x + 0.5, y: job.center.y + 0.5, z: job.center.z + 0.5 };
+    if (job.source.id !== job.sourceId || !validSource(job.source, job.sourceMode) || job.sourceMode === "vortex" && !withinBodyRadius(job.source, center3)) finishJob(index2);
   }
   let operations2 = CLUSTER_WATCHDOG_LIMITS_ENABLED ? Math.max(0, SPAWN_CONFIG.operationsPerTick - leafOperations) : jobs.reduce((total, job) => total + Math.max(0, job.offsets.length - job.index), 0);
   while (operations2-- > 0 && jobs.length) {
@@ -17638,8 +17675,8 @@ var startTerrainClusterJobs = () => {
 
 // src/ticking/commandedDash.ts
 var commandedDashes = /* @__PURE__ */ new Map();
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) commandedDashes.delete(id);
+onStormReloadCleanup((ids) => {
+  for (const id of ids) commandedDashes.delete(id);
 });
 
 // src/clusters/stormDeathScatter.ts
@@ -17901,8 +17938,8 @@ var pruneFallingBlocks = () => {
 var configureFallingBlock = (entity, forcedBlockType) => {
   if (!validEntity(entity) || entity.typeId !== STORM_DEATH_SCATTER_CONFIG.entityType) return;
   if (getComponentValue(entity, "minecraft:mark_variant", 0) === 4) return;
-  const model = getComponentValue(entity, "minecraft:mark_variant", 0) === 5;
-  if (model) clearModelHand(entity);
+  const model2 = getComponentValue(entity, "minecraft:mark_variant", 0) === 5;
+  if (model2) clearModelHand(entity);
   let configured = false;
   try {
     configured = entity.hasTag(CONFIGURED_TAG);
@@ -17917,7 +17954,7 @@ var configureFallingBlock = (entity, forcedBlockType) => {
     } catch (error) {
       reportCaughtError("clusters/stormDeathScatter", "entity.setDynamicProperty(BLOCK_PROPERTY,blockType) at source line 220", error);
     }
-    let equipped = model;
+    let equipped = model2;
     if (!equipped) try {
       equipped = entity.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot7.Mainhand, new ItemStack6(blockType)) === true;
     } catch (error) {
@@ -18253,8 +18290,8 @@ var journal = "decayed:beam_lights";
 var lights = /* @__PURE__ */ new Map();
 var sessions = /* @__PURE__ */ new Map();
 var ended = /* @__PURE__ */ new Map();
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) end(id, "reload");
+onStormReloadCleanup((ids) => {
+  for (const id of ids) end(id, "reload");
 });
 var initialized2 = false;
 var budgetTick = -1;
@@ -18475,12 +18512,12 @@ var beamLightingDiagnostics = () => ({ level: 15, budgetRemaining: budget, owner
 // src/clusters/constructionBudget.ts
 var CONSTRUCTION_SLICE_MS = 10;
 var CONSTRUCTION_SLICE_OPERATIONS = 32;
-var runConstructionSlice = (step3, pressure = 0, now2 = () => Date.now()) => {
+var runConstructionSlice = (step2, pressure = 0, now2 = () => Date.now()) => {
   if (CLUSTER_WATCHDOG_LIMITS_ENABLED && pressure >= 2) return 0;
   const deadline = CLUSTER_WATCHDOG_LIMITS_ENABLED ? now2() + CONSTRUCTION_SLICE_MS : Infinity, limit = CLUSTER_WATCHDOG_LIMITS_ENABLED ? CONSTRUCTION_SLICE_OPERATIONS : Number.MAX_SAFE_INTEGER;
   let operations2 = 0;
   while (operations2 < limit && now2() < deadline) {
-    if (!step3()) break;
+    if (!step2()) break;
     operations2++;
   }
   return operations2;
@@ -18562,11 +18599,11 @@ var generalClusterBudget = (id) => {
   generalBudgetCarry.set(id, carry - extra);
   return Math.max(1, whole + extra);
 };
-var terrainPhaseSource = (source) => {
-  const commanded = commandedHeadOwner(source);
+var terrainPhaseSource = (source2) => {
+  const commanded = commandedHeadOwner(source2);
   if (commanded) return commanded;
-  const stormId = headStates.get(source.id)?.stormId;
-  return stormId ? cache.stormDragonDataById.get(stormId)?.entity ?? source : source;
+  const stormId = headStates.get(source2.id)?.stormId;
+  return stormId ? cache.stormDragonDataById.get(stormId)?.entity ?? source2 : source2;
 };
 var sweepState = (id) => {
   let state2 = sweepStates.get(id);
@@ -18599,15 +18636,15 @@ var offsets = (multiplier = 1, budget2 = clusterBudget()) => {
   const count = Math.min(out.length + 1, Math.max(1, budget2 * Math.max(1, Math.floor(multiplier))));
   return [{ x: 0, z: 0 }, ...out.slice(0, count - 1)];
 };
-var findSurface = (source, x, z, startY, constructionOnly = false) => {
-  const dimension = source.entity.dimension, range2 = dimension.heightRange;
+var findSurface = (source2, x, z, startY, constructionOnly = false) => {
+  const dimension = source2.entity.dimension, range2 = dimension.heightRange;
   let fallback2;
   for (let i2 = 0; i2 <= GROUND_BEAM_CFG.surfaceScan * 2; i2++) {
     const y = startY + (i2 === 0 ? 0 : (i2 % 2 ? 1 : -1) * Math.ceil(i2 / 2)), point3 = { x, y, z };
     if (y < range2.min || y >= range2.max || !dimension.isChunkLoaded(point3)) continue;
     try {
       const block2 = (countRuntimeOperation("blockQueries"), dimension.getBlock(point3));
-      if (!solid(block2) || !onBeamPath(source, block2)) continue;
+      if (!solid(block2) || !onBeamPath(source2, block2)) continue;
       if (constructionWeight(block2.typeId) > 0) return block2;
       if (!constructionOnly && !fallback2) {
         fallback2 = block2;
@@ -18620,81 +18657,81 @@ var findSurface = (source, x, z, startY, constructionOnly = false) => {
   }
   return fallback2;
 };
-var queueCapture = (cluster, source) => {
-  const owner = terrainPhaseSource(source);
-  if (owner.id !== source.id) countRuntimeOperation("dynamicWrites"), cluster.setDynamicProperty("decayed:beam_body_owner", owner.id);
+var queueCapture = (cluster, source2) => {
+  const owner = terrainPhaseSource(source2);
+  if (owner.id !== source2.id) countRuntimeOperation("dynamicWrites"), cluster.setDynamicProperty("decayed:beam_body_owner", owner.id);
   countRuntimeOperation("dynamicWrites"), cluster.setDynamicProperty("decayed:beam_capture_until", system40.currentTick + 200);
-  pendingCaptures.set(cluster.id, { cluster, source, dueTick: system40.currentTick + 1, attempts: 0, expires: system40.currentTick + 200 });
+  pendingCaptures.set(cluster.id, { cluster, source: source2, dueTick: system40.currentTick + 1, attempts: 0, expires: system40.currentTick + 200 });
 };
 var tickPendingCaptures = () => {
   let sources;
-  const finish = (id, pending9) => {
-    if (valid13(pending9.cluster)) countRuntimeOperation("dynamicWrites"), pending9.cluster.setDynamicProperty("decayed:beam_capture_until", void 0);
+  const finish = (id, pending8) => {
+    if (valid13(pending8.cluster)) countRuntimeOperation("dynamicWrites"), pending8.cluster.setDynamicProperty("decayed:beam_capture_until", void 0);
     pendingCaptures.delete(id);
   };
   let processed = 0;
   const limit = CLUSTER_WATCHDOG_LIMITS_ENABLED ? CAPTURES_PER_TICK : Math.min(32, pendingCaptures.size);
-  for (const [id, pending9] of pendingCaptures) {
-    if (system40.currentTick < pending9.dueTick) continue;
+  for (const [id, pending8] of pendingCaptures) {
+    if (system40.currentTick < pending8.dueTick) continue;
     if (++processed > limit) break;
-    if (system40.currentTick >= pending9.expires || !valid13(pending9.cluster)) {
-      finish(id, pending9);
+    if (system40.currentTick >= pending8.expires || !valid13(pending8.cluster)) {
+      finish(id, pending8);
       continue;
     }
-    if (!isClusterPullable(pending9.cluster)) {
-      pending9.dueTick = system40.currentTick + 4;
+    if (!isClusterPullable(pending8.cluster)) {
+      pending8.dueTick = system40.currentTick + 4;
       continue;
     }
     sources ?? (sources = collectBeamSources());
-    if (!pending9.active) {
-      pending9.active = true;
-      pending9.expires = system40.currentTick + 40;
-      countRuntimeOperation("dynamicWrites"), pending9.cluster.setDynamicProperty("decayed:beam_capture_until", pending9.expires);
+    if (!pending8.active) {
+      pending8.active = true;
+      pending8.expires = system40.currentTick + 40;
+      countRuntimeOperation("dynamicWrites"), pending8.cluster.setDynamicProperty("decayed:beam_capture_until", pending8.expires);
     }
-    if (relockGeneratedCluster(pending9.cluster, pending9.source, sources)) {
-      finish(id, pending9);
+    if (relockGeneratedCluster(pending8.cluster, pending8.source, sources)) {
+      finish(id, pending8);
       continue;
     }
-    pending9.attempts++;
-    if (pending9.attempts >= 5) finish(id, pending9);
-    else pending9.dueTick = system40.currentTick + 8;
+    pending8.attempts++;
+    if (pending8.attempts >= 5) finish(id, pending8);
+    else pending8.dueTick = system40.currentTick + 8;
   }
 };
-var decorate = (cluster, source) => {
+var decorate = (cluster, source2) => {
   for (const tag2 of ["beam_ground_cluster", "beam", "sm", "non_absorb"]) try {
     if (!cluster.hasTag(tag2)) cluster.addTag(tag2);
   } catch (error) {
     reportCaughtError("storm_head/beamClusters", "if(!cluster.hasTag(tag))cluster.addTag(tag) at source line 39", error);
   }
   try {
-    countRuntimeOperation("dynamicWrites"), cluster.setDynamicProperty("headId", source.id);
-    countRuntimeOperation("dynamicWrites"), cluster.setDynamicProperty("headAbsorbId", source.id);
+    countRuntimeOperation("dynamicWrites"), cluster.setDynamicProperty("headId", source2.id);
+    countRuntimeOperation("dynamicWrites"), cluster.setDynamicProperty("headAbsorbId", source2.id);
   } catch (error) {
     reportCaughtError("storm_head/beamClusters", 'cluster.setDynamicProperty("headId",source.id);cluster.setDynamicProperty("headAbsorbId",source.id) at source line 40', error);
   }
 };
-var spawnCluster = (source, block2, constructionOnly = false, terrainCluster = false, groupedOverride) => {
+var spawnCluster = (source2, block2, constructionOnly = false, terrainCluster = false, groupedOverride) => {
   if (terrainCluster) {
     if (constructionOnly || !isTerrainClusterSourceBlock(block2.typeId)) return void 0;
-    const selection = selectTerrainCluster(terrainPhaseSource(source.entity), block2, true);
-    if (!selection) return spawnCluster(source, block2, false, false, false);
-    if (selection.kind) return spawnCluster(source, block2, false, false, selection.kind === "glue");
-    const sourceType = block2.typeId, { shape: shapeVariant, flatVariant } = selection, placement = terrainClusterImpactSpec(shapeVariant, flatVariant), cluster = createForSource(terrainPhaseSource(source.entity), block2, { x: block2.x + 0.5 - placement.anchor.x, y: block2.y + 1 - placement.topOffset, z: block2.z + 0.5 - placement.anchor.z }, BEAM_CLUSTER_ACTIVATION_TICKS);
+    const selection = selectTerrainCluster(terrainPhaseSource(source2.entity), block2, true);
+    if (!selection) return spawnCluster(source2, block2, false, false, false);
+    if (selection.kind) return spawnCluster(source2, block2, false, false, selection.kind === "glue");
+    const sourceType = block2.typeId, { shape: shapeVariant, flatVariant } = selection, placement = terrainClusterImpactSpec(shapeVariant, flatVariant), cluster = createForSource(terrainPhaseSource(source2.entity), block2, { x: block2.x + 0.5 - placement.anchor.x, y: block2.y + 1 - placement.topOffset, z: block2.z + 0.5 - placement.anchor.z }, BEAM_CLUSTER_ACTIVATION_TICKS);
     if (!cluster) return void 0;
     cluster.setRotation({ x: 0, y: 0 });
-    markTerrainCluster(cluster, shapeVariant, sourceType, flatVariant, isDestroyerClusterSource(terrainPhaseSource(source.entity)));
-    setClusterPullOwner(cluster, "beam", source.entity.id);
-    decorate(cluster, source.entity);
+    markTerrainCluster(cluster, shapeVariant, sourceType, flatVariant, isDestroyerClusterSource(terrainPhaseSource(source2.entity)));
+    setClusterPullOwner(cluster, "beam", source2.entity.id);
+    decorate(cluster, source2.entity);
     queueTerrainClusterImpact(cluster, block2.location, shapeVariant, sourceType, flatVariant);
     if (isTerrainGroundBlock(sourceType)) explodeTerrainExtraction(cluster, block2.dimension, block2.location);
-    queueCapture(cluster, source.entity);
+    queueCapture(cluster, source2.entity);
     return cluster;
   }
-  if (isGrassTerrain(block2.typeId) && groupedOverride !== false && !isDestroyerClusterSource(terrainPhaseSource(source.entity))) return void 0;
+  if (isGrassTerrain(block2.typeId) && groupedOverride !== false && !isDestroyerClusterSource(terrainPhaseSource(source2.entity))) return void 0;
   const grouped = groupedOverride ?? Math.random() < GLUED_CHANCE;
-  const terrainExplosion = !constructionOnly && isTerrainGroundBlock(block2.typeId), center2 = block2.location;
+  const terrainExplosion = !constructionOnly && isTerrainGroundBlock(block2.typeId), center3 = block2.location;
   const requested = grouped ? randomInt4(SPAWN_CONFIG.beam.minMembers, Math.min(4, SPAWN_CONFIG.beam.maxMembers)) : 1;
-  const seed = block2.x * 73856093 ^ block2.y * 19349663 ^ block2.z * 83492791 ^ system40.currentTick ^ source.entity.id.length * 2654435761 | 0;
+  const seed = block2.x * 73856093 ^ block2.y * 19349663 ^ block2.z * 83492791 ^ system40.currentTick ^ source2.entity.id.length * 2654435761 | 0;
   const shape = grouped ? createTerrainClusterShape(block2.dimension, block2.location, requested, SPAWN_CONFIG.beam.radius, seed) : [{ x: 0, y: 0, z: 0, d2: 0 }];
   if (!shape.length) return void 0;
   let leader, root;
@@ -18707,8 +18744,8 @@ var spawnCluster = (source, block2, constructionOnly = false, terrainCluster = f
     } catch (error) {
       reportCaughtError("storm_head/beamClusters", "terrain=block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z}) at source line 52", error);
     }
-    if (!solid(terrain) || isGrassTerrain(terrain.typeId) && groupedOverride !== false && !isDestroyerClusterSource(terrainPhaseSource(source.entity)) || constructionOnly && constructionWeight(terrain.typeId) === 0) continue;
-    const leaf = /_leaves$/.test(terrain.typeId), cluster = createForSource(terrainPhaseSource(source.entity), terrain, void 0, BEAM_CLUSTER_ACTIVATION_TICKS);
+    if (!solid(terrain) || isGrassTerrain(terrain.typeId) && groupedOverride !== false && !isDestroyerClusterSource(terrainPhaseSource(source2.entity)) || constructionOnly && constructionWeight(terrain.typeId) === 0) continue;
+    const leaf = /_leaves$/.test(terrain.typeId), cluster = createForSource(terrainPhaseSource(source2.entity), terrain, void 0, BEAM_CLUSTER_ACTIVATION_TICKS);
     if (!cluster) continue;
     if (leaf) try {
       cluster.addTag("decayed:leaf_debris");
@@ -18718,39 +18755,39 @@ var spawnCluster = (source, block2, constructionOnly = false, terrainCluster = f
     if (!leader) {
       leader = cluster;
       root = offset2;
-      setClusterPullOwner(cluster, "beam", source.entity.id);
+      setClusterPullOwner(cluster, "beam", source2.entity.id);
     } else if (root) registerGluedChild(leader, cluster, { x: offset2.x - root.x, y: offset2.y - root.y, z: offset2.z - root.z });
-    decorate(cluster, source.entity);
+    decorate(cluster, source2.entity);
   }
   if (!leader) return void 0;
-  setClusterPullOwner(leader, "beam", source.entity.id);
-  if (terrainExplosion) explodeTerrainExtraction(leader, block2.dimension, center2);
-  queueCapture(leader, source.entity);
+  setClusterPullOwner(leader, "beam", source2.entity.id);
+  if (terrainExplosion) explodeTerrainExtraction(leader, block2.dimension, center3);
+  queueCapture(leader, source2.entity);
   return leader;
 };
 var hitPoint = (hit) => ({ x: hit.block.x + (hit.faceLocation?.x ?? 0.5), y: hit.block.y + (hit.faceLocation?.y ?? 0.5), z: hit.block.z + (hit.faceLocation?.z ?? 0.5) });
-var getBeamTerrainContact = (source, maxAge = 0) => {
-  const cached5 = beamContacts.get(source.entity.id), tick4 = system40.currentTick;
-  if (cached5 && tick4 - cached5.tick <= maxAge && dist(cached5.origin, source.origin) < 0.01 && dist(cached5.direction, source.direction) < 1e-3) return cached5;
+var getBeamTerrainContact = (source2, maxAge = 0) => {
+  const cached5 = beamContacts.get(source2.entity.id), tick4 = system40.currentTick;
+  if (cached5 && tick4 - cached5.tick <= maxAge && dist(cached5.origin, source2.origin) < 0.01 && dist(cached5.direction, source2.direction) < 1e-3) return cached5;
   let hit;
   try {
-    hit = (countRuntimeOperation("raycasts"), source.entity.dimension.getBlockFromRay(source.origin, source.direction, { maxDistance: Math.min(source.maxDistance, GROUND_BEAM_CFG.maxDistance), includeLiquidBlocks: false, includePassableBlocks: false }));
+    hit = (countRuntimeOperation("raycasts"), source2.entity.dimension.getBlockFromRay(source2.origin, source2.direction, { maxDistance: Math.min(source2.maxDistance, GROUND_BEAM_CFG.maxDistance), includeLiquidBlocks: false, includePassableBlocks: false }));
   } catch (error) {
     reportCaughtError("storm_head/beamClusters", "raycast beam terrain", error, { cooldownTicks: 100 });
   }
-  const block2 = hit?.block, point3 = hit ? hitPoint(hit) : pointOnRay(source.origin, source.direction, source.maxDistance), distance8 = block2 ? clamp(closestRayT(point3, source.origin, source.direction), 0, source.maxDistance) : source.maxDistance;
+  const block2 = hit?.block, point3 = hit ? hitPoint(hit) : pointOnRay(source2.origin, source2.direction, source2.maxDistance), distance8 = block2 ? clamp(closestRayT(point3, source2.origin, source2.direction), 0, source2.maxDistance) : source2.maxDistance;
   const face2 = String(hit?.face), normal = face2 === "Up" ? { x: 0, y: 1, z: 0 } : face2 === "Down" ? { x: 0, y: -1, z: 0 } : face2 === "East" ? { x: 1, y: 0, z: 0 } : face2 === "West" ? { x: -1, y: 0, z: 0 } : face2 === "South" ? { x: 0, y: 0, z: 1 } : { x: 0, y: 0, z: -1 };
-  const contact3 = { block: block2, point: point3, normal, distance: distance8, tick: tick4, origin: { ...source.origin }, direction: { ...source.direction } };
-  beamContacts.set(source.entity.id, contact3);
+  const contact3 = { block: block2, point: point3, normal, distance: distance8, tick: tick4, origin: { ...source2.origin }, direction: { ...source2.direction } };
+  beamContacts.set(source2.entity.id, contact3);
   return contact3;
 };
-var groundHit = (source) => {
-  const contact3 = getBeamTerrainContact(source);
-  return contact3.block?.isValid && source.entity.dimension.isChunkLoaded(contact3.point) ? contact3.block : void 0;
+var groundHit = (source2) => {
+  const contact3 = getBeamTerrainContact(source2);
+  return contact3.block?.isValid && source2.entity.dimension.isChunkLoaded(contact3.point) ? contact3.block : void 0;
 };
-var onBeamPath = (source, block2) => {
-  const point3 = { x: block2.x + 0.5, y: block2.y + 0.5, z: block2.z + 0.5 }, t = closestRayT(point3, source.origin, source.direction);
-  return t >= -BEAM_CFG.clusterCaptureMargin && t <= source.length + BEAM_CFG.clusterCaptureMargin && dist(point3, pointOnRay(source.origin, source.direction, t)) <= beamRadiusAt(source, t) + BEAM_CFG.clusterCaptureMargin;
+var onBeamPath = (source2, block2) => {
+  const point3 = { x: block2.x + 0.5, y: block2.y + 0.5, z: block2.z + 0.5 }, t = closestRayT(point3, source2.origin, source2.direction);
+  return t >= -BEAM_CFG.clusterCaptureMargin && t <= source2.length + BEAM_CFG.clusterCaptureMargin && dist(point3, pointOnRay(source2.origin, source2.direction, t)) <= beamRadiusAt(source2, t) + BEAM_CFG.clusterCaptureMargin;
 };
 var finishJob2 = (id, job) => {
   spawnJobs.delete(id);
@@ -18758,22 +18795,22 @@ var finishJob2 = (id, job) => {
 };
 var processJob = (id, job) => {
   if (!claimCatalystAttempt(terrainPhaseSource(job.source))) return;
-  const source = makeBeamSource(job.source);
-  if (!source) {
+  const source2 = makeBeamSource(job.source);
+  if (!source2) {
     recordReject("invalidSource");
     finishJob2(id, job);
     return;
   }
-  const base = groundHit(source), offset2 = job.offsets[job.index++];
+  const base = groundHit(source2), offset2 = job.offsets[job.index++];
   recordAttempt();
   if (!base) recordReject("missingContact");
   else {
     recordHeadStructureContact(job.source, base.location);
     const construction = constructionWeight(base.typeId) > 0;
     {
-      const block2 = (job.index % 2 === 1 && solid(base) ? base : findSurface(source, base.x + offset2.x, base.z + offset2.z, base.y, construction)) ?? (solid(base) ? base : void 0);
+      const block2 = (job.index % 2 === 1 && solid(base) ? base : findSurface(source2, base.x + offset2.x, base.z + offset2.z, base.y, construction)) ?? (solid(base) ? base : void 0);
       if (!block2) recordReject("invalidBlock");
-      else if (block2 !== base && !onBeamPath(source, block2)) recordReject("outsideBeam");
+      else if (block2 !== base && !onBeamPath(source2, block2)) recordReject("outsideBeam");
       else {
         const key9 = `${block2.x}|${block2.y}|${block2.z}`;
         if (job.visited.has(key9)) recordReject("duplicate");
@@ -18782,7 +18819,7 @@ var processJob = (id, job) => {
           const location = { ...block2.location }, terrainCandidate = !construction && isTerrainClusterSourceBlock(block2.typeId) && (isGrassTerrain(block2.typeId) && isDestroyerClusterSource(terrainPhaseSource(job.source)) || Math.random() < TERRAIN_CLUSTER_CONFIG.spawnChance);
           const terrain = terrainCandidate && claimBeamModel();
           if (terrainCandidate && !terrain) recordReject("terrainBudget");
-          if (spawnCluster(source, block2, construction, terrain, construction ? void 0 : false)) {
+          if (spawnCluster(source2, block2, construction, terrain, construction ? void 0 : false)) {
             job.spawned++;
             beamContacts.delete(id);
             recordSuccess();
@@ -18802,9 +18839,9 @@ var startOneDueJob = (sources) => {
   }
   const tick4 = system40.currentTick;
   for (let checked2 = 0; checked2 < Math.min(16, sources.length); checked2++) {
-    const source = sources[(sourceCursor + checked2) % sources.length], id = source.entity.id;
+    const source2 = sources[(sourceCursor + checked2) % sources.length], id = source2.entity.id;
     if (spawnJobs.has(id)) continue;
-    const state2 = sweepState(id), contact3 = getBeamTerrainContact(source), normalReady = tick4 >= (nextSpawn.get(id) ?? 0);
+    const state2 = sweepState(id), contact3 = getBeamTerrainContact(source2), normalReady = tick4 >= (nextSpawn.get(id) ?? 0);
     pruneRecent(state2, tick4);
     const moved2 = !!contact3.block && !!state2.lastContact && dist(contact3.point, state2.lastContact) >= GROUND_BEAM_CFG.sweepContactDistance, sweepReady = moved2 && tick4 >= state2.nextSweepTick;
     if (!normalReady && !sweepReady) {
@@ -18813,7 +18850,7 @@ var startOneDueJob = (sources) => {
     }
     sourceCursor = (sourceCursor + checked2 + 1) % sources.length;
     const base = contact3.block;
-    if (!base?.isValid || !source.entity.dimension.isChunkLoaded(contact3.point)) {
+    if (!base?.isValid || !source2.entity.dimension.isChunkLoaded(contact3.point)) {
       recordReject("missingContact");
       if (normalReady) nextSpawn.set(id, tick4 + MISS_RETRY_TICKS);
       continue;
@@ -18821,23 +18858,23 @@ var startOneDueJob = (sources) => {
     const construction = constructionWeight(base.typeId) > 0;
     state2.lastContact = { ...contact3.point };
     state2.nextSweepTick = tick4 + GROUND_BEAM_CFG.sweepCooldown;
-    recordHeadStructureContact(source.entity, base.location);
+    recordHeadStructureContact(source2.entity, base.location);
     const multiplier = construction ? GROUND_BEAM_CFG.constructionMultiplier : 1, budget2 = construction ? clusterBudget() : generalClusterBudget(id);
-    spawnJobs.set(id, { source: source.entity, offsets: offsets(multiplier, budget2), index: 0, spawned: 0, visited: /* @__PURE__ */ new Set(), startedTick: tick4, construction });
+    spawnJobs.set(id, { source: source2.entity, offsets: offsets(multiplier, budget2), index: 0, spawned: 0, visited: /* @__PURE__ */ new Set(), startedTick: tick4, construction });
     return;
   }
   sourceCursor = (sourceCursor + 1) % sources.length;
 };
 var summonGroundClusters = (sourceEntity) => {
-  const source = makeBeamSource(sourceEntity);
-  if (!source) return 0;
-  const base = groundHit(source);
+  const source2 = makeBeamSource(sourceEntity);
+  if (!source2) return 0;
+  const base = groundHit(source2);
   if (!base) return 0;
   let count = 0;
   const construction = constructionWeight(base.typeId) > 0;
   for (const offset2 of offsets(construction ? GROUND_BEAM_CFG.constructionMultiplier : 1)) {
-    const block2 = findSurface(source, base.x + offset2.x, base.z + offset2.z, base.y, construction);
-    if (block2 && onBeamPath(source, block2) && spawnCluster(source, block2, construction)) count++;
+    const block2 = findSurface(source2, base.x + offset2.x, base.z + offset2.z, base.y, construction);
+    if (block2 && onBeamPath(source2, block2) && spawnCluster(source2, block2, construction)) count++;
   }
   return count;
 };
@@ -18850,12 +18887,12 @@ var supportsBeamDistance = (entity) => {
     return false;
   }
 };
-var cachedVisualContact = (source) => {
-  const contact3 = beamContacts.get(source.entity.id);
+var cachedVisualContact = (source2) => {
+  const contact3 = beamContacts.get(source2.entity.id);
   return contact3 && system40.currentTick - contact3.tick <= BEAM_VISUAL_CFG.contactMaxAge ? contact3 : void 0;
 };
 var tickBeamVisualContacts = (maxSources = 1) => {
-  const sources = collectBeamSources().filter((source) => supportsBeamDistance(source.entity));
+  const sources = collectBeamSources().filter((source2) => supportsBeamDistance(source2.entity));
   if (!sources.length) {
     visualContactCursor = 0;
     return;
@@ -18865,22 +18902,22 @@ var tickBeamVisualContacts = (maxSources = 1) => {
   visualContactCursor = (visualContactCursor + count) % sources.length;
 };
 var syncBeamVisualLength = (cachedOnly) => {
-  const sources = collectBeamSources(), alive3 = new Set(sources.map((source) => source.entity.id));
+  const sources = collectBeamSources(), alive3 = new Set(sources.map((source2) => source2.entity.id));
   for (let i2 = 0; i2 < sources.length; i2++) {
-    const source = sources[(lightingCursor + i2) % sources.length];
-    if (!supportsBeamDistance(source.entity)) continue;
-    const existing = beamVisuals.get(source.entity.id), contact3 = cachedOnly ? cachedVisualContact(source) : getBeamTerrainContact(source), target = clamp(contact3?.distance ?? existing?.distance ?? source.maxDistance, BEAM_VISUAL_CFG.minDistance, source.maxDistance);
-    syncBeamLight(source.entity.id, source.entity.dimension, contact3, source.entity, terrainPhaseSource(source.entity).id);
+    const source2 = sources[(lightingCursor + i2) % sources.length];
+    if (!supportsBeamDistance(source2.entity)) continue;
+    const existing = beamVisuals.get(source2.entity.id), contact3 = cachedOnly ? cachedVisualContact(source2) : getBeamTerrainContact(source2), target = clamp(contact3?.distance ?? existing?.distance ?? source2.maxDistance, BEAM_VISUAL_CFG.minDistance, source2.maxDistance);
+    syncBeamLight(source2.entity.id, source2.entity.dimension, contact3, source2.entity, terrainPhaseSource(source2.entity).id);
     const distance8 = existing ? lerp(existing.distance, target, target < existing.distance ? BEAM_VISUAL_CFG.shrinkAlpha : BEAM_VISUAL_CFG.extendAlpha) : target;
     const state2 = existing ?? { distance: distance8, lastSynced: Number.NaN };
     state2.distance = distance8;
-    beamVisuals.set(source.entity.id, state2);
+    beamVisuals.set(source2.entity.id, state2);
     if (Number.isFinite(state2.lastSynced) && Math.abs(state2.lastSynced - distance8) < BEAM_VISUAL_CFG.syncEpsilon) continue;
     try {
-      countRuntimeOperation("propertyWrites"), source.entity.setProperty(BEAM_DISTANCE_PROPERTY, distance8);
+      countRuntimeOperation("propertyWrites"), source2.entity.setProperty(BEAM_DISTANCE_PROPERTY, distance8);
       state2.lastSynced = distance8;
     } catch (error) {
-      reportCaughtError("storm_head/beamClusters", "sync beam visual distance", error, { cooldownTicks: 200, details: { sourceId: source.entity.id } });
+      reportCaughtError("storm_head/beamClusters", "sync beam visual distance", error, { cooldownTicks: 200, details: { sourceId: source2.entity.id } });
     }
   }
   for (const id of [...beamVisuals.keys()]) if (!alive3.has(id)) beamVisuals.delete(id);
@@ -18894,7 +18931,7 @@ var tickBeamClusters = () => {
   rollDiagnostics();
   if (!GROUND_BEAM_CFG.enabled || lastGenerationTick === system40.currentTick) return;
   lastGenerationTick = system40.currentTick;
-  const sources = collectBeamSources(), alive3 = new Set(sources.map((source) => source.entity.id)), tick4 = system40.currentTick;
+  const sources = collectBeamSources(), alive3 = new Set(sources.map((source2) => source2.entity.id)), tick4 = system40.currentTick;
   for (const id of [...nextSpawn.keys()]) if (!alive3.has(id)) {
     nextSpawn.delete(id);
     spawnJobs.delete(id);
@@ -18938,7 +18975,7 @@ var tickBeamClusters = () => {
     if (pendingCaptures.size >= GROUND_BEAM_CFG.pendingCaptureLimit) return false;
     for (const [id, job] of spawnJobs) {
       if (!job.construction) continue;
-      const source = makeBeamSource(job.source), contact3 = source && groundHit(source);
+      const source2 = makeBeamSource(job.source), contact3 = source2 && groundHit(source2);
       if (!contact3 || constructionWeight(contact3.typeId) <= 0) {
         job.construction = false;
         continue;
@@ -18959,8 +18996,8 @@ var getBeamClusterWorkload = () => {
   for (const state2 of sweepStates.values()) recentContacts += state2.recent.size;
   return { jobs: spawnJobs.size, pendingCaptures: pendingCaptures.size, nextSources: nextSpawn.size, contacts: beamContacts.size, sweepSources: sweepStates.size, recentContacts, windowTicks: Math.max(0, system40.currentTick - diagStart), attempts: diagAttempts, succeeded: diagSucceeded, rejected: { ...diagRejected }, lastAttemptTick, lastSuccessTick };
 };
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) {
+onStormReloadCleanup((ids) => {
+  for (const id of ids) {
     nextSpawn.delete(id);
     spawnJobs.delete(id);
     beamContacts.delete(id);
@@ -18968,7 +19005,7 @@ onStormReloadCleanup((ids2) => {
     sweepStates.delete(id);
     generalBudgetCarry.delete(id);
   }
-  for (const [id, capture] of pendingCaptures) if (ids2.has(capture.source.id)) pendingCaptures.delete(id);
+  for (const [id, capture] of pendingCaptures) if (ids.has(capture.source.id)) pendingCaptures.delete(id);
 });
 
 // src/storm_head/health.ts
@@ -19006,8 +19043,8 @@ var formatStormSystemHealth = (health5 = getStormSystemHealth()) => {
   const rejects = Object.entries(health5.beamRejects).filter(([, value4]) => value4 > 0).map(([key9, value4]) => `${key9}:${value4}`).join(",") || "none";
   return `\xA77[StormSystem] ${health5.status} v${health5.version} tick=${health5.tick} storms=${health5.storms} heads=${health5.heads} sources=${health5.beamSources} locks=${health5.locks} clusters=${health5.clusterLocks} jobs=${health5.clusterJobs}/${health5.pendingClusterCaptures} beam=${health5.beamSucceeded}/${health5.beamAttempts} rejects=${rejects} last=${health5.beamLastSuccessTick} sweep=${health5.beamSweepSources}/${health5.beamRecentContacts} scheduler=${health5.schedulerTickMs.toFixed(2)}ms p${health5.schedulerPressure}${health5.lastError ? ` error=${health5.lastError}` : ""}`;
 };
-var reply = (source, text2) => {
-  const entity = source;
+var reply = (source2, text2) => {
+  const entity = source2;
   try {
     if (typeof entity?.sendMessage === "function") {
       entity.sendMessage(text2);
@@ -19198,18 +19235,18 @@ var canStormDestroy = (block2, filters = getStormBlockFilters()) => {
 };
 
 // src/systems/tormentedCreeperFire.ts
-import { BlockPermutation as BlockPermutation6 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation7 } from "@minecraft/server";
 var NON_SUPPORT = /(?:_leaves|_sapling|_flower|_torch|_vine|_candle|_rail|_carpet|_pressure_plate|_button|_door|_trapdoor|_fence|_wall|_slab|_sign|_banner)$/;
 var PROTECTED = /* @__PURE__ */ new Set(["minecraft:bedrock", "minecraft:barrier", "minecraft:structure_block", "minecraft:structure_void", "minecraft:command_block", "minecraft:chain_command_block", "minecraft:repeating_command_block", "minecraft:end_portal_frame", "minecraft:end_portal", "minecraft:nether_portal", "minecraft:reinforced_deepslate", "decayed:command_block"]);
 var igniteTormentedCreeperBlast = (dimension, location, fireId, radius3) => {
   let fire2;
   try {
-    fire2 = BlockPermutation6.resolve(fireId);
+    fire2 = BlockPermutation7.resolve(fireId);
   } catch (error) {
     reportCaughtError("systems/tormentedCreeperFire", "resolve tormented fire", error);
     return 0;
   }
-  const center2 = { x: Math.floor(location.x), y: Math.floor(location.y), z: Math.floor(location.z) };
+  const center3 = { x: Math.floor(location.x), y: Math.floor(location.y), z: Math.floor(location.z) };
   const maxRadius = Math.max(0, Math.min(6, Math.floor(radius3)));
   const seen = /* @__PURE__ */ new Set();
   let attempts = 0, placed = 0;
@@ -19218,7 +19255,7 @@ var igniteTormentedCreeperBlast = (dimension, location, fireId, radius3) => {
       for (let dz = -ring; dz <= ring && placed < 12 && attempts < 96; dz++) {
         if (Math.max(Math.abs(dx), Math.abs(dz)) !== ring || dx * dx + dz * dz > maxRadius * maxRadius) continue;
         for (let dy = 2; dy >= -maxRadius - 2 && attempts < 96; dy--) {
-          const at2 = { x: center2.x + dx, y: center2.y + dy, z: center2.z + dz };
+          const at2 = { x: center3.x + dx, y: center3.y + dy, z: center3.z + dz };
           const key9 = `${at2.x},${at2.y},${at2.z}`;
           if (seen.has(key9)) continue;
           seen.add(key9);
@@ -19423,8 +19460,8 @@ var StormAIController = class {
         }
       }
     };
-    this.forget = (ids2) => {
-      for (const id of ids2) {
+    this.forget = (ids) => {
+      for (const id of ids) {
         this.sessionData.delete(id);
         this.lastStuckCheckTick.delete(id);
         this.dormantStorms.delete(id);
@@ -19743,7 +19780,7 @@ var StormAIController = class {
   }
 };
 var StormAI = new StormAIController();
-onStormReloadCleanup((ids2) => StormAI.forget(ids2));
+onStormReloadCleanup((ids) => StormAI.forget(ids));
 world35.afterEvents.entityHurt.subscribe(profileCallback("systems/stormAI/event:EntityHurtAfterEventSignal", (event) => {
   try {
     const hurt = event.hurtEntity;
@@ -19920,13 +19957,13 @@ var stormBodyOrientationHeld = (held, horizontal, vertical = 0) => horizontal <=
 var CATALYST_TARGET_MODES = ["nearest", "main", "severed", "catalyst", "any"];
 var catalysts = /* @__PURE__ */ new Map();
 var reservations = /* @__PURE__ */ new Map();
-onStormReloadCleanup((ids2) => {
-  for (const catalyst of catalysts.values()) if (catalyst.bodyId && ids2.has(catalyst.bodyId)) {
+onStormReloadCleanup((ids) => {
+  for (const catalyst of catalysts.values()) if (catalyst.bodyId && ids.has(catalyst.bodyId)) {
     catalyst.bodyId = void 0;
     catalyst.lockUntil = 0;
     catalyst.nextAcquire = 0;
   }
-  for (const id of ids2) reservations.delete(id);
+  for (const id of ids) reservations.delete(id);
 });
 var CONTROLS = "decayed:catalyst_controls";
 var LOCK_TICKS = 200;
@@ -20383,8 +20420,8 @@ function startDash(w, type, c, force = false) {
   scheduleNext(w, c, ai);
 }
 var lastHeadShot = /* @__PURE__ */ new Map();
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) {
+onStormReloadCleanup((ids) => {
+  for (const id of ids) {
     active3.delete(id);
     senseCache.delete(id);
     nextDash.delete(id);
@@ -20512,23 +20549,23 @@ scheduleInterval("systems/WitherCombat", "gameplay", () => {
     const e = Math.sin(Math.PI * clamp10(t, 0, 1));
     const f = st.direction, loc = w.location;
     const L = Math.hypot(f.x, f.z) || 1, fx = f.x / L, fz = f.z / L;
-    let dx = fx, dz = fz, up = c.dash.upF, step3 = c.dash.stepF;
+    let dx = fx, dz = fz, up = c.dash.upF, step2 = c.dash.stepF;
     if (st.type === "left") {
       dx = -fz;
       dz = fx;
       up = c.dash.upS;
-      step3 = c.dash.stepS;
+      step2 = c.dash.stepS;
     } else if (st.type === "right") {
       dx = fz;
       dz = -fx;
       up = c.dash.upS;
-      step3 = c.dash.stepS;
+      step2 = c.dash.stepS;
     }
     if (c.dash.ai.enabled && c.dash.ai.alertnessStepScale > 0) {
       const A = StormAI.alertness ?? 0;
-      step3 *= 1 + A * c.dash.ai.alertnessStepScale;
+      step2 *= 1 + A * c.dash.ai.alertnessStepScale;
     }
-    const sStep = clamp10(step3, 0, 0.45) * e * dt;
+    const sStep = clamp10(step2, 0, 0.45) * e * dt;
     try {
       w.teleport({ x: loc.x + dx * sStep, y: loc.y + Math.min(up, 0.1) * e * dt, z: loc.z + dz * sStep }, { keepVelocity: false });
     } catch (error) {
@@ -20569,16 +20606,16 @@ scheduleInterval("systems/WitherCombat", "gameplay", () => {
   }
   if (senseCache.size > 256 && now2 % 200 === 0) senseCache.clear();
 }, 1);
-world36.beforeEvents.explosion.subscribe(profileCallback("systems/WitherCombat/event:ExplosionBeforeEventSignal", ({ source }) => {
+world36.beforeEvents.explosion.subscribe(profileCallback("systems/WitherCombat/event:ExplosionBeforeEventSignal", ({ source: source2 }) => {
   const c = CC();
   if (!c.enabled || !c.fire.enabled) return;
-  if (!source?.isValid) return;
-  const dim = source.dimension, loc = source.location;
+  if (!source2?.isValid) return;
+  const dim = source2.dimension, loc = source2.location;
   if (!dim || !loc) return;
-  const id = source.typeId;
+  const id = source2.typeId;
   if (id === "decayed:withered_creeper") {
     if (!world36.gameRules.mobGriefing) return;
-    const radius3 = Math.min(c.fire.radius, source.getComponent("minecraft:is_charged") ? 6 : 4);
+    const radius3 = Math.min(c.fire.radius, source2.getComponent("minecraft:is_charged") ? 6 : 4);
     const fireId2 = c.fire.tormented, blastLocation = { ...loc };
     scheduleNextTick("systems/WitherCombat/creeper-fire", "gameplay", () => igniteTormentedCreeperBlast(dim, blastLocation, fireId2, radius3));
     return;
@@ -20681,13 +20718,13 @@ system47.afterEvents.scriptEventReceive.subscribe(profileCallback("storm_head/te
 import { MolangVariableMap } from "@minecraft/server";
 var cursor4 = 0;
 var tickCatalystBeamParticles = () => {
-  const sources = collectBeamSources().filter((source) => isCommandedHead(source.entity) && cache.players.some((player) => player.isValid && player.dimension.id === source.entity.dimension.id && Math.hypot(player.location.x - source.origin.x, player.location.y - source.origin.y, player.location.z - source.origin.z) <= 192));
+  const sources = collectBeamSources().filter((source2) => isCommandedHead(source2.entity) && cache.players.some((player) => player.isValid && player.dimension.id === source2.entity.dimension.id && Math.hypot(player.location.x - source2.origin.x, player.location.y - source2.origin.y, player.location.z - source2.origin.z) <= 192));
   for (let i2 = 0; i2 < Math.min(2, sources.length); i2++) {
-    const source = sources[cursor4++ % sources.length], map = new MolangVariableMap();
-    if (!source.entity.dimension.isChunkLoaded(source.origin)) continue;
-    map.setVector3("variable.beam", { x: source.direction.x * source.length, y: source.direction.y * source.length, z: source.direction.z * source.length });
+    const source2 = sources[cursor4++ % sources.length], map = new MolangVariableMap();
+    if (!source2.entity.dimension.isChunkLoaded(source2.origin)) continue;
+    map.setVector3("variable.beam", { x: source2.direction.x * source2.length, y: source2.direction.y * source2.length, z: source2.direction.z * source2.length });
     countRuntimeOperation("particleSpawns");
-    source.entity.dimension.spawnParticle("decayed:catalyst_beam", source.origin, map);
+    source2.entity.dimension.spawnParticle("decayed:catalyst_beam", source2.origin, map);
   }
 };
 
@@ -20731,17 +20768,17 @@ var config = () => {
     durationMax: Math.floor(numberConfig("outage_duration_max_ticks", OUTAGE_CFG.durationMax, durationMin, 1200))
   };
 };
-var setBeamForceMode = (source, mode) => {
-  if (!valid15(source) || !supportsBeam(source)) return;
+var setBeamForceMode = (source2, mode) => {
+  if (!valid15(source2) || !supportsBeam(source2)) return;
   if (mode === "auto") {
-    beamForceModes.delete(source.id);
-    if (!isHeadActive(source)) setProperty(source, false);
+    beamForceModes.delete(source2.id);
+    if (!isHeadActive(source2)) setProperty(source2, false);
     return;
   }
-  beamForceModes.set(source.id, mode);
-  setProperty(source, mode === "on" && isHeadActive(source));
+  beamForceModes.set(source2.id, mode);
+  setProperty(source2, mode === "on" && isHeadActive(source2));
 };
-var getBeamForceMode = (source) => beamForceModes.get(source.id) ?? "auto";
+var getBeamForceMode = (source2) => beamForceModes.get(source2.id) ?? "auto";
 var tickBeamAvailability = () => {
   const cfg2 = config(), tick4 = system48.currentTick, alive3 = /* @__PURE__ */ new Set();
   for (const head of currentHeads()) {
@@ -20805,18 +20842,18 @@ var basis2 = (direction) => {
   return [right, normalize2(cross(right, direction))];
 };
 var draw = (player) => {
-  const sources = collectBeamSources().filter((source) => source.entity.dimension.id === player.dimension.id);
-  for (const source of sources) {
-    const max = Math.min(DEBUG_CFG.renderDistance, source.maxDistance), [right, up] = basis2(source.direction);
-    particle(player, "minecraft:critical_hit_emitter", source.origin);
+  const sources = collectBeamSources().filter((source2) => source2.entity.dimension.id === player.dimension.id);
+  for (const source2 of sources) {
+    const max = Math.min(DEBUG_CFG.renderDistance, source2.maxDistance), [right, up] = basis2(source2.direction);
+    particle(player, "minecraft:critical_hit_emitter", source2.origin);
     for (let t = 0; t <= max; t += DEBUG_CFG.step) {
-      const center2 = add(source.origin, mul(source.direction, t));
-      particle(player, "minecraft:endrod", center2);
+      const center3 = add(source2.origin, mul(source2.direction, t));
+      particle(player, "minecraft:endrod", center3);
       if (t > 0 && t % 24 === 0) {
-        const radius3 = beamRadiusAt(source, t);
+        const radius3 = beamRadiusAt(source2, t);
         for (let i2 = 0; i2 < 12; i2++) {
           const a = Math.PI * 2 * i2 / 12;
-          particle(player, "minecraft:villager_happy", add(center2, add(mul(right, Math.cos(a) * radius3), mul(up, Math.sin(a) * radius3))));
+          particle(player, "minecraft:villager_happy", add(center3, add(mul(right, Math.cos(a) * radius3), mul(up, Math.sin(a) * radius3))));
         }
       }
     }
@@ -21227,38 +21264,38 @@ var swayedAim = (head, rotation, structureLocked, tick4) => {
   return { x: rotation.x + Math.sin(phase3 * 1.21 + 1.7) * pitch, y: wrap180(rotation.y + Math.sin(phase3 * 0.91 + 0.4) * yaw) };
 };
 var taggedSeat = (head) => isCommandedHead(head) ? COMMANDED_SLOTS.indexOf(commandedHeadSlot(head)) : typeof (countRuntimeOperation("dynamicReads"), head.getDynamicProperty(STORM_HEAD_SLOT)) === "string" ? COMMANDED_SLOTS.indexOf((countRuntimeOperation("dynamicReads"), head.getDynamicProperty(STORM_HEAD_SLOT))) : hasTag(head, "bm1") ? 0 : hasTag(head, "bm2") ? 1 : hasTag(head, "bm3") ? 2 : void 0;
-var stableSeats = (storm, frame, ids2, headsById, seats) => {
+var stableSeats = (storm, frame, ids, headsById, seats) => {
   const limit = Math.min(HEAD_CFG.maxHeads, seats.length), free = /* @__PURE__ */ new Set();
   for (let i2 = 0; i2 < limit; i2++) free.add(i2);
-  const assigned = [], pending9 = [], heads2 = [];
-  for (const id of ids2.slice().sort()) {
+  const assigned = [], pending8 = [], heads2 = [];
+  for (const id of ids.slice().sort()) {
     const head = headsById.get(id);
     if (valid16(head) && head.dimension.id === storm.dimension.id) heads2.push(head);
   }
   for (const head of heads2) {
     const index2 = taggedSeat(head);
     if (index2 !== void 0 && free.delete(index2)) assigned.push({ head, seatIndex: index2 });
-    else pending9.push(head);
+    else pending8.push(head);
   }
-  for (let i2 = pending9.length - 1; i2 >= 0; i2--) {
-    const head = pending9[i2];
+  for (let i2 = pending8.length - 1; i2 >= 0; i2--) {
+    const head = pending8[i2];
     const state2 = headStates.get(head.id), index2 = state2?.stormId === storm.id ? state2.seatIndex : void 0;
     if (index2 !== void 0 && Number.isInteger(index2) && free.delete(index2)) {
       assigned.push({ head, seatIndex: index2 });
-      pending9.splice(i2, 1);
+      pending8.splice(i2, 1);
     }
   }
-  while (pending9.length && free.size) {
+  while (pending8.length && free.size) {
     let bestHead = 0, bestSeat = -1, bestDistance = Infinity;
-    for (let h = 0; h < pending9.length; h++) for (const seatIndex of free) {
-      const point3 = attachmentPoint(frame, seats[seatIndex]), distance8 = distSq(pending9[h].location, point3);
-      if (distance8 < bestDistance || distance8 === bestDistance && (pending9[h].id < pending9[bestHead].id || pending9[h].id === pending9[bestHead].id && seatIndex < bestSeat)) {
+    for (let h = 0; h < pending8.length; h++) for (const seatIndex of free) {
+      const point3 = attachmentPoint(frame, seats[seatIndex]), distance8 = distSq(pending8[h].location, point3);
+      if (distance8 < bestDistance || distance8 === bestDistance && (pending8[h].id < pending8[bestHead].id || pending8[h].id === pending8[bestHead].id && seatIndex < bestSeat)) {
         bestHead = h;
         bestSeat = seatIndex;
         bestDistance = distance8;
       }
     }
-    const [head] = pending9.splice(bestHead, 1);
+    const [head] = pending8.splice(bestHead, 1);
     free.delete(bestSeat);
     assigned.push({ head, seatIndex: bestSeat });
   }
@@ -21305,7 +21342,7 @@ var tickHeadController = () => {
     const phase3 = phaseOf(storm), severed = isSeveredPhase(phase3), anchor2 = anchorFor(storm, phase3);
     if (!valid16(anchor2) || anchor2.dimension.id !== storm.dimension.id) continue;
     const forward = proceduralAttachmentGrowth(storm).forward;
-    const side2 = stormGroup(storm) !== "main", carrier = carrierFor(storm, anchor2, side2, tick4), frame = updateStormOrientation(storm, anchor2.location, carrier.raw, carrier.rotation, tick4), ids2 = byStorm.get(storm.id) ?? [], seats = phase3 === "commanded" ? commandedHeadSeats(commandedStage(storm)) : seatsFor(phase3).map((seat) => [seat[0], seat[1], seat[2] + forward]), assignments = stableSeats(storm, frame, ids2, headsById, seats);
+    const side2 = stormGroup(storm) !== "main", carrier = carrierFor(storm, anchor2, side2, tick4), frame = updateStormOrientation(storm, anchor2.location, carrier.raw, carrier.rotation, tick4), ids = byStorm.get(storm.id) ?? [], seats = phase3 === "commanded" ? commandedHeadSeats(commandedStage(storm)) : seatsFor(phase3).map((seat) => [seat[0], seat[1], seat[2] + forward]), assignments = stableSeats(storm, frame, ids, headsById, seats);
     for (const { head, seatIndex } of assignments) try {
       if (!valid16(head)) continue;
       if ((head.getComponent("minecraft:health")?.currentValue ?? 1) <= 0 || head.getProperty("decayed:death")) {
@@ -21370,8 +21407,8 @@ var tickHeadController = () => {
   }
   return heads2.length;
 };
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) {
+onStormReloadCleanup((ids) => {
+  for (const id of ids) {
     formidibombLocks.delete(id);
     targetQueryHeads.delete(id);
     clusterAimTargets.delete(id);
@@ -21432,7 +21469,7 @@ var startStormHeadRuntime = () => {
 startStormHeadRuntime();
 
 // src/falling_block/startFalling.ts
-import { world as world39, system as system51, BlockPermutation as BlockPermutation8, ItemStack as ItemStack7 } from "@minecraft/server";
+import { world as world39, system as system51, BlockPermutation as BlockPermutation9, ItemStack as ItemStack7 } from "@minecraft/server";
 
 // src/falling_block/fallingBlocksList.ts
 var fallingBlocks = [
@@ -21473,14 +21510,14 @@ var fallingBlocks = [
 ];
 
 // src/falling_block/fallingBlock_function.ts
-import { BlockPermutation as BlockPermutation7 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation8 } from "@minecraft/server";
 var fallingByIdentifier = new Map(fallingBlocks.map((entry) => [String(entry.identifier), entry]));
 var fallingByEntity = new Map(fallingBlocks.map((entry) => [String(entry.entity), entry]));
 var makeBlockFall = (block2, definition, fallingEntity) => {
   const location = { ...block2.location };
   const original = block2.permutation;
   let entity;
-  block2.setPermutation(BlockPermutation7.resolve("minecraft:air"));
+  block2.setPermutation(BlockPermutation8.resolve("minecraft:air"));
   try {
     entity = block2.dimension.spawnEntity(fallingEntity, { x: location.x + 0.5, y: location.y, z: location.z + 0.5 });
     entity.setDynamicProperty("decayed:falling_states", JSON.stringify(original.getAllStates()));
@@ -21663,15 +21700,15 @@ var processExplosionQueue = () => {
   const at2 = Date.now(), budget2 = fallingBudget();
   for (const [key9, until] of recentStormKeys) if (until < system51.currentTick) recentStormKeys.delete(key9);
   for (let processed = 0; processed < budget2 && explosionQueueCursor < pendingExplosionBlocks.length; processed++) {
-    const pending9 = pendingExplosionBlocks[explosionQueueCursor++];
-    pendingExplosionKeys.delete(pending9.key);
-    if (pending9.storm) {
+    const pending8 = pendingExplosionBlocks[explosionQueueCursor++];
+    pendingExplosionKeys.delete(pending8.key);
+    if (pending8.storm) {
       FALLING_EXPLOSION_STATS.stormPending--;
       FALLING_EXPLOSION_STATS.stormProcessed++;
     }
     FALLING_EXPLOSION_STATS.processed++;
     try {
-      checkFallingBlock((countRuntimeOperation("blockQueries"), pending9.dimension.getBlock(pending9.location)));
+      checkFallingBlock((countRuntimeOperation("blockQueries"), pending8.dimension.getBlock(pending8.location)));
     } catch (error) {
       reportCaughtError("falling_block/startFalling", "process queued falling block", error, { cooldownTicks: 100 });
     }
@@ -21700,7 +21737,7 @@ system51.beforeEvents.startup.subscribe(profileCallback("falling_block/startFall
           const fallingBlock = definitionFor(block2);
           if (fallingBlock?.type == "concrete_powder") {
             if (fallingBlock.inWaterBlock !== void 0) {
-              block2.setPermutation(BlockPermutation8.resolve(`${fallingBlock.inWaterBlock}`));
+              block2.setPermutation(BlockPermutation9.resolve(`${fallingBlock.inWaterBlock}`));
             } else {
               checkBlocksToFall(block2, `${fallingBlock.identifier}`, `${fallingBlock.entity}`);
             }
@@ -21798,14 +21835,14 @@ system51.afterEvents.scriptEventReceive.subscribe(profileCallback("falling_block
       if (fallingBlock.type == "concrete_powder") {
         if (entity.isInWater) {
           if (blockList.includes(block2?.typeId)) {
-            block2.setPermutation(BlockPermutation8.resolve(`${fallingBlock.inWaterBlock}`));
+            block2.setPermutation(BlockPermutation9.resolve(`${fallingBlock.inWaterBlock}`));
             entity.remove();
           } else {
             dropFallingEntity(entity, item);
           }
         } else {
           if (blockList.includes(block2?.typeId)) {
-            block2.setPermutation(BlockPermutation8.resolve(`${fallingBlock.identifier}`));
+            block2.setPermutation(BlockPermutation9.resolve(`${fallingBlock.identifier}`));
             entity.remove();
           } else {
             dropFallingEntity(entity, item);
@@ -21818,7 +21855,7 @@ system51.afterEvents.scriptEventReceive.subscribe(profileCallback("falling_block
         let remaining2 = sum - 1 <= fallingBlock.maxLayers ? 0 : sum - fallingBlock.maxLayers;
         remaining2 = remaining2 < 0 ? remaining2 * -1 : remaining2;
         if (block2.typeId !== `${fallingBlock.identifier}` && blockList.includes(block2?.typeId) || block2.hasTag("minecraft:crop")) {
-          block2.setPermutation(BlockPermutation8.resolve(`${fallingBlock.identifier}`).withState(`${fallingBlock.layerState}`, layerProperty - 1));
+          block2.setPermutation(BlockPermutation9.resolve(`${fallingBlock.identifier}`).withState(`${fallingBlock.layerState}`, layerProperty - 1));
           entity.remove();
         } else if (block2.typeId === `${fallingBlock.identifier}`) {
           if (sum - 1 < fallingBlock.maxLayers) {
@@ -21827,7 +21864,7 @@ system51.afterEvents.scriptEventReceive.subscribe(profileCallback("falling_block
           } else {
             const aboveBlock = (countRuntimeOperation("blockQueries"), block2.dimension.getBlock(block2.above()));
             block2.setPermutation(block2.permutation.withState(`${fallingBlock.layerState}`, fallingBlock.maxLayers - 1));
-            aboveBlock.setPermutation(BlockPermutation8.resolve(`${fallingBlock.identifier}`).withState(`${fallingBlock.layerState}`, remaining2 <= 1 ? 0 : remaining2 - 1));
+            aboveBlock.setPermutation(BlockPermutation9.resolve(`${fallingBlock.identifier}`).withState(`${fallingBlock.layerState}`, remaining2 <= 1 ? 0 : remaining2 - 1));
             entity.remove();
           }
         } else {
@@ -21839,7 +21876,7 @@ system51.afterEvents.scriptEventReceive.subscribe(profileCallback("falling_block
           const saved = entity.getDynamicProperty("decayed:falling_states"), states16 = typeof saved === "string" ? JSON.parse(saved) : {};
           entity.setDynamicProperty("decayed:falling_settled", true);
           try {
-            block2.setPermutation(BlockPermutation8.resolve(`${fallingBlock.identifier}`, states16));
+            block2.setPermutation(BlockPermutation9.resolve(`${fallingBlock.identifier}`, states16));
           } catch (error) {
             entity.setDynamicProperty("decayed:falling_settled", void 0);
             throw error;
@@ -21903,10 +21940,10 @@ var startDebugEvents = () => {
   debugEventsStarted = true;
   system52.afterEvents.scriptEventReceive.subscribe(profileCallback("TickBus/runtime_debug", (event) => {
     if (event.id !== "decayed:runtime_debug" && event.id !== "decayed:runtime_profile") return;
-    const source = event.sourceEntity;
-    if (event.id === "decayed:runtime_debug" && !source?.sendMessage) return;
+    const source2 = event.sourceEntity;
+    if (event.id === "decayed:runtime_debug" && !source2?.sendMessage) return;
     const reply4 = (message) => {
-      if (source?.sendMessage) source.sendMessage(message);
+      if (source2?.sendMessage) source2.sendMessage(message);
       else console.info(`[DecayedReality:RuntimeProfileCommand] ${message}`);
     };
     try {
@@ -21964,8 +22001,8 @@ import { EntityDamageCause as EntityDamageCause3, system as system59, world as w
 import { world as world40 } from "@minecraft/server";
 var STORM_ENCOUNTER_ID = "decayed:encounter_id";
 var SICKNESS_OWNER = "decayed:sickness_owner";
-var stormEncounterId = (source) => {
-  let entity = source;
+var stormEncounterId = (source2) => {
+  let entity = source2;
   for (let depth = 0; entity?.isValid && depth < 4; depth++) {
     const inherited = entity.getDynamicProperty(SICKNESS_OWNER);
     if (typeof inherited === "string") return inherited;
@@ -22085,7 +22122,7 @@ world41.afterEvents.entitySpawn.subscribe(profileCallback("biology/sickness/stra
 import { system as system58 } from "@minecraft/server";
 
 // src/decadence/microColonies.ts
-import { BlockPermutation as BlockPermutation10, system as system57, world as world47 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation11, system as system57, world as world47 } from "@minecraft/server";
 
 // src/biology/mobs.ts
 import { EquipmentSlot as EquipmentSlot9, system as system55, world as world44 } from "@minecraft/server";
@@ -22094,7 +22131,7 @@ import { EquipmentSlot as EquipmentSlot9, system as system55, world as world44 }
 import { ItemStack as ItemStack9, system as system54, world as world43 } from "@minecraft/server";
 
 // src/content/tainted.ts
-import { BlockPermutation as BlockPermutation9, Direction, GameMode as GameMode4, system as system53, world as world42 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation10, Direction, GameMode as GameMode4, system as system53, world as world42 } from "@minecraft/server";
 var setState = (block2, key9, value4) => {
   if (state(block2.permutation, key9) !== value4) block2.setPermutation(withState(block2.permutation, key9, value4));
 };
@@ -22215,9 +22252,9 @@ var corruptTerrainBlock = (block2) => {
 var queueTerrainCorruption = (dimension, location, radius3 = 3, withered2 = false, cue = "trail") => {
   if (!world42.gameRules.mobGriefing || corruptionJobs.length >= 8 || !Number.isInteger(radius3) || radius3 < 0 || radius3 > 8) return false;
   if (![location.x, location.y, location.z].every(Number.isFinite)) return false;
-  const center2 = { x: Math.floor(location.x), y: Math.floor(location.y), z: Math.floor(location.z) };
-  if (withered2 && corruptionJobs.some((job) => job.withered && job.cue === cue && job.dimension.id === dimension.id && job.center.x === center2.x && job.center.y === center2.y && job.center.z === center2.z)) return false;
-  corruptionJobs.push({ dimension, center: center2, radius: radius3, cursor: 0, withered: withered2, cue });
+  const center3 = { x: Math.floor(location.x), y: Math.floor(location.y), z: Math.floor(location.z) };
+  if (withered2 && corruptionJobs.some((job) => job.withered && job.cue === cue && job.dimension.id === dimension.id && job.center.x === center3.x && job.center.y === center3.y && job.center.z === center3.z)) return false;
+  corruptionJobs.push({ dimension, center: center3, radius: radius3, cursor: 0, withered: withered2, cue });
   return true;
 };
 var processCorruptionJobs = (budget2) => {
@@ -22241,7 +22278,7 @@ var processCorruptionJobs = (budget2) => {
             if (convert3) block2.setType(target);
             if (veins) {
               if (convert3) budget2--;
-              layer2.setPermutation(BlockPermutation9.resolve(FLESH_VEINS, veinStates(1)));
+              layer2.setPermutation(BlockPermutation10.resolve(FLESH_VEINS, veinStates(1)));
             }
           }
         }
@@ -22414,7 +22451,7 @@ var sicknessParticle = (entity) => {
   }
 };
 var convert = (entity, spores = false, fullyWithered = false) => {
-  const source = sickenedMobType(entity.typeId) ?? entity.typeId, target = fullyWithered ? types2.get(source) : types2.has(source) ? "decayed:sickened_" + source.slice(10) : void 0;
+  const source2 = sickenedMobType(entity.typeId) ?? entity.typeId, target = fullyWithered ? types2.get(source2) : types2.has(source2) ? "decayed:sickened_" + source2.slice(10) : void 0;
   if (!target || !entity.isValid || !sickenedMobType(entity.typeId) && !canSickenMob(entity) || entity.hasTag("decayed:protected") || entity.getComponent("minecraft:tameable")?.isTamed || entity.getComponent("minecraft:leashable")?.isLeashed || entity.getComponent("minecraft:rideable")?.getRiders().length) return false;
   const baby = !!entity.getComponent("minecraft:is_baby");
   const variant2 = entity.getComponent("minecraft:variant")?.value;
@@ -22438,16 +22475,16 @@ var convert = (entity, spores = false, fullyWithered = false) => {
       replacement.setDynamicProperty("decayed:infection_age", 0);
       replacement.setProperty("decayed:infection", 0);
     }
-    if (fullyWithered && source === "minecraft:wolf") {
+    if (fullyWithered && source2 === "minecraft:wolf") {
       replacement.triggerEvent(baby ? "minecraft:entity_born" : "minecraft:spawn_adult");
       replacement.setProperty("decayed:appearance", Math.random() < 0.5 ? 0 : 1);
     }
     const babyEvents = { "minecraft:cat": "minecraft:as_baby", "minecraft:chicken": "minecraft:entity_born", "minecraft:cow": "minecraft:as_baby", "minecraft:pig": "minecraft:entity_born", "minecraft:sheep": "minecraft:as_baby" };
     const adultEvents = { "minecraft:cat": "minecraft:as_adult", "minecraft:chicken": "minecraft:spawn_adult", "minecraft:cow": "minecraft:as_adult", "minecraft:pig": "minecraft:spawn_adult", "minecraft:sheep": "minecraft:as_adult" };
-    const animalEvent = fullyWithered ? (baby ? babyEvents : adultEvents)[source] : void 0;
+    const animalEvent = fullyWithered ? (baby ? babyEvents : adultEvents)[source2] : void 0;
     if (animalEvent) {
       replacement.triggerEvent(animalEvent);
-      replacement.setProperty("decayed:appearance", typeof variant2 === "number" && source === "minecraft:cat" ? Math.abs(variant2) % 2 : Math.random() < 0.5 ? 0 : 1);
+      replacement.setProperty("decayed:appearance", typeof variant2 === "number" && source2 === "minecraft:cat" ? Math.abs(variant2) % 2 : Math.random() < 0.5 ? 0 : 1);
       replacement.setProperty("decayed:transform_anim", true);
       const spawned = replacement;
       scheduleTimeout("biology/animal-transform", "background", () => {
@@ -22734,9 +22771,9 @@ var DECADENCE_MATERIAL_RULES = {
   wood: { sources: [], variants: [] },
   other: { sources: [], variants: [] }
 };
-var decadenceSourceFamily = (source) => {
-  for (const [family2, rule] of Object.entries(DECADENCE_MATERIAL_RULES)) if (rule.sources.includes(source)) return family2;
-  return DECADENCE_NATURAL_SOURCE_IDS.has(source) ? "stone" : /wood|log|plank|stem|hyphae/.test(source) ? "wood" : "other";
+var decadenceSourceFamily = (source2) => {
+  for (const [family2, rule] of Object.entries(DECADENCE_MATERIAL_RULES)) if (rule.sources.includes(source2)) return family2;
+  return DECADENCE_NATURAL_SOURCE_IDS.has(source2) ? "stone" : /wood|log|plank|stem|hyphae/.test(source2) ? "wood" : "other";
 };
 var materialHash = (x, y, z, seed) => {
   let h = Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791) ^ Math.imul(seed, 2654435761);
@@ -22755,35 +22792,35 @@ var soilStainSeed = (pos, seed) => {
     if (Math.hypot(u, v) < radius3 + border) return h;
   }
 };
-var selectDecadenceMaterial = (source, pos, seed) => {
-  let primary = DECADENCE_PALETTE[source];
-  const family2 = decadenceSourceFamily(source);
+var selectDecadenceMaterial = (source2, pos, seed) => {
+  let primary = DECADENCE_PALETTE[source2];
+  const family2 = decadenceSourceFamily(source2);
   if (!primary || forbiddenDecadenceTerrain(primary.id)) return;
-  const biome = source === "minecraft:grass" || source === "minecraft:grass_block" ? decadenceTerrainBiome(pos, seed) : -1;
+  const biome = source2 === "minecraft:grass" || source2 === "minecraft:grass_block" ? decadenceTerrainBiome(pos, seed) : -1;
   if (biome >= 0) {
     const palettes = [["minecraft:dirt", "minecraft:cobblestone"], ["minecraft:stone", "minecraft:dirt"], ["minecraft:stone", "minecraft:cobblestone"]], blend = decadenceNoise((pos.x + (decadenceNoise(pos.x / 3, pos.z / 3, seed + 51) - 0.5) * 5) / 4, pos.z / 4, seed + biome * 67);
     return { entry: DECADENCE_PALETTE[palettes[biome][blend > 0.5 ? 1 : 0]], family: family2, variant: true };
   }
   const variants2 = DECADENCE_MATERIAL_RULES[family2].variants.map((id) => DECADENCE_PALETTE[id]).filter((entry) => entry && !forbiddenDecadenceTerrain(entry.id) && entry.id !== primary.id);
-  if ((family2 === "grass" || family2 === "soil") && (DECADENCE_NATURAL_SOURCE_IDS.has(source) || source === "minecraft:grass") && !Object.keys(primary.states).length) {
+  if ((family2 === "grass" || family2 === "soil") && (DECADENCE_NATURAL_SOURCE_IDS.has(source2) || source2 === "minecraft:grass") && !Object.keys(primary.states).length) {
     const warp = (decadenceNoise(pos.x / 7, pos.z / 7, seed + 31) - 0.5) * 8;
     if (decadenceNoise((pos.x + warp) / 11, (pos.z - warp) / 9, seed + 317) > 0.72) return { entry: DECADENCE_PALETTE["minecraft:dirt"], family: family2, variant: true };
   }
-  const stain = variants2.length && DECADENCE_NATURAL_SOURCE_IDS.has(source) && !Object.keys(primary.states).length ? soilStainSeed(pos, seed) : void 0;
+  const stain = variants2.length && DECADENCE_NATURAL_SOURCE_IDS.has(source2) && !Object.keys(primary.states).length ? soilStainSeed(pos, seed) : void 0;
   if (stain !== void 0) return { entry: variants2[(stain >>> 8) % variants2.length], family: family2, variant: true };
   return { entry: primary, family: family2, variant: false };
 };
 
 // src/decadence/conversion.ts
 var directions = ["east", "west", "south", "north"];
-var planDecadenceConversion = (type, source, waterlogged = false, region) => {
+var planDecadenceConversion = (type, source2, waterlogged = false, region) => {
   if (/(?:^|_)(?:log|wood|leaves|stem|hyphae)(?:_|$)/.test(type.split(":")[1] ?? "")) return;
   let entry = DECADENCE_PALETTE[type];
   if (entry && forbiddenDecadenceTerrain(entry.id)) return;
   if (entry && region && !waterlogged && DECADENCE_NATURAL_SOURCE_IDS.has(type) && Object.keys(entry.states).every((key9) => key9 === "decayed:variant")) entry = selectDecadenceMaterial(type, region.pos, region.seed)?.entry;
-  const legacy = Object.keys(source).find((key9) => /^stone_slab_type/.test(key9));
+  const legacy = Object.keys(source2).find((key9) => /^stone_slab_type/.test(key9));
   if (legacy && /^minecraft:(double_)?stone_block_slab[234]?$/.test(type)) {
-    const family2 = String(source[legacy]);
+    const family2 = String(source2[legacy]);
     entry = DECADENCE_SLABS[family2 === "stone" ? "stone_slab" : family2 === "cobblestone" ? "cobblestone_slab" : family2 === "sandstone" ? "sandstone_slab" : family2 === "smooth_sandstone" ? "smooth_sandstone_slab" : family2 === "cut_sandstone" ? "cut_sandstone_slab" : ""];
   }
   if (!entry || waterlogged && !entry.waterloggable) return;
@@ -22795,47 +22832,47 @@ var planDecadenceConversion = (type, source, waterlogged = false, region) => {
     states16[key9] = value4;
     return true;
   };
-  for (const [key9, value4] of Object.entries(source)) put2(key9, value4);
-  if (source.weirdo_direction !== void 0 && !put2("minecraft:cardinal_direction", directions[Number(source.weirdo_direction)])) return;
-  if (source.upside_down_bit !== void 0 && !put2("minecraft:vertical_half", source.upside_down_bit ? "top" : "bottom")) return;
-  if (source.top_slot_bit !== void 0 && !put2("minecraft:vertical_half", source.top_slot_bit ? "top" : "bottom")) return;
-  if (source.pillar_axis !== void 0) {
-    const face2 = source.pillar_axis === "x" ? "east" : source.pillar_axis === "z" ? "north" : "up";
+  for (const [key9, value4] of Object.entries(source2)) put2(key9, value4);
+  if (source2.weirdo_direction !== void 0 && !put2("minecraft:cardinal_direction", directions[Number(source2.weirdo_direction)])) return;
+  if (source2.upside_down_bit !== void 0 && !put2("minecraft:vertical_half", source2.upside_down_bit ? "top" : "bottom")) return;
+  if (source2.top_slot_bit !== void 0 && !put2("minecraft:vertical_half", source2.top_slot_bit ? "top" : "bottom")) return;
+  if (source2.pillar_axis !== void 0) {
+    const face2 = source2.pillar_axis === "x" ? "east" : source2.pillar_axis === "z" ? "north" : "up";
     if (!put2("minecraft:facing_direction", face2) && !put2("minecraft:block_face", face2)) return;
   }
   if (type.includes("double_") && type.includes("slab") && !put2("decayed:is_double", true)) return;
-  if (source.redstone_signal !== void 0) {
-    const signal = Number(source.redstone_signal);
+  if (source2.redstone_signal !== void 0) {
+    const signal = Number(source2.redstone_signal);
     if (signal !== 0 && signal !== 15 || !put2("decayed:powered_bit", signal === 15)) return;
   }
   for (const side2 of ["north", "south", "east", "west"]) {
-    const value4 = source["minecraft:connection_" + side2];
+    const value4 = source2["minecraft:connection_" + side2];
     if (value4 !== void 0 && !supports("minecraft:connection_" + side2) && !put2("decayed:connection_" + side2, value4)) return;
   }
   for (const side2 of ["north", "south", "east", "west"]) {
-    const value4 = source["wall_connection_type_" + side2];
+    const value4 = source2["wall_connection_type_" + side2];
     if (value4 !== void 0) {
       if (value4 === "tall") return;
       if (!put2("minecraft:connection_" + side2, value4 !== "none") && !put2("decayed:wall_connection_type_" + side2, value4 !== "none")) return;
     }
   }
-  if (source.wall_post_bit === false && !supports("decayed:wall_post_bit")) return;
+  if (source2.wall_post_bit === false && !supports("decayed:wall_post_bit")) return;
   for (const key9 of ["open_bit", "powered_bit", "button_pressed_bit", "in_wall_bit"]) {
-    if (source[key9] !== void 0) {
+    if (source2[key9] !== void 0) {
       const target = key9 === "open_bit" && entry.id.endsWith("fence_gate") ? "decayed:gate_open_bit" : "decayed:" + key9;
-      if (!put2(target, target.endsWith("gate_open_bit") ? Number(source[key9]) : !!source[key9])) return;
+      if (!put2(target, target.endsWith("gate_open_bit") ? Number(source2[key9]) : !!source2[key9])) return;
     }
   }
-  if (source.direction !== void 0) {
-    if (!put2("minecraft:cardinal_direction", ["south", "west", "north", "east"][Number(source.direction)])) return;
+  if (source2.direction !== void 0) {
+    if (!put2("minecraft:cardinal_direction", ["south", "west", "north", "east"][Number(source2.direction)])) return;
   }
-  if (source.facing_direction !== void 0) {
-    if (!put2("minecraft:block_face", ["down", "up", "north", "south", "west", "east"][Number(source.facing_direction)])) return;
+  if (source2.facing_direction !== void 0) {
+    if (!put2("minecraft:block_face", ["down", "up", "north", "south", "west", "east"][Number(source2.facing_direction)])) return;
   }
-  if (source.torch_facing_direction !== void 0) {
-    if (source.torch_facing_direction !== "top" || !put2("minecraft:block_face", "up")) return;
+  if (source2.torch_facing_direction !== void 0) {
+    if (source2.torch_facing_direction !== "top" || !put2("minecraft:block_face", "up")) return;
   }
-  if (source["minecraft:corner"] !== void 0 && !supports("minecraft:corner")) return;
+  if (source2["minecraft:corner"] !== void 0 && !supports("minecraft:corner")) return;
   return { type: entry.id, states: states16, waterlogged };
 };
 
@@ -23128,8 +23165,8 @@ var VirtualDecadenceCores = class {
     return progress;
   }
   diagnostics() {
-    const entries = [...this.chunks.values()].flat(), cores = entries.map(({ front }) => front.core).filter((c) => !!c), pending9 = entries.filter(({ front }) => front.core?.pending);
-    return { configuredReach: this.reach, storedCores: this.storedCores, storedPathNodes: this.storedNodes, pathNodeCapacity: 1024, activeCores: cores.length, activeChunks: this.chunks.size, pendingChunks: new Set(pending9.map(({ colony, front }) => chunk(colony.dimension, front.core.pending.support))).size, waitingCores: cores.filter((c) => c.wait !== void 0).length, oldestJobAge: Math.max(0, ...cores.map((c) => this.tick - (c.wait ?? c.last))), pendingJobs: pending9.length, capacity: 192, ...this.metrics, deferMeasurement: "budget or chunk availability; use observed chunk status to distinguish" };
+    const entries = [...this.chunks.values()].flat(), cores = entries.map(({ front }) => front.core).filter((c) => !!c), pending8 = entries.filter(({ front }) => front.core?.pending);
+    return { configuredReach: this.reach, storedCores: this.storedCores, storedPathNodes: this.storedNodes, pathNodeCapacity: 1024, activeCores: cores.length, activeChunks: this.chunks.size, pendingChunks: new Set(pending8.map(({ colony, front }) => chunk(colony.dimension, front.core.pending.support))).size, waitingCores: cores.filter((c) => c.wait !== void 0).length, oldestJobAge: Math.max(0, ...cores.map((c) => this.tick - (c.wait ?? c.last))), pendingJobs: pending8.length, capacity: 192, ...this.metrics, deferMeasurement: "budget or chunk availability; use observed chunk status to distinguish" };
   }
 };
 
@@ -23159,16 +23196,16 @@ var DecadenceDirector = class {
   step(tick4, env) {
     const growth2 = Math.max(0, ...env.hosts.map((h) => h.growth ?? 1), ...[...this.network.colonies.values()].filter((c) => c.automatic && !c.dissipating).map((c) => c.automatic.growth ?? 1));
     const players4 = env.players ?? [], player = players4.length ? players4[Math.floor(this.playerCursor++ / Math.max(1, env.hosts.length)) % players4.length] : void 0;
-    const source = env.hosts.length ? env.hosts[this.hostCursor++ % env.hosts.length] : void 0;
+    const source2 = env.hosts.length ? env.hosts[this.hostCursor++ % env.hosts.length] : void 0;
     const distantPlayer = (candidate, host2) => candidate.dimension !== host2.dimension || Math.sqrt((candidate.pos.x - host2.pos.x) ** 2 + (candidate.pos.y - host2.pos.y) ** 2 + (candidate.pos.z - host2.pos.z) ** 2) > 200;
-    const host = env.owned ? source && (player && this.hostCursor % 2 === 0 && distantPlayer(player, source) ? { ...player, storm: source.storm, growth: source.growth } : source) : player && growth2 ? { ...player, growth: growth2 } : source;
+    const host = env.owned ? source2 && (player && this.hostCursor % 2 === 0 && distantPlayer(player, source2) ? { ...player, storm: source2.storm, growth: source2.growth } : source2) : player && growth2 ? { ...player, growth: growth2 } : source2;
     if (env.planning !== false && host && ![...this.network.colonies.values()].some((c) => c.dimension === host.dimension && c.automatic && (!env.owned || c.storm === host.storm))) {
       if (!env.owned && [...this.network.colonies.values()].some((c) => c.dimension === host.dimension && c.origin.x === host.pos.x && c.origin.y === host.pos.y && c.origin.z === host.pos.z)) return false;
       if (this.network.colonies.size >= DECADENCE_CONFIG.maxStoredColonies || [...this.network.colonies.values()].filter((c) => !c.paused && !c.dissipating).length >= DECADENCE_CONFIG.maxColonies) return false;
       const colony2 = this.network.start(host.dimension, host.pos, env.owned ? host.storm : void 0);
       if (colony2.automatic || colony2.origin.x !== host.pos.x || colony2.origin.y !== host.pos.y || colony2.origin.z !== host.pos.z) return false;
       if (env.owned) colony2.storm = host.storm;
-      colony2.automatic = { version: 1, ...env.owned && source ? { host: { dimension: source.dimension, pos: { ...source.pos }, growth: source.growth ?? 1, active: true } } : {}, ...env.players ? { growth: env.owned ? host.growth ?? 1 : growth2, focusSequence: 0 } : {}, spacing: env.spacing, seed: corruptionHash(host.pos.x, host.pos.y, host.pos.z, colony2.id), sequence: 0, completed: 0, rejected: 0, cursor: 0, nextTick: tick4, plans: [] };
+      colony2.automatic = { version: 1, ...env.owned && source2 ? { host: { dimension: source2.dimension, pos: { ...source2.pos }, growth: source2.growth ?? 1, active: true } } : {}, ...env.players ? { growth: env.owned ? host.growth ?? 1 : growth2, focusSequence: 0 } : {}, spacing: env.spacing, seed: corruptionHash(host.pos.x, host.pos.y, host.pos.z, colony2.id), sequence: 0, completed: 0, rejected: 0, cursor: 0, nextTick: tick4, plans: [] };
       colony2.anchored = true;
       colony2.starterMass = true;
       colony2.macro = true;
@@ -23272,26 +23309,26 @@ var DecadenceDirector = class {
       const z = radius3 === 0 ? 0 : slot < side2 ? -radius3 + slot : slot < side2 * 2 ? radius3 : slot < side2 * 3 ? radius3 - (slot - side2 * 2) : -radius3;
       const spacing = epoch.spacing, anchor2 = target ? { x: Math.floor(target.pos.x / spacing) * spacing, y: target.pos.y, z: Math.floor(target.pos.z / spacing) * spacing } : colony.origin;
       const seed = target ? corruptionHash(anchor2.x + x * spacing, 0, anchor2.z + z * spacing, epoch.seed) : corruptionHash(id, 0, 0, epoch.seed);
-      const center2 = { x: anchor2.x + x * spacing + (seed % 5 - 2), y: anchor2.y, z: anchor2.z + z * spacing + ((seed >>> 8) % 5 - 2) };
-      if (!awayFromPlayers(center2)) {
+      const center3 = { x: anchor2.x + x * spacing + (seed % 5 - 2), y: anchor2.y, z: anchor2.z + z * spacing + ((seed >>> 8) % 5 - 2) };
+      if (!awayFromPlayers(center3)) {
         epoch.rejected++;
         epoch.nextTick = tick4 + 4;
         this.network.dirty = true;
         return true;
       }
-      if (!position(center2)) {
+      if (!position(center3)) {
         epoch.rejected++;
         epoch.nextTick = tick4 + env.interval;
         this.network.dirty = true;
         return true;
       }
-      if (epoch.completedRegions?.includes(center2.x + "," + center2.z) || [...epoch.plans, ...epoch.suspendedPlans ?? [], ...stamps, ...colony.parked?.stamps ?? []].some((p) => !p.underground && Math.abs(p.center.x - center2.x) < spacing / 2 && Math.abs(p.center.z - center2.z) < spacing / 2)) {
+      if (epoch.completedRegions?.includes(center3.x + "," + center3.z) || [...epoch.plans, ...epoch.suspendedPlans ?? [], ...stamps, ...colony.parked?.stamps ?? []].some((p) => !p.underground && Math.abs(p.center.x - center3.x) < spacing / 2 && Math.abs(p.center.z - center3.z) < spacing / 2)) {
         epoch.rejected++;
         epoch.nextTick = tick4 + 4;
         this.network.dirty = true;
         return false;
       }
-      epoch.plans.push({ ...target?.id ? { player: target.id } : {}, id, center: center2, seed, width: Math.max(16, Math.min(32, env.width + (level - 1) * 2 + seed % 5 - 2)), retryAt: tick4, attempts: 0 });
+      epoch.plans.push({ ...target?.id ? { player: target.id } : {}, id, center: center3, seed, width: Math.max(16, Math.min(32, env.width + (level - 1) * 2 + seed % 5 - 2)), retryAt: tick4, attempts: 0 });
       if (env.owned && target?.id) {
         epoch.cooldowns = (epoch.cooldowns ?? []).filter(([id2, next2]) => id2 !== target.id && next2 > tick4);
         if (epoch.cooldowns.length < 64) epoch.cooldowns.push([target.id, tick4 + (env.cooldown ?? 400)]);
@@ -23371,10 +23408,10 @@ var DecadenceDirector = class {
     }
     if (stamp.detailCursor < stamp.cursor) return;
     if (underground && !stamp.underground) {
-      const epoch = colony.automatic, pending9 = epoch.plans.filter((p) => p.underground).length + this.network.stamps.filter((s) => s.colony === colony.id && s.underground).length + (colony.parked?.stamps.filter((s) => s.underground).length ?? 0);
-      if (pending9 < 4) {
-        const center2 = { ...stamp.center, y: stamp.center.y - 8 };
-        epoch.plans.push({ id: epoch.sequence++, center: center2, seed: corruptionHash(center2.x, center2.y, center2.z, stamp.seed), width: stamp.width, underground: true, scanY: center2.y, retryAt: tick4 + 100, attempts: 0 });
+      const epoch = colony.automatic, pending8 = epoch.plans.filter((p) => p.underground).length + this.network.stamps.filter((s) => s.colony === colony.id && s.underground).length + (colony.parked?.stamps.filter((s) => s.underground).length ?? 0);
+      if (pending8 < 4) {
+        const center3 = { ...stamp.center, y: stamp.center.y - 8 };
+        epoch.plans.push({ id: epoch.sequence++, center: center3, seed: corruptionHash(center3.x, center3.y, center3.z, stamp.seed), width: stamp.width, underground: true, scanY: center3.y, retryAt: tick4 + 100, attempts: 0 });
       } else epoch.undergroundSkipped = (epoch.undergroundSkipped ?? 0) + 1;
     }
     this.network.stamps.splice(this.network.stamps.indexOf(stamp), 1);
@@ -23620,9 +23657,9 @@ var DecadenceNetwork = class {
       this.dirty = true;
     };
     this.removeAll = () => {
-      const ids2 = [...this.colonies.keys()];
-      for (const id of ids2) this.dissipate(id);
-      return ids2.length;
+      const ids = [...this.colonies.keys()];
+      for (const id of ids) this.dissipate(id);
+      return ids.length;
     };
     this.addEnergy = (id, amount) => {
       const colony = this.colonies.get(id);
@@ -23974,19 +24011,19 @@ var DecadenceNetwork = class {
       if (!keep || !retire || keep.dimension !== retire.dimension || keep.paused !== retire.paused) return false;
       if (keep.storm !== retire.storm || keep.territory || retire.territory || keep.macro || retire.macro || keep.dissipating || retire.dissipating) return false;
       if (keep.nodes.length + retire.nodes.length > DECADENCE_CONFIG.maxNodes || keep.fronts.length + retire.fronts.length > DECADENCE_CONFIG.maxFronts || keep.fronts.filter((f) => f.status !== "dormant").length + retire.fronts.filter((f) => f.status !== "dormant").length > DECADENCE_CONFIG.maxActiveFronts) return false;
-      const ids2 = /* @__PURE__ */ new Map();
-      for (const node of retire.nodes) ids2.set(node.id, keep.nextId++);
+      const ids = /* @__PURE__ */ new Map();
+      for (const node of retire.nodes) ids.set(node.id, keep.nextId++);
       const nearest3 = keep.nodes.reduce((a2, n2) => distanceSquared3(n2.pos, retire.origin) < distanceSquared3(a2.pos, retire.origin) ? n2 : a2, keep.nodes[0]);
-      for (const node of retire.nodes) keep.nodes.push({ ...node, id: ids2.get(node.id), parent: node.parent ? ids2.get(node.parent) : nearest3.id, cost: node.cost + nearest3.cost + Math.sqrt(distanceSquared3(nearest3.pos, retire.origin)), links: node.links.map((id) => ids2.get(id)) });
+      for (const node of retire.nodes) keep.nodes.push({ ...node, id: ids.get(node.id), parent: node.parent ? ids.get(node.parent) : nearest3.id, cost: node.cost + nearest3.cost + Math.sqrt(distanceSquared3(nearest3.pos, retire.origin)), links: node.links.map((id) => ids.get(id)) });
       const fronts = /* @__PURE__ */ new Map();
       for (const front of retire.fronts) {
         const id = keep.nextId++;
         fronts.set(front.id, id);
-        keep.fronts.push({ ...front, id, node: ids2.get(front.node) });
+        keep.fronts.push({ ...front, id, node: ids.get(front.node) });
       }
       for (const job of this.jobs) if (job.colony === retire.id) {
         job.colony = keep.id;
-        job.node = ids2.get(job.node);
+        job.node = ids.get(job.node);
         if (job.kind === "grow") job.front = fronts.get(job.front);
       }
       keep.energy = Math.min(DECADENCE_CONFIG.maxEnergy, keep.energy + retire.energy);
@@ -24067,7 +24104,7 @@ var DecadenceNetwork = class {
         this.dirty = true;
         return;
       }
-      const primary = this.primaryFront(colony) === front, pending9 = this.stamps.filter((s) => s.colony === colony.id && s.kind === "field" && s.route === front.id);
+      const primary = this.primaryFront(colony) === front, pending8 = this.stamps.filter((s) => s.colony === colony.id && s.kind === "field" && s.route === front.id);
       if (front.nextTick > tick4 || front.status === "queued" || !this.stampRoom(2, primary, colony.id)) return;
       if (front.status === "dormant") {
         if (colony.fronts.filter((candidate) => candidate.status !== "dormant").length >= this.activeLimit) return;
@@ -24087,9 +24124,9 @@ var DecadenceNetwork = class {
         this.grow(colony, front, tick4, env);
         return;
       }
-      if (!front.realized || front.terrain === "interior" && !pending9.length) front.realized = { ...front.pos };
-      if (pending9.length >= 2) return;
-      if (pending9.length) {
+      if (!front.realized || front.terrain === "interior" && !pending8.length) front.realized = { ...front.pos };
+      if (pending8.length >= 2) return;
+      if (pending8.length) {
         let covered = 0;
         for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) {
           const result = env.infected?.(colony.dimension, { x: front.pos.x + x, y: front.pos.y, z: front.pos.z + z });
@@ -24267,7 +24304,7 @@ var DecadenceNetwork = class {
             deferredStamps.add(stamp);
             continue;
           }
-          const center2 = stamp.kind === "vein" && stamp.cursor % (Math.floor(stamp.width / 2) * 2 + 1) === 0;
+          const center3 = stamp.kind === "vein" && stamp.cursor % (Math.floor(stamp.width / 2) * 2 + 1) === 0;
           if (surface3 !== "blocked") {
             const work = stamp.underground ? "underground" : stamp.kind === "vein" ? "forward" : stamp.kind === "field" ? "widening" : "fill", result = !insideTerritory(colony, surface3.pos) ? "blocked" : stamp.kind === "vein" ? "existing" : env.convert(colony.dimension, surface3.pos, colony.id, stamp.kind === "starter" ? 4 : 0, work);
             if (result === "budget") {
@@ -24308,15 +24345,15 @@ var DecadenceNetwork = class {
               this.metrics.converted++;
               if (!stamp.underground && isDecadenceExposed(surface3.terrain)) this.metrics.surfaceConversions++;
               else this.metrics.interiorConversions++;
-              if (!center2) this.metrics.surfaceWidening++;
+              if (!center3) this.metrics.surfaceWidening++;
               if (work === "fill") this.metrics.surfaceFill++;
               env.decorate?.(colony.dimension, surface3.pos, colony.nodes.find((n2) => n2.id === stamp.node)?.strength ?? 1, colony.id, stamp.heading, stamp.kind);
             }
-            if (center2) {
+            if (center3) {
               if (result === "converted" || result === "existing") stamp.visible = { ...surface3.pos };
               else stamp.blocked = true;
             }
-          } else if (center2) stamp.blocked = true;
+          } else if (center3) stamp.blocked = true;
         }
         if (!retrying2) stamp.cursor++;
         stamp.retryNext = !retrying2;
@@ -24520,7 +24557,7 @@ var DecadenceNetwork = class {
       if (data.cursors !== void 0 && (!Array.isArray(data.cursors) || data.cursors.length !== 6 || !data.cursors.every(natural))) throw new Error("Malformed Decadence scheduler cursors.");
       if (data.colonies.reduce((n2, c) => n2 + (c.parkedEcology?.length ?? 0), 0) > 512) throw Error("Decadence parked ecology limit exceeded.");
       if (data.ecologyState !== void 0) new DecadenceEcology().load(data.ecologyState);
-      const ids2 = /* @__PURE__ */ new Set();
+      const ids = /* @__PURE__ */ new Set();
       for (const c of data.colonies) {
         if (c.parkedEcology !== void 0) {
           if (!Array.isArray(c.parkedEcology) || c.parkedEcology.length > 96 || c.parkedEcology.some((job) => job.owner !== c.id || job.dimension !== c.dimension)) throw Error("Malformed parked Decadence ecology.");
@@ -24533,8 +24570,8 @@ var DecadenceNetwork = class {
         if (c.surgeUntil !== void 0 && !natural(c.surgeUntil)) throw new Error("Malformed Decadence surge.");
         if (c.starterMass !== void 0 && typeof c.starterMass !== "boolean") throw new Error("Malformed Decadence mass state.");
         if (c.anchored !== void 0 && typeof c.anchored !== "boolean" || c.bootstrapCursor !== void 0 && (!natural(c.bootstrapCursor) || c.bootstrapCursor > 343) || c.bootstrapNextTick !== void 0 && !natural(c.bootstrapNextTick)) throw new Error("Malformed Decadence bootstrap state.");
-        if (!natural(c.id) || c.id < 1 || ids2.has(c.id) || c.id >= data.nextColony || typeof c.dimension !== "string" || c.dimension.length > 128 || !finitePosition(c.origin) || !Number.isFinite(c.energy) || c.energy < 0 || c.energy > DECADENCE_CONFIG.maxEnergy || typeof c.paused !== "boolean" || !natural(c.seed) || c.seed > 4294967295 || !natural(c.nextId) || !Array.isArray(c.nodes) || !c.nodes.length || c.nodes.length > DECADENCE_CONFIG.maxNodes || !Array.isArray(c.fronts) || c.fronts.length > DECADENCE_CONFIG.maxFronts || !Array.isArray(c.signals) || c.signals.length > DECADENCE_CONFIG.maxSignals || !Array.isArray(c.memory) || c.memory.length > DECADENCE_CONFIG.maxMemoryCells) throw new Error("Malformed Decadence colony.");
-        ids2.add(c.id);
+        if (!natural(c.id) || c.id < 1 || ids.has(c.id) || c.id >= data.nextColony || typeof c.dimension !== "string" || c.dimension.length > 128 || !finitePosition(c.origin) || !Number.isFinite(c.energy) || c.energy < 0 || c.energy > DECADENCE_CONFIG.maxEnergy || typeof c.paused !== "boolean" || !natural(c.seed) || c.seed > 4294967295 || !natural(c.nextId) || !Array.isArray(c.nodes) || !c.nodes.length || c.nodes.length > DECADENCE_CONFIG.maxNodes || !Array.isArray(c.fronts) || c.fronts.length > DECADENCE_CONFIG.maxFronts || !Array.isArray(c.signals) || c.signals.length > DECADENCE_CONFIG.maxSignals || !Array.isArray(c.memory) || c.memory.length > DECADENCE_CONFIG.maxMemoryCells) throw new Error("Malformed Decadence colony.");
+        ids.add(c.id);
         const local = /* @__PURE__ */ new Set();
         for (const n2 of c.nodes) {
           if (!natural(n2.id) || n2.id < 1 || n2.id >= c.nextId || local.has(n2.id) || !finitePosition(n2.pos) || !natural(n2.parent) || !Number.isFinite(n2.cost) || n2.cost < 0 || n2.strength < 0 || !Number.isFinite(n2.strength) || n2.strength > DECADENCE_CONFIG.maxStrength || typeof n2.dormant !== "boolean" || !natural(n2.widened) || n2.widened > DECADENCE_CONFIG.maxWideningRadius || !Array.isArray(n2.links) || n2.links.length > DECADENCE_CONFIG.maxBranchesPerNode || n2.pulse !== void 0 && typeof n2.pulse !== "boolean" || n2.pendingJunction !== void 0 && typeof n2.pendingJunction !== "boolean" || n2.mature !== void 0 && typeof n2.mature !== "boolean") throw new Error("Malformed Decadence node.");
@@ -24979,9 +25016,9 @@ var environment = {
     if (type !== FLESH_VEINS || !previous && zone.cells.length >= area()) return "blocked";
     const original = b2.permutation;
     try {
-      const permutation2 = BlockPermutation10.resolve(FLESH_VEINS, { ...veinStates(mask2), "minecraft:block_face": "up", "decayed:variant": id % 5, "decayed:style": style ?? 8 });
+      const permutation = BlockPermutation11.resolve(FLESH_VEINS, { ...veinStates(mask2), "minecraft:block_face": "up", "decayed:variant": id % 5, "decayed:style": style ?? 8 });
       if (!previous && !microOwnership.claim(dimension, pos, id, FLESH_VEINS, 3)) return "defer";
-      b2.setPermutation(permutation2);
+      b2.setPermutation(permutation);
       if (!previous) zone.cells.push({ ...pos });
       writes++;
       metrics2.writes++;
@@ -25134,7 +25171,7 @@ var convertTerrain = (zone) => {
     const original = b2.permutation;
     try {
       if (!microOwnership.claim(zone.dimension, p, zone.id, plan.type, 0)) return;
-      b2.setPermutation(BlockPermutation10.resolve(plan.type, plan.states));
+      b2.setPermutation(BlockPermutation11.resolve(plan.type, plan.states));
       zone.cells.push(p);
       writes++;
       metrics2.writes++;
@@ -25404,10 +25441,10 @@ var setSicknessStage = (player, stage2) => {
   updateSicknessOverlay(player, stage2, !!exposureOwners.get(player));
   showHud(player, stage2, SICKNESS_EXPOSURE);
 };
-var addSicknessExposure = (entity, amount, source = "exposure", owner) => {
+var addSicknessExposure = (entity, amount, source2 = "exposure", owner) => {
   try {
     if (!sicknessEnabled() || !Number.isFinite(amount) || amount <= 0 || !eligible3(entity) || number2(entity, IMMUNE) > gameplayTick()) return false;
-    if (source === "beam" || source === "tentacle" || source === "storm-contact") {
+    if (source2 === "beam" || source2 === "tentacle" || source2 === "storm-contact") {
       if ((contact.get(entity) ?? -Infinity) + 40 > system59.currentTick) return false;
       contact.set(entity, system59.currentTick);
     }
@@ -25569,20 +25606,20 @@ world48.afterEvents.entityHurt.subscribe(profileCallback("biology/sickness/event
   if (!attacker?.isValid) return;
   if (cache.mainStormDragons?.some((storm) => storm.id === attacker.id) || ["decayed:commanded_wither", "decayed:storm_head", "decayed:tentacle"].includes(attacker.typeId) || typeof attacker.getDynamicProperty("decayed:storm_owner") === "string" || typeof attacker.getDynamicProperty("decayed:commanded_owner") === "string") addSicknessExposure(hurtEntity, 100, "storm-contact", attacker);
 }));
-world48.afterEvents.itemCompleteUse.subscribe(profileCallback("biology/sickness/event:ItemCompleteUseAfterEventSignal", ({ source, itemStack }) => {
+world48.afterEvents.itemCompleteUse.subscribe(profileCallback("biology/sickness/event:ItemCompleteUseAfterEventSignal", ({ source: source2, itemStack }) => {
   try {
     if (/^decayed:(?:cooked_)?sickened_(?:beef|porkchop|chicken|mutton)$/.test(itemStack.typeId)) {
       const amplifier = Math.min(3, Math.floor(setting2("sickness.food_amplifier", 0))), nausea = Math.min(2400, Math.floor(setting2("sickness.food_nausea_ticks", 200))), wither = Math.min(1200, Math.floor(setting2("sickness.food_wither_ticks", 100)));
-      if (nausea > 0) source.addEffect("nausea", nausea, { amplifier });
-      if (wither > 0 && !itemStack.typeId.startsWith("decayed:cooked_")) source.addEffect("wither", wither, { amplifier });
+      if (nausea > 0) source2.addEffect("nausea", nausea, { amplifier });
+      if (wither > 0 && !itemStack.typeId.startsWith("decayed:cooked_")) source2.addEffect("wither", wither, { amplifier });
     }
     if (itemStack.typeId === "decayed:withered_flesh") {
-      if (Math.random() < 0.3) source.addEffect("weakness", 1300);
-      if (Math.random() < 0.8) source.addEffect("wither", 300);
+      if (Math.random() < 0.3) source2.addEffect("weakness", 1300);
+      if (Math.random() < 0.8) source2.addEffect("wither", 300);
     }
     if (itemStack.typeId === "decayed:withered_spider_eye") {
-      if (Math.random() < 0.3) source.addEffect("poison", 400);
-      source.addEffect("wither", 160);
+      if (Math.random() < 0.3) source2.addEffect("poison", 400);
+      source2.addEffect("wither", 160);
     }
   } catch (error) {
     reportCaughtError("biology/sickness", "consume food", error);
@@ -25590,10 +25627,10 @@ world48.afterEvents.itemCompleteUse.subscribe(profileCallback("biology/sickness/
 }));
 
 // src/decadence/reclamation.ts
-var originals = new Map(Object.entries(DECADENCE_PALETTE).map(([source, entry]) => [entry.id, source]));
+var originals = new Map(Object.entries(DECADENCE_PALETTE).map(([source2, entry]) => [entry.id, source2]));
 var soils = /* @__PURE__ */ new Set(["minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:dirt_with_roots", "minecraft:moss_block", "minecraft:mud", "minecraft:clay", "minecraft:podzol"]);
 var reclamationPlan = (cell2, kind, pos, dimension, read7) => {
-  const hash7 = corruptionHash(pos.x, pos.y, pos.z, 71), source = originals.get(cell2.type), above = read7({ ...pos, y: pos.y + 1 });
+  const hash7 = corruptionHash(pos.x, pos.y, pos.z, 71), source2 = originals.get(cell2.type), above = read7({ ...pos, y: pos.y + 1 });
   if (!above) return "defer";
   if (cell2.wet) return { type: "minecraft:water" };
   if (kind === 1 || kind === 3 || /grass|vine|roots|root_patch|mushroom|stalagmite|flower|bush/.test(cell2.type) && !cell2.solid) {
@@ -25611,9 +25648,9 @@ var reclamationPlan = (cell2, kind, pos, dimension, read7) => {
     }
     return { type: "minecraft:air" };
   }
-  if (source && /stairs|slab|wall|fence|button|pressure_plate|trapdoor|door/.test(source)) {
-    if (source.includes("stairs")) return { type: source, states: { weirdo_direction: Math.max(0, ["east", "west", "south", "north"].indexOf(String(cell2.states["minecraft:cardinal_direction"]))), upside_down_bit: cell2.states["minecraft:vertical_half"] === "top" } };
-    return { type: source };
+  if (source2 && /stairs|slab|wall|fence|button|pressure_plate|trapdoor|door/.test(source2)) {
+    if (source2.includes("stairs")) return { type: source2, states: { weirdo_direction: Math.max(0, ["east", "west", "south", "north"].indexOf(String(cell2.states["minecraft:cardinal_direction"]))), upside_down_bit: cell2.states["minecraft:vertical_half"] === "top" } };
+    return { type: source2 };
   }
   if (/log|wood|stem|hyphae/.test(cell2.type)) return { type: "minecraft:oak_log", states: { pillar_axis: cell2.states.pillar_axis ?? "y" } };
   if (/leaves/.test(cell2.type)) return { type: "minecraft:azalea_leaves", states: { persistent_bit: true } };
@@ -25624,7 +25661,7 @@ var reclamationPlan = (cell2, kind, pos, dimension, read7) => {
   if (/solidified_decadence/.test(cell2.type)) return { type: hash7 % 2 ? "minecraft:clay" : "minecraft:mud" };
   const exposed = above.type === "minecraft:air" || !above.solid;
   if (exposed) return { type: ["minecraft:grass_block", "minecraft:moss_block", "minecraft:coarse_dirt", "minecraft:dirt_with_roots", "minecraft:grass_block"][hash7 % 5] };
-  return { type: /dirt|grass|flesh/.test(cell2.type) ? "minecraft:dirt" : source && /stone|andesite|diorite|granite|deepslate|tuff/.test(source) ? source : "minecraft:stone" };
+  return { type: /dirt|grass|flesh/.test(cell2.type) ? "minecraft:dirt" : source2 && /stone|andesite|diorite|granite|deepslate|tuff/.test(source2) ? source2 : "minecraft:stone" };
 };
 
 // src/core/stormDefeat.ts
@@ -25679,9 +25716,9 @@ var DecadenceStructures = class {
       if (!rule) return;
       this.metrics.structureAttempts++;
       try {
-        const source = env.source(rule.structure);
-        if (!source || ![source.size.x, source.size.y, source.size.z].every((n2) => Number.isSafeInteger(n2) && n2 > 0) || source.size.x * source.size.y * source.size.z > 4096 || this.marks.length >= 512) throw new Error("Structure missing or exceeds the 4096-cell footprint limit.");
-        this.job = { site, rule, source, rotation: rule.rotation === "random_cardinal" ? materialHash(site.pos.x, site.pos.y, site.pos.z, site.colony) % 4 : 0, scan: 0, checked: 0, cursor: 0, cells: [], reserved: false };
+        const source2 = env.source(rule.structure);
+        if (!source2 || ![source2.size.x, source2.size.y, source2.size.z].every((n2) => Number.isSafeInteger(n2) && n2 > 0) || source2.size.x * source2.size.y * source2.size.z > 4096 || this.marks.length >= 512) throw new Error("Structure missing or exceeds the 4096-cell footprint limit.");
+        this.job = { site, rule, source: source2, rotation: rule.rotation === "random_cardinal" ? materialHash(site.pos.x, site.pos.y, site.pos.z, site.colony) % 4 : 0, scan: 0, checked: 0, cursor: 0, cells: [], reserved: false };
       } catch (error) {
         this.metrics.structureRejected++;
         env.error(error);
@@ -25760,7 +25797,7 @@ var decadenceCollapsePatch = (start, seed, owned2) => {
 };
 
 // src/decadence/runtime.ts
-import { BlockPermutation as BlockPermutation11, EntityDamageCause as EntityDamageCause5, MolangVariableMap as MolangVariableMap2, Player as Player10, world as world49 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation12, EntityDamageCause as EntityDamageCause5, MolangVariableMap as MolangVariableMap2, Player as Player10, world as world49 } from "@minecraft/server";
 
 // src/decadence/persistence.ts
 var decadenceHash = (text2) => {
@@ -25827,16 +25864,16 @@ var DecadencePersistence = class {
         this.pending = { manifest: { version: 1, bank, parts: parts2.length, hash: decadenceHash(text2), length: text2.length }, parts: parts2, cursor: 0, previous: typeof previous === "string" ? previous : void 0 };
         this.network.dirty = false;
       }
-      const pending9 = this.pending;
+      const pending8 = this.pending;
       try {
-        if (pending9.cursor < pending9.parts.length) {
-          this.store.set(`decayed:decadence_${pending9.manifest.bank}_${pending9.cursor}`, pending9.parts[pending9.cursor]);
-          pending9.cursor++;
+        if (pending8.cursor < pending8.parts.length) {
+          this.store.set(`decayed:decadence_${pending8.manifest.bank}_${pending8.cursor}`, pending8.parts[pending8.cursor]);
+          pending8.cursor++;
           return;
         }
-        if (pending9.previous) this.store.set(BACKUP, pending9.previous);
-        this.store.set(HEAD, JSON.stringify(pending9.manifest));
-        this.bank = pending9.manifest.bank;
+        if (pending8.previous) this.store.set(BACKUP, pending8.previous);
+        this.store.set(HEAD, JSON.stringify(pending8.manifest));
+        this.bank = pending8.manifest.bank;
         this.pending = void 0;
         this.hasCommitted = true;
       } catch (error) {
@@ -25907,10 +25944,10 @@ var FoliageSupportRepair = class {
   step(ledger, env) {
     for (let n2 = 0; n2 < 4; n2++) {
       let candidate;
-      const queued2 = n2 % 2 === 0 ? this.pending.entries().next().value : void 0;
-      if (queued2) {
-        this.pending.delete(queued2[0]);
-        candidate = queued2[1];
+      const queued = n2 % 2 === 0 ? this.pending.entries().next().value : void 0;
+      if (queued) {
+        this.pending.delete(queued[0]);
+        candidate = queued[1];
       } else {
         if (!this.page) {
           this.pages ?? (this.pages = ledger.pages.entries());
@@ -25989,9 +26026,9 @@ var blockTendrilPath = (origin, target, velocity, seed) => {
   return path;
 };
 var blockTendrilSlice = (path, index2) => {
-  const center2 = path[index2], previous = path[Math.max(0, index2 - 1)], next2 = path[Math.min(path.length - 1, index2 + 1)], delta = { x: Math.abs(next2.x - previous.x), y: Math.abs(next2.y - previous.y), z: Math.abs(next2.z - previous.z) }, progress = index2 / Math.max(1, path.length - 1), width = progress < 0.2 ? 3 : progress < 0.75 ? 2 : 1, start = -Math.floor(width / 2), cells2 = [];
-  for (let a = start; a < start + width; a++) for (let b2 = start; b2 < start + width; b2++) cells2.push(delta.y >= Math.max(delta.x, delta.z) ? { x: center2.x + a, y: center2.y, z: center2.z + b2 } : delta.x >= delta.z ? { x: center2.x, y: center2.y + a, z: center2.z + b2 } : { x: center2.x + a, y: center2.y + b2, z: center2.z });
-  return cells2.sort((a, b2) => distanceSquared3(a, center2) - distanceSquared3(b2, center2));
+  const center3 = path[index2], previous = path[Math.max(0, index2 - 1)], next2 = path[Math.min(path.length - 1, index2 + 1)], delta = { x: Math.abs(next2.x - previous.x), y: Math.abs(next2.y - previous.y), z: Math.abs(next2.z - previous.z) }, progress = index2 / Math.max(1, path.length - 1), width = progress < 0.2 ? 3 : progress < 0.75 ? 2 : 1, start = -Math.floor(width / 2), cells2 = [];
+  for (let a = start; a < start + width; a++) for (let b2 = start; b2 < start + width; b2++) cells2.push(delta.y >= Math.max(delta.x, delta.z) ? { x: center3.x + a, y: center3.y, z: center3.z + b2 } : delta.x >= delta.z ? { x: center3.x, y: center3.y + a, z: center3.z + b2 } : { x: center3.x + a, y: center3.y + b2, z: center3.z });
+  return cells2.sort((a, b2) => distanceSquared3(a, center3) - distanceSquared3(b2, center3));
 };
 var DecadenceBlockTendrils = class {
   constructor(ownership) {
@@ -26600,17 +26637,17 @@ var blockReadAttempts = 0;
 var permutationAttempts = 0;
 var veinPlacements = 0;
 var veinRemovals = 0;
-var writePermutation = (block2, permutation2) => {
+var writePermutation = (block2, permutation) => {
   permutationAttempts++;
   sampleCache.clear();
   deferredConversions.clear();
   veinCells.delete(block2.dimension.id + ":" + block2.location.x + "," + block2.location.y + "," + block2.location.z);
   veinProofs.invalidate(block2.dimension.id, block2.location);
   const before = decadenceProfiler.active && block2.typeId === FLESH_VEINS;
-  block2.setPermutation(permutation2);
+  block2.setPermutation(permutation);
   if (decadenceProfiler.active) {
-    if (before && permutation2.type.id !== FLESH_VEINS) veinRemovals++;
-    else if (!before && permutation2.type.id === FLESH_VEINS) veinPlacements++;
+    if (before && permutation.type.id !== FLESH_VEINS) veinRemovals++;
+    else if (!before && permutation.type.id === FLESH_VEINS) veinPlacements++;
   }
 };
 var reportCaughtError2 = (scope3, operation, error, options) => {
@@ -26775,7 +26812,7 @@ var collapseStep = profileCallback("decadence/collapse", (tick4, pressure) => {
       if (!below.isAir && Math.random() > (exposed ? 0.2 : 0.03)) return false;
       const plan = cell2.type.startsWith("minecraft:") ? planDecadenceConversion(block2.typeId, block2.permutation.getAllStates(), false, { pos: cell2.pos, seed: cell2.owner }) : void 0;
       if (cell2.type.startsWith("minecraft:") && !plan) return "skip";
-      if (!spawnCrumblingBlock(block2, true, below, plan ? BlockPermutation11.resolve(plan.type, plan.states) : void 0)) return false;
+      if (!spawnCrumblingBlock(block2, true, below, plan ? BlockPermutation12.resolve(plan.type, plan.states) : void 0)) return false;
       wrote("decoration");
       corruptionOwnership.release(cell2.dimension, cell2.pos);
       fleshVeins.changed(cell2.dimension, cell2.pos);
@@ -26866,11 +26903,11 @@ var starterGround = (dimension, pos) => {
   }
   throw Error("Place the starter against corruptible natural ground.");
 };
-var startDecadenceColony = (dimension, pos, source = {}) => {
-  if (!validProvenance(source) || source.reclaiming || source.dormant) throw Error("Invalid outbreak provenance.");
+var startDecadenceColony = (dimension, pos, source2 = {}) => {
+  if (!validProvenance(source2) || source2.reclaiming || source2.dormant) throw Error("Invalid outbreak provenance.");
   decadenceReady();
   if (!dimension.isChunkLoaded(pos)) throw new Error("Decadence starter requires loaded terrain.");
-  let candidate = source.storm ? blockAt2(dimension.id, pos) : dimension.getBlock(pos);
+  let candidate = source2.storm ? blockAt2(dimension.id, pos) : dimension.getBlock(pos);
   if (typeof candidate === "string") throw Error("Outbreak terrain is unavailable within the shared probe budget.");
   let block2 = candidate;
   if (block2?.isAir) {
@@ -26879,18 +26916,18 @@ var startDecadenceColony = (dimension, pos, source = {}) => {
   }
   if (!block2 || block2.getComponent("minecraft:inventory") || block2.typeId !== DECADENCE_STARTER && !planDecadenceConversion(block2.typeId, block2.permutation.getAllStates(), block2.isWaterlogged)) throw new Error("Place the starter on corruptible natural ground.");
   const previous = corruptionOwnership.get(dimension.id, pos);
-  if (previous && (decadence.colonies.get(previous.owner)?.storm !== source.storm || JSON.stringify(decadence.colonies.get(previous.owner)?.territory) !== JSON.stringify(source.territory))) throw Error("Starter belongs to a different origin.");
+  if (previous && (decadence.colonies.get(previous.owner)?.storm !== source2.storm || JSON.stringify(decadence.colonies.get(previous.owner)?.territory) !== JSON.stringify(source2.territory))) throw Error("Starter belongs to a different origin.");
   if (previous && block2.typeId !== DECADENCE_STARTER) throw Error("Ground already belongs to a corruption colony.");
   const existing = [...decadence.colonies.values()].find((c) => c.dimension === dimension.id && distanceSquared3(c.origin, pos) === 0);
-  if (existing && (existing.dissipating || existing.automatic || existing.storm !== source.storm || JSON.stringify(existing.territory) !== JSON.stringify(source.territory))) throw Error("Starter belongs to a different origin.");
-  const existed = !!existing, colony = decadence.start(dimension.id, pos, source.storm);
-  if (!existed) Object.assign(colony, provenance(source));
+  if (existing && (existing.dissipating || existing.automatic || existing.storm !== source2.storm || JSON.stringify(existing.territory) !== JSON.stringify(source2.territory))) throw Error("Starter belongs to a different origin.");
+  const existed = !!existing, colony = decadence.start(dimension.id, pos, source2.storm);
+  if (!existed) Object.assign(colony, provenance(source2));
   const original = block2.permutation, waterlogged = block2.isWaterlogged;
   try {
     corruptionOwnership.registerOwner({ id: colony.id, dimension: colony.dimension, origin: colony.origin, ...provenance(colony) });
     if (!previous && !corruptionOwnership.canClaim(dimension.id, pos)) corruptionOwnership.flush();
     if (!previous && !corruptionOwnership.claim(dimension.id, pos, colony.id, DECADENCE_STARTER, 4)) throw Error("Unable to claim starter ground");
-    if (block2.typeId !== DECADENCE_STARTER) writePermutation(block2, BlockPermutation11.resolve(DECADENCE_STARTER));
+    if (block2.typeId !== DECADENCE_STARTER) writePermutation(block2, BlockPermutation12.resolve(DECADENCE_STARTER));
     fleshVeins.seed(dimension.id, pos, colony.id, FLESH_VEINS, 0);
     nextSave = 0;
     return colony;
@@ -26914,9 +26951,9 @@ var startDecadenceOutbreak = (dimension, location) => {
   decadenceReady();
   if (!environment2.enabled()) throw Error("Enable Decadence and mobGriefing before starting an outbreak.");
   if (![location.x, location.y, location.z].every(Number.isFinite)) throw Error("Outbreak requires a valid location.");
-  const center2 = { x: Math.floor(location.x), y: Math.floor(location.y), z: Math.floor(location.z) }, height = dimension.heightRange;
+  const center3 = { x: Math.floor(location.x), y: Math.floor(location.y), z: Math.floor(location.z) }, height = dimension.heightRange;
   for (const [dx, dz] of [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4], [4, 4], [-4, 4], [4, -4], [-4, -4]]) {
-    const column = { x: center2.x + dx, y: Math.max(height.min, Math.min(height.max - 1, center2.y)), z: center2.z + dz };
+    const column = { x: center3.x + dx, y: Math.max(height.min, Math.min(height.max - 1, center3.y)), z: center3.z + dz };
     if (!dimension.isChunkLoaded(column)) continue;
     const top = dimension.getTopmostBlock(column);
     if (!top) continue;
@@ -27222,7 +27259,7 @@ var ensureOutbreakNode = (colony, stamp) => {
   try {
     if (owned2) corruptionOwnership.release(colony.dimension, stamp.center);
     if (!corruptionOwnership.claim(colony.dimension, stamp.center, colony.id, DECADENCE_STARTER, 4)) throw Error("Unable to claim corruption node");
-    writePermutation(block2, BlockPermutation11.resolve(DECADENCE_STARTER));
+    writePermutation(block2, BlockPermutation12.resolve(DECADENCE_STARTER));
     wrote("fill");
     fleshVeins.seed(colony.dimension, stamp.center, colony.id, FLESH_VEINS, 0);
     emitDecadenceParticle(block2.dimension, { x: stamp.center.x + 0.5, y: stamp.center.y + 0.5, z: stamp.center.z + 0.5 }, "decayed:block_decay");
@@ -27367,7 +27404,7 @@ var environment2 = { node: ensureOutbreakNode, deferral: () => conversionWaitRea
   const original = block2.permutation, waterlogged = block2.isWaterlogged;
   convertedSources.set(dimension + ":" + pos.x + "," + pos.y + "," + pos.z, block2.typeId);
   try {
-    const target = BlockPermutation11.resolve(plan.type, plan.states);
+    const target = BlockPermutation12.resolve(plan.type, plan.states);
     if (!corruptionOwnership.claim(dimension, pos, colony, plan.type, owner.automatic && kind === 4 ? 0 : kind)) return "blocked";
     writePermutation(block2, target);
     wrote(work);
@@ -27412,10 +27449,10 @@ var placeOwned = (dimension, pos, colony, type, kind, states16 = {}, work = "dec
   if (!sprout && (!block2.isAir || previous)) return "blocked";
   const original = block2.permutation;
   try {
-    const permutation2 = BlockPermutation11.resolve(type, states16);
+    const permutation = BlockPermutation12.resolve(type, states16);
     if (sprout) corruptionOwnership.release(dimension, pos);
     if (!corruptionOwnership.claim(dimension, pos, colony, type, kind)) throw Error("Unable to claim owned growth");
-    writePermutation(block2, permutation2);
+    writePermutation(block2, permutation);
     wrote(work);
     if (sprout) {
       veinProofs.invalidate(dimension, pos);
@@ -27487,10 +27524,10 @@ var veinEnvironment = {
       const original = block2.permutation, upperOriginal = typeof upper === "object" ? upper.permutation : void 0;
       try {
         if (!corruptionOwnership.claim(dimension, pos, owner, type, 1)) return "blocked";
-        writePermutation(block2, BlockPermutation11.resolve(type, { ...states16, "minecraft:block_face": natural2 === "tall" ? "north" : "down" }));
+        writePermutation(block2, BlockPermutation12.resolve(type, { ...states16, "minecraft:block_face": natural2 === "tall" ? "north" : "down" }));
         wrote("decoration");
         if (upper && typeof upper !== "string") {
-          writePermutation(upper, BlockPermutation11.resolve("minecraft:air"));
+          writePermutation(upper, BlockPermutation12.resolve("minecraft:air"));
           wrote("decoration");
         }
         return "placed";
@@ -27516,7 +27553,7 @@ var veinEnvironment = {
       const original = block2.permutation;
       try {
         if (!corruptionOwnership.claim(dimension, pos, owner, type, 1)) return "blocked";
-        writePermutation(block2, BlockPermutation11.resolve(type, states16));
+        writePermutation(block2, BlockPermutation12.resolve(type, states16));
         block2.setWaterlogged(true);
         wrote("decoration");
         return "placed";
@@ -27538,7 +27575,7 @@ var veinEnvironment = {
       try {
         corruptionOwnership.release(dimension, pos);
         if (!corruptionOwnership.claim(dimension, pos, owner, type, 1)) throw Error("Unable to promote owned vine");
-        writePermutation(block2, BlockPermutation11.resolve(type, states16));
+        writePermutation(block2, BlockPermutation12.resolve(type, states16));
         if (wet) block2.setWaterlogged(true);
         wrote("decoration");
         return "placed";
@@ -27570,10 +27607,10 @@ var veinEnvironment = {
           replaced = true;
           if (!corruptionOwnership.claim(dimension, pos, owner, restored, 1)) throw Error("Unable to reclaim consumed vegetation");
           if (tall && !corruptionOwnership.claim(dimension, upper.location, owner, restored, 1)) throw Error("Unable to claim restored tall grass");
-          writePermutation(block2, BlockPermutation11.resolve(restored, tall ? { "decayed:half": 0 } : { "decayed:variant": corruptionHash(pos.x, pos.y, pos.z, owner) % 2 }));
+          writePermutation(block2, BlockPermutation12.resolve(restored, tall ? { "decayed:half": 0 } : { "decayed:variant": corruptionHash(pos.x, pos.y, pos.z, owner) % 2 }));
           wrote("decoration");
           if (tall) {
-            writePermutation(upper, BlockPermutation11.resolve(restored, { "decayed:half": 1 }));
+            writePermutation(upper, BlockPermutation12.resolve(restored, { "decayed:half": 1 }));
             upperPlaced = true;
             wrote("decoration");
           }
@@ -27581,7 +27618,7 @@ var veinEnvironment = {
           return "placed";
         } catch (error) {
           if (upperPlaced && typeof upper === "object") try {
-            writePermutation(upper, BlockPermutation11.resolve("minecraft:air"));
+            writePermutation(upper, BlockPermutation12.resolve("minecraft:air"));
           } catch (rollback) {
             reportCaughtError2("decadence/veins", "roll back restored upper half", rollback, { level: "error" });
           }
@@ -27602,7 +27639,7 @@ var veinEnvironment = {
     }
     try {
       const wet = block2.isWaterlogged, previousMask = veinMask(block2.permutation.getAllStates());
-      writePermutation(block2, BlockPermutation11.resolve(mask2 ? type : wet ? "minecraft:water" : "minecraft:air", mask2 ? states16 : {}));
+      writePermutation(block2, BlockPermutation12.resolve(mask2 ? type : wet ? "minecraft:water" : "minecraft:air", mask2 ? states16 : {}));
       if (mask2 && wet) block2.setWaterlogged(true);
       wrote("decoration");
       if (!mask2) {
@@ -27689,7 +27726,7 @@ var ecologyEnvironment = {
     }
     const claimed3 = [];
     try {
-      const permutations = targets2.map((target) => BlockPermutation11.resolve(target.type, target.states));
+      const permutations = targets2.map((target) => BlockPermutation12.resolve(target.type, target.states));
       for (const target of targets2) {
         if (!corruptionOwnership.claim(job.dimension, target.pos, job.owner, target.type, fluid ? 0 : 1)) throw new Error("Ecology ownership claim rejected");
         claimed3.push(target.pos);
@@ -27717,9 +27754,9 @@ var structureEnvironment = {
   source: (id) => {
     const structure = world49.structureManager.get(id);
     return structure ? { size: structure.size, cell: (pos) => {
-      const permutation2 = structure.getBlockPermutation(pos);
+      const permutation = structure.getBlockPermutation(pos);
       if (structure.getIsWaterlogged(pos)) throw new Error("Waterlogged structures require a reviewed conversion rule.");
-      return permutation2 ? { type: permutation2.type.id, states: permutation2.getAllStates() } : void 0;
+      return permutation ? { type: permutation.type.id, states: permutation.getAllStates() } : void 0;
     } } : void 0;
   },
   read: (dimension, pos) => {
@@ -27877,7 +27914,7 @@ var decadenceFloraEnvironment = {
     try {
       const states16 = block2.permutation.getAllStates();
       if (states16[state2] === value4) return "blocked";
-      writePermutation(block2, BlockPermutation11.resolve(type, { ...states16, [state2]: value4 }));
+      writePermutation(block2, BlockPermutation12.resolve(type, { ...states16, [state2]: value4 }));
       wrote("decoration");
       return "placed";
     } catch (error) {
@@ -28008,7 +28045,7 @@ world49.afterEvents.playerPlaceBlock.subscribe(profileCallback("decadence/starte
   try {
     decadenceReady();
     const colony = startDecadenceColony(block2.dimension, starterGround(block2.dimension, block2.location));
-    writePermutation(block2, BlockPermutation11.resolve("minecraft:air"));
+    writePermutation(block2, BlockPermutation12.resolve("minecraft:air"));
     player.sendMessage("The Decadence colony " + colony.id + " registered in the ground.");
   } catch (error) {
     player.sendMessage(String(error));
@@ -28142,7 +28179,7 @@ var cleanupStep = () => {
       }
     }
     try {
-      writePermutation(block2, BlockPermutation11.resolve(replacement.type, replacement.states));
+      writePermutation(block2, BlockPermutation12.resolve(replacement.type, replacement.states));
       terrainWrites++;
       if (colony.reclaiming) reclaimedBlocks++;
       if (!state2.patchCounted) {
@@ -28316,16 +28353,16 @@ registerScheduledTask({ id: "decadence/simulation", scope: "decadence/simulation
           decadence.tick(tick4, environment2, 0);
         },
         branches: () => {
-          const advances = virtualCores.metrics.advances, pending9 = fleshVeins.pending;
+          const advances = virtualCores.metrics.advances, pending8 = fleshVeins.pending;
           if (environment2.enabled()) virtualCores.step({ read: veinEnvironment.read, valid: veinEnvironment.valid, seed: (dimension, pos, owner, face2) => fleshVeins.seed(dimension, pos, owner, FLESH_VEINS, face2, true, false), dirty: () => {
             decadence.dirty = true;
           } }, 2);
-          return !environment2.enabled() || !virtualCores.activeChunkCount || virtualCores.metrics.advances > advances || fleshVeins.pending > pending9;
+          return !environment2.enabled() || !virtualCores.activeChunkCount || virtualCores.metrics.advances > advances || fleshVeins.pending > pending8;
         },
         ecology: () => {
-          const pending9 = ecology.pending, writes4 = terrainWrites;
+          const pending8 = ecology.pending, writes4 = terrainWrites;
           if (environment2.enabled()) ecology.step(ecologyEnvironment, Number(Config.get("decadence.fluid_depth", 2)));
-          return !pending9 || ecology.pending < pending9 || terrainWrites > writes4;
+          return !pending8 || ecology.pending < pending8 || terrainWrites > writes4;
         },
         support: () => {
           const retired2 = fleshVeins.retired;
@@ -28339,7 +28376,7 @@ registerScheduledTask({ id: "decadence/simulation", scope: "decadence/simulation
             const block2 = blockAt2(cell2.dimension, cell2.pos);
             if (typeof block2 === "string" || block2.typeId !== cell2.type) return false;
             try {
-              writePermutation(block2, BlockPermutation11.resolve("minecraft:air"));
+              writePermutation(block2, BlockPermutation12.resolve("minecraft:air"));
               wrote("decoration");
               corruptionOwnership.release(cell2.dimension, cell2.pos);
               return true;
@@ -28641,8 +28678,8 @@ var tickProceduralAtmosphere = (tick4 = system60.currentTick) => {
     }
   }
 };
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) states5.delete(id);
+onStormReloadCleanup((ids) => {
+  for (const id of ids) states5.delete(id);
 });
 
 // src/procedural/ProceduralManager.ts
@@ -29111,8 +29148,8 @@ var startProceduralManager = () => {
   } });
   unregisterAtmosphere = registerTickTask({ id: "procedural-atmosphere", scope: "ProceduralAtmosphere", lane: "visual", priority: 30, interval: 20, run: ({ tick: tick4 }) => tickProceduralAtmosphere(tick4) });
 };
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) consequenceStates.delete(id);
+onStormReloadCleanup((ids) => {
+  for (const id of ids) consequenceStates.delete(id);
 });
 
 // src/ticking/legacyCatalyst.ts
@@ -29458,25 +29495,25 @@ var feedCommandedWither = (wither, points = 1) => {
   queueFromPoints(wither);
 };
 var clusterCursors = /* @__PURE__ */ new Map();
-var nearbyClusters = (id, dimension, center2) => {
+var nearbyClusters = (id, dimension, center3) => {
   let clusterCursor = clusterCursors.get(id) ?? 0;
   const radiusSquared = CFG.scanRadius * CFG.scanRadius, out = [], clusters = cache.shakingClusters ?? [];
   for (let i2 = 0, n2 = Math.min(64, clusters.length); i2 < n2; i2++) {
     const cluster = clusters[clusterCursor++ % clusters.length];
     if (!valid18(cluster) || cluster.dimension.id !== dimension.id) continue;
-    if (distSq2(cluster.location, center2) <= radiusSquared) out.push(cluster);
+    if (distSq2(cluster.location, center3) <= radiusSquared) out.push(cluster);
   }
   clusterCursors.set(id, clusters.length ? clusterCursor % clusters.length : 0);
   return out;
 };
 var absorbClusters = (wither) => {
   if (!valid18(wither)) return;
-  const center2 = clusterAbsorptionTarget(wither), radiusSquared = COMMANDED_CLUSTER_ABSORPTION.radius * COMMANDED_CLUSTER_ABSORPTION.radius;
+  const center3 = clusterAbsorptionTarget(wither), radiusSquared = COMMANDED_CLUSTER_ABSORPTION.radius * COMMANDED_CLUSTER_ABSORPTION.radius;
   let eaten = 0;
-  for (const cluster of nearbyClusters(wither.id, wither.dimension, center2)) {
+  for (const cluster of nearbyClusters(wither.id, wither.dimension, center3)) {
     const ownership = getClusterPullOwner(cluster);
     if (!isClusterPullable(cluster) || ownership?.mode === "beam" || ownership?.sourceId && ownership.sourceId !== wither.id) continue;
-    const p = cluster.location, x = center2.x - p.x, y = center2.y - p.y, z = center2.z - p.z;
+    const p = cluster.location, x = center3.x - p.x, y = center3.y - p.y, z = center3.z - p.z;
     if (x * x + y * y + z * z > radiusSquared) continue;
     const represented = consumeClusterGroup(cluster);
     if (!represented) continue;
@@ -29631,8 +29668,8 @@ registerStormFeeder("catalyst", feedCommandedWither);
 system64.afterEvents.scriptEventReceive.subscribe(profileCallback("ticking/CommandedWitherTick/event:ScriptEventCommandMessageAfterEventSignal", ({ id, sourceEntity }) => {
   if (id === "decayed:catalyst_destroyer" && sourceEntity?.isValid && isCatalystState(sourceEntity)) transformCommandedWither(sourceEntity);
 }));
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) {
+onStormReloadCleanup((ids) => {
+  for (const id of ids) {
     mismatch.delete(id);
     stageQueues.delete(id);
     targetCache.delete(id);
@@ -29815,13 +29852,13 @@ var snapOnVariantChange = (storm) => {
   const currentSkin = skin(storm), currentVariant = variant(storm);
   syncProceduralEvolutionState(storm);
   if (!isActiveMainStorm(storm)) return;
-  const variantKey = currentSkin === 1 ? O_DV : currentSkin === 3 ? O_VV : void 0, pending9 = (countRuntimeOperation("dynamicReads"), storm.getDynamicProperty("decayed:natural_evolution_variant"));
-  if (variantKey && pending9 === currentVariant) {
+  const variantKey = currentSkin === 1 ? O_DV : currentSkin === 3 ? O_VV : void 0, pending8 = (countRuntimeOperation("dynamicReads"), storm.getDynamicProperty("decayed:natural_evolution_variant"));
+  if (variantKey && pending8 === currentVariant) {
     sbSet(storm, variantKey, currentVariant);
     countRuntimeOperation("dynamicWrites"), storm.setDynamicProperty("decayed:natural_evolution_variant");
     return;
   }
-  if (variantKey && typeof pending9 === "number" && currentVariant !== sbGet(storm, variantKey)) countRuntimeOperation("dynamicWrites"), storm.setDynamicProperty("decayed:natural_evolution_variant");
+  if (variantKey && typeof pending8 === "number" && currentVariant !== sbGet(storm, variantKey)) countRuntimeOperation("dynamicWrites"), storm.setDynamicProperty("decayed:natural_evolution_variant");
   if (currentSkin === 1) {
     const previous = sbGet(storm, O_DV);
     if (currentVariant === previous) return;
@@ -29891,12 +29928,12 @@ var consumeClustersForMainStorm = (storms) => {
     const recipient = stormGrowthRecipient(storm);
     if (!recipient) continue;
     snapOnVariantChange(recipient);
-    const center2 = getAbsorbCenter(storm), radius3 = getAbsorbRadius(storm), radiusSq = radius3 * radius3;
-    if (!storm.dimension.isChunkLoaded(center2)) continue;
+    const center3 = getAbsorbCenter(storm), radius3 = getAbsorbRadius(storm), radiusSq = radius3 * radius3;
+    if (!storm.dimension.isChunkLoaded(center3)) continue;
     let consumeCursor = consumeCursors.get(storm.id) ?? 0;
     for (let i2 = 0, n2 = Math.min(96, cache.shakingClusters.length); i2 < n2; i2++) {
       const cluster = cache.shakingClusters[consumeCursor++ % cache.shakingClusters.length];
-      if (!valid19(cluster) || consumed.has(cluster.id) || cluster.dimension.id !== storm.dimension.id || !isClusterPullable(cluster) || distSq3(cluster.location, center2) > radiusSq) continue;
+      if (!valid19(cluster) || consumed.has(cluster.id) || cluster.dimension.id !== storm.dimension.id || !isClusterPullable(cluster) || distSq3(cluster.location, center3) > radiusSq) continue;
       const owner = getClusterPullOwner(cluster);
       if (owner.mode === "beam" || owner.sourceId && owner.sourceId !== storm.id) continue;
       if (cluster.getDynamicProperty("decayed:terrain_impact") !== void 0) continue;
@@ -29996,13 +30033,13 @@ var nextDragonStage = (storm) => {
   return next2 ? { form, stage: next2.replace(form === "destroyer" ? "decayed:phase" : "decayed:devour_phase", "") } : void 0;
 };
 registerStormFeeder("minecraft:ender_dragon", feedStorm);
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) {
+onStormReloadCleanup((ids) => {
+  for (const id of ids) {
     passiveNext.delete(id);
     growthRemainders.delete(id);
     consumeCursors.delete(id);
   }
-  for (const [key9, credit] of clusterCredits) if (ids2.has(credit.consumer) || ids2.has(credit.recipient)) clusterCredits.delete(key9);
+  for (const [key9, credit] of clusterCredits) if (ids.has(credit.consumer) || ids.has(credit.recipient)) clusterCredits.delete(key9);
 });
 
 // src/ticking/WitherStormTick_modular.ts
@@ -30256,8 +30293,8 @@ world53.afterEvents.entityRemove.subscribe(({ removedEntityId }) => {
   loaded6.delete(removedEntityId);
   for (const [id, record6] of records3) if (record6.visual.id === removedEntityId) remove(id);
 });
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) {
+onStormReloadCleanup((ids) => {
+  for (const id of ids) {
     remove(id);
     loaded6.delete(id);
   }
@@ -30829,8 +30866,8 @@ var ensurePlayDeadSegments = (owner) => {
     countRuntimeOperation("dynamicWrites"), owner.setDynamicProperty(REVIVE_LAYOUT, JSON.stringify(layout));
   }
 };
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) pending4.delete(id);
+onStormReloadCleanup((ids) => {
+  for (const id of ids) pending4.delete(id);
 });
 onStormReloadResume((entities) => {
   for (const entity of entities) if (isStormHostDragon(entity) && entity.getDynamicProperty(REVIVE_PENDING) === true) pending4.set(entity.id, entity);
@@ -30891,7 +30928,11 @@ var phaseRequest = (action, operation, value4) => {
 
 // src/systems/bowels.ts
 import {
+  BlockPermutation as BlockPermutation14,
+  EntityDamageCause as EntityDamageCause6,
   EntityInitializationCause,
+  EquipmentSlot as EquipmentSlot10,
+  ItemStack as ItemStack10,
   MolangVariableMap as MolangVariableMap5,
   Player as Player16,
   WeatherType as WeatherType2,
@@ -31099,12 +31140,17 @@ var playBowelsCoreHitFeedback = (hurtEntity) => {
   try {
     hurtEntity.playAnimation("animation.decayed_content.command_blockbowels.hit");
     hurtEntity.dimension.playSound("decayed:bowels.hurt", hurtEntity.location);
+    hurtEntity.dimension.playSound("decayed:command_block.hit", hurtEntity.location, { volume: 1, pitch: 1.05 });
     hurtEntity.dimension.playSound("block.command_block_pulse", hurtEntity.location, { volume: 1, pitch: 1.2 });
-    hurtEntity.dimension.spawnParticle("minecraft:heart_particle", {
+    const burstPos = {
       x: hurtEntity.location.x,
       y: hurtEntity.location.y + 0.5,
       z: hurtEntity.location.z
-    }, new MolangVariableMap4());
+    };
+    const vars = new MolangVariableMap4();
+    hurtEntity.dimension.spawnParticle("decayed:command_block_shockwave", burstPos, vars);
+    hurtEntity.dimension.spawnParticle("decayed:falling_sparks", burstPos, vars);
+    hurtEntity.dimension.spawnParticle("decayed:withered_wire_dust_particle", burstPos, vars);
   } catch {
   }
 };
@@ -31349,7 +31395,7 @@ var computeStormBowelsMetrics = (parent, previousMaxTier) => {
 };
 
 // src/systems/bowelsWorldgen.ts
-import { BlockPermutation as BlockPermutation12, BlockVolume, system as system70, world as world59 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation13, BlockVolume, system as system70, world as world59 } from "@minecraft/server";
 var SCOPE3 = "systems/bowelsWorldgen";
 var BOWELS_GEN_OBJECTIVE = "decayed_bwl_gen";
 var SENTINEL_Y = 44;
@@ -31400,17 +31446,17 @@ var permObsidian;
 var cooldownUntilTick = 0;
 var clockNow3 = () => {
   try {
-    const perf = globalThis.performance;
-    if (typeof perf?.now === "function") return perf.now();
+    const perf2 = globalThis.performance;
+    if (typeof perf2?.now === "function") return perf2.now();
   } catch {
   }
   return Date.now();
 };
-var airPerm = () => permAir ?? (permAir = BlockPermutation12.resolve("minecraft:air"));
-var hardenedFleshPerm = () => permHardenedFlesh ?? (permHardenedFlesh = BlockPermutation12.resolve("decayed:hardened_storm_flesh"));
-var bleedingFleshPerm = () => permBleedingFlesh ?? (permBleedingFlesh = BlockPermutation12.resolve("decayed:bleeding_storm_flesh"));
-var witheredPlanksPerm = () => permWitheredPlanks ?? (permWitheredPlanks = BlockPermutation12.resolve("decayed:withered_planks"));
-var obsidianPerm = () => permObsidian ?? (permObsidian = BlockPermutation12.resolve("minecraft:obsidian"));
+var airPerm = () => permAir ?? (permAir = BlockPermutation13.resolve("minecraft:air"));
+var hardenedFleshPerm = () => permHardenedFlesh ?? (permHardenedFlesh = BlockPermutation13.resolve("decayed:hardened_storm_flesh"));
+var bleedingFleshPerm = () => permBleedingFlesh ?? (permBleedingFlesh = BlockPermutation13.resolve("decayed:bleeding_storm_flesh"));
+var witheredPlanksPerm = () => permWitheredPlanks ?? (permWitheredPlanks = BlockPermutation13.resolve("decayed:withered_planks"));
+var obsidianPerm = () => permObsidian ?? (permObsidian = BlockPermutation13.resolve("minecraft:obsidian"));
 var markVerified = (memKey) => {
   if (verifiedChunks.has(memKey)) return;
   if (verifiedChunks.size >= VERIFIED_CAPACITY) {
@@ -31939,9 +31985,9 @@ var enqueueTargetChunks = (dim, target, centerCx, centerCz) => {
       if (isChunkUpToDate(dim, cx, cz, metrics4.tier, ring <= 1, origin, instance, metrics4.useSanctumStructure)) continue;
       let duplicate = false;
       for (let q = 0; q < chunkGenerationQueue.length; q++) {
-        const queued2 = chunkGenerationQueue[q];
-        if (queued2.instanceId === instance.id && queued2.cx === cx && queued2.cz === cz) {
-          if (ring < queued2.ring) queued2.ring = ring;
+        const queued = chunkGenerationQueue[q];
+        if (queued.instanceId === instance.id && queued.cx === cx && queued.cz === cz) {
+          if (ring < queued.ring) queued.ring = ring;
           duplicate = true;
           break;
         }
@@ -32099,8 +32145,11 @@ var OWNER2 = "decayed:bowels_instance";
 var RETURN = "decayed:bowels_return_v1";
 var EXIT = "decayed:bowels_exit_requested";
 var FOG = "decayed_bowels";
+var AURA_LIGHT_ID2 = "decayed:bowels_aura_light";
 var CORE2 = "decayed:command_block_bowels";
 var VISUALS = "decayed:command_block_visuals";
+var CORE_EQUIPPED_TAG = "decayed:cb_equipped";
+var BOWELS_VISUALS_TAG = "decayed:bowels_core_visuals";
 var CORE_MAX_HP_PROP = "decayed:core_max_hp";
 var CORE_SHIELD_HP_PROP = "decayed:core_shield_hp";
 var CORE_BASE_ENTITY_MAX_HP = 64;
@@ -32125,8 +32174,34 @@ var coreShieldHp = /* @__PURE__ */ new Map();
 var evacuateAt = /* @__PURE__ */ new Map();
 var nextHazardCheckTick = /* @__PURE__ */ new Map();
 var atmosphere = /* @__PURE__ */ new Map();
+var fogApplied = /* @__PURE__ */ new Map();
+var playerAuraCells = /* @__PURE__ */ new Map();
+var lastCoreHudAt = /* @__PURE__ */ new Map();
+var shieldBrokenCores = /* @__PURE__ */ new Set();
 var signals = /* @__PURE__ */ new Map();
 var worldgenTargets = [];
+var auraLightPermCache;
+var airPermCache;
+var getAuraLightPerm = () => {
+  if (!auraLightPermCache) {
+    try {
+      auraLightPermCache = BlockPermutation14.resolve(AURA_LIGHT_ID2);
+    } catch {
+      return void 0;
+    }
+  }
+  return auraLightPermCache;
+};
+var getAirPerm = () => {
+  if (!airPermCache) {
+    try {
+      airPermCache = BlockPermutation14.resolve("minecraft:air");
+    } catch {
+      return void 0;
+    }
+  }
+  return airPermCache;
+};
 var PASSIVE_TYPES = new Set(
   [
     "cow",
@@ -32284,10 +32359,10 @@ var ensureBowelsDimension = () => {
     return void 0;
   }
 };
-onStormReloadRemap((ids2) => {
+onStormReloadRemap((ids) => {
   if (ready2 || ensureBowelsDimension()) tryLoad();
   for (const instance of instances.values()) {
-    const owner = ids2.get(instance.owner);
+    const owner = ids.get(instance.owner);
     if (owner) {
       byOwner.delete(instance.owner);
       instance.owner = owner;
@@ -32296,7 +32371,7 @@ onStormReloadRemap((ids2) => {
     }
   }
   for (const session of sessions2.values()) {
-    session.owner = ids2.get(session.owner) ?? session.owner;
+    session.owner = ids.get(session.owner) ?? session.owner;
   }
 });
 var originOf = (instance) => bowelsOrigin(instance.index);
@@ -32366,6 +32441,14 @@ var resolveBowelsTarget = (candidate) => {
   }
   if (isStormBodyDragon(candidate)) return candidate;
   return void 0;
+};
+var isFluidSurfaceEntity = (entity) => {
+  if (entity.typeId.startsWith("decayed:fluid_")) return true;
+  try {
+    return entity.matches({ families: ["fluid_surface"] });
+  } catch {
+    return false;
+  }
 };
 var isPermanentlyRetiredStorm = (entity) => {
   countRuntimeOperation("dynamicReads");
@@ -32473,7 +32556,7 @@ var blockSafe = (dimension, position3) => {
   const floor = dimension.getBlock({ ...p, y: p.y - 1 });
   return !!foot?.isAir && !!head?.isAir && !!floor && !floor.isLiquid && floorSupports(floor.typeId);
 };
-var findSafe = (dimension, center2, budget2 = { remaining: 16 }, limit = 16) => {
+var findSafe = (dimension, center3, budget2 = { remaining: 16 }, limit = 16) => {
   let visited = 0;
   for (const [dx, dz] of [
     [0, 0],
@@ -32496,9 +32579,9 @@ var findSafe = (dimension, center2, budget2 = { remaining: 16 }, limit = 16) => 
   ]) {
     if (visited++ >= limit || budget2.remaining-- <= 0) return void 0;
     const candidate = {
-      x: Math.floor(center2.x + dx) + 0.5,
-      y: Math.floor(center2.y),
-      z: Math.floor(center2.z + dz) + 0.5
+      x: Math.floor(center3.x + dx) + 0.5,
+      y: Math.floor(center3.y),
+      z: Math.floor(center3.z + dz) + 0.5
     };
     if (!dimension.isChunkLoaded(candidate)) continue;
     if (blockSafe(dimension, candidate)) return candidate;
@@ -32633,13 +32716,101 @@ var ensure = (parent, entrant) => {
   set(parent, OWNER2, id);
   return instance;
 };
+var retireStormCheckpoint = (stormId) => {
+  try {
+    countRuntimeOperation("dynamicReads");
+    const rawCheckpoint = world60.getDynamicProperty("decayed:storm_checkpoint_v1_" + stormId);
+    if (typeof rawCheckpoint === "string" && rawCheckpoint.length > 0) {
+      const parsed = JSON.parse(rawCheckpoint);
+      for (const segId of [parsed.severed_left, parsed.severed_right]) {
+        if (typeof segId !== "string" || !segId) continue;
+        countRuntimeOperation("dynamicWrites");
+        world60.setDynamicProperty("decayed:removed_storm_" + segId, true);
+        const seg = world60.getEntity(segId);
+        if (seg?.isValid && isStormBodyDragon(seg)) {
+          try {
+            removeStormOwner(seg);
+          } catch {
+          }
+        }
+      }
+      countRuntimeOperation("dynamicWrites");
+      world60.setDynamicProperty("decayed:storm_checkpoint_v1_" + stormId, void 0);
+    }
+  } catch {
+  }
+};
+var cleanupLoadedParentStorm = (parent, withDeathEffects) => {
+  if (!parent.isValid) return;
+  countRuntimeOperation("dynamicWrites");
+  world60.setDynamicProperty("decayed:removed_storm_" + parent.id, true);
+  retireStormCheckpoint(parent.id);
+  try {
+    const shellId = get(parent, "decayed:native_shell_visual");
+    if (typeof shellId === "string") {
+      const shell = world60.getEntity(shellId);
+      if (shell?.isValid) shell.remove();
+    }
+  } catch {
+  }
+  if (isStormHostDragon(parent)) {
+    try {
+      const rawLayout = get(parent, "decayed:revive_layout");
+      if (typeof rawLayout === "string") {
+        const parsed = JSON.parse(rawLayout);
+        for (const segRef of [parsed.left, parsed.right]) {
+          const segId = segRef?.id;
+          if (typeof segId !== "string" || !segId) continue;
+          countRuntimeOperation("dynamicWrites");
+          world60.setDynamicProperty("decayed:removed_storm_" + segId, true);
+          retireStormCheckpoint(segId);
+          const seg = world60.getEntity(segId);
+          if (seg?.isValid && isStormBodyDragon(seg)) {
+            const segInstance = byOwner.get(seg.id);
+            if (segInstance && !segInstance.dead) {
+              segInstance.coreDefeated = true;
+              segInstance.dead = true;
+              save5(segInstance);
+              evacuateAt.set(segInstance.id, system71.currentTick + COLLAPSE_EVACUATION_DELAY_TICKS);
+            }
+            try {
+              removeStormOwner(seg);
+            } catch {
+            }
+          }
+        }
+      }
+    } catch {
+    }
+  }
+  if (withDeathEffects) {
+    try {
+      if (parent.dimension.isChunkLoaded(parent.location)) {
+        parent.dimension.playSound("random.explode", parent.location, { volume: 3, pitch: 0.7 });
+        parent.dimension.playSound("mob.wither.death", parent.location, { volume: 3, pitch: 0.75 });
+        parent.dimension.spawnParticle("minecraft:huge_explosion_emitter", parent.location, molangVars());
+        try {
+          parent.runCommand("scriptevent decayed:storm_death_deposits");
+        } catch {
+        }
+      }
+    } catch {
+    }
+  }
+  try {
+    releaseBeamLocksForSource(parent);
+    removeStormOwner(parent);
+  } catch (error) {
+    reportCaughtError(SCOPE4, "defeat parent storm after core destruction", error, { cooldownTicks: 100 });
+  }
+};
 var prepareParent = (rawParent) => {
   if (!rawParent.isValid || rawParent.typeId !== "minecraft:ender_dragon") return;
   if (!ready2 && !ensureBowelsDimension()) return;
   try {
     if (isStormRehydrating(rawParent)) return;
     if ((countRuntimeOperation("dynamicReads"), world60.getDynamicProperty("decayed:removed_storm_" + rawParent.id)) === true && isStormBodyDragon(rawParent)) {
-      removeStormOwner(rawParent);
+      cleanupLoadedParentStorm(rawParent, false);
       return;
     }
     if (!isBowelsParent(rawParent)) return;
@@ -32677,15 +32848,15 @@ var scheduleArrivalAreaCleanup = (areaId, delayTicks) => {
   );
   arrivalAreaTimers.set(areaId, handle);
 };
-var requestReturnArea = (dimension, center2, entityId) => {
+var requestReturnArea = (dimension, center3, entityId) => {
   const clean = entityId.replace(/[^a-zA-Z0-9_]/g, "n").slice(0, 20);
   const areaId = "bwl_ret_" + clean;
   const prev = returnAreaTimers.get(areaId);
   if (prev !== void 0) clearScheduledRun(prev);
   try {
     if (!world60.tickingAreaManager.hasTickingArea(areaId)) {
-      const cx = Math.floor(center2.x / 16);
-      const cz = Math.floor(center2.z / 16);
+      const cx = Math.floor(center3.x / 16);
+      const cz = Math.floor(center3.z / 16);
       void world60.tickingAreaManager.createTickingArea(areaId, {
         dimension,
         from: { x: (cx - 1) * 16, y: dimension.heightRange.min, z: (cz - 1) * 16 },
@@ -32711,31 +32882,231 @@ var requestReturnArea = (dimension, center2, entityId) => {
   } catch {
   }
 };
-var applyBowelsFogImmediate = (player) => {
-  const tick4 = system71.currentTick;
-  if (!atmosphere.has(player.id)) {
+var isTrackedAuraLightCell = (dimId, x, y, z) => {
+  if (dimId !== BOWELS_DIMENSION) return false;
+  for (const cell2 of playerAuraCells.values()) {
+    if (cell2.placed && cell2.dimId === dimId && cell2.x === x && cell2.y === y && cell2.z === z) {
+      return true;
+    }
+  }
+  return false;
+};
+setBowelsAuraLightChecker(isTrackedAuraLightCell);
+var syncBowelsFog = (player, force = false) => {
+  if (!player?.isValid) return;
+  if (player.dimension.id === BOWELS_DIMENSION) {
+    if (!force && fogApplied.get(player.id) === true) return;
     try {
       player.runCommand("fog @s remove " + FOG);
-      player.runCommand("fog @s push decayed:bowels_fog " + FOG);
+      const res = player.runCommand("fog @s push decayed:bowels_fog " + FOG);
+      if (res.successCount > 0) {
+        fogApplied.set(player.id, true);
+      } else {
+        fogApplied.delete(player.id);
+      }
     } catch {
+      fogApplied.delete(player.id);
     }
-    atmosphere.set(player.id, {
+    return;
+  }
+  if (!force && fogApplied.get(player.id) === false) return;
+  try {
+    player.runCommand("fog @s remove " + FOG);
+    fogApplied.set(player.id, false);
+  } catch {
+    fogApplied.delete(player.id);
+  }
+};
+var ensureAtmosphereState = (player) => {
+  let state2 = atmosphere.get(player.id);
+  if (!state2) {
+    const tick4 = system71.currentTick;
+    state2 = {
       sound: 0,
       tremor: tick4 + 90,
       heartAmbience: tick4 + 800,
       corePulse: tick4 + 220
-    });
+    };
+    atmosphere.set(player.id, state2);
   }
+  return state2;
 };
-var clearAtmosphere = (player) => {
-  if (!atmosphere.has(player.id)) return;
+var clearAtmosphere = (player, forceFog = false) => {
+  syncBowelsFog(player, forceFog);
+  const hadAtmosphere = atmosphere.delete(player.id);
+  if (!hadAtmosphere && !forceFog) return;
   try {
-    player.runCommand("fog @s remove " + FOG);
     player.runCommand("stopsound @s decayed:bowels.loop");
     player.runCommand("camerashake stop @s");
   } catch {
   }
-  atmosphere.delete(player.id);
+};
+var restoreAuraCellBlock = (dimId, x, y, z) => {
+  if (isTrackedAuraLightCell(dimId, x, y, z)) return;
+  try {
+    const dim = world60.getDimension(dimId);
+    const pos = { x, y, z };
+    if (!dim.isChunkLoaded(pos)) return;
+    countRuntimeOperation("blockQueries");
+    const block2 = dim.getBlock(pos);
+    if (block2?.typeId !== AURA_LIGHT_ID2) return;
+    const airPerm2 = getAirPerm();
+    if (airPerm2) {
+      block2.setPermutation(airPerm2);
+    } else {
+      block2.setType("minecraft:air");
+    }
+  } catch {
+  }
+};
+var clearPlayerAuraLight = (playerId) => {
+  const prev = playerAuraCells.get(playerId);
+  if (!prev) return;
+  playerAuraCells.delete(playerId);
+  if (prev.placed) {
+    restoreAuraCellBlock(prev.dimId, prev.x, prev.y, prev.z);
+  }
+};
+var updatePlayerAuraLight = (player) => {
+  if (!player?.isValid || player.dimension.id !== BOWELS_DIMENSION) {
+    if (player?.id) clearPlayerAuraLight(player.id);
+    return;
+  }
+  const health5 = player.getComponent("minecraft:health")?.currentValue ?? 1;
+  if (health5 <= 0 || isStormRenderVisit(player)) {
+    clearPlayerAuraLight(player.id);
+    return;
+  }
+  const dim = player.dimension;
+  const range2 = dim.heightRange;
+  const minY = range2.min + 1;
+  const maxY = range2.max - 1;
+  const x = Math.floor(player.location.x);
+  const y = Math.min(maxY, Math.max(minY, Math.floor(player.location.y) + 1));
+  const z = Math.floor(player.location.z);
+  const prev = playerAuraCells.get(player.id);
+  if (prev && prev.dimId === dim.id && prev.x === x && prev.y === y && prev.z === z) {
+    if (prev.placed || system71.currentTick % 10 !== 0) return;
+  }
+  if (prev && (prev.dimId !== dim.id || prev.x !== x || prev.y !== y || prev.z !== z)) {
+    playerAuraCells.delete(player.id);
+    if (prev.placed) {
+      restoreAuraCellBlock(prev.dimId, prev.x, prev.y, prev.z);
+    }
+  }
+  const lightPerm = getAuraLightPerm();
+  if (!lightPerm) return;
+  const targetPos = { x, y, z };
+  try {
+    if (!dim.isChunkLoaded(targetPos)) return;
+    countRuntimeOperation("blockQueries");
+    const targetBlock2 = dim.getBlock(targetPos);
+    if (!targetBlock2) return;
+    if (targetBlock2.typeId === AURA_LIGHT_ID2) {
+      playerAuraCells.set(player.id, { dimId: dim.id, x, y, z, placed: true });
+      return;
+    }
+    if (targetBlock2.typeId === "minecraft:air") {
+      targetBlock2.setPermutation(lightPerm);
+      playerAuraCells.set(player.id, { dimId: dim.id, x, y, z, placed: true });
+    } else {
+      playerAuraCells.set(player.id, { dimId: dim.id, x, y, z, placed: false });
+    }
+  } catch {
+  }
+};
+var ensureCoreEquipped = (core) => {
+  if (!core.isValid || core.typeId !== CORE2) return;
+  try {
+    const equippable = core.getComponent("minecraft:equippable");
+    const held = equippable?.getEquipment(EquipmentSlot10.Mainhand);
+    if (held?.typeId === "decayed:command_block") {
+      if (!core.hasTag(CORE_EQUIPPED_TAG)) {
+        core.addTag(CORE_EQUIPPED_TAG);
+      }
+      return;
+    }
+    if (equippable?.setEquipment(EquipmentSlot10.Mainhand, new ItemStack10("decayed:command_block", 1))) {
+      core.addTag(CORE_EQUIPPED_TAG);
+      return;
+    }
+    const res = core.runCommand("replaceitem entity @s slot.weapon.mainhand 0 decayed:command_block");
+    if (res.successCount > 0) {
+      core.addTag(CORE_EQUIPPED_TAG);
+    }
+  } catch {
+  }
+};
+var resolveCoreAttacker = (source2) => {
+  if (source2.damagingEntity instanceof Player16) {
+    return { allowed: true, player: source2.damagingEntity };
+  }
+  const projectileOwner = source2.damagingProjectile?.getComponent("minecraft:projectile")?.owner;
+  if (projectileOwner instanceof Player16) {
+    return { allowed: true, player: projectileOwner };
+  }
+  if (source2.cause === EntityDamageCause6.entityExplosion || source2.cause === EntityDamageCause6.blockExplosion) {
+    return { allowed: true };
+  }
+  return { allowed: false };
+};
+var showCoreStatusActionBar = (core, attacker, shieldBroken = false, destroyed = false) => {
+  if (!destroyed && !core.isValid) return;
+  let text2;
+  if (destroyed) {
+    text2 = "\xA75Command Block Core \xA77\u2014 \xA7cDESTROYED! Escape the Bowels!";
+  } else {
+    const healthComp = core.getComponent("minecraft:health");
+    const curHp = Math.max(0, Math.ceil(healthComp?.currentValue ?? 0));
+    const maxHp = Math.max(1, Math.ceil(healthComp?.effectiveMax ?? CORE_BASE_ENTITY_MAX_HP));
+    const curShield = Math.max(0, Math.ceil(coreShieldHp.get(core.id) ?? 0));
+    const totalMax = Number(get(core, CORE_MAX_HP_PROP) ?? maxHp);
+    const shieldMax = Math.max(curShield, Math.max(0, Math.ceil(totalMax - CORE_BASE_ENTITY_MAX_HP)));
+    if (shieldBroken) {
+      text2 = "\xA75Command Block Core \xA77\u2014 \xA7eSHIELD BROKEN! \xA7cHP: \xA7f" + curHp + "\xA77/" + maxHp;
+    } else if (curShield > 0) {
+      text2 = "\xA75Command Block Core \xA77\u2014 \xA7dShield: \xA7f" + curShield + "\xA77/" + Math.max(1, shieldMax) + " \xA78| \xA7cHP: \xA7f" + curHp + "\xA77/" + maxHp;
+    } else {
+      text2 = "\xA75Command Block Core \xA77\u2014 \xA7cHP: \xA7f" + curHp + "\xA77/" + maxHp;
+    }
+  }
+  const now2 = system71.currentTick;
+  const force = shieldBroken || destroyed;
+  const recipients = [];
+  const seenIds = /* @__PURE__ */ new Set();
+  if (attacker?.isValid) {
+    recipients.push(attacker);
+    seenIds.add(attacker.id);
+  }
+  try {
+    if (core.isValid) {
+      const loc = core.location;
+      const dimId = core.dimension.id;
+      const pool = cache.players.length ? cache.players : world60.getAllPlayers();
+      for (let i2 = 0; i2 < pool.length; i2++) {
+        const p = pool[i2];
+        if (!p?.isValid || seenIds.has(p.id) || p.dimension.id !== dimId) continue;
+        const dx = p.location.x - loc.x;
+        const dy = p.location.y - loc.y;
+        const dz = p.location.z - loc.z;
+        if (dx * dx + dy * dy + dz * dz <= 36 * 36) {
+          recipients.push(p);
+          seenIds.add(p.id);
+        }
+      }
+    }
+  } catch {
+  }
+  for (let i2 = 0; i2 < recipients.length; i2++) {
+    const player = recipients[i2];
+    const nextAllowed = lastCoreHudAt.get(player.id) ?? 0;
+    if (!force && now2 < nextAllowed) continue;
+    lastCoreHudAt.set(player.id, now2 + 4);
+    try {
+      player.onScreenDisplay.setActionBar(text2);
+    } catch {
+    }
+  }
 };
 var recordFor = (entity) => sessions2.get(entity.id) ?? parseBowelsReturn(get(entity, RETURN));
 var forgetTravel = (entity) => {
@@ -32837,13 +33208,13 @@ var exitBowels = (entity) => {
     centers[centers.length] = instance.fallback;
   }
   const unique = centers.filter(
-    (center2, index2) => centers.findIndex((other) => other.x === center2.x && other.y === center2.y && other.z === center2.z) === index2
+    (center3, index2) => centers.findIndex((other) => other.x === center3.x && other.y === center3.y && other.z === center3.z) === index2
   );
   const budget2 = { remaining: 32 };
   let target;
   let destination = dimension;
-  for (const center2 of unique) {
-    target = findSafe(dimension, center2, budget2, 6);
+  for (const center3 of unique) {
+    target = findSafe(dimension, center3, budget2, 6);
     if (target) break;
   }
   if (!target && entity instanceof Player16) {
@@ -32876,8 +33247,9 @@ var exitBowels = (entity) => {
   }
   forgetTravel(entity);
   if (entity instanceof Player16) {
+    clearPlayerAuraLight(entity.id);
     forgetBowelsWorldgenPlayer(entity.id);
-    clearAtmosphere(entity);
+    clearAtmosphere(entity, true);
     try {
       entity.playSound("decayed:bowels.transport");
     } catch {
@@ -33021,7 +33393,7 @@ var coreAndHazards = (instance, dimension, metrics4, explorerPos, avoidPos) => {
     try {
       countRuntimeOperation("blockQueries");
       const voxel = dimension.getBlock(coreBlockPos);
-      if (voxel && !voxel.isAir) {
+      if (voxel && !voxel.isAir && voxel.typeId !== AURA_LIGHT_ID2) {
         voxel.setType("minecraft:air");
       }
     } catch {
@@ -33037,19 +33409,56 @@ var coreAndHazards = (instance, dimension, metrics4, explorerPos, avoidPos) => {
       instance.core = liveCore.id;
       save5(instance);
     }
+    try {
+      const dx = liveCore.location.x - coreEntityPos.x;
+      const dy = liveCore.location.y - coreEntityPos.y;
+      const dz = liveCore.location.z - coreEntityPos.z;
+      if (dx * dx + dy * dy + dz * dz > 0.04) {
+        liveCore.teleport(coreEntityPos, { dimension, keepVelocity: false });
+        liveCore.clearVelocity();
+      }
+    } catch {
+    }
+    ensureCoreEquipped(liveCore);
     syncCoreHealthPool(liveCore, metrics4.coreMaxHealth);
     countRuntimeOperation("entityQueries");
     const existingVisuals = dimension.getEntities({
       type: VISUALS,
       location: coreEntityPos,
-      maxDistance: 4,
-      closest: 4
+      maxDistance: 6,
+      closest: 8
     });
     if (existingVisuals.length === 0) {
       try {
         const vis = dimension.spawnEntity(VISUALS, coreEntityPos);
+        vis.triggerEvent("BowelsCore");
         vis.triggerEvent("ParticleAwake");
+        vis.addTag(BOWELS_VISUALS_TAG);
       } catch {
+      }
+    } else {
+      const primary = existingVisuals[0];
+      if (primary?.isValid) {
+        try {
+          const dx = primary.location.x - coreEntityPos.x;
+          const dy = primary.location.y - coreEntityPos.y;
+          const dz = primary.location.z - coreEntityPos.z;
+          if (dx * dx + dy * dy + dz * dz > 0.04) {
+            primary.teleport(coreEntityPos, { dimension, keepVelocity: false });
+          }
+          if (!primary.hasTag(BOWELS_VISUALS_TAG)) {
+            primary.triggerEvent("BowelsCore");
+            primary.triggerEvent("ParticleAwake");
+            primary.addTag(BOWELS_VISUALS_TAG);
+          }
+        } catch {
+        }
+      }
+      for (let i2 = 1; i2 < existingVisuals.length; i2++) {
+        try {
+          if (existingVisuals[i2]?.isValid) existingVisuals[i2].remove();
+        } catch {
+        }
       }
     }
   }
@@ -33174,7 +33583,9 @@ var completeArrivalTeleport = (entity, bowelsDim, arrivalPos, coreFocus) => {
   } catch {
   }
   if (entity instanceof Player16) {
-    applyBowelsFogImmediate(entity);
+    syncBowelsFog(entity, true);
+    ensureAtmosphereState(entity);
+    updatePlayerAuraLight(entity);
     try {
       entity.playSound("decayed:bowels.transport");
     } catch {
@@ -33209,7 +33620,9 @@ var fallbackImmediateTouchdownEntry = (entity, instance, bowelsDim, arrivalPos, 
   } catch {
   }
   if (entity instanceof Player16) {
-    applyBowelsFogImmediate(entity);
+    syncBowelsFog(entity, true);
+    ensureAtmosphereState(entity);
+    updatePlayerAuraLight(entity);
     try {
       entity.playSound("decayed:bowels.transport");
     } catch {
@@ -33221,7 +33634,7 @@ var enterBowels = (entity, targetParent) => {
   if (!bowelsDim) {
     throw new Error("Bowels dimension is unavailable. Leave and reopen the world after installation.");
   }
-  if (!entity?.isValid) return;
+  if (!entity?.isValid || isFluidSurfaceEntity(entity)) return;
   if (entity.dimension.id === BOWELS_DIMENSION) {
     throw new Error("Already inside Bowels. Use bowels exit.");
   }
@@ -33298,67 +33711,22 @@ var enterBowels = (entity, targetParent) => {
   }
 };
 var defeatParentStormFromCore = (instance) => {
+  let parent = world60.getEntity(instance.owner);
+  countRuntimeOperation("dynamicReads");
+  const migratedId = world60.getDynamicProperty("decayed:legacy_catalyst_" + instance.owner);
+  if (typeof migratedId === "string" && migratedId.length > 0) {
+    countRuntimeOperation("dynamicWrites");
+    world60.setDynamicProperty("decayed:removed_storm_" + migratedId, true);
+    retireStormCheckpoint(migratedId);
+    if (!parent?.isValid) {
+      parent = world60.getEntity(migratedId);
+    }
+  }
   countRuntimeOperation("dynamicWrites");
   world60.setDynamicProperty("decayed:removed_storm_" + instance.owner, true);
-  const parent = resolveParent(instance) ?? world60.getEntity(instance.owner);
+  retireStormCheckpoint(instance.owner);
   if (!parent?.isValid) return;
-  countRuntimeOperation("dynamicWrites");
-  world60.setDynamicProperty("decayed:removed_storm_" + parent.id, true);
-  try {
-    const shellId = get(parent, "decayed:native_shell_visual");
-    if (typeof shellId === "string") {
-      const shell = world60.getEntity(shellId);
-      if (shell?.isValid) shell.remove();
-    }
-  } catch {
-  }
-  if (isStormHostDragon(parent)) {
-    try {
-      const rawLayout = get(parent, "decayed:revive_layout");
-      if (typeof rawLayout === "string") {
-        const parsed = JSON.parse(rawLayout);
-        for (const segRef of [parsed.left, parsed.right]) {
-          const segId = segRef?.id;
-          if (typeof segId !== "string" || !segId) continue;
-          countRuntimeOperation("dynamicWrites");
-          world60.setDynamicProperty("decayed:removed_storm_" + segId, true);
-          const seg = world60.getEntity(segId);
-          if (seg?.isValid && isStormBodyDragon(seg)) {
-            const segInstance = byOwner.get(seg.id);
-            if (segInstance && !segInstance.dead) {
-              segInstance.coreDefeated = true;
-              segInstance.dead = true;
-              save5(segInstance);
-              evacuateAt.set(segInstance.id, system71.currentTick + COLLAPSE_EVACUATION_DELAY_TICKS);
-            }
-            try {
-              removeStormOwner(seg);
-            } catch {
-            }
-          }
-        }
-      }
-    } catch {
-    }
-  }
-  try {
-    if (parent.dimension.isChunkLoaded(parent.location)) {
-      parent.dimension.playSound("random.explode", parent.location, { volume: 3, pitch: 0.7 });
-      parent.dimension.playSound("mob.wither.death", parent.location, { volume: 3, pitch: 0.75 });
-      parent.dimension.spawnParticle("minecraft:huge_explosion_emitter", parent.location, molangVars());
-      try {
-        parent.runCommand("scriptevent decayed:storm_death_deposits");
-      } catch {
-      }
-    }
-  } catch {
-  }
-  try {
-    releaseBeamLocksForSource(parent);
-    removeStormOwner(parent);
-  } catch (error) {
-    reportCaughtError(SCOPE4, "defeat parent storm after core destruction", error, { cooldownTicks: 100 });
-  }
+  cleanupLoadedParentStorm(parent, true);
 };
 var evacuateInstanceTravelers = (instance) => {
   const players4 = cache.players.length ? cache.players : world60.getAllPlayers();
@@ -33398,8 +33766,8 @@ var evacuateInstanceTravelers = (instance) => {
 };
 var atmosphereFor = (player, instance) => {
   const tick4 = system71.currentTick;
-  applyBowelsFogImmediate(player);
-  const state2 = atmosphere.get(player.id);
+  syncBowelsFog(player);
+  const state2 = ensureAtmosphereState(player);
   if (instance.dead && tick4 < (evacuateAt.get(instance.id) ?? 0)) {
     if (tick4 % 10 === 0) {
       try {
@@ -33434,11 +33802,17 @@ var atmosphereFor = (player, instance) => {
   }
   if (tick4 >= state2.heartAmbience) {
     try {
-      player.spawnParticle(
-        "minecraft:heart_particle",
-        { x: player.location.x, y: player.location.y + 1.2, z: player.location.z },
-        molangVars()
-      );
+      for (let i2 = 0; i2 < 3; i2++) {
+        player.spawnParticle(
+          "decayed:withered_wire_dust_particle",
+          {
+            x: player.location.x + (Math.random() - 0.5) * 2.4,
+            y: player.location.y + 0.6 + Math.random() * 1.4,
+            z: player.location.z + (Math.random() - 0.5) * 2.4
+          },
+          molangVars()
+        );
+      }
       player.playSound("mob.wither_storm.bowels_ambience", { volume: 1, pitch: 1 });
     } catch {
     }
@@ -33452,10 +33826,12 @@ var atmosphereFor = (player, instance) => {
       z: origin.z + BOWELS_COMMAND_BLOCK_REL.z + 0.5
     };
     try {
-      player.dimension.spawnParticle("minecraft:heart_particle", corePos, molangVars());
-      player.dimension.playSound("block.command_block_pulse", corePos, { volume: 1, pitch: 1 });
+      if (player.dimension.isChunkLoaded(corePos)) {
+        player.dimension.spawnParticle("decayed:elixir", corePos, molangVars());
+        player.dimension.playSound("block.command_block_pulse", corePos, { volume: 1, pitch: 1 });
+      }
       player.spawnParticle(
-        "minecraft:heart_particle",
+        "decayed:withered_wire_dust_particle",
         { x: player.location.x, y: player.location.y + 1, z: player.location.z },
         molangVars()
       );
@@ -33471,6 +33847,7 @@ var atmosphereFor = (player, instance) => {
   }
 };
 var tickTraveler = (entity) => {
+  if (isFluidSurfaceEntity(entity)) return;
   if (entity instanceof Player16 && isStormRenderVisit(entity)) return;
   if (inFlightEntries.has(entity.id) && entity.dimension.id !== BOWELS_DIMENSION) return;
   const record6 = recordFor(entity);
@@ -33547,6 +33924,8 @@ var runWorldgenCoordinator = () => {
         });
         readyPlayer.clearVelocity();
         readyPlayer.removeEffect("slow_falling");
+        syncBowelsFog(readyPlayer);
+        updatePlayerAuraLight(readyPlayer);
       } catch {
       }
       coreAndHazards(instance, readyPlayer.dimension, metrics4, readyArrivalPos, readyArrivalPos);
@@ -33628,6 +34007,23 @@ var tickPlayers = () => {
   if (owners4.length) prepareParent(owners4[ownerCursor2++ % owners4.length]);
   const visited = /* @__PURE__ */ new Set();
   const players4 = cache.players;
+  for (let i2 = 0; i2 < players4.length; i2++) {
+    const player = players4[i2];
+    if (!player?.isValid) continue;
+    if (player.dimension.id === BOWELS_DIMENSION) {
+      syncBowelsFog(player);
+      updatePlayerAuraLight(player);
+    } else {
+      if (playerAuraCells.has(player.id)) {
+        clearPlayerAuraLight(player.id);
+      }
+      if (atmosphere.has(player.id)) {
+        clearAtmosphere(player, true);
+      } else {
+        syncBowelsFog(player);
+      }
+    }
+  }
   for (let i2 = 0; i2 < Math.min(8, players4.length); i2++) {
     const player = players4[playerCursor5++ % players4.length];
     if (!player?.isValid) continue;
@@ -33677,12 +34073,13 @@ var fallEntities = () => {
       z: BOWELS_MAX_EXTENT * 2
     },
     closest: 64,
-    excludeTypes: ["minecraft:player", CORE2, VISUALS]
+    excludeTypes: ["minecraft:player", CORE2, VISUALS],
+    excludeFamilies: ["fluid_surface"]
   });
   let handled = 0;
   for (const entity of entities) {
     if (handled >= 16) break;
-    if (entity.location.y >= BOWELS_FALL_Y || instanceAt(entity.location)?.id !== instance.id) continue;
+    if (isFluidSurfaceEntity(entity) || entity.location.y >= BOWELS_FALL_Y || instanceAt(entity.location)?.id !== instance.id) continue;
     handled++;
     try {
       if (get(entity, OWNER2) === instance.id) {
@@ -33756,10 +34153,23 @@ world60.afterEvents.worldLoad.subscribe(
 world60.afterEvents.playerDimensionChange.subscribe(
   profileCallback(SCOPE4 + "/dim-change", ({ player, fromDimension, toDimension }) => {
     if (toDimension.id === BOWELS_DIMENSION) {
-      applyBowelsFogImmediate(player);
+      syncBowelsFog(player, true);
+      ensureAtmosphereState(player);
+      updatePlayerAuraLight(player);
+      scheduleNextTick(SCOPE4 + "/fog-entry-retry", "visual", () => {
+        if (player.isValid && player.dimension.id === BOWELS_DIMENSION) {
+          syncBowelsFog(player);
+        }
+      });
     } else if (fromDimension.id === BOWELS_DIMENSION) {
+      clearPlayerAuraLight(player.id);
       forgetBowelsWorldgenPlayer(player.id);
-      clearAtmosphere(player);
+      clearAtmosphere(player, true);
+      scheduleNextTick(SCOPE4 + "/fog-exit-retry", "visual", () => {
+        if (player.isValid && player.dimension.id !== BOWELS_DIMENSION) {
+          syncBowelsFog(player, true);
+        }
+      });
     }
   })
 );
@@ -33772,16 +34182,35 @@ world60.afterEvents.playerLeave.subscribe(
     travelers.delete(playerId);
     retryAt.delete(playerId);
     atmosphere.delete(playerId);
+    fogApplied.delete(playerId);
+    lastCoreHudAt.delete(playerId);
+    clearPlayerAuraLight(playerId);
     forgetBowelsWorldgenPlayer(playerId);
   })
 );
 world60.afterEvents.playerSpawn.subscribe(
   profileCallback(SCOPE4 + "/respawn", ({ player, initialSpawn }) => {
     if (!ready2 && !ensureBowelsDimension()) return;
-    if (!initialSpawn && player.dimension.id !== BOWELS_DIMENSION && parseBowelsReturn(get(player, RETURN))) {
-      forgetTravel(player);
-      clearAtmosphere(player);
+    if (!player.isValid) return;
+    if (player.dimension.id === BOWELS_DIMENSION) {
+      syncBowelsFog(player, true);
+      ensureAtmosphereState(player);
+      updatePlayerAuraLight(player);
+      if (initialSpawn) {
+        scheduleNextTick(SCOPE4 + "/fog-spawn-retry", "visual", () => {
+          if (player.isValid && player.dimension.id === BOWELS_DIMENSION) {
+            syncBowelsFog(player, true);
+          }
+        });
+      }
+      return;
     }
+    clearPlayerAuraLight(player.id);
+    forgetBowelsWorldgenPlayer(player.id);
+    if (!initialSpawn && parseBowelsReturn(get(player, RETURN))) {
+      forgetTravel(player);
+    }
+    clearAtmosphere(player, true);
   })
 );
 world60.afterEvents.entityLoad.subscribe(
@@ -33790,6 +34219,7 @@ world60.afterEvents.entityLoad.subscribe(
     if (!ready2 && !ensureBowelsDimension()) return;
     if (!entity.isValid) return;
     if (entity.typeId === CORE2) {
+      ensureCoreEquipped(entity);
       const savedShield = Number(get(entity, CORE_SHIELD_HP_PROP) ?? 0);
       if (Number.isFinite(savedShield) && savedShield > 0) {
         coreShieldHp.set(entity.id, savedShield);
@@ -33817,7 +34247,8 @@ world60.beforeEvents.entityHurt.subscribe(
   profileCallback(SCOPE4 + "/core-shield-before-hurt", (event) => {
     const core = event.hurtEntity;
     if (core.typeId !== CORE2 || event.damage <= 0) return;
-    if (!(event.damageSource.damagingEntity instanceof Player16)) return;
+    const attacker = resolveCoreAttacker(event.damageSource);
+    if (!attacker.allowed) return;
     let shield = coreShieldHp.get(core.id);
     if (shield === void 0) {
       try {
@@ -33829,36 +34260,57 @@ world60.beforeEvents.entityHurt.subscribe(
       }
     }
     if (shield <= 0) return;
+    const attackerPlayer = attacker.player;
     if (shield >= event.damage) {
       const nextShield = shield - event.damage;
       coreShieldHp.set(core.id, nextShield);
       event.cancel = true;
+      const shieldBrokeNow = nextShield <= 0;
       scheduleNextTick(SCOPE4 + "/core-shield-feedback", "critical", () => {
         if (!core.isValid) return;
         set(core, CORE_SHIELD_HP_PROP, nextShield);
         playBowelsCoreHitFeedback(core);
+        showCoreStatusActionBar(core, attackerPlayer, shieldBrokeNow, false);
         const owned2 = instances.get(String(get(core, OWNER2)));
         if (owned2) signals.set(owned2.owner, 0.75);
       });
     } else {
       coreShieldHp.set(core.id, 0);
+      shieldBrokenCores.add(core.id);
       event.damage = event.damage - shield;
       scheduleNextTick(SCOPE4 + "/core-shield-depleted", "critical", () => {
-        if (core.isValid) set(core, CORE_SHIELD_HP_PROP, 0);
+        shieldBrokenCores.delete(core.id);
+        if (!core.isValid) return;
+        set(core, CORE_SHIELD_HP_PROP, 0);
+        const owned2 = instances.get(String(get(core, OWNER2)));
+        if (owned2) signals.set(owned2.owner, 0.85);
       });
     }
   }),
   { entityFilter: { type: CORE2 } }
 );
 world60.afterEvents.entityHurt.subscribe(
-  profileCallback(SCOPE4 + "/hurt", ({ hurtEntity, damage }) => {
+  profileCallback(SCOPE4 + "/hurt", ({ hurtEntity, damage, damageSource }) => {
     if (!ready2) return;
     const instance = byOwner.get(hurtEntity.id);
     if (instance) signals.set(instance.owner, Math.min(1, damage / 40));
+    if (hurtEntity.typeId === CORE2 && damage > 0) {
+      const shieldJustBroke = shieldBrokenCores.delete(hurtEntity.id);
+      const attacker = resolveCoreAttacker(damageSource);
+      const curHp = hurtEntity.getComponent("minecraft:health")?.currentValue ?? 0;
+      if (curHp > 0 && (attacker.allowed || shieldJustBroke)) {
+        showCoreStatusActionBar(hurtEntity, attacker.player, shieldJustBroke, false);
+      }
+      const owned2 = instances.get(String(get(hurtEntity, OWNER2)));
+      if (owned2) signals.set(owned2.owner, Math.min(1, Math.max(0.4, damage / 30)));
+    }
   })
 );
 world60.afterEvents.entityDie.subscribe(
   profileCallback(SCOPE4 + "/death", ({ deadEntity }) => {
+    if (deadEntity instanceof Player16) {
+      clearPlayerAuraLight(deadEntity.id);
+    }
     if (!ready2 && !ensureBowelsDimension()) return;
     const stormInstance = byOwner.get(deadEntity.id);
     if (stormInstance && (isPermanentMainStormDeath(deadEntity) || isCatalystState(deadEntity))) {
@@ -33868,6 +34320,8 @@ world60.afterEvents.entityDie.subscribe(
     }
     if (deadEntity.typeId === CORE2) {
       coreShieldHp.delete(deadEntity.id);
+      shieldBrokenCores.delete(deadEntity.id);
+      showCoreStatusActionBar(deadEntity, void 0, false, true);
       try {
         countRuntimeOperation("entityQueries");
         const visuals2 = deadEntity.dimension.getEntities({
@@ -33888,6 +34342,13 @@ world60.afterEvents.entityDie.subscribe(
         save5(owned2);
         signals.set(owned2.owner, 1);
         evacuateAt.set(owned2.id, system71.currentTick + COLLAPSE_EVACUATION_DELAY_TICKS);
+        const collapsedInstance = owned2;
+        scheduleTimeout(
+          SCOPE4 + "/core-collapse-evacuate",
+          "critical",
+          () => evacuateInstanceTravelers(collapsedInstance),
+          COLLAPSE_EVACUATION_DELAY_TICKS
+        );
         const players4 = cache.players.length ? cache.players : world60.getAllPlayers();
         for (let i2 = 0; i2 < players4.length; i2++) {
           const p = players4[i2];
@@ -33901,14 +34362,11 @@ world60.afterEvents.entityDie.subscribe(
           } catch {
           }
         }
-        defeatParentStormFromCore(owned2);
-        const collapsedInstance = owned2;
-        scheduleTimeout(
-          SCOPE4 + "/core-collapse-evacuate",
-          "critical",
-          () => evacuateInstanceTravelers(collapsedInstance),
-          COLLAPSE_EVACUATION_DELAY_TICKS
-        );
+        try {
+          defeatParentStormFromCore(owned2);
+        } catch (error) {
+          reportCaughtError(SCOPE4, "defeat parent storm on core death", error, { cooldownTicks: 100 });
+        }
       }
     }
     if (inFlightEntries.has(deadEntity.id)) {
@@ -33922,6 +34380,7 @@ world60.afterEvents.entityRemove.subscribe(
     inFlightEntries.delete(removedEntityId);
     pendingFallbackTouchdown.delete(removedEntityId);
     coreShieldHp.delete(removedEntityId);
+    shieldBrokenCores.delete(removedEntityId);
     sessions2.delete(removedEntityId);
     travelers.delete(removedEntityId);
     retryAt.delete(removedEntityId);
@@ -33972,14 +34431,14 @@ var choose = (ctx, form, eligible5) => {
 var LIVE_BOWELS_QUERY_TYPES = ["minecraft:ender_dragon", "decayed:storm_head", "decayed:procedural_shell", "decayed:commanded_wither"];
 var collectLiveBowelsCandidates = (dims) => {
   const byId2 = /* @__PURE__ */ new Map();
-  const add4 = (raw) => {
+  const add5 = (raw) => {
     const resolved = resolveBowelsTarget(raw);
     if (resolved && isBowelsParent(resolved)) byId2.set(resolved.id, resolved);
   };
-  for (const list of [cache.dragons ?? [], cache.mainStormDragons ?? [], cache.commandedWithers ?? [], commandedHeadOwners()]) for (const entity of list) add4(entity);
+  for (const list of [cache.dragons ?? [], cache.mainStormDragons ?? [], cache.commandedWithers ?? [], commandedHeadOwners()]) for (const entity of list) add5(entity);
   for (const dim of dims) for (const type of LIVE_BOWELS_QUERY_TYPES) {
     try {
-      for (const entity of (countRuntimeOperation("entityQueries"), dim.getEntities({ type }))) add4(entity);
+      for (const entity of (countRuntimeOperation("entityQueries"), dim.getEntities({ type }))) add5(entity);
     } catch {
     }
   }
@@ -34810,9 +35269,9 @@ var aiAction = (e) => {
 };
 var aiName = (e) => aiAction(e) === 0 ? "aggressive" : aiAction(e) === 1 ? "defensive" : aiAction(e) === 2 ? "siege" : "none";
 var yawTo = (a, b2) => Math.atan2(-(b2.x - a.x), b2.z - a.z) * 180 / Math.PI;
-var stepYaw = (current2, target, step3) => {
+var stepYaw = (current2, target, step2) => {
   const d = (target - current2 + 540) % 360 - 180;
-  return (current2 + (Math.abs(d) <= step3 ? d : Math.sign(d) * step3) + 360) % 360;
+  return (current2 + (Math.abs(d) <= step2 ? d : Math.sign(d) * step2) + 360) % 360;
 };
 var stormStates = /* @__PURE__ */ new Map();
 var playerStates = /* @__PURE__ */ new Map();
@@ -35465,12 +35924,12 @@ var snapshot2 = (storm) => {
   const s = getStormState(storm), t = s.target, targetPos = t ? copy2(t.anchor) : null;
   return { storm, state: s, target: t, mode: s.mode, aiMode: aiName(storm), stormPos: copy2(storm.location), targetPos, targetDist: targetPos ? Math.sqrt(distSq32(storm.location, targetPos)) : -1, searchBlend: s.searchBlend, routeKind: s.route.kind, routePoint: s.route.point ? copy2(s.route.point) : null, progressCredit: s.route.progressCredit, huntRuntime: { ...HUNT_RUNTIME } };
 };
-var getStormHuntSnapshot = (source = null) => {
-  const storm = source && valid21(source) && source.typeId !== "minecraft:player" && isStormHuntEligible(source) ? source : source?.typeId === "minecraft:player" ? nearestStormForPlayer(source) : activeStorms()[0] ?? null;
+var getStormHuntSnapshot = (source2 = null) => {
+  const storm = source2 && valid21(source2) && source2.typeId !== "minecraft:player" && isStormHuntEligible(source2) ? source2 : source2?.typeId === "minecraft:player" ? nearestStormForPlayer(source2) : activeStorms()[0] ?? null;
   return storm ? snapshot2(storm) : null;
 };
-var scanStormHuntTargets = (source = null) => {
-  const snap = getStormHuntSnapshot(source);
+var scanStormHuntTargets = (source2 = null) => {
+  const snap = getStormHuntSnapshot(source2);
   if (!snap) return null;
   const storm = snap.storm, ps = players().filter((p) => p.dimension.id === storm.dimension.id).map((p) => {
     const st = getPlayerState(p);
@@ -35519,16 +35978,16 @@ var setStormHuntSetting = (key9, value4) => {
   } else return false;
   return true;
 };
-var debugCandidates = (source) => {
+var debugCandidates = (source2) => {
   const storms = activeStorms();
-  if (!source || !valid21(source)) return storms;
-  const same2 = storms.filter((s) => s.dimension.id === source.dimension.id);
-  if (source.typeId !== "minecraft:player") return same2;
-  const best = nearestStormForPlayer(source);
+  if (!source2 || !valid21(source2)) return storms;
+  const same3 = storms.filter((s) => s.dimension.id === source2.dimension.id);
+  if (source2.typeId !== "minecraft:player") return same3;
+  const best = nearestStormForPlayer(source2);
   return best ? [best] : [];
 };
-var forceStormDebugMode = (mode, ticks2, source = null) => {
-  const a = debugCandidates(source), until = system73.currentTick + Math.max(1, ticks2);
+var forceStormDebugMode = (mode, ticks2, source2 = null) => {
+  const a = debugCandidates(source2), until = system73.currentTick + Math.max(1, ticks2);
   for (const storm of a) {
     const s = getStormState(storm);
     s.debugMode = mode;
@@ -35537,8 +35996,8 @@ var forceStormDebugMode = (mode, ticks2, source = null) => {
   }
   return a.length;
 };
-var clearStormDebugMode = (source = null) => {
-  const a = debugCandidates(source);
+var clearStormDebugMode = (source2 = null) => {
+  const a = debugCandidates(source2);
   for (const storm of a) {
     const s = getStormState(storm);
     s.debugMode = "";
@@ -35764,8 +36223,8 @@ try {
 } catch (error) {
   reportCaughtError("systems/stormHunt", 'system.afterEvents.scriptEventReceive.subscribe(e=>{const id=String(e.id??""),src=e.sourceEntity,player=src?.typeId==="minecraft:player"?src at source line 201', error);
 }
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) stormStates.delete(id);
+onStormReloadCleanup((ids) => {
+  for (const id of ids) stormStates.delete(id);
 });
 
 // src/commands/stormHuntCommands.ts
@@ -36305,8 +36764,8 @@ var previewTentacleIndependence = (entity, pair = false) => {
 world63.afterEvents.entityLoad.subscribe(profileCallback("systems/tentacleControl/event:EntityLoadAfterEventSignal", ({ entity }) => {
   if (writable(entity)) resetTentacleActions(entity);
 }));
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) {
+onStormReloadCleanup((ids) => {
+  for (const id of ids) {
     pending5.delete(id);
     managed.delete(id);
     for (const handle of resets.get(id)?.values() ?? []) clearScheduledRun(handle);
@@ -36502,9 +36961,9 @@ var stepGiantMotion = (pose, velocity, target, alpha = 0.42) => {
     }
     const desired = Math.max(-limit, Math.min(limit, delta * alpha));
     velocity[key9] += Math.max(-acceleration, Math.min(acceleration, desired - velocity[key9]));
-    const step3 = delta * velocity[key9] >= 0 ? Math.sign(delta) * Math.min(Math.abs(delta), Math.abs(velocity[key9])) : velocity[key9];
-    pose[key9] += step3;
-    if (step3 === delta) velocity[key9] = 0;
+    const step2 = delta * velocity[key9] >= 0 ? Math.sign(delta) * Math.min(Math.abs(delta), Math.abs(velocity[key9])) : velocity[key9];
+    pose[key9] += step2;
+    if (step2 === delta) velocity[key9] = 0;
   }
   return pose;
 };
@@ -37405,11 +37864,11 @@ var stormGiantContactStatus = (attack2, owner) => {
   const stats2 = giantContactDiagnostic(attack2);
   return `${owner} ${attack2?.kind ?? "idle"} | nodes=${stats2?.trackedNodes.length ?? 0} sweeps=${stats2?.sweptFrames ?? 0} terrain=${stats2?.terrainIntersections ?? 0} contacts=${stats2?.contactEnters ?? 0} explosions=${attack2?.terrainExplosionsSpawned ?? 0} rejectedSpatial=${stats2?.spatialRejections ?? 0} sameRegion=${stats2?.sameRegionRejections ?? 0} pending=${attack2?.effectsPending ?? 0} projected=${attack2 && presentations.get(attack2)?.surfaceProjected ? 1 : 0} predicted=${attack2 && predictions.get(attack2)?.predictiveExplosionSpawned ? 1 : 0} cooldown=${stats2?.timeCooldownRejections ?? 0}`;
 };
-onStormReloadCleanup((ids2) => {
-  for (let i2 = jobs2.length - 1; i2 >= 0; i2--) if (ids2.has(jobs2[i2].stormId)) jobs2.splice(i2, 1);
-  for (let i2 = sweeps.length - 1; i2 >= 0; i2--) if (ids2.has(sweeps[i2].stormId)) sweeps.splice(i2, 1);
-  for (const [id, job] of active5) if (ids2.has(job.stormId)) active5.delete(id);
-  for (const id of ids2) nextStormSpawn.delete(id);
+onStormReloadCleanup((ids) => {
+  for (let i2 = jobs2.length - 1; i2 >= 0; i2--) if (ids.has(jobs2[i2].stormId)) jobs2.splice(i2, 1);
+  for (let i2 = sweeps.length - 1; i2 >= 0; i2--) if (ids.has(sweeps[i2].stormId)) sweeps.splice(i2, 1);
+  for (const [id, job] of active5) if (ids.has(job.stormId)) active5.delete(id);
+  for (const id of ids) nextStormSpawn.delete(id);
 });
 
 // src/systems/tentacleContact.ts
@@ -37758,10 +38217,10 @@ var runTentacleContact = (tick4, pressure) => {
         contactPoint(storm.location, yaw, p, tick4, age, 0)
       );
     for (let i2 = 0; i2 < (attack2 ? 3 : p.large ? 2 : 1) && canProbe(storm); i2++) {
-      const sample3 = owner.sample++, fraction = [0.4, 0.65, 0.9][sample3 % 3], center2 = contactPoint(storm.location, yaw, p, tick4, age, fraction), offset2 = volume[Math.floor(sample3 / 3) % volume.length], point3 = {
-        x: center2.x + offset2.x,
-        y: center2.y + offset2.y,
-        z: center2.z + offset2.z
+      const sample3 = owner.sample++, fraction = [0.4, 0.65, 0.9][sample3 % 3], center3 = contactPoint(storm.location, yaw, p, tick4, age, fraction), offset2 = volume[Math.floor(sample3 / 3) % volume.length], point3 = {
+        x: center3.x + offset2.x,
+        y: center3.y + offset2.y,
+        z: center3.z + offset2.z
       };
       const half = rotateContactVector(
         {
@@ -37773,12 +38232,12 @@ var runTentacleContact = (tick4, pressure) => {
       ), from = { x: point3.x - half.x, y: point3.y, z: point3.z - half.z }, to = { x: point3.x + half.x, y: point3.y, z: point3.z + half.z };
       if (report) report.samples++;
       if (draw2) {
-        marker2(storm, p.owner, "decayed_debug:path", center2);
+        marker2(storm, p.owner, "decayed_debug:path", center3);
         for (const v of volume.slice(1))
           marker2(storm, p.owner, "decayed_debug:path", {
-            x: center2.x + v.x,
-            y: center2.y + v.y,
-            z: center2.z + v.z
+            x: center3.x + v.x,
+            y: center3.y + v.y,
+            z: center3.z + v.z
           });
       }
       probe(
@@ -37835,12 +38294,12 @@ var runTentacleContact = (tick4, pressure) => {
         continue;
       }
       if (!canProbe(storm)) continue;
-      const length = distance4(job.start, job.target), travel = Math.min(12, length), step3 = job.step++ * 1.5;
-      if (step3 >= travel) {
+      const length = distance4(job.start, job.target), travel = Math.min(12, length), step2 = job.step++ * 1.5;
+      if (step2 >= travel) {
         obstructions.delete(key9);
         continue;
       }
-      const fraction = step3 / Math.max(0.01, length), point3 = {
+      const fraction = step2 / Math.max(0.01, length), point3 = {
         x: job.start.x + (job.target.x - job.start.x) * fraction,
         y: job.start.y + (job.target.y - job.start.y) * fraction,
         z: job.start.z + (job.target.z - job.start.z) * fraction
@@ -37922,14 +38381,14 @@ registerTickTask({
     runTentacleContact(tick4, pressure);
   }
 });
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) {
+onStormReloadCleanup((ids) => {
+  for (const id of ids) {
     states7.delete(id);
     debug.delete(id);
     clearContactTuning(id);
   }
-  for (const [key9, contact3] of poseContacts) if (ids2.has(contact3.storm.id)) poseContacts.delete(key9);
-  for (const [key9, obstruction] of obstructions) if (ids2.has(obstruction.storm.id)) obstructions.delete(key9);
+  for (const [key9, contact3] of poseContacts) if (ids.has(contact3.storm.id)) poseContacts.delete(key9);
+  for (const [key9, obstruction] of obstructions) if (ids.has(obstruction.storm.id)) obstructions.delete(key9);
 });
 
 // src/systems/tentacleWither.ts
@@ -37966,12 +38425,12 @@ var giantHandler;
 var registerGiantTentacleForce = (handler) => {
   giantHandler = handler;
 };
-var routeGiantTentacleForce = (kind, token2, source) => giantHandler?.(kind, token2, source) ?? false;
+var routeGiantTentacleForce = (kind, token2, source2) => giantHandler?.(kind, token2, source2) ?? false;
 var giantControl;
 var registerGiantTentacleControl = (handler) => {
   giantControl = handler;
 };
-var routeGiantTentacleControl = (message, source) => giantControl?.(message, source);
+var routeGiantTentacleControl = (message, source2) => giantControl?.(message, source2);
 
 // src/systems/stormDevourOwnership.ts
 var devourOwnershipDiagnostics = (storm, publicationTick) => {
@@ -37983,7 +38442,7 @@ var devourOwnershipDiagnostics = (storm, publicationTick) => {
 };
 
 // src/systems/stormGiantTentacle.ts
-import { ButtonState, EntityDamageCause as EntityDamageCause7, GameMode as GameMode10, InputButton, Player as Player22, system as system84, world as world69 } from "@minecraft/server";
+import { ButtonState, EntityDamageCause as EntityDamageCause8, GameMode as GameMode10, InputButton, Player as Player22, system as system84, world as world69 } from "@minecraft/server";
 
 // src/systems/stormTentacleDamage.ts
 import { system as system80, world as world66 } from "@minecraft/server";
@@ -38026,18 +38485,18 @@ var stormSkeleton = (map, origin, orientation, scale, transform, tilt, cache2) =
       (cache2?.bones.has(name) ? cache2.matrices : matrices).set(name, parent);
       return parent;
     }
-    const world92 = Array(12).fill(0);
+    const world95 = Array(12).fill(0);
     for (let row = 0; row < 3; row++) {
       const at2 = row * 4;
-      for (let column = 0; column < 3; column++) world92[at2 + column] = parent[at2] * local[column] + parent[at2 + 1] * local[4 + column] + parent[at2 + 2] * local[8 + column];
-      world92[at2 + 3] = parent[at2] * local[3] + parent[at2 + 1] * local[7] + parent[at2 + 2] * local[11] + parent[at2 + 3];
+      for (let column = 0; column < 3; column++) world95[at2 + column] = parent[at2] * local[column] + parent[at2 + 1] * local[4 + column] + parent[at2 + 2] * local[8 + column];
+      world95[at2 + 3] = parent[at2] * local[3] + parent[at2 + 1] * local[7] + parent[at2 + 2] * local[11] + parent[at2 + 3];
     }
-    (cache2?.bones.has(name) ? cache2.matrices : matrices).set(name, world92);
-    return world92;
+    (cache2?.bones.has(name) ? cache2.matrices : matrices).set(name, world95);
+    return world95;
   };
   const neutral = tilt ? attachmentFrame(origin, orientation, 0, 0, true) : void 0;
-  const point3 = (source, name) => {
-    const p = reflected(source), m = matrix(name), result = { x: m[0] * p.x + m[1] * p.y + m[2] * p.z + m[3], y: m[4] * p.x + m[5] * p.y + m[6] * p.z + m[7], z: m[8] * p.x + m[9] * p.y + m[10] * p.z + m[11] };
+  const point3 = (source2, name) => {
+    const p = reflected(source2), m = matrix(name), result = { x: m[0] * p.x + m[1] * p.y + m[2] * p.z + m[3], y: m[4] * p.x + m[5] * p.y + m[6] * p.z + m[7], z: m[8] * p.x + m[9] * p.y + m[10] * p.z + m[11] };
     if (tilt && neutral) carryAttachment(result, neutral, tilt);
     return result;
   };
@@ -38187,8 +38646,8 @@ var tentaclePoint = (position3, rotation, input, entityScale, index2, idleTicks,
   tentacleMetrics.fkEvaluations++;
   const started11 = TENTACLE_PROFILE.enabled ? Date.now() : 0;
   const pose = clampTentaclePose(input);
-  const source = index2 === TENTACLE_CHAIN.length ? TENTACLE_LOCATOR : TENTACLE_CHAIN[index2].pivot;
-  let point3 = { x: source.x, y: source.y, z: -source.z };
+  const source2 = index2 === TENTACLE_CHAIN.length ? TENTACLE_LOCATOR : TENTACLE_CHAIN[index2].pivot;
+  let point3 = { x: source2.x, y: source2.y, z: -source2.z };
   for (let i2 = Math.min(index2, TENTACLE_CHAIN.length - 1); i2 >= 0; i2--) {
     const segment = TENTACLE_CHAIN[i2], pivot = { x: segment.pivot.x, y: segment.pivot.y, z: -segment.pivot.z }, bone = tentacleBoneRotation(pose, i2, idleTicks, idleAmount, searchAmount);
     if (i2 !== 0 && bone.y === 0 && bone.z === 0) continue;
@@ -38244,8 +38703,8 @@ var tentacleArticulation = (position3, rotation, input, scale = 1, searchAmount 
 };
 var tentacleGrip = (position3, rotation, pose, scale = 1) => {
   const points = tentacleArticulation(position3, rotation, pose, scale), tip = points[58], weight2 = clamp17((pose.curl - REACH_CURL_LIMIT) / (1 - REACH_CURL_LIMIT), 0, 1);
-  const loop = points.slice(32), center2 = loop.reduce((sum, point3) => ({ x: sum.x + point3.x / loop.length, y: sum.y + point3.y / loop.length, z: sum.z + point3.z / loop.length }), { x: 0, y: 0, z: 0 });
-  return { x: tip.x + (center2.x - tip.x) * weight2, y: tip.y + (center2.y - tip.y) * weight2, z: tip.z + (center2.z - tip.z) * weight2 };
+  const loop = points.slice(32), center3 = loop.reduce((sum, point3) => ({ x: sum.x + point3.x / loop.length, y: sum.y + point3.y / loop.length, z: sum.z + point3.z / loop.length }), { x: 0, y: 0, z: 0 });
+  return { x: tip.x + (center3.x - tip.x) * weight2, y: tip.y + (center3.y - tip.y) * weight2, z: tip.z + (center3.z - tip.z) * weight2 };
 };
 var TENTACLE_PROBE_JOINTS = [0, 12, 24, 36, 48, 58];
 var tentacleJoints = (position3, rotation, pose, scale = 1, searchAmount = 0) => {
@@ -38335,10 +38794,10 @@ var solveTentaclePose = (position3, rotation, target, current2, entityScale = 1,
       error = seedError;
     }
   }
-  for (const step3 of near2 || waypoints.length || lockedCurl !== void 0 || searchAmount ? [30, 15, 7.5] : [30, 15, 7.5]) for (const key9 of ["yaw", "pitch", "extension", "curl"]) {
+  for (const step2 of near2 || waypoints.length || lockedCurl !== void 0 || searchAmount ? [30, 15, 7.5] : [30, 15, 7.5]) for (const key9 of ["yaw", "pitch", "extension", "curl"]) {
     if (key9 === "curl" && (lockedCurl !== void 0 || reachOnly && !waypoints.length)) continue;
     for (const sign of [-1, 1]) {
-      const candidate = clampTentaclePose({ ...pose, [key9]: pose[key9] + sign * (key9 === "yaw" || key9 === "pitch" ? step3 : step3 / 150) });
+      const candidate = clampTentaclePose({ ...pose, [key9]: pose[key9] + sign * (key9 === "yaw" || key9 === "pitch" ? step2 : step2 / 150) });
       if (lockedCurl === void 0) candidate.curl = Math.min(reachOnly ? curlLimit : REACH_CURL_LIMIT, candidate.curl);
       if (closeQuarters) candidate.extension = Math.min(0.35, candidate.extension);
       const candidateError = score(candidate);
@@ -38495,11 +38954,11 @@ var stormA1Articulation = (origin, orientation, pose, variant2 = 1, phase3 = "ph
   const point3 = stormSkeleton(map, origin, orientation, scale, (name) => frameTransform(frame, name, pose, variant2, phase3, attackAge, phaseMix, reaction, effects2, owner), tilt);
   const joints = rig2.jointNames.map((name) => point3(map.get(name).pivot, name)), tip = point3(rig2.tip, rig2.tipBone), grip = joints[rig2.jointNames.indexOf(rig2.gripBone)];
   const points = [...joints.filter((_, i2) => rig2.mainChain.includes(rig2.jointNames[i2])), tip], cut = rig2.mainChain.indexOf(rig2.midpoint);
-  const center2 = point3([-8, 385.00001, -48], "wither_storm"), axis2 = (offset2) => {
+  const center3 = point3([-8, 385.00001, -48], "wither_storm"), axis2 = (offset2) => {
     const p = point3(offset2, "wither_storm");
-    return { x: p.x - center2.x, y: p.y - center2.y, z: p.z - center2.z };
+    return { x: p.x - center3.x, y: p.y - center3.y, z: p.z - center3.z };
   }, axes = [axis2([200, 385.00001, -48]), axis2([-8, 577.00002, -48]), axis2([-8, 385.00001, 136])];
-  return { body: { center: center2, axes }, joints, tip: effects2?.distalScale === 0 ? points[cut] : tip, grip: effects2?.distalScale === 0 ? points[cut] : grip, root: joints[0], points: effects2?.distalScale === 0 ? points.slice(0, cut + 1) : points };
+  return { body: { center: center3, axes }, joints, tip: effects2?.distalScale === 0 ? points[cut] : tip, grip: effects2?.distalScale === 0 ? points[cut] : grip, root: joints[0], points: effects2?.distalScale === 0 ? points.slice(0, cut + 1) : points };
 };
 var stormA1SurfaceContact = (points, bounds, start = 8, end3 = points.length - 1) => {
   let best = { point: points[start] ?? points[0], surface: bounds.center, distance: Infinity };
@@ -38539,8 +38998,8 @@ var solveStormA1 = (target, current2, evaluate2, curl = 0, grip = false, curlFlo
     return result;
   };
   let error = score(pose);
-  for (const step3 of steps ?? (grip ? [15, 7.5, 3] : [30, 15, 7.5])) for (const key9 of grip && allowCurl ? ["yaw", "pitch", "extension", "curl"] : ["yaw", "pitch", "extension"]) for (const sign of [-1, 1]) {
-    const candidate = { ...pose, [key9]: clamp17(pose[key9] + sign * (key9 === "extension" || key9 === "curl" ? step3 / 90 : step3), key9 === "curl" ? curlFloor : key9 === "extension" ? 0 : -90, key9 === "extension" || key9 === "curl" ? 1 : 90) }, value4 = score(candidate);
+  for (const step2 of steps ?? (grip ? [15, 7.5, 3] : [30, 15, 7.5])) for (const key9 of grip && allowCurl ? ["yaw", "pitch", "extension", "curl"] : ["yaw", "pitch", "extension"]) for (const sign of [-1, 1]) {
+    const candidate = { ...pose, [key9]: clamp17(pose[key9] + sign * (key9 === "extension" || key9 === "curl" ? step2 / 90 : step2), key9 === "curl" ? curlFloor : key9 === "extension" ? 0 : -90, key9 === "extension" || key9 === "curl" ? 1 : 90) }, value4 = score(candidate);
     if (value4 < error - minimumImprovement) {
       pose = candidate;
       error = value4;
@@ -38578,8 +39037,8 @@ var stormBodyPenalty = (chain, authored) => {
 };
 var stormBodyMarkers = (chain) => {
   const points = [];
-  for (let plane = 0; plane < 3; plane++) for (let step3 = 0; step3 < 12; step3++) {
-    const a = chain.body.axes[plane], b2 = chain.body.axes[(plane + 1) % 3], angle = step3 * Math.PI / 6, c = Math.cos(angle) * STORM_BODY_CONSTRAINT.coreScale, s = Math.sin(angle) * STORM_BODY_CONSTRAINT.coreScale;
+  for (let plane = 0; plane < 3; plane++) for (let step2 = 0; step2 < 12; step2++) {
+    const a = chain.body.axes[plane], b2 = chain.body.axes[(plane + 1) % 3], angle = step2 * Math.PI / 6, c = Math.cos(angle) * STORM_BODY_CONSTRAINT.coreScale, s = Math.sin(angle) * STORM_BODY_CONSTRAINT.coreScale;
     points.push({ x: chain.body.center.x + a.x * c + b2.x * s, y: chain.body.center.y + a.y * c + b2.y * s, z: chain.body.center.z + a.z * c + b2.z * s });
   }
   return points;
@@ -38756,9 +39215,9 @@ var devourBody = (owner, origin, rotation, scale, transform, tilt) => {
     }
     return frame.shape;
   }
-  const point3 = stormSkeleton(map, origin, rotation, scale, transform, tilt), center2 = point3(body.center, body.bone), shape = { center: center2, axes: body.axes.map((p) => {
+  const point3 = stormSkeleton(map, origin, rotation, scale, transform, tilt), center3 = point3(body.center, body.bone), shape = { center: center3, axes: body.axes.map((p) => {
     const end3 = point3(p, body.bone);
-    return { x: end3.x - center2.x, y: end3.y - center2.y, z: end3.z - center2.z };
+    return { x: end3.x - center3.x, y: end3.y - center3.y, z: end3.z - center3.z };
   }) };
   GIANT_BODY_CACHE_METRICS.builds++;
   sharedBodies.unshift({ key: key9, shape });
@@ -38766,11 +39225,11 @@ var devourBody = (owner, origin, rotation, scale, transform, tilt) => {
   return shape;
 };
 var giantArticulation = (owner, origin, rotation, scale, pose, play2, tilt) => {
-  const rig2 = rigs[owner], map = maps[owner].bones, frame = sampledGiantFrame(owner, play2), transform = (name) => transformGiantBone(owner, name, pose, play2, frame), point3 = stormSkeleton(map, origin, rotation, scale, transform, tilt, giantSkeletonCache(owner, origin, rotation, scale, play2)), joints = rig2.joints.map((name) => point3(map.get(name).pivot, name)), tip = point3(rig2.tip, rig2.tipBone), bodyPoint = point3, bodyBone = "main_body", center2 = rig2.body ? origin : bodyPoint([-924.35534, 307.15873, 871.7382], bodyBone), axis2 = (p) => {
+  const rig2 = rigs[owner], map = maps[owner].bones, frame = sampledGiantFrame(owner, play2), transform = (name) => transformGiantBone(owner, name, pose, play2, frame), point3 = stormSkeleton(map, origin, rotation, scale, transform, tilt, giantSkeletonCache(owner, origin, rotation, scale, play2)), joints = rig2.joints.map((name) => point3(map.get(name).pivot, name)), tip = point3(rig2.tip, rig2.tipBone), bodyPoint = point3, bodyBone = "main_body", center3 = rig2.body ? origin : bodyPoint([-924.35534, 307.15873, 871.7382], bodyBone), axis2 = (p) => {
     const end3 = bodyPoint(p, bodyBone);
-    return { x: end3.x - center2.x, y: end3.y - center2.y, z: end3.z - center2.z };
+    return { x: end3.x - center3.x, y: end3.y - center3.y, z: end3.z - center3.z };
   };
-  return { body: rig2.body ? devourBody(owner, origin, rotation, scale, transform, tilt) : { center: center2, axes: [[-716.35534, 307.15873, 871.7382], [-924.35534, 499.15873, 871.7382], [-924.35534, 307.15873, 1055.7382]].map((p) => axis2(p)) }, points: [...joints, tip], joints, root: joints[0], tip, grip: rig2.terminalGrip ? tip : joints[joints.length - 3] };
+  return { body: rig2.body ? devourBody(owner, origin, rotation, scale, transform, tilt) : { center: center3, axes: [[-716.35534, 307.15873, 871.7382], [-924.35534, 499.15873, 871.7382], [-924.35534, 307.15873, 1055.7382]].map((p) => axis2(p)) }, points: [...joints, tip], joints, root: joints[0], tip, grip: rig2.terminalGrip ? tip : joints[joints.length - 3] };
 };
 var giantSelfPenalty = (points, radius3) => {
   let penalty = 0;
@@ -38784,12 +39243,12 @@ var giantClearances = /* @__PURE__ */ new WeakMap();
 var giantClearance = (chain) => {
   const cached5 = giantClearances.get(chain);
   if (cached5) return cached5;
-  const { center: center2, axes } = chain.body, inverse = axes.map((a2) => 1 / (a2.x * a2.x + a2.y * a2.y + a2.z * a2.z) / STORM_BODY_CONSTRAINT.coreScale), values2 = [], a = [0, 0, 0], d = [0, 0, 0];
+  const { center: center3, axes } = chain.body, inverse = axes.map((a2) => 1 / (a2.x * a2.x + a2.y * a2.y + a2.z * a2.z) / STORM_BODY_CONSTRAINT.coreScale), values2 = [], a = [0, 0, 0], d = [0, 0, 0];
   for (let i2 = 1; i2 < chain.points.length; i2++) {
     const from = chain.points[i2 - 1], to = chain.points[i2];
     for (let k = 0; k < 3; k++) {
       const axis2 = axes[k];
-      a[k] = ((from.x - center2.x) * axis2.x + (from.y - center2.y) * axis2.y + (from.z - center2.z) * axis2.z) * inverse[k];
+      a[k] = ((from.x - center3.x) * axis2.x + (from.y - center3.y) * axis2.y + (from.z - center3.z) * axis2.z) * inverse[k];
       d[k] = ((to.x - from.x) * axis2.x + (to.y - from.y) * axis2.y + (to.z - from.z) * axis2.z) * inverse[k];
     }
     const length = d[0] * d[0] + d[1] * d[1] + d[2] * d[2], t = length ? Math.max(0, Math.min(1, -(a[0] * d[0] + a[1] * d[1] + a[2] * d[2]) / length)) : 0;
@@ -38821,10 +39280,10 @@ var solveGiantSteps = function* (owner, target, current2, evaluate2, tipOnly = t
   };
   const improve = function* (start, search) {
     let pose = start, best = yield* score(pose);
-    for (const step3 of search) {
+    for (const step2 of search) {
       iterations++;
       for (const key9 of ["yaw", "pitch"]) for (const sign of [-1, 1]) {
-        const next2 = quantizeGiantPose({ ...pose, [key9]: pose[key9] + step3 * sign }, rig2.side);
+        const next2 = quantizeGiantPose({ ...pose, [key9]: pose[key9] + step2 * sign }, rig2.side);
         if (movementCost(next2) >= best.score - 0.01) continue;
         const value4 = yield* score(next2);
         if (value4.score < best.score - 0.01) {
@@ -38859,9 +39318,9 @@ var solveGiantSteps = function* (owner, target, current2, evaluate2, tipOnly = t
 };
 var solveGiant = (...args) => {
   const search = solveGiantSteps(...args);
-  let step3 = search.next();
-  while (!step3.done) step3 = search.next();
-  return step3.value;
+  let step2 = search.next();
+  while (!step2.done) step2 = search.next();
+  return step2.value;
 };
 
 // src/systems/stormTentacleDamage.ts
@@ -38935,8 +39394,8 @@ var syncTentaclePresentation = (storm, holding, smacking, extending = []) => {
   for (const [id, state2] of records4) if (!state2.storm.isValid) records4.delete(id);
 };
 world66.afterEvents.entityRemove.subscribe(profileCallback("systems/stormTentacleDamage/event:EntityRemoveAfterEventSignal", ({ removedEntityId }) => records4.delete(removedEntityId)));
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) records4.delete(id);
+onStormReloadCleanup((ids) => {
+  for (const id of ids) records4.delete(id);
 });
 
 // src/systems/stormGiantConfig.ts
@@ -38971,20 +39430,20 @@ var advanceGiantSearches = (tick4, budgetMs) => {
     jobs3.delete(key9);
     GIANT_SEARCH_METRICS.cancelled++;
   }
-  const pending9 = [...jobs3.values()].filter((job) => !job.result);
-  while (pending9.length && steps < 12 && (steps === 0 || Date.now() - started11 < budgetMs)) {
-    const job = pending9[cursor9 % pending9.length];
-    cursor9 = (cursor9 + 1) % pending9.length;
+  const pending8 = [...jobs3.values()].filter((job) => !job.result);
+  while (pending8.length && steps < 12 && (steps === 0 || Date.now() - started11 < budgetMs)) {
+    const job = pending8[cursor9 % pending8.length];
+    cursor9 = (cursor9 + 1) % pending8.length;
     if (job.result) {
-      if (pending9.every((entry) => !!entry.result)) break;
+      if (pending8.every((entry) => !!entry.result)) break;
       continue;
     }
     beginGiantProfile(job.owner, tick4);
     giantCount(job.owner, "searchSteps");
-    const step3 = measureGiant(job.owner, "search", () => job.search.next());
+    const step2 = measureGiant(job.owner, "search", () => job.search.next());
     steps++;
-    if (step3.done) {
-      job.result = step3.value;
+    if (step2.done) {
+      job.result = step2.value;
       job.completed = tick4;
       GIANT_SEARCH_METRICS.completed++;
     }
@@ -39077,7 +39536,7 @@ var stormExplosionPositions = (point3, normal, separation = STORM_TENTACLE_COMBA
   if (!Number.isFinite(size) || size < 0.999 || size > 1.001) throw Error("Invalid surface normal");
   if (!Number.isFinite(separation) || separation <= 0) throw Error("Invalid explosion separation");
   const tangent = Math.abs(normal.y) > 0.8 ? { x: 1, y: 0, z: 0 } : { x: normal.z, y: 0, z: -normal.x }, length = Math.hypot(tangent.x, tangent.y, tangent.z);
-  return [-1, 0, 1].map((step3) => ({ x: point3.x + normal.x * offset2 + tangent.x / length * step3 * separation, y: point3.y + normal.y * offset2 + tangent.y / length * step3 * separation, z: point3.z + normal.z * offset2 + tangent.z / length * step3 * separation }));
+  return [-1, 0, 1].map((step2) => ({ x: point3.x + normal.x * offset2 + tangent.x / length * step2 * separation, y: point3.y + normal.y * offset2 + tangent.y / length * step2 * separation, z: point3.z + normal.z * offset2 + tangent.z / length * step2 * separation }));
 };
 var impacts = /* @__PURE__ */ new Map();
 var creditedAttacks = /* @__PURE__ */ new WeakSet();
@@ -39139,8 +39598,8 @@ world67.afterEvents.explosion?.subscribe(profileCallback("systems/stormTentacleC
   }
 }));
 world67.beforeEvents.entityHurt.subscribe(profileCallback("systems/stormTentacleCombat/event:EntityHurtBeforeEventSignal", (event) => {
-  const source = event.damageSource.damagingEntity, impact3 = source && impacts.get(source.id);
-  if (impact3 && (stormInternalTargetReason(event.hurtEntity, source) || impact3.protectedTarget(event.hurtEntity))) event.cancel = true;
+  const source2 = event.damageSource.damagingEntity, impact3 = source2 && impacts.get(source2.id);
+  if (impact3 && (stormInternalTargetReason(event.hurtEntity, source2) || impact3.protectedTarget(event.hurtEntity))) event.cancel = true;
 }));
 world67.afterEvents.entityRemove?.subscribe(profileCallback("systems/stormTentacleCombat/event:EntityRemoveAfterEventSignal", (event) => {
   const id = event.removedEntityId;
@@ -39311,9 +39770,9 @@ var stormCaptureContact = (points, bounds, gripIndex2, previous, maxSweep = 8) =
   }
   return best;
 };
-var stormSphereMarkers = (center2, radius3, count = 24) => Array.from({ length: count }, (_, i2) => {
+var stormSphereMarkers = (center3, radius3, count = 24) => Array.from({ length: count }, (_, i2) => {
   const y = 1 - 2 * (i2 + 0.5) / count, r = Math.sqrt(1 - y * y), a = i2 * Math.PI * (3 - Math.sqrt(5));
-  return { x: center2.x + radius3 * r * Math.cos(a), y: center2.y + radius3 * y, z: center2.z + radius3 * r * Math.sin(a) };
+  return { x: center3.x + radius3 * r * Math.cos(a), y: center3.y + radius3 * y, z: center3.z + radius3 * r * Math.sin(a) };
 });
 var stormCapsuleMarkers = (from, to, radius3) => {
   const d = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z }, length = Math.hypot(d.x, d.y, d.z) || 1, n2 = { x: d.x / length, y: d.y / length, z: d.z / length }, a = Math.abs(n2.y) < 0.9 ? { x: -n2.z, y: 0, z: n2.x } : { x: 0, y: n2.z, z: -n2.y }, size = Math.hypot(a.x, a.y, a.z) || 1, u = { x: a.x / size, y: a.y / size, z: a.z / size }, v = { x: n2.y * u.z - n2.z * u.y, y: n2.z * u.x - n2.x * u.z, z: n2.x * u.y - n2.y * u.x };
@@ -39325,11 +39784,11 @@ var stormCapsuleMarkers = (from, to, radius3) => {
 };
 
 // src/systems/tentacleStrike.ts
-import { EntityDamageCause as EntityDamageCause6, GameMode as GameMode9, Player as Player20 } from "@minecraft/server";
+import { EntityDamageCause as EntityDamageCause7, GameMode as GameMode9, Player as Player20 } from "@minecraft/server";
 var TENTACLE_STRIKE = { smackDamage: 4, slamDamage: 8, horizontal: 0.6, vertical: 0.15 };
 var applyTentacleStrike = (owner, target, damage, scale, damageCreative = false, origin = owner.location) => {
   if (target instanceof Player20 && target.getGameMode() === GameMode9.Creative && !damageCreative) return false;
-  const applied = target.applyDamage(damage, { cause: EntityDamageCause6.entityAttack, damagingEntity: owner });
+  const applied = target.applyDamage(damage, { cause: EntityDamageCause7.entityAttack, damagingEntity: owner });
   const dx = target.location.x - origin.x, dz = target.location.z - origin.z, length = Math.max(1e-3, Math.hypot(dx, dz));
   target.applyKnockback({ x: dx / length * TENTACLE_STRIKE.horizontal * scale, z: dz / length * TENTACLE_STRIKE.horizontal * scale }, TENTACLE_STRIKE.vertical * scale);
   return applied;
@@ -39499,8 +39958,8 @@ var forgetStormTentacleProximity = (id) => {
     sampled = -1;
   }
 };
-var pruneStormTentacleProximity = (ids2) => {
-  for (const id of bodies.keys()) if (!ids2.has(id)) forgetStormTentacleProximity(id);
+var pruneStormTentacleProximity = (ids) => {
+  for (const id of bodies.keys()) if (!ids.has(id)) forgetStormTentacleProximity(id);
 };
 var readStormTentacleProximity = () => ({ settings: TENTACLE_PROXIMITY, metrics: { ...metrics3 }, sampled, bodies: [...bodies.values()].map(({ storm, ...body }) => ({ id: storm.id, ...body })) });
 registerTickTask({ id: "stormTentacle:proximity", interval: () => TENTACLE_PROXIMITY.interval, lane: "gameplay", priority: 80, enabled: () => bodies.size > 0, run: refreshStormTentacleProximity });
@@ -39527,18 +39986,18 @@ var rigsFor = (storm) => {
 };
 var tentacleHosts = () => [...cache.mainStormDragons, ...cache.dragons.filter((storm) => !!severedTentacleLane(storm))];
 var admitGiantHosts = (candidates2) => {
-  const hosts = candidates2.slice(0, STORM_GIANT.maxStorms), ids2 = new Set(hosts.map((storm) => storm.id));
-  for (const storm of candidates2) if (hosts.length < STORM_GIANT.devourMaxStorms && !ids2.has(storm.id) && isDevourTentacleForm(storm)) {
+  const hosts = candidates2.slice(0, STORM_GIANT.maxStorms), ids = new Set(hosts.map((storm) => storm.id));
+  for (const storm of candidates2) if (hosts.length < STORM_GIANT.devourMaxStorms && !ids.has(storm.id) && isDevourTentacleForm(storm)) {
     hosts.push(storm);
-    ids2.add(storm.id);
+    ids.add(storm.id);
   }
   for (const storm of candidates2) {
     if (hosts.length >= STORM_GIANT.devourMaxStorms) break;
-    if (ids2.has(storm.id) || !severedTentacleLane(storm)) continue;
+    if (ids.has(storm.id) || !severedTentacleLane(storm)) continue;
     const owner = hosts.find((host) => host.id === storm.getDynamicProperty("decayed:revive_owner") && isDevourTentacleForm(host) && host.dimension.id === storm.dimension.id);
     if (owner) {
       hosts.push(storm);
-      ids2.add(storm.id);
+      ids.add(storm.id);
     }
   }
   return hosts;
@@ -39617,8 +40076,8 @@ var limitedBasis = (s) => {
   const c = context(s), key9 = c.signature + "/" + s.damage + "/" + s.extra;
   if (s.limitedBasis?.key === key9) return s.limitedBasis.poses;
   const poses = DEVOUR_GRAB.curls.map((bend) => {
-    const center2 = fk(s, { yaw: 0, pitch: 0, bend }, true).grip, yaw = fk(s, { yaw: DEVOUR_GRAB.angle, pitch: 0, bend }, true).grip, pitch = fk(s, { yaw: 0, pitch: DEVOUR_GRAB.angle, bend }, true).grip, offset2 = (p) => ({ x: p.x - center2.x, y: p.y - center2.y, z: p.z - center2.z });
-    return { key: key9, bend, center: center2, yaw: offset2(yaw), pitch: offset2(pitch) };
+    const center3 = fk(s, { yaw: 0, pitch: 0, bend }, true).grip, yaw = fk(s, { yaw: DEVOUR_GRAB.angle, pitch: 0, bend }, true).grip, pitch = fk(s, { yaw: 0, pitch: DEVOUR_GRAB.angle, bend }, true).grip, offset2 = (p) => ({ x: p.x - center3.x, y: p.y - center3.y, z: p.z - center3.z });
+    return { key: key9, bend, center: center3, yaw: offset2(yaw), pitch: offset2(pitch) };
   });
   s.limitedBasis = { key: key9, poses };
   return poses;
@@ -40114,8 +40573,8 @@ var updateAttack = (s) => {
       if (a.block && !a.committed && !devourStab) impact(s, s.chain ?? fk(s));
     }
     if (devourStab && !a.committed) {
-      const chain = s.chain ?? fk(s), previous = s.previous?.[s.previous.length - 1] ?? chain.tip, span = tentacleDistance(previous, chain.tip), center2 = { x: (previous.x + chain.tip.x) / 2, y: (previous.y + chain.tip.y) / 2, z: (previous.z + chain.tip.z) / 2 };
-      for (const e of (countRuntimeOperation("entityQueries"), s.storm.dimension.getEntities({ location: center2, maxDistance: Math.min(32, span / 2 + radius2(s) + 4), closest: STORM_GIANT.targetLimit, excludeFamilies: [...STORM_INTERNAL_FAMILIES], excludeTypes: [...STORM_INTERNAL_TYPES] }))) {
+      const chain = s.chain ?? fk(s), previous = s.previous?.[s.previous.length - 1] ?? chain.tip, span = tentacleDistance(previous, chain.tip), center3 = { x: (previous.x + chain.tip.x) / 2, y: (previous.y + chain.tip.y) / 2, z: (previous.z + chain.tip.z) / 2 };
+      for (const e of (countRuntimeOperation("entityQueries"), s.storm.dimension.getEntities({ location: center3, maxDistance: Math.min(32, span / 2 + radius2(s) + 4), closest: STORM_GIANT.targetLimit, excludeFamilies: [...STORM_INTERNAL_FAMILIES], excludeTypes: [...STORM_INTERNAL_TYPES] }))) {
         if (!validTarget(s, e) || s.hitEntities.has(e.id) || claimed(s, e)) continue;
         const contact3 = strikeContact(s, chain, e.getAABB(), void 0, true);
         if (contact3.clearance > 0) continue;
@@ -40444,12 +40903,12 @@ var hold = (s) => {
     }
     if (now2 % 10 === 0) target.onScreenDisplay.setActionBar(`Move or jump to escape (${s.effort}/${TENTACLE_DEFENSE.PLAYER_ESCAPE_REQUIRED})`);
   }
-  const center2 = target.getAABB().center, destination = { x: chain.grip.x, y: chain.grip.y + (s.limitedLift ?? 0) - center2.y + target.location.y, z: chain.grip.z }, delta = { x: destination.x - target.location.x, y: destination.y - target.location.y, z: destination.z - target.location.z };
+  const center3 = target.getAABB().center, destination = { x: chain.grip.x, y: chain.grip.y + (s.limitedLift ?? 0) - center3.y + target.location.y, z: chain.grip.z }, delta = { x: destination.x - target.location.x, y: destination.y - target.location.y, z: destination.z - target.location.z };
   if (!giantLoaded(s.storm, destination)) {
     release2(s, "unloaded attachment");
     return;
   }
-  const clear2 = giantSweepClear(s.storm, [center2, center2, center2], [center2, center2, chain.grip]);
+  const clear2 = giantSweepClear(s.storm, [center3, center3, center3], [center3, center3, chain.grip]);
   STORM_GIANT_METRICS.rays += clear2.rays;
   giantCount(s.key, "raycasts", clear2.rays);
   if (!clear2.clear) {
@@ -40471,7 +40930,7 @@ var hold = (s) => {
   renewTentacleGrabShake(target);
   if (system84.currentTick >= s.nextDamage) {
     s.nextDamage = system84.currentTick + 20;
-    if (!(target instanceof Player22) || target.getGameMode() !== GameMode10.Creative) target.applyDamage(2, { cause: EntityDamageCause7.entityAttack, damagingEntity: s.storm });
+    if (!(target instanceof Player22) || target.getGameMode() !== GameMode10.Creative) target.applyDamage(2, { cause: EntityDamageCause8.entityAttack, damagingEntity: s.storm });
   }
 };
 var proximityUpdate = (s, active7) => {
@@ -40675,8 +41134,8 @@ var update3 = (s) => {
         s.velocity = { ...GIANT_REST };
         if (detouring) {
           if (!s.detour) {
-            const center2 = target.getAABB().center, n2 = contact3.normal, span = Math.hypot(s.chain.grip.x - center2.x, s.chain.grip.z - center2.z) || 1, direction = Math.abs(n2.y) > 0.8 ? { x: (s.chain.grip.x - center2.x) / span, y: 0, z: (s.chain.grip.z - center2.z) / span } : n2, point3 = giantOffset(Math.abs(n2.y) > 0.8 ? center2 : contact3.point, direction, radius2(s) + 4);
-            point3.y = Math.max(point3.y, center2.y, contact3.point.y) + radius2(s) + 2;
+            const center3 = target.getAABB().center, n2 = contact3.normal, span = Math.hypot(s.chain.grip.x - center3.x, s.chain.grip.z - center3.z) || 1, direction = Math.abs(n2.y) > 0.8 ? { x: (s.chain.grip.x - center3.x) / span, y: 0, z: (s.chain.grip.z - center3.z) / span } : n2, point3 = giantOffset(Math.abs(n2.y) > 0.8 ? center3 : contact3.point, direction, radius2(s) + 4);
+            point3.y = Math.max(point3.y, center3.y, contact3.point.y) + radius2(s) + 2;
             s.detour = { point: point3, until: tick4 + 40 };
             s.bestError = s.failedSince = s.searchAt = void 0;
           }
@@ -40992,10 +41451,10 @@ var readStormGiant = (id, owner) => {
     return p && { enabled: p.enabled, until: p.until, thresholdMs: p.thresholdMs, peakMs: p.peakMs, last: p.last };
   })(), timingUnits: "synchronous wall ms; attack.executionMs is cumulative attack-handler wall ms", reason: s.reason, executionMs: s.executionMs } : void 0;
 };
-registerGiantTentacleForce((kind, token2, source) => {
+registerGiantTentacleForce((kind, token2, source2) => {
   if (!/^(lower[1-6]|giant_left|giant_right)$/.test(token2)) return false;
-  const reply4 = (text2) => source instanceof Player22 ? source.sendMessage(text2) : console.warn(text2), storms = source?.isValid ? tentacleHosts().filter((storm2) => stormGiantEligible(storm2) && storm2.dimension.id === source.dimension.id && tentacleDistance(storm2.location, source.location) <= 160) : [];
-  const storm = storms.find((s2) => s2.id === source?.id) ?? storms.sort((a, b2) => tentacleDistance(a.location, source.location) - tentacleDistance(b2.location, source.location))[0], s = storm && states8.get(storm.id + "/" + (severedTentacleLane(storm) ? "severed_" + severedTentacleLane(storm) + "_" : isDevourTentacleForm(storm) ? "devour_" : "") + token2);
+  const reply4 = (text2) => source2 instanceof Player22 ? source2.sendMessage(text2) : console.warn(text2), storms = source2?.isValid ? tentacleHosts().filter((storm2) => stormGiantEligible(storm2) && storm2.dimension.id === source2.dimension.id && tentacleDistance(storm2.location, source2.location) <= 160) : [];
+  const storm = storms.find((s2) => s2.id === source2?.id) ?? storms.sort((a, b2) => tentacleDistance(a.location, source2.location) - tentacleDistance(b2.location, source2.location))[0], s = storm && states8.get(storm.id + "/" + (severedTentacleLane(storm) ? "severed_" + severedTentacleLane(storm) + "_" : isDevourTentacleForm(storm) ? "devour_" : "") + token2);
   if (!s) {
     if (storm && storm.getComponent("minecraft:skin_id")?.value === 3) reply4(JSON.stringify({ owner: token2, serverOwner: "uninitialized", ...devourOwnershipDiagnostics(storm) }));
     reply4(token2 + ": no initialized tentacle within 160 blocks");
@@ -41122,8 +41581,8 @@ world69.beforeEvents.entityHurt.subscribe(profileCallback("systems/stormGiantTen
   const s = hitboxes.get(event.hurtEntity.id);
   if (!s) return;
   event.cancel = true;
-  const source = event.damageSource.damagingEntity;
-  if (event.damage !== void 0 && (!Number.isFinite(event.damage) || event.damage <= 0) || event.damageSource.cause !== void 0 && ![EntityDamageCause7.entityAttack, EntityDamageCause7.projectile].includes(event.damageSource.cause) || !source?.isValid || stormInternalTargetReason(source, s.storm) || event.damageSource.damagingProjectile && stormInternalTargetReason(event.damageSource.damagingProjectile, s.storm) || s.hitTick === system84.currentTick || !event.damageSource.damagingProjectile && tentacleDistance(source.location, s.chain?.grip ?? s.storm.location) > 6) return;
+  const source2 = event.damageSource.damagingEntity;
+  if (event.damage !== void 0 && (!Number.isFinite(event.damage) || event.damage <= 0) || event.damageSource.cause !== void 0 && ![EntityDamageCause8.entityAttack, EntityDamageCause8.projectile].includes(event.damageSource.cause) || !source2?.isValid || stormInternalTargetReason(source2, s.storm) || event.damageSource.damagingProjectile && stormInternalTargetReason(event.damageSource.damagingProjectile, s.storm) || s.hitTick === system84.currentTick || !event.damageSource.damagingProjectile && tentacleDistance(source2.location, s.chain?.grip ?? s.storm.location) > 6) return;
   if (system84.currentTick - s.hitTick > TENTACLE_DEFENSE.ESCAPE_COMBO_TIMEOUT) s.hits = 0;
   s.hitTick = system84.currentTick;
   const generation3 = s.generation, entity = event.hurtEntity, point3 = s.chain?.grip ?? entity.location;
@@ -41141,9 +41600,9 @@ world69.beforeEvents.entityHurt.subscribe(profileCallback("systems/stormGiantTen
     TENTACLE_DAMAGE_METRICS.hitboxMs += Date.now() - at2;
   }), 250);
 }), { entityFilter: { type: "decayed:storm_tentacle_hitbox" } });
-onStormReloadCleanup((ids2) => {
-  for (const state2 of [...states8.values()]) if (ids2.has(state2.storm.id)) forget2(state2, "reload");
-  for (const id of ids2) {
+onStormReloadCleanup((ids) => {
+  for (const state2 of [...states8.values()]) if (ids.has(state2.storm.id)) forget2(state2, "reload");
+  for (const id of ids) {
     contexts.delete(id);
     devourCandidates.delete(id);
     bodyService.delete(id);
@@ -41153,7 +41612,7 @@ onStormReloadCleanup((ids2) => {
 });
 
 // src/systems/stormTentacle.ts
-import { ButtonState as ButtonState2, EntityDamageCause as EntityDamageCause8, GameMode as GameMode11, InputButton as InputButton2, Player as Player23, system as system85, world as world70 } from "@minecraft/server";
+import { ButtonState as ButtonState2, EntityDamageCause as EntityDamageCause9, GameMode as GameMode11, InputButton as InputButton2, Player as Player23, system as system85, world as world70 } from "@minecraft/server";
 
 // src/systems/proceduralTentacleTerrain.ts
 var TENTACLE_TERRAIN = { WAYPOINT_TICKS: 40, WAYPOINT_MOVE: 2, WAYPOINT_CLEARANCE: 1.5, MAX_PROBES: 24, IDLE_PROBES: 18, PRESSURE_PROBES: 10, IDLE_INTERVAL: 8, PRESSURE_INTERVAL: 16, GROUND_INTERVAL: 20, AVOID_TICKS: 12, MARGIN: 0.35, CLEARANCE: 0.5, SEARCH_RADIUS: 10, GROUND_TOP: 6, GROUND_DEPTH: 14, ANGLE_SPEED: 40, CONTROL_SPEED: 0.4, DAMPING: 6 };
@@ -41684,8 +42143,8 @@ var clearPose = (state2, pose) => {
   return true;
 };
 var applyIntent = (state2, intent) => {
-  const step3 = (goal) => Object.fromEntries(Object.entries(state2.command).map(([key9, value4]) => [key9, value4 + clamp17(goal[key9] - value4, key9 === "yaw" || key9 === "pitch" ? -6 : key9 === "extension" ? -0.13 : -0.08, key9 === "yaw" || key9 === "pitch" ? 6 : key9 === "extension" ? 0.13 : 0.08)]));
-  const candidate = quantize(state2, step3(intent));
+  const step2 = (goal) => Object.fromEntries(Object.entries(state2.command).map(([key9, value4]) => [key9, value4 + clamp17(goal[key9] - value4, key9 === "yaw" || key9 === "pitch" ? -6 : key9 === "extension" ? -0.13 : -0.08, key9 === "yaw" || key9 === "pitch" ? 6 : key9 === "extension" ? 0.13 : 0.08)]));
+  const candidate = quantize(state2, step2(intent));
   state2.poseDiscontinuity = Math.hypot(candidate.yaw - state2.command.yaw, candidate.pitch - state2.command.pitch);
   if (clearPose(state2, candidate)) {
     state2.terrain.blocked = false;
@@ -41699,7 +42158,7 @@ var applyIntent = (state2, intent) => {
   state2.terrain.blocked = !state2.bodyBlocked;
   state2.lastBlocked = system85.currentTick;
   state2.blockedSince || (state2.blockedSince = system85.currentTick);
-  const side2 = STORM_TENTACLE_COMBAT.enabled ? state2.detourSide ?? (state2.detourSide = intent.yaw >= state2.command.yaw ? 1 : 2) : Math.floor(system85.currentTick / 12) % 3, alternative = step3({ ...state2.command, yaw: clamp17(state2.command.yaw + (side2 === 1 ? 24 : side2 === 2 ? -24 : 0), -90, 90), pitch: clamp17(state2.command.pitch - 24, -90, 90), extension: Math.max(0, state2.command.extension - 0.15) });
+  const side2 = STORM_TENTACLE_COMBAT.enabled ? state2.detourSide ?? (state2.detourSide = intent.yaw >= state2.command.yaw ? 1 : 2) : Math.floor(system85.currentTick / 12) % 3, alternative = step2({ ...state2.command, yaw: clamp17(state2.command.yaw + (side2 === 1 ? 24 : side2 === 2 ? -24 : 0), -90, 90), pitch: clamp17(state2.command.pitch - 24, -90, 90), extension: Math.max(0, state2.command.extension - 0.15) });
   if (state2.terrain.limit - state2.terrain.probes.length >= 8 && clearPose(state2, quantize(state2, alternative))) {
     write2(state2, alternative);
     return true;
@@ -41932,7 +42391,7 @@ var anchor = (state2) => {
   renewTentacleGrabShake(victim);
   if (system85.currentTick >= state2.nextDamage) {
     state2.nextDamage = system85.currentTick + 20;
-    if (!(victim instanceof Player23) || victim.getGameMode() !== GameMode11.Creative) victim.applyDamage(2, { cause: EntityDamageCause8.entityAttack, damagingEntity: state2.storm });
+    if (!(victim instanceof Player23) || victim.getGameMode() !== GameMode11.Creative) victim.applyDamage(2, { cause: EntityDamageCause9.entityAttack, damagingEntity: state2.storm });
   }
 };
 var runStormA1Anchors = () => {
@@ -42610,7 +43069,7 @@ var syncAction = (state2) => {
   if (value4 >= 4 && value4 <= 6) write2(state2, state2.command);
 };
 var syncHitbox = (state2) => {
-  const chain = state2.chain ?? (state2.mode === "idle" ? state2.passiveChain ?? fk2(state2, STORM_POSE_REST) : fk2(state2)), center2 = chain.grip, location = { x: center2.x, y: center2.y - 1.875, z: center2.z };
+  const chain = state2.chain ?? (state2.mode === "idle" ? state2.passiveChain ?? fk2(state2, STORM_POSE_REST) : fk2(state2)), center3 = chain.grip, location = { x: center3.x, y: center3.y - 1.875, z: center3.z };
   if (!loaded12(state2.storm, location)) {
     removeHitbox(state2);
     return;
@@ -42644,9 +43103,9 @@ world70.beforeEvents.entityHurt.subscribe(profileCallback("systems/stormTentacle
   }
   event.cancel = true;
   const owner = hitboxOwners.get(hurtEntity.id), state2 = owner ? states9.get(owner) : void 0, tick4 = system85.currentTick;
-  if (!state2 || !stormA1Eligible(state2.storm) || !Number.isFinite(damage) || damage <= 0 || !attacker?.isValid || attacker.id === state2.storm.id || attacker.typeId === HITBOX || isWitherStormFamily(attacker) || attacker.dimension.id !== state2.storm.dimension.id || ![EntityDamageCause8.entityAttack, EntityDamageCause8.projectile].includes(damageSource.cause)) return;
+  if (!state2 || !stormA1Eligible(state2.storm) || !Number.isFinite(damage) || damage <= 0 || !attacker?.isValid || attacker.id === state2.storm.id || attacker.typeId === HITBOX || isWitherStormFamily(attacker) || attacker.dimension.id !== state2.storm.dimension.id || ![EntityDamageCause9.entityAttack, EntityDamageCause9.projectile].includes(damageSource.cause)) return;
   try {
-    if (damageSource.cause === EntityDamageCause8.entityAttack && tentacleDistance(attacker.getHeadLocation(), hurtEntity.getAABB().center) > 6) return;
+    if (damageSource.cause === EntityDamageCause9.entityAttack && tentacleDistance(attacker.getHeadLocation(), hurtEntity.getAABB().center) > 6) return;
     if (state2.damageTick !== tick4) {
       state2.damageTick = tick4;
       state2.damageKeys = /* @__PURE__ */ new Set();
@@ -42884,9 +43343,9 @@ registerTickTask({ id: "stormTentacle:A1:debug", interval: 10, lane: "visual", p
     for (const probe of s.terrain.probes.slice(-4)) for (const p of [probe.from, probe.to, probe.hit].filter(Boolean)) emit2(p, "green");
   }
 } });
-onStormReloadCleanup((ids2) => {
-  for (const state2 of [...states9.values()]) if (ids2.has(state2.storm.id)) forget3(state2, "reload");
-  for (const id of ids2) {
+onStormReloadCleanup((ids) => {
+  for (const state2 of [...states9.values()]) if (ids.has(state2.storm.id)) forget3(state2, "reload");
+  for (const id of ids) {
     targetPools.delete(id);
     mobClaims.delete(id);
     retryTargets.delete(id);
@@ -43051,7 +43510,7 @@ var invalidationFor = (key9) => {
 };
 var metadata = (key9, category, displayName, description, preset = true) => ({ category, displayName, description, permission: category === "Visuals" ? "player" : "operator", requiresReload: false, preset, invalidate: invalidationFor(key9) });
 var booleanSetting = (key9, category, name, description, defaultValue = true, preset = true) => ({ ...metadata(key9, category, name, description, preset), key: key9, type: "boolean", default: defaultValue });
-var numberSetting2 = (key9, category, name, description, defaultValue, min, max, step3, preset = true) => ({ ...metadata(key9, category, name, description, preset), key: key9, type: "number", default: defaultValue, min, max, step: step3 });
+var numberSetting2 = (key9, category, name, description, defaultValue, min, max, step2, preset = true) => ({ ...metadata(key9, category, name, description, preset), key: key9, type: "number", default: defaultValue, min, max, step: step2 });
 var CONFIG_SCHEMA = [
   numberSetting2("sickness.sickened_duration_ticks", "Sickness", "Sickened infection duration", "Loaded simulation ticks before Sickened mobs become Withered. Unloaded mobs pause.", 6600, 1200, 24e3, 200),
   numberSetting2("sickness.food_nausea_ticks", "Sickness", "Sickened food nausea duration", "Nausea duration after eating raw or cooked Sickened meat.", 200, 0, 2400, 20),
@@ -43916,8 +44375,8 @@ world71.afterEvents.entityHurt.subscribe(({ hurtEntity }) => {
   idles.delete(hurtEntity.id);
   cooldowns2.set(hurtEntity.id, system89.currentTick + 200);
 });
-world71.afterEvents.explosion.subscribe(({ dimension, source }) => {
-  if (source?.isValid) danger.set(dimension.id, { point: { ...source.location }, until: system89.currentTick + 100 });
+world71.afterEvents.explosion.subscribe(({ dimension, source: source2 }) => {
+  if (source2?.isValid) danger.set(dimension.id, { point: { ...source2.location }, until: system89.currentTick + 100 });
 });
 for (const signal of [world71.afterEvents.entitySpawn, world71.afterEvents.entityLoad]) signal.subscribe(({ entity }) => {
   if (human(entity)) {
@@ -43933,15 +44392,15 @@ var humanConversationDiagnostics = () => ({ active: sessions3.size, idles: idles
 import { system as system90 } from "@minecraft/server";
 var manual = [];
 var LEGACY_TENTACLE_EXPLOSIONS = { actorRequests: 0, actorAccepted: 0, manualRequests: 0, manualSpawned: 0, rejected: 0, lastRadius: 0, lastMs: 0 };
-var requestLegacyTentacleExplosion = (source, point3, radius3, breaksBlocks) => {
-  if (!source.isValid || !Number.isFinite(radius3) || radius3 <= 0 || !source.dimension.isChunkLoaded(point3)) {
+var requestLegacyTentacleExplosion = (source2, point3, radius3, breaksBlocks) => {
+  if (!source2.isValid || !Number.isFinite(radius3) || radius3 <= 0 || !source2.dimension.isChunkLoaded(point3)) {
     LEGACY_TENTACLE_EXPLOSIONS.rejected++;
     return false;
   }
   if (breaksBlocks) {
     LEGACY_TENTACLE_EXPLOSIONS.actorRequests++;
-    const attack2 = { kind: "smack", stage: "impact", started: system90.currentTick, dimension: source.dimension.id, point: { ...point3 }, normal: { x: 0, y: 1, z: 0 }, origin: { ...source.location }, rotation: source.getRotation(), windup: { yaw: 0, pitch: 0, curl: 0, extension: 1 }, strike: { yaw: 0, pitch: 0, curl: 0, extension: 1 }, solverError: 0, impactValid: true, explosionsRequested: 0, explosionsSpawned: 0, explosionsCompleted: 0, growthAwarded: 0, executionMs: 0, committed: true };
-    const accepted = queueStormTerrainExplosion(source.id, source.dimension, attack2, point3);
+    const attack2 = { kind: "smack", stage: "impact", started: system90.currentTick, dimension: source2.dimension.id, point: { ...point3 }, normal: { x: 0, y: 1, z: 0 }, origin: { ...source2.location }, rotation: source2.getRotation(), windup: { yaw: 0, pitch: 0, curl: 0, extension: 1 }, strike: { yaw: 0, pitch: 0, curl: 0, extension: 1 }, solverError: 0, impactValid: true, explosionsRequested: 0, explosionsSpawned: 0, explosionsCompleted: 0, growthAwarded: 0, executionMs: 0, committed: true };
+    const accepted = queueStormTerrainExplosion(source2.id, source2.dimension, attack2, point3);
     if (accepted) LEGACY_TENTACLE_EXPLOSIONS.actorAccepted++;
     else LEGACY_TENTACLE_EXPLOSIONS.rejected++;
     return accepted;
@@ -43950,7 +44409,7 @@ var requestLegacyTentacleExplosion = (source, point3, radius3, breaksBlocks) => 
     LEGACY_TENTACLE_EXPLOSIONS.rejected++;
     return false;
   }
-  manual.push({ source, dimension: source.dimension, point: { ...point3 }, radius: Math.min(12, radius3) * 3, expires: system90.currentTick + 20 });
+  manual.push({ source: source2, dimension: source2.dimension, point: { ...point3 }, radius: Math.min(12, radius3) * 3, expires: system90.currentTick + 20 });
   LEGACY_TENTACLE_EXPLOSIONS.manualRequests++;
   return true;
 };
@@ -44054,12 +44513,12 @@ world72.beforeEvents.explosion.subscribe(profileCallback("procedural/stormWeathe
 }));
 scheduleInterval("procedural/stormWeather/visuals", "visual", visuals, 20);
 scheduleInterval("procedural/stormWeather/impact", "background", tickStormWeatherImpact, 2);
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) {
+onStormReloadCleanup((ids) => {
+  for (const id of ids) {
     states10.delete(id);
     explosions.delete(id);
   }
-  for (let i2 = impacts2.length - 1; i2 >= 0; i2--) if (ids2.has(impacts2[i2].storm.id)) impacts2.splice(i2, 1);
+  for (let i2 = impacts2.length - 1; i2 >= 0; i2--) if (ids.has(impacts2[i2].storm.id)) impacts2.splice(i2, 1);
 });
 
 // src/commands/stormSystemCommands.ts
@@ -44148,39 +44607,39 @@ var execute = (origin, actionRaw, valueRaw, targetRaw) => {
   }
   if (action === "beam") {
     if (!player) return failure("\xA7cBeam control requires a player origin.");
-    const source = nearest2(player, beamCandidates());
-    if (!source) return failure("\xA7cNo beam source found.");
+    const source2 = nearest2(player, beamCandidates());
+    if (!source2) return failure("\xA7cNo beam source found.");
     const mode = value4 || "auto";
     if (mode === "release") {
-      releaseBeamLocksForSource(source);
-      return success(`\xA7aReleased locks for ${source.id.slice(0, 8)}.`);
+      releaseBeamLocksForSource(source2);
+      return success(`\xA7aReleased locks for ${source2.id.slice(0, 8)}.`);
     }
     if (!["auto", "on", "off"].includes(mode)) return failure("\xA7cBeam mode must be auto, on, off, or release.");
-    setBeamForceMode(source, mode);
-    return success(`\xA7aBeam ${source.id.slice(0, 8)} = ${getBeamForceMode(source)}.`);
+    setBeamForceMode(source2, mode);
+    return success(`\xA7aBeam ${source2.id.slice(0, 8)} = ${getBeamForceMode(source2)}.`);
   }
   if (action === "clusters") {
     if (!player) return failure("\xA7cCluster test requires a player origin.");
-    const source = nearest2(player, collectBeamSources().map((data) => data.entity));
-    if (!source) return failure("\xA7cNo active beam source found.");
-    const count = summonGroundClusters(source);
-    return success(`\xA7aSpawned ${count} beam cluster(s) from ${source.id.slice(0, 8)}.`);
+    const source2 = nearest2(player, collectBeamSources().map((data) => data.entity));
+    if (!source2) return failure("\xA7cNo active beam source found.");
+    const count = summonGroundClusters(source2);
+    return success(`\xA7aSpawned ${count} beam cluster(s) from ${source2.id.slice(0, 8)}.`);
   }
   if (action === "bodyclusters") {
     if (!player) return failure("\xA7cBody cluster test requires a player origin.");
-    const source = nearest2(player, cache.mainStormDragons ?? []);
-    if (!source) return failure("\xA7cNo main Wither Storm dragon found in this dimension.");
-    const skin2 = getComponentValue(source, "minecraft:skin_id", -1), variant2 = getComponentValue(source, "minecraft:variant", -1);
-    if (skin2 === 2) return failure(`\xA7eBody clusters disabled: dragon ${source.id.slice(0, 8)} is Play Dead (skin=2, variant=${variant2}).`);
-    if (!isBodyClusterStorm(source)) return failure(`\xA7cDragon is not eligible for body clusters (skin=${skin2}, variant=${variant2}, type=${source.typeId}).`);
-    const surface3 = findNearestAxisSurface(source, SPAWN_CONFIG.surfaceRadius);
+    const source2 = nearest2(player, cache.mainStormDragons ?? []);
+    if (!source2) return failure("\xA7cNo main Wither Storm dragon found in this dimension.");
+    const skin2 = getComponentValue(source2, "minecraft:skin_id", -1), variant2 = getComponentValue(source2, "minecraft:variant", -1);
+    if (skin2 === 2) return failure(`\xA7eBody clusters disabled: dragon ${source2.id.slice(0, 8)} is Play Dead (skin=2, variant=${variant2}).`);
+    if (!isBodyClusterStorm(source2)) return failure(`\xA7cDragon is not eligible for body clusters (skin=${skin2}, variant=${variant2}, type=${source2.typeId}).`);
+    const surface3 = findNearestAxisSurface(source2, SPAWN_CONFIG.surfaceRadius);
     if (!surface3) return failure(`\xA7cBody gate closed for skin=${skin2}, variant=${variant2}: no \xB1X/\xB1Y/\xB1Z surface within ${SPAWN_CONFIG.surfaceRadius} blocks.`);
-    const queued2 = summonStormGluedCluster(source);
-    return queued2 ? success(`\xA7aQueued body cluster. skin=${skin2}, variant=${variant2}, nearest axis surface=${surface3.distance.toFixed(1)} blocks.`) : failure(`\xA7cBody cluster rejected after passing eligibility/surface checks. skin=${skin2}, variant=${variant2}, surface=${surface3.distance.toFixed(1)}.`);
+    const queued = summonStormGluedCluster(source2);
+    return queued ? success(`\xA7aQueued body cluster. skin=${skin2}, variant=${variant2}, nearest axis surface=${surface3.distance.toFixed(1)} blocks.`) : failure(`\xA7cBody cluster rejected after passing eligibility/surface checks. skin=${skin2}, variant=${variant2}, surface=${surface3.distance.toFixed(1)}.`);
   }
   if (action === "reset") {
     clearHeadOverrides();
-    for (const source of beamCandidates()) releaseBeamLocksForSource(source);
+    for (const source2 of beamCandidates()) releaseBeamLocksForSource(source2);
     resetStormHeadRuntimeError();
     return success("\xA7aStorm head/beam developer state reset.");
   }
@@ -44414,7 +44873,7 @@ var valid24 = (entity) => {
 };
 var copy3 = (v) => ({ x: v.x, y: v.y, z: v.z });
 var clamp19 = (v, min, max) => v < min ? min : v > max ? max : v;
-var approach = (value4, target, step3) => value4 < target ? Math.min(target, value4 + step3) : value4 > target ? Math.max(target, value4 - step3) : value4;
+var approach = (value4, target, step2) => value4 < target ? Math.min(target, value4 + step2) : value4 > target ? Math.max(target, value4 - step2) : value4;
 var distSq5 = (a, b2) => {
   const x = a.x - b2.x, y = a.y - b2.y, z = a.z - b2.z;
   return x * x + y * y + z * z;
@@ -44835,6 +45294,12 @@ var clearPlayerDome = (player) => {
 var updatePlayer = (player, night) => {
   if (!valid24(player)) return;
   clearPlayerDome(player);
+  if (player.dimension.id === "decayed:bowels") {
+    removeOwnedSkybox(player);
+    skyboxModeState.set(player.id, "none");
+    applyFog(player, void 0);
+    return;
+  }
   const storm = getStormForPlayer(player);
   if (!storm) {
     removeOwnedSkybox(player);
@@ -45254,21 +45719,21 @@ var updateFormation = (anchor2, state2, tick4) => {
   if (state2.lastUpdateTick === tick4) return;
   state2.lastUpdateTick = tick4;
   state2.lastSeenTick = tick4;
-  let center2;
+  let center3;
   try {
-    center2 = anchor2.location;
+    center3 = anchor2.location;
   } catch (error) {
     reportCaughtError("systems/severedOrbit", "center=anchor.location at source line 238", error);
     return;
   }
   if (state2.lastCenter) {
     state2.centerDelta = {
-      x: center2.x - state2.lastCenter.x,
-      y: center2.y - state2.lastCenter.y,
-      z: center2.z - state2.lastCenter.z
+      x: center3.x - state2.lastCenter.x,
+      y: center3.y - state2.lastCenter.y,
+      z: center3.z - state2.lastCenter.z
     };
   } else state2.centerDelta = { x: 0, y: 0, z: 0 };
-  state2.lastCenter = { x: center2.x, y: center2.y, z: center2.z };
+  state2.lastCenter = { x: center3.x, y: center3.y, z: center3.z };
   if (tick4 >= state2.nextRetargetTick) {
     state2.targetRadius = FORMATION_RADIUS_MIN + randomFormation(state2) * (FORMATION_RADIUS_MAX - FORMATION_RADIUS_MIN);
     state2.targetHeight = FORMATION_HEIGHT_MIN + randomFormation(state2) * (FORMATION_HEIGHT_MAX - FORMATION_HEIGHT_MIN);
@@ -45279,7 +45744,7 @@ var updateFormation = (anchor2, state2, tick4) => {
   state2.height = lerp5(state2.height, state2.targetHeight, FORMATION_HEIGHT_SMOOTH);
   state2.angularSpeed = lerp5(state2.angularSpeed, state2.targetAngularSpeed, FORMATION_SPEED_SMOOTH);
 };
-var targetPosition = (center2, formation, state2, tick4) => {
+var targetPosition = (center3, formation, state2, tick4) => {
   if (!state2.orbitInitialized) {
     state2.orbitAngle = formation.phaseBase + (state2.lane === 1 ? Math.PI : 0);
     state2.orbitInitialized = true;
@@ -45294,9 +45759,9 @@ var targetPosition = (center2, formation, state2, tick4) => {
   const radius3 = clamp20(formation.radius + state2.lane * LANE_RADIUS_OFFSET + radialWobble, 66, 194);
   const angle = state2.orbitAngle + tangentWobble / Math.max(radius3, 1);
   return {
-    x: center2.x + Math.cos(angle) * radius3,
-    y: center2.y + formation.height + state2.lane * LANE_HEIGHT_OFFSET + verticalWobble,
-    z: center2.z + Math.sin(angle) * radius3
+    x: center3.x + Math.cos(angle) * radius3,
+    y: center3.y + formation.height + state2.lane * LANE_HEIGHT_OFFSET + verticalWobble,
+    z: center3.z + Math.sin(angle) * radius3
   };
 };
 var limitVector = (v, max) => {
@@ -45361,8 +45826,8 @@ var updateRotation2 = (state2, target, next2) => {
   state2.yaw += state2.yawVelocity;
   state2.pitch = clamp20(state2.pitch + state2.pitchVelocity, -MAX_PITCH, MAX_PITCH);
 };
-var clampToRadius = (position3, center2, state2) => {
-  const dx = position3.x - center2.x, dy = position3.y - center2.y, dz = position3.z - center2.z, d = Math.hypot(dx, dy, dz);
+var clampToRadius = (position3, center3, state2) => {
+  const dx = position3.x - center3.x, dy = position3.y - center3.y, dz = position3.z - center3.z, d = Math.hypot(dx, dy, dz);
   if (d <= MAX_RADIUS || d < 1e-4) return position3;
   const nx = dx / d, ny = dy / d, nz = dz / d, scale = MAX_RADIUS - 1;
   const outward = state2.velocity.x * nx + state2.velocity.y * ny + state2.velocity.z * nz;
@@ -45371,26 +45836,26 @@ var clampToRadius = (position3, center2, state2) => {
     state2.velocity.y -= ny * outward;
     state2.velocity.z -= nz * outward;
   }
-  return { x: center2.x + nx * scale, y: center2.y + ny * scale, z: center2.z + nz * scale };
+  return { x: center3.x + nx * scale, y: center3.y + ny * scale, z: center3.z + nz * scale };
 };
 var moveSevered = (entity, anchor2, formation, peers, tick4) => {
-  let location, center2;
+  let location, center3;
   try {
     location = entity.location;
-    center2 = anchor2.location;
+    center3 = anchor2.location;
   } catch (error) {
     reportCaughtError("systems/severedOrbit", "location=entity.location;center=anchor.location at source line 375", error);
     return;
   }
-  const state2 = stateFor3(entity, tick4), centerDistance = distance7(location, center2);
+  const state2 = stateFor3(entity, tick4), centerDistance = distance7(location, center3);
   if (steerStormCatalyst(entity)) {
     setCatalystDetached(entity, state2, true);
     state2.velocity = { x: 0, y: 0, z: 0 };
     return;
   }
   if (state2.catalystDetached) {
-    const returning = targetPosition(center2, formation, state2, tick4), dx = returning.x - center2.x, dz = returning.z - center2.z, length = Math.hypot(dx, dz) || 1;
-    const destination = { x: center2.x + dx / length * 110, y: center2.y + formation.height + state2.lane * LANE_HEIGHT_OFFSET, z: center2.z + dz / length * 110 };
+    const returning = targetPosition(center3, formation, state2, tick4), dx = returning.x - center3.x, dz = returning.z - center3.z, length = Math.hypot(dx, dz) || 1;
+    const destination = { x: center3.x + dx / length * 110, y: center3.y + formation.height + state2.lane * LANE_HEIGHT_OFFSET, z: center3.z + dz / length * 110 };
     if (centerDistance > SAFE_RETURN_RADIUS) {
       steerStormToward(entity, destination, RETURN_SPEED, 8);
       return;
@@ -45402,15 +45867,15 @@ var moveSevered = (entity, anchor2, formation, peers, tick4) => {
     state2.velocity = { ...entity.getVelocity() };
     setCatalystDetached(entity, state2, false);
   }
-  let target = targetPosition(center2, formation, state2, tick4);
+  let target = targetPosition(center3, formation, state2, tick4);
   const returnBlend = smoothstep2(SOFT_RADIUS, MAX_RADIUS, centerDistance);
   if (returnBlend > 0) {
-    const dx = target.x - center2.x, dz = target.z - center2.z, len = Math.hypot(dx, dz) || 1;
+    const dx = target.x - center3.x, dz = target.z - center3.z, len = Math.hypot(dx, dz) || 1;
     const safeRadius = SAFE_RETURN_RADIUS + state2.lane * LANE_RADIUS_OFFSET * 0.62;
     const safe = {
-      x: center2.x + dx / len * safeRadius,
-      y: center2.y + clamp20(formation.height + state2.lane * LANE_HEIGHT_OFFSET, -18, 36),
-      z: center2.z + dz / len * safeRadius
+      x: center3.x + dx / len * safeRadius,
+      y: center3.y + clamp20(formation.height + state2.lane * LANE_HEIGHT_OFFSET, -18, 36),
+      z: center3.z + dz / len * safeRadius
     };
     target = {
       x: lerp5(target.x, safe.x, returnBlend),
@@ -45440,7 +45905,7 @@ var moveSevered = (entity, anchor2, formation, peers, tick4) => {
     x: location.x + state2.velocity.x,
     y: location.y + state2.velocity.y,
     z: location.z + state2.velocity.z
-  }, center2, state2);
+  }, center3, state2);
   updateRotation2(state2, target, next2);
   try {
     entity.teleport(next2, {
@@ -45501,8 +45966,8 @@ scheduleVisualContinuity("systems/severedOrbit/facing", () => {
     }
   }
 }, 1, -90);
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) {
+onStormReloadCleanup((ids) => {
+  for (const id of ids) {
     states11.delete(id);
     formations.delete(id);
   }
@@ -45522,8 +45987,8 @@ var rep = /* @__PURE__ */ new Map();
 var underOk = /* @__PURE__ */ new Map();
 var cmdOk = /* @__PURE__ */ new Map();
 var bigPhaseOk = /* @__PURE__ */ new Map();
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) for (const map of [obsCache, nextOk, disH, rep, underOk, cmdOk, bigPhaseOk]) map.delete(id);
+onStormReloadCleanup((ids) => {
+  for (const id of ids) for (const map of [obsCache, nextOk, disH, rep, underOk, cmdOk, bigPhaseOk]) map.delete(id);
 });
 var abs = (n2) => n2 < 0 ? -n2 : n2;
 var clamp21 = (v, a, b2) => v < a ? a : v > b2 ? b2 : v;
@@ -46211,7 +46676,7 @@ scheduleInterval("systems/tentacleattacks", "gameplay", () => {
 }, 2);
 
 // src/systems/proceduralTentacle.ts
-import { ButtonState as ButtonState3, InputButton as InputButton3, EntityDamageCause as EntityDamageCause9, GameMode as GameMode12, Player as Player27, system as system97, world as world75 } from "@minecraft/server";
+import { ButtonState as ButtonState3, InputButton as InputButton3, EntityDamageCause as EntityDamageCause10, GameMode as GameMode12, Player as Player27, system as system97, world as world75 } from "@minecraft/server";
 var TENTACLE_TEST = { RETURN_TO_REST: false, PUNCH_YAW_IMPULSE: 15, PUNCH_PITCH_IMPULSE: 15, CURL_STEP: 0.1, EXTENSION_STEP: 0.1, WRITE_EPSILON: 1e-3, MAX_ENTITIES: 8, DEBUG_INTERVAL: 5, REST_INTERVAL: 4, REST_FACTOR: 0.1 };
 var TENTACLE_GRAB = { ENABLED: true, DEBUG: false, DEBUG_DETAILS: false, TARGET_RANGE: 17, TARGET_CREATIVE_PLAYERS: true, DAMAGE_CREATIVE_PLAYERS: false, TARGET_HEIGHT: 0.9, SCAN_INTERVAL: 10, SOLVE_INTERVAL: 4, UPDATE_INTERVAL: 2, GRAB_RADIUS: 2.5, GRAB_DURATION_TICKS: TENTACLE_TIMING.CLOSE, RELEASE_DURATION_TICKS: 20, GRAB_COOLDOWN_TICKS: 5, GRAB_DAMAGE: 2, GRAB_DAMAGE_INTERVAL: 20, BREAK_DISTANCE: 8, MANUAL_OVERRIDE_TICKS: 40, ANGLE_STEP: 10, BODY_YAW_STEP: 14, CONTROL_STEP: 0.1, HOLD_RISE: 3, HOLD_PULL: 0.1, GRAB_TIP_OFFSET: { x: 0, y: 0, z: 0 } };
 var TENTACLE_ATTACK = { GRAB_WEIGHT: 0.7, SLAM_WEIGHT: 0.3, SLAM_RADIUS: 3.5, AREA_RADIUS: 4, AREA_COSINE: 0.5, ATTACK_AREA_DAMAGE: 4, SLAM_AREA_DAMAGE: TENTACLE_STRIKE.slamDamage, AREA_TARGET_LIMIT: 8, ATTACH_STEP: 0.25, ATTACH_PROGRESS: 0.65, ARRIVAL_ERROR: 0.35, CROWD_THRESHOLD: 3 };
@@ -46230,8 +46695,8 @@ var states12 = /* @__PURE__ */ new Map();
 var victimOwners = standaloneTentacleVictims;
 var cursor11 = 0;
 var readTentaclePose = (entity) => {
-  const pending9 = written.get(entity.id);
-  if (pending9 && writtenAt.get(entity.id) === system97.currentTick) return { ...pending9 };
+  const pending8 = written.get(entity.id);
+  if (pending8 && writtenAt.get(entity.id) === system97.currentTick) return { ...pending8 };
   const read7 = (key9) => {
     const value4 = entity.getProperty(`decayed:tentacle_${key9}`);
     return typeof value4 === "number" && Number.isFinite(value4) ? value4 : TENTACLE_REST[key9];
@@ -46396,8 +46861,8 @@ var stepPose = (current2, target, response = 1) => {
   const pose = { ...current2 };
   if (current2.profile !== void 0 || target.profile !== void 0) pose.profile = (current2.profile ?? 0) + clamp17((target.profile ?? 0) - (current2.profile ?? 0), -0.2 * response, 0.2 * response);
   for (const key9 of controls) {
-    const step3 = key9 === "yaw" || key9 === "pitch" ? TENTACLE_GRAB.ANGLE_STEP : TENTACLE_GRAB.CONTROL_STEP;
-    pose[key9] += clamp17(target[key9] - pose[key9], -step3 * response, step3 * response);
+    const step2 = key9 === "yaw" || key9 === "pitch" ? TENTACLE_GRAB.ANGLE_STEP : TENTACLE_GRAB.CONTROL_STEP;
+    pose[key9] += clamp17(target[key9] - pose[key9], -step2 * response, step2 * response);
   }
   return pose;
 };
@@ -46412,8 +46877,8 @@ var applyTentacleIntent = (entity, state2, desired, response, search, direct = f
 var towardRotation = (entity, point3, response) => {
   const rotation = entity.getRotation(), dx = point3.x - entity.location.x, dz = point3.z - entity.location.z;
   if (Math.hypot(dx, dz) <= 0.01) return rotation;
-  const heading = Math.atan2(-dx, dz) * 180 / Math.PI, difference = ((heading - rotation.y + 540) % 360 + 360) % 360 - 180, step3 = TENTACLE_GRAB.BODY_YAW_STEP * response;
-  return { ...rotation, y: rotation.y + clamp17(difference, -step3, step3) };
+  const heading = Math.atan2(-dx, dz) * 180 / Math.PI, difference = ((heading - rotation.y + 540) % 360 + 360) % 360 - 180, step2 = TENTACLE_GRAB.BODY_YAW_STEP * response;
+  return { ...rotation, y: rotation.y + clamp17(difference, -step2, step2) };
 };
 var slamRotation = (entity, state2, response) => {
   const point3 = state2.slamPoint, rotation = towardRotation(entity, point3, response), distance8 = Math.hypot(point3.x - entity.location.x, point3.z - entity.location.z) / state2.scale, height = (point3.y - entity.location.y) / state2.scale;
@@ -46438,7 +46903,7 @@ var damageTentacleArea = (entity, point3, damage, excludedId) => {
     if (candidate instanceof Player27 && candidate.getGameMode() === GameMode12.Creative && !TENTACLE_GRAB.DAMAGE_CREATIVE_PLAYERS) continue;
     const target = targetPoint3(candidate), dx = target.x - entity.location.x, dz = target.z - entity.location.z, distance8 = Math.hypot(dx, dz);
     if (tentacleDistance(point3, target) > radius3 || distance8 < 1e-3 || (dx * forward.x + dz * forward.z) / distance8 < TENTACLE_ATTACK.AREA_COSINE || !tentacleContactClear(entity, terrain, point3, target)) continue;
-    if (candidate.applyDamage(damage, { cause: EntityDamageCause9.entityAttack, damagingEntity: entity })) hits++;
+    if (candidate.applyDamage(damage, { cause: EntityDamageCause10.entityAttack, damagingEntity: entity })) hits++;
   } catch (error) {
     reportCaughtError("systems/proceduralTentacle", "apply oriented area damage", error, { cooldownTicks: 40 });
   }
@@ -46549,8 +47014,8 @@ var updateSlam = (entity, state2, physical, now2, pose) => {
     for (const key9 of ["yaw", "pitch"]) {
       const distance8 = state2.slamPose[key9] - state2.slamFrom[key9];
       state2.strikeVelocity[key9] = (state2.strikeVelocity[key9] + distance8 * 2 / (duration * duration) * seconds) * 0.95;
-      const step3 = state2.strikeVelocity[key9] * seconds, remaining2 = state2.slamPose[key9] - pose[key9];
-      desired[key9] += Math.sign(remaining2) * Math.min(Math.abs(remaining2), Math.max(0, step3 * Math.sign(remaining2)));
+      const step2 = state2.strikeVelocity[key9] * seconds, remaining2 = state2.slamPose[key9] - pose[key9];
+      desired[key9] += Math.sign(remaining2) * Math.min(Math.abs(remaining2), Math.max(0, step2 * Math.sign(remaining2)));
     }
     if (validVictim(target, entity)) state2.slamPoint = targetPoint3(target);
     const rotation = validVictim(target, entity) ? slamRotation(entity, state2, physical.response * 0.5) : entity.getRotation();
@@ -46750,7 +47215,7 @@ var updateGrab = (entity) => {
     }
     if (state2.state === "holding" && now2 >= state2.nextDamage) {
       state2.nextDamage = now2 + TENTACLE_GRAB.GRAB_DAMAGE_INTERVAL;
-      if (!(victim instanceof Player27) || victim.getGameMode() !== GameMode12.Creative || TENTACLE_GRAB.DAMAGE_CREATIVE_PLAYERS) victim.applyDamage(TENTACLE_GRAB.GRAB_DAMAGE, { cause: EntityDamageCause9.entityAttack, damagingEntity: entity });
+      if (!(victim instanceof Player27) || victim.getGameMode() !== GameMode12.Creative || TENTACLE_GRAB.DAMAGE_CREATIVE_PLAYERS) victim.applyDamage(TENTACLE_GRAB.GRAB_DAMAGE, { cause: EntityDamageCause10.entityAttack, damagingEntity: entity });
       if (!alive(victim)) releaseTentacle(entity.id);
     }
     return;
@@ -46902,8 +47367,8 @@ var updateGrab = (entity) => {
       transition3(state2, "tracking");
       state2.nextSolve = now2;
     } else {
-      const elapsed = now2 - state2.enteredAt, phase3 = clamp17(elapsed / TENTACLE_DEFENSE.SWEEP_TICKS, 0, 1), center2 = state2.sweepPose;
-      const sweep = clampTentaclePose({ ...center2, yaw: center2.yaw + Math.sin((phase3 - 0.5) * Math.PI) * 45, pitch: center2.pitch + Math.sin(phase3 * Math.PI) * 10, profile: -1, extension: Math.min(center2.extension, 0.3) });
+      const elapsed = now2 - state2.enteredAt, phase3 = clamp17(elapsed / TENTACLE_DEFENSE.SWEEP_TICKS, 0, 1), center3 = state2.sweepPose;
+      const sweep = clampTentaclePose({ ...center3, yaw: center3.yaw + Math.sin((phase3 - 0.5) * Math.PI) * 45, pitch: center3.pitch + Math.sin(phase3 * Math.PI) * 10, profile: -1, extension: Math.min(center3.extension, 0.3) });
       applyTentacleIntent(entity, state2, sweep, physical.response, 0, false, towardRotation(entity, target.location, physical.response));
       const previous = state2.sweepPoints ?? moving;
       let hit = distal;
@@ -46995,10 +47460,10 @@ world75.afterEvents.entityHurt.subscribe(profileCallback("systems/proceduralTent
     held.lastDamageTick = system97.currentTick;
     held.nextRegen = system97.currentTick + TENTACLE_DEFENSE.REGEN_DELAY;
   }
-  const attacker = damageSource.damagingEntity, external = damage > 0 && attacker?.isValid && attacker.id !== hurtEntity.id && attacker.dimension.id === hurtEntity.dimension.id && (damageSource.cause === EntityDamageCause9.entityAttack || damageSource.cause === EntityDamageCause9.projectile);
+  const attacker = damageSource.damagingEntity, external = damage > 0 && attacker?.isValid && attacker.id !== hurtEntity.id && attacker.dimension.id === hurtEntity.dimension.id && (damageSource.cause === EntityDamageCause10.entityAttack || damageSource.cause === EntityDamageCause10.projectile);
   if (external) {
-    const source = damageSource.damagingProjectile?.isValid ? damageSource.damagingProjectile.location : attacker.getHeadLocation();
-    tentacleHitParticle(hurtEntity, closestTentacleDistalContact(tentacleArticulation(hurtEntity.location, hurtEntity.getRotation(), held.motion, held.scale, held.idle), source, 0).point);
+    const source2 = damageSource.damagingProjectile?.isValid ? damageSource.damagingProjectile.location : attacker.getHeadLocation();
+    tentacleHitParticle(hurtEntity, closestTentacleDistalContact(tentacleArticulation(hurtEntity.location, hurtEntity.getRotation(), held.motion, held.scale, held.idle), source2, 0).point);
   }
   if (external && alive(attacker)) {
     held.hurtLowUntil = system97.currentTick + TENTACLE_DEFENSE.HURT_LOW_TICKS;
@@ -47018,7 +47483,7 @@ world75.afterEvents.entityHurt.subscribe(profileCallback("systems/proceduralTent
     return;
   }
   if (held.state === "hurt" || !TENTACLE_GRAB.DEBUG || !external) return;
-  if (damageSource.cause !== EntityDamageCause9.entityAttack || damageSource.damagingProjectile) return;
+  if (damageSource.cause !== EntityDamageCause10.entityAttack || damageSource.damagingProjectile) return;
   const player = damageSource.damagingEntity;
   if (!(player instanceof Player27) || !player.isValid) return;
   try {
@@ -47082,8 +47547,8 @@ system97.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/proce
   if (id !== "decayed:tentacle_release" && id !== "decayed:tentacle_read" && id !== "decayed:tentacle_sever") return;
   const nearby = [...tracked2.values()].filter((entity) => entity.isValid && (!sourceEntity || entity.dimension.id === sourceEntity.dimension.id && tentacleDistance(entity.location, sourceEntity.location) <= tentaclePhysics(entity).range)).sort((a, b2) => sourceEntity ? tentacleDistance(a.location, sourceEntity.location) - tentacleDistance(b2.location, sourceEntity.location) : 0);
   const selected = sourceEntity?.typeId === "decayed:tentacle" ? sourceEntity.id : sourceEntity ? victimOwners.get(sourceEntity.id) ?? nearby[0]?.id : void 0;
-  const ids2 = selected ? [selected] : sourceEntity ? [] : [...tracked2.keys()];
-  for (const key9 of ids2) {
+  const ids = selected ? [selected] : sourceEntity ? [] : [...tracked2.keys()];
+  for (const key9 of ids) {
     if (id === "decayed:tentacle_sever") {
       const entity = tracked2.get(key9);
       if (entity) {
@@ -47150,10 +47615,10 @@ system97.runInterval(profileCallback("systems/proceduralTentacle/runInterval", (
 }), TENTACLE_TEST.DEBUG_INTERVAL);
 
 // src/systems/formidibomb.ts
-import { system as system99, GameMode as GameMode13, BlockPermutation as BlockPermutation13 } from "@minecraft/server";
+import { system as system99, GameMode as GameMode13, BlockPermutation as BlockPermutation15 } from "@minecraft/server";
 
 // src/systems/formidibombImpact.ts
-import { EntityDamageCause as EntityDamageCause10, world as world76, system as system98 } from "@minecraft/server";
+import { EntityDamageCause as EntityDamageCause11, world as world76, system as system98 } from "@minecraft/server";
 var STORE3 = "decayed:formidibomb_hit_v1";
 var IMPACT = "decayed:formidibomb_impact_v1";
 var EXPLOSION = "decayed:formidi_explosion";
@@ -47222,7 +47687,7 @@ var applyFormidibombImpact = (bomb) => {
     } else if (!legacy && !formidable) {
       storm.setDynamicProperty(STORE3, JSON.stringify({ id: bomb.id, kind: "damage", applied: true }));
       const player = bomb.dimension.getPlayers({ location: bomb.location, closest: 1 })[0];
-      storm.applyDamage(3e3, { cause: EntityDamageCause10.entityAttack, damagingEntity: player ?? bomb });
+      storm.applyDamage(3e3, { cause: EntityDamageCause11.entityAttack, damagingEntity: player ?? bomb });
     } else continue;
     remember(storm, read4(storm).kind);
     hits++;
@@ -47283,8 +47748,8 @@ system99.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/formi
     reportCaughtError("systems/formidibomb", "remove detonated Formidibomb", error, { level: "error" });
   }
 }));
-var airPermutationCache2;
-var airPermutation2 = () => airPermutationCache2 ?? (airPermutationCache2 = BlockPermutation13.resolve("minecraft:air"));
+var airPermutationCache3;
+var airPermutation3 = () => airPermutationCache3 ?? (airPermutationCache3 = BlockPermutation15.resolve("minecraft:air"));
 var DEF3 = {
   checkInterval: 20,
   // ticks
@@ -47413,7 +47878,7 @@ function handlePlayerFormidibomb(player) {
       }
       if (tableBlock && survivalRemoveTable) {
         try {
-          tableBlock.setPermutation(airPermutation2());
+          tableBlock.setPermutation(airPermutation3());
         } catch (error) {
           reportCaughtError("systems/formidibomb", "remove consumed crafting table", error);
         }
@@ -47474,7 +47939,7 @@ scheduleInterval("systems/formidibomb", "gameplay", () => {
 }, 10);
 
 // src/systems/destruction.ts
-import { BlockPermutation as BlockPermutation14, BlockVolume as BlockVolume2, system as system100 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation16, BlockVolume as BlockVolume2, system as system100 } from "@minecraft/server";
 var defaults2 = { enabled: false, overworldOnly: true, tick: 6, scanStep: 2, scanStartOffset: -10, worldMinY: -64, maxRadius: 28, attemptsPerBite: 20, particle: { enabled: true, id: "decayed:storm_cluster_fake", chance: 0.25 }, filters: { eatObsidian: false, eatLiquids: false, eatBedrock: false, eatCmdBlocks: false, eatBarrier: false, eatStructureBlocks: false }, groups: { classic: { radius: 14, maxBites: 4, columnHeight: 3, scanDepth: 40 }, huge: { radius: 21, maxBites: 6, columnHeight: 3, scanDepth: 48 }, devour: { radius: 28, maxBites: 8, columnHeight: 3, scanDepth: 56 } }, ai: { enabled: true, aggressive: { bitesMult: 1.3 }, defensive: { bitesMult: 0.5 }, siege: { radiusMult: 1.5, bitesMult: 1.5 }, useStormAI: true, alertnessRadiusScale: 0, alertnessBitesScale: 0 } };
 var cached4;
 var nextConfigTick = -1;
@@ -47590,7 +48055,7 @@ var processStorm = (entity, config3) => {
   const location = entity.location, baseX = Math.floor(location.x), baseZ = Math.floor(location.z), radiusSquared = radius3 * radius3, maxTries = bites * config3.attemptsPerBite, exclude = excludedStormBlocks(config3.filters);
   let done = 0, tries = 0, blockOps = 0, air;
   try {
-    air = BlockPermutation14.resolve("minecraft:air");
+    air = BlockPermutation16.resolve("minecraft:air");
   } catch (error) {
     reportCaughtError("systems/destruction", 'air=BlockPermutation.resolve("minecraft:air") at source line 55', error);
     return;
@@ -47668,7 +48133,7 @@ registerTickTask({ id: "storm-destruction", scope: "Destruction", lane: "gamepla
 } });
 
 // src/systems/portal_break.ts
-import { system as system101, world as world77, EntityDamageCause as EntityDamageCause11, BlockVolume as BlockVolume3, BlockPermutation as BlockPermutation15 } from "@minecraft/server";
+import { system as system101, world as world77, EntityDamageCause as EntityDamageCause12, BlockVolume as BlockVolume3, BlockPermutation as BlockPermutation17 } from "@minecraft/server";
 var DP = "n:a39ff56c-3488-4ac6-b8c8-85f1eddbda2e";
 var PEBBLE_ID = "decayed:obsidian_pebbles";
 var PEBBLE_RADIUS = 6;
@@ -47790,7 +48255,7 @@ scheduleInterval("systems/portal_break", "gameplay", () => {
     }
     if ((countRuntimeOperation("entityQueries"), dimension.getEntities({ type: "misc:tentacle_break_portal", location: playerLocation, maxDistance: 10 })).length) {
       try {
-        player.applyDamage(7, { cause: EntityDamageCause11.wither });
+        player.applyDamage(7, { cause: EntityDamageCause12.wither });
       } catch (error) {
         reportCaughtError("systems/portal_break", "player.applyDamage(7,{cause:EntityDamageCause.wither}) at source line 51", error);
       }
@@ -47814,7 +48279,7 @@ scheduleInterval("systems/portal_break", "gameplay", () => {
         reportCaughtError("systems/portal_break", 'dimension.setBlockType(portal,"minecraft:air") at source line 60', error);
       }
       try {
-        const air = BlockPermutation15.resolve("minecraft:air"), { x, y, z } = tentacleLocation;
+        const air = BlockPermutation17.resolve("minecraft:air"), { x, y, z } = tentacleLocation;
         const volume = new BlockVolume3({ x: x + 2, y: y + 4, z: z + 2 }, { x: x - 1, y: y + 2, z: z - 1 });
         dimension.fillBlocks(volume, air);
       } catch (error) {
@@ -47824,8 +48289,8 @@ scheduleInterval("systems/portal_break", "gameplay", () => {
     }, 165);
   }
 }, 1);
-var scatterObsidianPebbles = (dimension, center2) => {
-  const cx = Math.floor(center2.x), cy = Math.floor(center2.y), cz = Math.floor(center2.z);
+var scatterObsidianPebbles = (dimension, center3) => {
+  const cx = Math.floor(center3.x), cy = Math.floor(center3.y), cz = Math.floor(center3.z);
   let placed = 0;
   for (let dx = -PEBBLE_RADIUS; dx <= PEBBLE_RADIUS; dx++) for (let dz = -PEBBLE_RADIUS; dz <= PEBBLE_RADIUS; dz++) {
     if (placed >= PEBBLE_LIMIT) return;
@@ -47835,7 +48300,7 @@ var scatterObsidianPebbles = (dimension, center2) => {
       const base = (countRuntimeOperation("blockQueries"), dimension.getBlock({ x, y, z })), top = (countRuntimeOperation("blockQueries"), dimension.getBlock({ x, y: y + 1, z }));
       if (!base || !top || SUPPORT_BLOCK_SKIP.has(base.typeId) || LIQUID_BLOCKS.has(base.typeId) || !REPLACEABLE.has(top.typeId)) continue;
       try {
-        top.setPermutation(BlockPermutation15.resolve(PEBBLE_ID, { "minecraft:cardinal_direction": DIRS[Math.random() * DIRS.length | 0] }));
+        top.setPermutation(BlockPermutation17.resolve(PEBBLE_ID, { "minecraft:cardinal_direction": DIRS[Math.random() * DIRS.length | 0] }));
         placed++;
       } catch (error) {
         reportCaughtError("systems/portal_break", 'top.setPermutation(BlockPermutation.resolve(PEBBLE_ID,{"minecraft:cardinal_direction":DIRS[(Math.random()*DIRS.length)|0]}));placed++ at source line 81', error);
@@ -48834,8 +49299,8 @@ scheduleInterval("systems/StormDynamicFlight", "gameplay", () => {
   }
   cleanupStates(tick4, c, seen);
 }, 1);
-onStormReloadCleanup((ids2) => {
-  for (const id of ids2) states14.delete(id);
+onStormReloadCleanup((ids) => {
+  for (const id of ids) states14.delete(id);
 });
 
 // src/respawn.ts
@@ -48929,7 +49394,7 @@ var fixStormDistance = (player, dimension, shouldRespawn = false) => {
 };
 
 // src/main.ts
-import { Player as Player30, system as system115, world as world91 } from "@minecraft/server";
+import { Player as Player30, system as system118, world as world94 } from "@minecraft/server";
 
 // src/systems/endertownGenerator.ts
 import { StructureAnimationMode, StructureRotation, system as system106, world as world79 } from "@minecraft/server";
@@ -48991,8 +49456,8 @@ var fail4 = (message, detail) => {
 };
 var validateStructures = () => {
   try {
-    const ids2 = new Set(world79.structureManager.getPackStructureIds());
-    const missing2 = STRUCTURE_GRID.filter((piece) => !ids2.has(piece.id));
+    const ids = new Set(world79.structureManager.getPackStructureIds());
+    const missing2 = STRUCTURE_GRID.filter((piece) => !ids.has(piece.id));
     for (const piece of missing2) {
       logDiagnostic("Endertown", "error", "missing required structure", { id: piece.id });
     }
@@ -49131,7 +49596,7 @@ function tryGenerateEndertown(dimension) {
 }
 
 // src/content/phlegm.ts
-import { ItemStack as ItemStack10, Player as Player28, system as system107, world as world80 } from "@minecraft/server";
+import { ItemStack as ItemStack11, Player as Player28, system as system107, world as world80 } from "@minecraft/server";
 
 // src/content/inventory.ts
 var center = (p) => ({ x: Math.floor(p.x) + 0.5, y: Math.floor(p.y), z: Math.floor(p.z) + 0.5 });
@@ -49186,7 +49651,7 @@ var ensure2 = (block2, natural2) => {
     countRuntimeOperation("dynamicWrites"), entity.setDynamicProperty("decayed:loot_initialized", true);
     if (natural2) {
       for (let i2 = 0; i2 < inventory.size; i2++) if (Math.random() < 0.4) {
-        const item = new ItemStack10("minecraft:" + loot[Math.floor(Math.random() * loot.length)]);
+        const item = new ItemStack11("minecraft:" + loot[Math.floor(Math.random() * loot.length)]);
         item.amount = Math.min(item.maxAmount, 1 + Math.floor(Math.random() * 7));
         inventory.setItem(i2, item);
       }
@@ -49252,7 +49717,7 @@ scheduleInterval("content/phlegm", "gameplay", () => {
 }, 20);
 
 // src/content/superBeacon.ts
-import { GameMode as GameMode14, ItemStack as ItemStack12, system as system108, world as world81 } from "@minecraft/server";
+import { GameMode as GameMode14, ItemStack as ItemStack13, system as system108, world as world81 } from "@minecraft/server";
 
 // src/content/stormCatalystControls.ts
 var modes = ["Nearest eligible", "Main Storm only", "Severed only", "Commanded Wither only", "Any Storm"];
@@ -49282,7 +49747,7 @@ for (let y = 0; y < 2; y++) for (let x = -1; x <= 1; x++) for (let z = -1; z <= 
 CATALYST_CELLS.push({ x: 0, y: 2, z: 0, origin: [-8, 0, -8], size: [16, 16, 16] }, { x: 0, y: 3, z: 0, origin: [-3, 0, -3], size: [6, 1, 6] });
 
 // src/content/stormCatalystStructure.ts
-import { BlockPermutation as BlockPermutation16, ItemStack as ItemStack11 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation18, ItemStack as ItemStack12 } from "@minecraft/server";
 var REMOVING = "decayed:catalyst_removing";
 var REFUNDED = "decayed:catalyst_refunded";
 var at = (dimension, pos) => {
@@ -49295,12 +49760,12 @@ var position2 = (root, index2) => {
   const cell2 = CATALYST_CELLS[index2];
   return { x: root.x + cell2.x, y: root.y + cell2.y, z: root.z + cell2.z };
 };
-var part = (permutation2) => Number(state(permutation2, "decayed:part")) + (state(permutation2, "decayed:upper_part") === true ? 16 : 0);
+var part = (permutation) => Number(state(permutation, "decayed:part")) + (state(permutation, "decayed:upper_part") === true ? 16 : 0);
 var member = (block2, index2) => block2.typeId === CATALYST_COLLISION && part(block2.permutation) === index2;
-var catalystRoot = (block2, permutation2 = block2.permutation) => {
-  if (permutation2.type.id === CATALYST_BLOCK) return { ...block2.location };
-  if (permutation2.type.id !== CATALYST_COLLISION) return;
-  const index2 = part(permutation2), cell2 = CATALYST_CELLS[index2];
+var catalystRoot = (block2, permutation = block2.permutation) => {
+  if (permutation.type.id === CATALYST_BLOCK) return { ...block2.location };
+  if (permutation.type.id !== CATALYST_COLLISION) return;
+  const index2 = part(permutation), cell2 = CATALYST_CELLS[index2];
   if (!Number.isInteger(index2) || index2 < 1 || !cell2) return;
   return { x: block2.x - cell2.x, y: block2.y - cell2.y, z: block2.z - cell2.z };
 };
@@ -49314,7 +49779,7 @@ var assembleCatalyst = (block2) => {
       const target = cell2.block;
       if (member(target, cell2.index)) continue;
       written2.push({ block: target, previous: target.permutation });
-      target.setPermutation(BlockPermutation16.resolve(CATALYST_COLLISION, catalystPartStates(cell2.index)));
+      target.setPermutation(BlockPermutation18.resolve(CATALYST_COLLISION, catalystPartStates(cell2.index)));
     }
     block2.setPermutation(withState(block2.permutation, "decayed:assembled", true));
     return true;
@@ -49374,7 +49839,7 @@ var dismantleCatalyst = (entity, refund = true) => {
     }
   }
   if (entity.getDynamicProperty(REFUNDED) !== true) {
-    const drop = dimension.spawnItem(new ItemStack11(CATALYST_BLOCK), center(root));
+    const drop = dimension.spawnItem(new ItemStack12(CATALYST_BLOCK), center(root));
     try {
       entity.setDynamicProperty(REFUNDED, true);
     } catch (error) {
@@ -49481,7 +49946,7 @@ var tick3 = (block2) => {
   if (!enabled7) return;
   const inventory = containerOf(entity), item = inventory?.getItem(0), recipe = item && recipes[item.typeId];
   if (inventory && item && recipe && item.amount >= recipe[0]) {
-    block2.dimension.spawnItem(new ItemStack12(recipe[1]), { ...center(block2.location), y: block2.location.y + 1.5 });
+    block2.dimension.spawnItem(new ItemStack13(recipe[1]), { ...center(block2.location), y: block2.location.y + 1.5 });
     if (item.amount === recipe[0]) inventory.setItem(0);
     else {
       item.amount -= recipe[0];
@@ -49542,7 +50007,7 @@ world81.afterEvents.playerBreakBlock.subscribe(profileCallback("content/superBea
   try {
     const entities = (countRuntimeOperation("entityQueries"), block2.dimension.getEntities({ type: ENTITY2, location: center(root), maxDistance: 0.2 }));
     for (let i2 = 0; i2 < entities.length; i2++) dismantleCatalyst(entities[i2], i2 === 0);
-    if (!entities.length && brokenBlockPermutation.type.id === BLOCK2) block2.dimension.spawnItem(new ItemStack12(BLOCK2), center(root));
+    if (!entities.length && brokenBlockPermutation.type.id === BLOCK2) block2.dimension.spawnItem(new ItemStack13(BLOCK2), center(root));
   } catch (error) {
     reportCaughtError("content/beacon", "dismantle catalyst entity", error);
   }
@@ -49573,7 +50038,7 @@ scheduleInterval("content/beacon", "gameplay", () => {
 }, 20);
 
 // src/content/witheredDust.ts
-import { BlockPermutation as BlockPermutation17, ItemStack as ItemStack13, system as system109, world as world82 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation19, ItemStack as ItemStack14, system as system109, world as world82 } from "@minecraft/server";
 
 // src/content/dustPower.ts
 var dustPower = (inputs) => Math.max(0, ...inputs.map((input) => Math.max(0, Math.min(15, input.power) - (input.wire || !input.source ? 1 : 0))));
@@ -49611,9 +50076,9 @@ var step = (dimension, pos) => {
   const below = read5(dimension, { ...pos, y: pos.y - 1 });
   if (!below) return false;
   if (below.isAir || below.isLiquid || below.typeId === ID || below.typeId === "minecraft:redstone_wire") {
-    block2.setPermutation(BlockPermutation17.resolve("minecraft:air"));
+    block2.setPermutation(BlockPermutation19.resolve("minecraft:air"));
     writes2++;
-    dimension.spawnItem(new ItemStack13(ID), pos);
+    dimension.spawnItem(new ItemStack14(ID), pos);
     wake(block2);
     return true;
   }
@@ -49640,18 +50105,18 @@ var step = (dimension, pos) => {
       if (!d.y) states16["decayed:" + name] = connection;
       continue;
     }
-    const wire = neighbor2.typeId === "minecraft:redstone_wire", producer = neighbor2.getComponent("minecraft:redstone_producer"), source = !!producer || /:(?:redstone_block|redstone_torch|lit_redstone_torch|unpowered_repeater|powered_repeater|powered_comparator|lever|.*button|.*pressure_plate|daylight_detector)$/.test(neighbor2.typeId);
+    const wire = neighbor2.typeId === "minecraft:redstone_wire", producer = neighbor2.getComponent("minecraft:redstone_producer"), source2 = !!producer || /:(?:redstone_block|redstone_torch|lit_redstone_torch|unpowered_repeater|powered_repeater|powered_comparator|lever|.*button|.*pressure_plate|daylight_detector)$/.test(neighbor2.typeId);
     if (d.y === 0) {
-      if (source || neighbor2.getComponent("minecraft:redstone_consumer")) connection || (connection = 1);
+      if (source2 || neighbor2.getComponent("minecraft:redstone_consumer")) connection || (connection = 1);
       states16["decayed:" + name] = connection;
     }
     if (producer && !producer.getConnectedFaces().some((face2) => face2.toLowerCase() === (d.x === 1 ? "west" : d.x === -1 ? "east" : d.z === 1 ? "north" : d.z === -1 ? "south" : "up"))) continue;
     const power = wire ? Number(state(neighbor2.permutation, "redstone_signal")) || 0 : producer?.power ?? neighbor2.getRedstonePower() ?? 0;
-    inputs.push({ power, wire, source });
+    inputs.push({ power, wire, source: source2 });
   }
   states16["decayed:power"] = dustPower(inputs);
   if (Object.entries(states16).every(([key9, value4]) => state(block2.permutation, key9) === value4)) return true;
-  block2.setPermutation(BlockPermutation17.resolve(ID, states16));
+  block2.setPermutation(BlockPermutation19.resolve(ID, states16));
   writes2++;
   dustDiagnostics.updates++;
   wake(block2);
@@ -49696,12 +50161,65 @@ scheduleInterval("content/withered-dust", "gameplay", () => {
 }, 1);
 
 // src/content/fluidExposure.ts
-import { EntityDamageCause as EntityDamageCause12, GameMode as GameMode15, system as system110, world as world83 } from "@minecraft/server";
+import { EntityDamageCause as EntityDamageCause13, GameMode as GameMode15, system as system110, world as world83 } from "@minecraft/server";
+
+// src/fluids/fluid_api.js
+var api = null;
+function setFluidApi(next2) {
+  api = next2;
+}
+var notifyFluids = (dimension, location) => api?.notify(dimension, location);
+var placeFluidSource = (dimension, location, fluidId) => api?.place(dimension, location, fluidId) ?? false;
+var pickupFluidSource = (dimension, location) => api?.pickup(dimension, location) ?? null;
+var fluidAt = (dimension, location) => api?.fluidAt(dimension, location) ?? null;
+var surfaceHeightAt = (dimension, location, lx = 0.5, lz = 0.5) => api?.surfaceY(dimension, location, lx, lz) ?? null;
+function findFluidSourceInView(player, maxDistance = 5) {
+  if (!api || typeof player?.getHeadLocation !== "function" || typeof player.getViewDirection !== "function") return null;
+  let eye, d;
+  try {
+    eye = player.getHeadLocation();
+    d = player.getViewDirection();
+  } catch {
+    return null;
+  }
+  let last3 = "";
+  for (let t = 0; t <= maxDistance; t += 0.05) {
+    const p = { x: Math.floor(eye.x + d.x * t), y: Math.floor(eye.y + d.y * t), z: Math.floor(eye.z + d.z * t) };
+    const key9 = `${p.x},${p.y},${p.z}`;
+    if (key9 === last3) continue;
+    last3 = key9;
+    const fs = api.fluidAt(player.dimension, p);
+    if (fs && api.isOurs(fs.type)) {
+      if (fs.source) return p;
+      continue;
+    }
+    let b2;
+    try {
+      b2 = player.dimension.getBlock(p);
+    } catch {
+      return null;
+    }
+    let solid2 = false;
+    if (b2 && typeof b2.isLiquidBlocking === "function") {
+      try {
+        solid2 = !!b2.isLiquidBlocking("Water");
+      } catch {
+        solid2 = false;
+      }
+    }
+    if (!b2 || solid2) return null;
+  }
+  return null;
+}
 
 // src/content/fluidContact.ts
 var fluids = { "decayed:stormed_blood": "stormed_blood", "decayed:liquified_decadence": "liquified_decadence", "decayed:concentrated_decay": "liquified_decadence", "decayed:stormed_stomach_acid": "stormed_stomach_acid" };
 var fluidKind = (id) => fluids[id];
-var fluidHeight = (fluid) => fluid.falling || fluid.covered ? 1 : fluid.level === 0 ? 0.875 : 1 - fluid.level / 8;
+var fluidHeight = (fluid) => {
+  if (fluid.falling || fluid.covered) return 1;
+  const amount = typeof fluid.amount === "number" && Number.isFinite(fluid.amount) ? fluid.amount : 8;
+  return Math.max(0, Math.min(8, amount)) / 9;
+};
 var fluidDamage = (id) => fluidKind(id) === "stormed_stomach_acid" ? 4 : 2;
 var fluidImpulse = (velocity, depth, jumping, sneaking) => ({ x: -velocity.x * 0.12, y: Math.max(-0.3, Math.min(0.3, (sneaking ? -0.12 : jumping ? 0.22 : Math.max(-0.08, Math.min(0.12, depth * 0.25))) - velocity.y)), z: -velocity.z * 0.12 });
 
@@ -49710,28 +50228,46 @@ var fogs = /* @__PURE__ */ new WeakMap();
 var damageAt = /* @__PURE__ */ new WeakMap();
 var playerCursor7 = 0;
 var entityCursor2 = 0;
+var isFluidSurfaceEntity2 = (entity) => {
+  if (entity.typeId.startsWith("decayed:fluid_")) return true;
+  try {
+    return entity.matches({ families: ["fluid_surface"] });
+  } catch {
+    return false;
+  }
+};
 var sample2 = (entity, p) => {
   const pos = { x: Math.floor(p.x), y: Math.floor(p.y), z: Math.floor(p.z) }, dimension = entity.dimension;
   if (pos.y < dimension.heightRange.min || pos.y >= dimension.heightRange.max || !dimension.isChunkLoaded(pos)) return;
   countRuntimeOperation("blockQueries");
-  const block2 = dimension.getBlock(pos);
-  if (!block2 || !fluidKind(block2.typeId)) return;
-  const top = pos.y + fluidHeight({ id: block2.typeId, level: Number(state(block2.permutation, "decayed:level")) || 0, falling: state(block2.permutation, "decayed:falling") === true, covered: state(block2.permutation, "decayed:covered") === true });
-  return p.y < top ? { id: block2.typeId, top } : void 0;
+  const fs = fluidAt(dimension, pos);
+  if (!fs || !fluidKind(fs.type)) return;
+  const h = surfaceHeightAt(dimension, pos, p.x - pos.x, p.z - pos.z) ?? fluidHeight({ id: fs.type, amount: fs.amount, falling: fs.falling, covered: false });
+  const top = pos.y + h;
+  return p.y < top ? { id: fs.type, top } : void 0;
 };
 var clearFog = (player) => {
   if (!player.isValid) return;
-  player.runCommand("fog @s remove decayed-fluid");
+  try {
+    player.runCommand("fog @s remove decayed-fluid");
+  } catch {
+  }
   fogs.set(player, "");
 };
 var updateFog = (player, id) => {
   if (fogs.get(player) === id) return;
   clearFog(player);
-  if (id) player.runCommand(`fog @s push decayed:fluid_${id} decayed-fluid`);
+  if (id) {
+    try {
+      player.runCommand(`fog @s push decayed:fluid_${id} decayed-fluid`);
+    } catch {
+    }
+  }
   fogs.set(player, id);
 };
 var expose = (entity, player) => {
   if (!entity.isValid) return;
+  if (isFluidSurfaceEntity2(entity)) return;
   if (!player && entity.typeId !== "minecraft:item" && (!entity.getComponent("minecraft:health") || entity.getComponent("minecraft:type_family")?.hasTypeFamily("inanimate"))) return;
   const mode = player?.getGameMode(), immune = mode === GameMode15.Creative || mode === GameMode15.Spectator;
   if (mode === GameMode15.Spectator) {
@@ -49742,7 +50278,7 @@ var expose = (entity, player) => {
   if (player) updateFog(player, fluidKind(eyes?.id ?? "") ?? "");
   if (!contact3) return;
   if (!immune && entity.getComponent("minecraft:health") && system110.currentTick >= (damageAt.get(entity) ?? 0)) {
-    entity.applyDamage(fluidDamage(contact3.id), { cause: EntityDamageCause12.contact });
+    entity.applyDamage(fluidDamage(contact3.id), { cause: EntityDamageCause13.contact });
     damageAt.set(entity, system110.currentTick + 20);
   }
   if (player?.isFlying) return;
@@ -49775,8 +50311,8 @@ scheduleInterval("content/fluid-contact", "gameplay", () => {
   if (system110.currentTick % 4 || !players4.length) return;
   const player = players4[entityCursor2++ % players4.length];
   countRuntimeOperation("entityQueries");
-  for (const entity of player.dimension.getEntities({ location: player.location, maxDistance: 12, closest: 32 })) {
-    if (entity.typeId === "minecraft:player" || entity.typeId === "minecraft:ender_dragon" || entity.typeId === "minecraft:wither") continue;
+  for (const entity of player.dimension.getEntities({ location: player.location, maxDistance: 12, closest: 32, excludeFamilies: ["fluid_surface"] })) {
+    if (entity.typeId === "minecraft:player" || entity.typeId === "minecraft:ender_dragon" || entity.typeId === "minecraft:wither" || isFluidSurfaceEntity2(entity)) continue;
     try {
       expose(entity);
     } catch (error) {
@@ -50025,7 +50561,7 @@ scheduleInterval("systems/stormDeathDeposits", "gameplay", () => {
 }, 1);
 
 // src/customComponents/configBook.ts
-import { ItemStack as ItemStack14, Player as Player29, world as world87 } from "@minecraft/server";
+import { ItemStack as ItemStack15, Player as Player29, world as world87 } from "@minecraft/server";
 import { ActionFormData as ActionFormData3, ModalFormData } from "@minecraft/server-ui";
 
 // src/customComponents/configSettings.ts
@@ -50152,7 +50688,7 @@ var tell2 = (player, message) => {
 var ensureConfigBook = (player) => {
   if (!player.isValid || player.hasTag(receivedTag)) return;
   try {
-    const container = player.getComponent("minecraft:inventory")?.container, book = new ItemStack14(CONFIG_BOOK_ID, 1);
+    const container = player.getComponent("minecraft:inventory")?.container, book = new ItemStack15(CONFIG_BOOK_ID, 1);
     const leftover = container ? container.addItem(book) : book;
     if (leftover) player.dimension.spawnItem(leftover, player.location);
     player.addTag(receivedTag);
@@ -50241,8 +50777,8 @@ Choose what you want to change. 100% means normal strength or speed. Presets cha
     configBookOpen.delete(player.id);
   }
 };
-world87.afterEvents.itemUse.subscribe(profileCallback("ConfigBook/itemUse", ({ source, itemStack }) => {
-  if (source instanceof Player29 && itemStack.typeId === CONFIG_BOOK_ID) scheduleNextTick("ConfigBook/open", "gameplay", () => void showConfigBook(source));
+world87.afterEvents.itemUse.subscribe(profileCallback("ConfigBook/itemUse", ({ source: source2, itemStack }) => {
+  if (source2 instanceof Player29 && itemStack.typeId === CONFIG_BOOK_ID) scheduleNextTick("ConfigBook/open", "gameplay", () => void showConfigBook(source2));
 }));
 world87.afterEvents.playerSpawn.subscribe(profileCallback("ConfigBook/playerSpawn", ({ player, initialSpawn }) => {
   if (initialSpawn) scheduleTimeout("ConfigBook/delivery", "gameplay", () => ensureConfigBook(player), 5);
@@ -50315,7 +50851,7 @@ scheduleInterval("decadence/atmosphere", "visual", () => {
 }, 5);
 
 // src/customComponents/witheredStalagmite.ts
-import { BlockPermutation as BlockPermutation18, EntityDamageCause as EntityDamageCause13, ItemStack as ItemStack15, system as system113, world as world89 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation20, EntityDamageCause as EntityDamageCause14, ItemStack as ItemStack16, system as system113, world as world89 } from "@minecraft/server";
 var STALAGMITE = "decayed:withered_stalagmite";
 var FALLING_STALAGMITE = "decayed:withered_stalagmite_falling";
 var SEGMENTS = ["tip", "frustum", "middle", "base", "merge"];
@@ -50374,7 +50910,7 @@ var finishFall = (entity) => {
   }
   entity.setDynamicProperty("decayed:spike_settled", true);
   try {
-    entity.dimension.spawnItem(new ItemStack15(STALAGMITE), entity.location);
+    entity.dimension.spawnItem(new ItemStack16(STALAGMITE), entity.location);
   } catch (error) {
     entity.setDynamicProperty("decayed:spike_settled", false);
     throw error;
@@ -50401,7 +50937,7 @@ var collapse = (block2) => {
     fallers.set(actor.id, actor);
     stats.falling++;
   } else {
-    const drop = dimension.spawnItem(new ItemStack15(STALAGMITE), block2.center());
+    const drop = dimension.spawnItem(new ItemStack16(STALAGMITE), block2.center());
     try {
       block2.setType("minecraft:air");
     } catch (error) {
@@ -50449,7 +50985,7 @@ var update6 = (point3) => {
     }
   }
   if (block2.permutation.getAllStates()["decayed:segment"] !== segment) {
-    if (!replace2(block2, BlockPermutation18.resolve(STALAGMITE, { ...block2.permutation.getAllStates(), "decayed:segment": segment }))) enqueue3(point3);
+    if (!replace2(block2, BlockPermutation20.resolve(STALAGMITE, { ...block2.permutation.getAllStates(), "decayed:segment": segment }))) enqueue3(point3);
   }
 };
 var grow = (point3) => {
@@ -50467,7 +51003,7 @@ var grow = (point3) => {
   if (length >= 8 || !DECADENCE_CORRUPTED_IDS.has(anchor2.typeId) || !veinSupport(anchor2)) return;
   const space = neighbor(block2, direction);
   if (!space?.isAir || writes3 >= 8) return;
-  if (replace2(space, BlockPermutation18.resolve(STALAGMITE, { "minecraft:block_face": direction < 0 ? "down" : "up", "decayed:segment": "tip" }))) {
+  if (replace2(space, BlockPermutation20.resolve(STALAGMITE, { "minecraft:block_face": direction < 0 ? "down" : "up", "decayed:segment": "tip" }))) {
     track(space);
     stats.grown++;
   }
@@ -50485,7 +51021,7 @@ var stalagmiteComponent = {
   onEntityFallOn: ({ block: block2, entity, fallDistance }) => {
     if (!entity || facing(block2) < 0 || !["tip", "frustum"].includes(String(block2.permutation.getAllStates()["decayed:segment"]))) return;
     const damage = stalagmiteTipDamage(fallDistance);
-    if (damage) entity.applyDamage(damage, { cause: EntityDamageCause13.fallingBlock });
+    if (damage) entity.applyDamage(damage, { cause: EntityDamageCause14.fallingBlock });
   }
 };
 system113.beforeEvents.startup.subscribe(profileCallback("stalagmite/startup", (event) => event.blockComponentRegistry.registerCustomComponent("decayed:stalagmite", profileBlockComponent("stalagmite/block", stalagmiteComponent))));
@@ -50575,7 +51111,7 @@ scheduleInterval("stalagmite/falling", "gameplay", () => {
           if (target.id === entity.id || hit.has(target.id) || hit.size >= 16 || !target.getComponent("minecraft:health") || target.typeId === FALLING_STALAGMITE) continue;
           const box = target.getAABB();
           if (Math.abs(box.center.x - entity.location.x) > box.extent.x + 0.2 || Math.abs(box.center.z - entity.location.z) > box.extent.z + 0.2 || box.center.y + box.extent.y < low || box.center.y - box.extent.y > high) continue;
-          if (target.applyDamage(Math.min(40, Math.max(1, Math.floor(distance8 * 3))), { cause: EntityDamageCause13.fallingBlock })) {
+          if (target.applyDamage(Math.min(40, Math.max(1, Math.floor(distance8 * 3))), { cause: EntityDamageCause14.fallingBlock })) {
             hit.add(target.id);
             entity.setDynamicProperty("decayed:spike_hits", JSON.stringify([...hit]));
             stats.hits++;
@@ -50602,221 +51138,2392 @@ scheduleInterval("stalagmite/persistence", "background", () => {
 }, 100);
 
 // src/customComponents/fluids.ts
-import { BlockPermutation as BlockPermutation19, ItemStack as ItemStack16, GameMode as GameMode16, system as system114, world as world90 } from "@minecraft/server";
+import {
+  BlockPermutation as BlockPermutation22,
+  Direction as Direction2,
+  EntityComponentTypes,
+  GameMode as GameMode17,
+  ItemStack as ItemStack18,
+  LiquidType as LiquidType2,
+  system as system117,
+  world as world93
+} from "@minecraft/server";
 
-// src/content/fluidFlow.ts
-var FLUID_SIDES = [{ x: 1, y: 0, z: 0 }, { x: -1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }, { x: 0, y: 0, z: -1 }];
-var FLUID_NEIGHBORS = [...FLUID_SIDES, { x: 0, y: 1, z: 0 }, { x: 0, y: -1, z: 0 }];
-var offsetFluid = (p, d) => ({ x: p.x + d.x, y: p.y + d.y, z: p.z + d.z });
-var advanceFluid = (world92, p) => {
-  const current2 = world92.read(p)?.fluid;
-  if (!current2) return [];
-  const changed3 = [], below = offsetFluid(p, { x: 0, y: -1, z: 0 }), above = world92.read(offsetFluid(p, { x: 0, y: 1, z: 0 })), floor = world92.read(below);
-  if (!above || !floor) return changed3;
-  const supports = (block2) => !block2.empty && (!block2.fluid || block2.fluid.id !== current2.id || !block2.fluid.falling);
-  let next2 = { ...current2, covered: above.fluid?.id === current2.id };
-  if (!current2.source) {
-    if (above.fluid?.id === current2.id) next2 = { id: current2.id, source: false, level: 1, falling: true, covered: true };
-    else {
-      let level = 8;
-      for (const d of FLUID_SIDES) {
-        const q = offsetFluid(p, d), neighbor2 = world92.read(q), under = world92.read(offsetFluid(q, { x: 0, y: -1, z: 0 }));
-        if (!neighbor2 || !under) return changed3;
-        const f = neighbor2.fluid;
-        if (f?.id === current2.id && supports(under)) level = Math.min(level, (f.falling ? 0 : f.level) + 1);
+// src/fluids/fluid_bedrock.js
+import { system as system116, world as world92, BlockPermutation as BlockPermutation21, GameMode as GameMode16, ItemStack as ItemStack17, LiquidType } from "@minecraft/server";
+
+// src/fluids/fluid_core.js
+var DIR = {
+  DOWN: [0, -1, 0],
+  UP: [0, 1, 0],
+  NORTH: [0, 0, -1],
+  SOUTH: [0, 0, 1],
+  WEST: [-1, 0, 0],
+  EAST: [1, 0, 0]
+};
+var HORIZONTAL = ["NORTH", "EAST", "SOUTH", "WEST"];
+var ENUM_ORDER = ["DOWN", "UP", "NORTH", "SOUTH", "WEST", "EAST"];
+var OPPOSITE = { DOWN: "UP", UP: "DOWN", NORTH: "SOUTH", SOUTH: "NORTH", WEST: "EAST", EAST: "WEST" };
+var MAX_FLUID_HEIGHT = 8 / 9;
+var EMPTY = null;
+var flowing = (type, amount, falling) => ({ type, amount, falling: !!falling, source: false });
+var source = (type, falling = false) => ({ type, amount: 8, falling: !!falling, source: true });
+var same2 = (a, b2) => !!a && !!b2 && a.type === b2.type && a.amount === b2.amount && a.falling === b2.falling && a.source === b2.source;
+var FluidCore = class {
+  constructor(view, defs) {
+    this.view = view;
+    this.defs = new Map(defs.map((d) => [d.id, { slopeFindDistance: 4, dropOff: 1, tickDelay: 5, canConvertToSource: false, inWashedTag: false, destroyMode: "drop", replaceRule: "modded", ...d }]));
+  }
+  def(type) {
+    return this.defs.get(type);
+  }
+  at(p, d) {
+    const o = DIR[d];
+    return [p[0] + o[0], p[1] + o[1], p[2] + o[2]];
+  }
+  get(p) {
+    return this.view.get(p[0], p[1], p[2]);
+  }
+  // ---- FluidState helpers
+  ownHeight(fs) {
+    return fs ? fs.amount / 9 : 0;
+  }
+  height(fs, p) {
+    if (!fs) return 0;
+    const above = this.get(this.at(p, "UP")).fluid;
+    return above && above.type === fs.type ? 1 : this.ownHeight(fs);
+  }
+  isSourceOf(def, fs) {
+    return !!fs && fs.type === def.id && fs.source;
+  }
+  canHoldAnyFluid(b2) {
+    if (b2.container) return true;
+    if (b2.fluid) return this.defs.get(b2.fluid.type)?.inWashedTag ?? false;
+    return !!b2.washable;
+  }
+  canHoldSpecificFluid(b2, type) {
+    return b2.container ? type === "minecraft:water" : true;
+  }
+  canPassThroughWall(srcB, tgtB) {
+    if (tgtB.solid || srcB.solid) return false;
+    return true;
+  }
+  canMaybePassThrough(def, srcB, tgtB) {
+    return !this.isSourceOf(def, tgtB.fluid) && this.canHoldAnyFluid(tgtB) && this.canPassThroughWall(srcB, tgtB);
+  }
+  canPassThrough(def, srcB, tgtB, type) {
+    return this.canMaybePassThrough(def, srcB, tgtB) && this.canHoldSpecificFluid(tgtB, type);
+  }
+  canBeReplacedWith(tgtFs, tgtP, otherType, dir) {
+    if (!tgtFs) return true;
+    const d = this.defs.get(tgtFs.type);
+    const rule = d?.replaceRule ?? "modded";
+    if (rule === "water") return dir === "DOWN" && !(otherType === "minecraft:water");
+    if (rule === "lava") return this.height(tgtFs, tgtP) >= 0.44444445 && otherType === "minecraft:water";
+    return dir === "DOWN" && tgtFs.type !== otherType;
+  }
+  // ---- getNewLiquid
+  getNewLiquid(def, p, b2) {
+    let highest = 0, sources = 0;
+    for (const d of HORIZONTAL) {
+      const rp = this.at(p, d);
+      const rb = this.get(rp);
+      const fs = rb.fluid;
+      if (fs && fs.type === def.id && this.canPassThroughWall(b2, rb)) {
+        if (fs.source && def.canConvertToSource) sources++;
+        highest = Math.max(highest, fs.amount);
       }
-      next2 = level <= 7 ? { id: current2.id, source: false, level, falling: false } : void 0;
+    }
+    if (sources >= 2) {
+      const below = this.get(this.at(p, "DOWN"));
+      if (below.solid || this.isSourceOf(def, below.fluid)) return source(def.id, false);
+    }
+    const above = this.get(this.at(p, "UP"));
+    if (above.fluid && above.fluid.type === def.id && this.canPassThroughWall(b2, above)) return flowing(def.id, 8, true);
+    const amount = highest - def.dropOff;
+    return amount <= 0 ? EMPTY : flowing(def.id, amount, false);
+  }
+  // ---- spread
+  spread(def, p, b2, fs) {
+    if (!fs) return;
+    const bp = this.at(p, "DOWN");
+    const bb = this.get(bp);
+    if (this.canMaybePassThrough(def, b2, bb)) {
+      const nb = this.getNewLiquid(def, bp, bb);
+      const nType = nb ? nb.type : null;
+      if (this.canBeReplacedWith(bb.fluid, bp, nType, "DOWN") && this.canHoldSpecificFluid(bb, nType)) {
+        this.spreadTo(def, bp, bb, "DOWN", nb);
+        if (this.sourceNeighborCount(def, p) >= 3) this.spreadToSides(def, p, fs, b2);
+        return;
+      }
+    }
+    if (fs.source || !this.isWaterHole(def, b2, bb)) this.spreadToSides(def, p, fs, b2);
+  }
+  spreadToSides(def, p, fs, b2) {
+    let neighbor2 = fs.amount - def.dropOff;
+    if (fs.falling) neighbor2 = 7;
+    if (neighbor2 > 0) {
+      const spreads = this.getSpread(def, p, b2);
+      for (const d of ENUM_ORDER) {
+        if (!spreads.has(d)) continue;
+        const np = this.at(p, d);
+        this.spreadTo(def, np, this.get(np), d, spreads.get(d));
+      }
     }
   }
-  if (!next2 || next2.level !== current2.level || next2.falling !== current2.falling || !!next2.covered !== !!current2.covered) {
-    world92.write(p, next2);
-    changed3.push(p);
+  spreadTo(def, p, b2, dir, target) {
+    if (def.spreadTo && def.spreadTo(this, p, b2, dir, target)) return;
+    if (b2.container) return;
+    if (!(b2.id === "minecraft:air" && !b2.fluid)) this.view.destroy(p[0], p[1], p[2], def.destroyMode);
+    this.setAndUpdate(p, target);
   }
-  if (!next2) return changed3;
-  if (floor.empty) {
-    world92.write(below, { id: next2.id, source: false, level: 1, falling: true });
-    changed3.push(below);
-  } else if (supports(floor)) {
-    const level = (next2.falling ? 0 : next2.level) + 1;
-    if (level <= 7) for (const d of FLUID_SIDES) {
-      const q = offsetFluid(p, d);
-      if (world92.read(q)?.empty) {
-        world92.write(q, { id: next2.id, source: false, level, falling: false });
-        changed3.push(q);
+  sourceNeighborCount(def, p) {
+    let n2 = 0;
+    for (const d of HORIZONTAL) if (this.isSourceOf(def, this.get(this.at(p, d)).fluid)) n2++;
+    return n2;
+  }
+  isWaterHole(def, topB, bottomB) {
+    if (!this.canPassThroughWall(topB, bottomB)) return false;
+    return bottomB.fluid && bottomB.fluid.type === def.id ? true : this.canHoldAnyFluid(bottomB) && this.canHoldSpecificFluid(bottomB, def.id);
+  }
+  getSlopeDistance(def, p, pass, from, b2, ctx) {
+    let lowest = 1e3;
+    for (const d of HORIZONTAL) {
+      if (d === from) continue;
+      const tp = this.at(p, d);
+      const tb = ctx.get(tp);
+      if (this.canPassThrough(def, b2, tb, def.id)) {
+        if (ctx.isHole(tp)) return pass;
+        if (pass < def.slopeFindDistance) {
+          const v = this.getSlopeDistance(def, tp, pass + 1, OPPOSITE[d], tb, ctx);
+          if (v < lowest) lowest = v;
+        }
       }
     }
+    return lowest;
   }
-  return changed3;
+  getSpread(def, p, b2) {
+    let lowest = 1e3;
+    const result = /* @__PURE__ */ new Map();
+    let ctx = null;
+    for (const d of HORIZONTAL) {
+      const tp = this.at(p, d);
+      const tb = this.get(tp);
+      if (this.canMaybePassThrough(def, b2, tb)) {
+        const nf = this.getNewLiquid(def, tp, tb);
+        if (this.canHoldSpecificFluid(tb, nf ? nf.type : null)) {
+          ctx ?? (ctx = this.spreadContext(def, p));
+          const distance8 = ctx.isHole(tp) ? 0 : this.getSlopeDistance(def, tp, 1, OPPOSITE[d], tb, ctx);
+          if (distance8 < lowest) result.clear();
+          if (distance8 <= lowest) {
+            if (this.canBeReplacedWith(tb.fluid, tp, nf ? nf.type : null, d)) result.set(d, nf);
+            lowest = distance8;
+          }
+        }
+      }
+    }
+    return result;
+  }
+  spreadContext(def, origin) {
+    const states16 = /* @__PURE__ */ new Map(), holes = /* @__PURE__ */ new Map();
+    const key9 = (p) => `${p[0]},${p[1]},${p[2]}`;
+    const core = this;
+    return {
+      get(p) {
+        const k = key9(p);
+        if (!states16.has(k)) states16.set(k, core.get(p));
+        return states16.get(k);
+      },
+      isHole(p) {
+        const k = key9(p);
+        if (!holes.has(k)) holes.set(k, core.isWaterHole(def, this.get(p), core.get(core.at(p, "DOWN"))));
+        return holes.get(k);
+      }
+    };
+  }
+  // ---- tick (FlowingFluid.tick) and the block-level hooks (LiquidBlock.onPlace / neighborChanged)
+  tick(p) {
+    let b2 = this.get(p);
+    let fs = b2.fluid;
+    if (!fs) return;
+    const def = this.defs.get(fs.type);
+    if (!def || def.foreign) return;
+    if (!fs.source) {
+      const nf = this.getNewLiquid(def, p, b2);
+      const delay = def.spreadDelay ? def.spreadDelay(fs, nf, this, p) : def.tickDelay;
+      if (!nf) {
+        fs = null;
+        this.setAndUpdate(p, null);
+        b2 = this.get(p);
+      } else if (!same2(nf, fs)) {
+        fs = nf;
+        this.setAndUpdate(p, fs);
+        this.view.schedule(p[0], p[1], p[2], fs.type, delay);
+        b2 = this.get(p);
+      }
+    }
+    this.spread(def, p, b2, fs);
+  }
+  /** setBlockAndUpdate: the new fluid block schedules itself (onPlace) and its fluid neighbours (neighborChanged). */
+  setAndUpdate(p, fs) {
+    this.view.setFluid(p[0], p[1], p[2], fs);
+    if (fs) this.onPlace(p);
+    this.updateNeighbors(p);
+  }
+  onPlace(p) {
+    const fs = this.get(p).fluid;
+    const def = fs && this.defs.get(fs.type);
+    if (!def || def.foreign) return;
+    if (this.interact(def, p)) return;
+    this.view.schedule(p[0], p[1], p[2], fs.type, def.tickDelay);
+  }
+  updateNeighbors(p) {
+    for (const d of ENUM_ORDER) this.onPlace(this.at(p, d));
+  }
+  /** LiquidBlock.shouldSpreadLiquid for this fluid's contact rules (Create: lava next to honey/chocolate). */
+  interact(def, p) {
+    for (const rule of def.interactions || []) if (rule(this, p)) return true;
+    return false;
+  }
+  // ---- getFlow (entity current and the flowing texture's angle)
+  getFlow(p) {
+    const fs = this.get(p).fluid;
+    if (!fs) return [0, 0, 0];
+    let fx = 0, fz = 0;
+    for (const d of HORIZONTAL) {
+      const np = this.at(p, d);
+      const nb = this.get(np);
+      const nfs = nb.fluid;
+      if (!nfs || nfs.type === fs.type) {
+        let nh = this.ownHeight(nfs);
+        let dist3 = 0;
+        if (nh === 0) {
+          if (!nb.solid) {
+            const below = this.get(this.at(np, "DOWN")).fluid;
+            if (!below || below.type === fs.type) {
+              nh = this.ownHeight(below);
+              if (nh > 0) dist3 = this.ownHeight(fs) - (nh - MAX_FLUID_HEIGHT);
+            }
+          }
+        } else if (nh > 0) dist3 = this.ownHeight(fs) - nh;
+        if (dist3 !== 0) {
+          fx += DIR[d][0] * dist3;
+          fz += DIR[d][2] * dist3;
+        }
+      }
+    }
+    let v = [fx, 0, fz];
+    if (fs.falling) {
+      for (const d of HORIZONTAL) {
+        const np = this.at(p, d);
+        if (this.isSolidFace(fs, np) || this.isSolidFace(fs, this.at(np, "UP"))) {
+          v = add4(norm5(v), [0, -6, 0]);
+          break;
+        }
+      }
+    }
+    return norm5(v);
+  }
+  isSolidFace(fs, p) {
+    const b2 = this.get(p);
+    if (b2.fluid && b2.fluid.type === fs.type) return false;
+    return b2.solid;
+  }
+};
+var norm5 = (v) => {
+  const l = Math.hypot(v[0], v[1], v[2]);
+  return l < 1e-4 ? [0, 0, 0] : [v[0] / l, v[1] / l, v[2] / l];
+};
+var add4 = (a, b2) => [a[0] + b2[0], a[1] + b2[1], a[2] + b2[2]];
+var VANILLA = {
+  water: { id: "minecraft:water", dropOff: 1, tickDelay: 5, slopeFindDistance: 4, canConvertToSource: true, inWashedTag: true, destroyMode: "drop", replaceRule: "water" },
+  lava: { id: "minecraft:lava", dropOff: 2, tickDelay: 30, slopeFindDistance: 2, canConvertToSource: false, inWashedTag: true, destroyMode: "fizz", replaceRule: "lava" },
+  lava_nether: { id: "minecraft:lava", dropOff: 1, tickDelay: 10, slopeFindDistance: 4, canConvertToSource: false, inWashedTag: true, destroyMode: "fizz", replaceRule: "lava" },
+  neoforge_default: { dropOff: 1, tickDelay: 5, slopeFindDistance: 4, canConvertToSource: false, inWashedTag: false, destroyMode: "drop", replaceRule: "modded" }
 };
 
-// src/customComponents/fluids.ts
-var ids = ["stormed_blood", "liquified_decadence", "stormed_stomach_acid"];
-var canonical = (id) => id === "decayed:concentrated_decay" ? "decayed:liquified_decadence" : id;
-var isFluid2 = (id) => id === "decayed:concentrated_decay" || ids.some((name) => id === `decayed:${name}`);
-var fluidOf = (block2) => {
-  const id = block2.typeId;
-  if (!isFluid2(id)) return;
-  const permutation2 = block2.permutation;
-  return { id: canonical(id), source: state(permutation2, "decayed:source") === true, level: Number(state(permutation2, "decayed:level")), falling: state(permutation2, "decayed:falling") === true, covered: state(permutation2, "decayed:covered") === true };
-};
-var permutation = (fluid) => BlockPermutation19.resolve(fluid.id, { "decayed:source": fluid.source, "decayed:level": fluid.level, "decayed:falling": fluid.falling, "decayed:covered": !!fluid.covered });
-var pending8 = /* @__PURE__ */ new Map();
-var key8 = (dimension, p) => `${dimension.id}:${p.x},${p.y},${p.z}`;
-var enqueue4 = (dimension, p) => {
-  if (pending8.size < 2048) pending8.set(key8(dimension, p), { dimension, p: { ...p } });
-};
-var wake2 = (dimension, p) => {
-  enqueue4(dimension, p);
-  for (const d of FLUID_NEIGHBORS) enqueue4(dimension, offsetFluid(p, d));
-};
-var lookup = (dimension, p, range2 = dimension.heightRange) => {
-  if (p.y < range2.min || p.y >= range2.max) return;
-  try {
-    countRuntimeOperation("blockQueries");
-    return dimension.getBlock(p);
-  } catch (error) {
-    if (!/UnloadedChunks|OutOfWorldBoundaries/.test(String(error))) reportCaughtError("content/fluids", "read fluid cell", error);
-    return;
+// src/fluids/fluid_surface.js
+import { system as system114, world as world90 } from "@minecraft/server";
+
+// src/fluids/fluid_render_math.js
+var H = (core, type, p) => {
+  const b2 = core.get(p);
+  if (b2.fluid && b2.fluid.type === type) {
+    const above = core.get([p[0], p[1] + 1, p[2]]).fluid;
+    return above && above.type === type ? 1 : b2.fluid.amount / 9;
   }
+  return !b2.solid ? 0 : -1;
 };
-var step2 = (dimension, p, cache2) => {
-  const range2 = dimension.heightRange;
-  const read7 = (q) => {
-    const k = `${q.x},${q.y},${q.z}`;
-    if (cache2.has(k)) return cache2.get(k);
-    const block2 = lookup(dimension, q, range2), value4 = q.y < range2.min || q.y >= range2.max ? { empty: false } : block2 ? { empty: block2.isAir, fluid: fluidOf(block2) } : void 0;
-    cache2.set(k, value4);
-    return value4;
-  }, write3 = (q, fluid) => {
-    const block2 = lookup(dimension, q, range2);
-    if (!block2 || !block2.isAir && !isFluid2(block2.typeId)) return;
-    block2.setPermutation(fluid ? permutation(fluid) : BlockPermutation19.resolve("minecraft:air"));
-    cache2.set(`${q.x},${q.y},${q.z}`, { empty: !fluid, fluid });
+function addWeighted(acc, h) {
+  if (h >= 0.8) {
+    acc[0] += h * 10;
+    acc[1] += 10;
+  } else if (h >= 0) {
+    acc[0] += h;
+    acc[1] += 1;
+  }
+}
+function averageHeight(core, type, hSelf, h2, h1, corner) {
+  if (h1 >= 1 || h2 >= 1) return 1;
+  const acc = [0, 0];
+  if (h1 > 0 || h2 > 0) {
+    const hc = H(core, type, corner);
+    if (hc >= 1) return 1;
+    addWeighted(acc, hc);
+  }
+  addWeighted(acc, hSelf);
+  addWeighted(acc, h1);
+  addWeighted(acc, h2);
+  return acc[0] / acc[1];
+}
+function fluidSurface(core, p) {
+  const self = core.get(p).fluid;
+  if (!self) return null;
+  const t = self.type;
+  const n2 = (dx, dy, dz) => [p[0] + dx, p[1] + dy, p[2] + dz];
+  const nb = (dx, dy, dz) => core.get(n2(dx, dy, dz));
+  const sameAt = (b2) => !!b2.fluid && b2.fluid.type === t;
+  const up = nb(0, 1, 0), down = nb(0, -1, 0);
+  const faces = {
+    up: !sameAt(up),
+    down: !sameAt(down) && !down.solid,
+    north: !sameAt(nb(0, 0, -1)) && !nb(0, 0, -1).solid,
+    south: !sameAt(nb(0, 0, 1)) && !nb(0, 0, 1).solid,
+    west: !sameAt(nb(-1, 0, 0)) && !nb(-1, 0, 0).solid,
+    east: !sameAt(nb(1, 0, 0)) && !nb(1, 0, 0).solid
   };
-  for (const q of advanceFluid({ read: read7, write: write3 }, p)) wake2(dimension, q);
+  const hSelf = H(core, t, p);
+  let c;
+  if (hSelf >= 1) c = { nw: 1, ne: 1, sw: 1, se: 1 };
+  else {
+    const hN = H(core, t, n2(0, 0, -1)), hS = H(core, t, n2(0, 0, 1)), hE = H(core, t, n2(1, 0, 0)), hW = H(core, t, n2(-1, 0, 0));
+    c = {
+      ne: averageHeight(core, t, hSelf, hN, hE, n2(1, 0, -1)),
+      nw: averageHeight(core, t, hSelf, hN, hW, n2(-1, 0, -1)),
+      se: averageHeight(core, t, hSelf, hS, hE, n2(1, 0, 1)),
+      sw: averageHeight(core, t, hSelf, hS, hW, n2(-1, 0, 1))
+    };
+  }
+  if (faces.up && up.solid && Math.min(c.nw, c.ne, c.sw, c.se) >= 1) faces.up = false;
+  const flow = core.getFlow(p);
+  const still = flow[0] === 0 && flow[2] === 0;
+  return { corners: c, faces, flow, angle: still ? null : Math.atan2(flow[2], flow[0]) - Math.PI / 2, falling: self.falling };
+}
+var PLANE_SIDES = [["n", "ne", "nw"], ["e", "se", "ne"], ["s", "sw", "se"], ["w", "nw", "sw"]];
+var PLANE_PARAM_RANGES = {
+  c1: [-32, 48],
+  c2: [-32, 48],
+  p1: [-180, 180],
+  p2: [-180, 180],
+  g1: [0, 4],
+  g2: [0, 4],
+  ...Object.fromEntries(PLANE_SIDES.flatMap(([s]) => [[`wa${s}`, [-90, 90]], [`wb${s}`, [-90, 90]], [`ws${s}`, [0, 4]]]))
 };
-scheduleInterval("content/fluids", "gameplay", () => {
-  const batch = [], reads4 = /* @__PURE__ */ new Map();
-  for (const entry of pending8) {
-    batch.push(entry);
-    if (batch.length === 64) break;
+function planeParams(c) {
+  const DEG = 180 / Math.PI;
+  const h = { nw: c.nw * 16, ne: c.ne * 16, se: c.se * 16, sw: c.sw * 16 };
+  const a1 = (h.ne - h.nw) / 16, b1 = (h.ne - h.se) / 16, a2 = (h.se - h.sw) / 16, b2 = (h.nw - h.sw) / 16;
+  const out = {
+    c1: h.ne - 8 * a1 - 8 * b1,
+    c2: h.sw + 8 * a2 + 8 * b2,
+    p1: Math.atan2(b1, a1) * DEG,
+    p2: Math.atan2(b2, a2) * DEG,
+    g1: Math.hypot(a1, b1),
+    g2: Math.hypot(a2, b2)
+  };
+  for (const [s, plus, minus] of PLANE_SIDES) {
+    const k = (h[plus] - h[minus]) / 16;
+    const za = Math.atan2(k / 2, 0) * DEG, zb = Math.atan2(k / 2, 1) * DEG;
+    out[`wa${s}`] = -(zb + za) / 2;
+    out[`wb${s}`] = -(zb - za) / 2;
+    out[`ws${s}`] = Math.sqrt(1 + k * k / 4) + Math.abs(k) / 2;
   }
-  for (const [k, job] of batch) {
-    pending8.delete(k);
-    let cache2 = reads4.get(job.dimension);
-    if (!cache2) {
-      cache2 = /* @__PURE__ */ new Map();
-      reads4.set(job.dimension, cache2);
+  return out;
+}
+
+// src/fluids/fluid_flow_angles.js
+var FLOW_DIRS = [[-1, 0], [0, -1], [0, 1], [1, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [1, -2], [1, 2], [-2, -1], [-2, 1], [-1, -2], [2, 1], [2, -1], [-1, 2], [-8, 1], [-1, 9], [-1, -9], [-2, 9], [-4, -1], [-6, 1], [6, 1], [4, 1], [-1, -4], [7, 1], [1, -9], [-9, 1], [1, -8], [-8, -1], [-1, 4], [-1, 8], [-1, 6], [1, -5], [2, -7], [1, 3], [1, 6], [-1, -6], [1, 9], [-4, 1], [-6, -1], [1, 8], [8, -1], [-9, 7], [-9, 2], [2, -3], [5, -1], [9, 1], [-5, -2], [-7, 5], [-9, -8], [-1, 7], [8, -9], [-1, -5], [-1, -8], [-3, 1], [1, -3], [6, -1], [9, -1], [-1, 5], [-9, -1], [1, 5], [2, 3], [5, 6], [7, -1], [-7, 1], [9, 7], [-4, 3], [-1, -3], [-2, 3], [-7, -1], [-2, -9], [-1, -10], [-1, -12], [-13, -1], [-5, 1], [-7, -2], [3, 1], [3, 2], [-1, 3], [-3, -1], [-3, 2], [-5, -7], [-7, -6], [-7, -8], [1, 7], [2, -5], [2, -9], [2, 5], [3, -4], [9, 8]];
+
+// src/fluids/fluid_blob_pack.js
+var TILE = 10;
+var GRID = TILE + 2;
+var BASE = 27;
+var PER_WORD = 5;
+var CODE_WORDS = Math.ceil(GRID * GRID / PER_WORD);
+var SLOTS = 30;
+var SIDE_VALID = 1 << 23;
+var OPEN = 0;
+var SOLID = 9;
+var FLUID = 9;
+var COVERED = 17;
+var CAPPED = 26;
+var CORNER_VALUES = (() => {
+  const H2 = [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => k < 1 ? k : k / 9).concat([1]);
+  const add5 = (acc, h) => {
+    if (h >= 0.8) {
+      acc[0] += h * 10;
+      acc[1] += 10;
+    } else if (h >= 0) {
+      acc[0] += h;
+      acc[1] += 1;
     }
-    try {
-      step2(job.dimension, job.p, cache2);
-    } catch (error) {
-      cache2.clear();
-      reportCaughtError("content/fluids", "advance fluid", error);
+  };
+  const vals = /* @__PURE__ */ new Map([["1", 1]]);
+  for (let k = 1; k <= 8; k++) for (const h1 of H2) for (const h2 of H2) for (const hc of H2) {
+    if (h1 >= 1 || h2 >= 1) continue;
+    const acc = [0, 0];
+    if (h1 > 0 || h2 > 0) {
+      if (hc >= 1) continue;
+      add5(acc, hc);
+    }
+    add5(acc, k / 9);
+    add5(acc, h1);
+    add5(acc, h2);
+    const r = acc[0] / acc[1];
+    vals.set(r.toFixed(12), r);
+  }
+  return [...vals.values()].sort((a, b2) => a - b2);
+})();
+function cornerIndex(h) {
+  let best = 0;
+  for (let i2 = 1; i2 < CORNER_VALUES.length; i2++) if (Math.abs(CORNER_VALUES[i2] - h) < Math.abs(CORNER_VALUES[best] - h)) best = i2;
+  if (Math.abs(CORNER_VALUES[best] - h) > 1e-9) throw new Error(`corner height ${h} is not a Java corner value`);
+  return best;
+}
+var DIR_ANGLES = FLOW_DIRS.map(([x, z]) => Math.atan2(z, x) - Math.PI / 2);
+function flowCell(angle) {
+  let best = 0, err = Infinity;
+  for (let i2 = 0; i2 < DIR_ANGLES.length; i2++) {
+    const e = Math.abs(Math.atan2(Math.sin(DIR_ANGLES[i2] - angle), Math.cos(DIR_ANGLES[i2] - angle)));
+    if (e < err) {
+      err = e;
+      best = i2;
     }
   }
-  setRuntimeGauge("content/fluids", "retainedEntries", pending8.size);
-}, 2);
-system114.beforeEvents.startup.subscribe(({ blockComponentRegistry, itemComponentRegistry }) => {
-  blockComponentRegistry.registerCustomComponent("decayed:fluid", profileBlockComponent("content/fluids", {
-    onPlace: ({ block: block2 }) => wake2(block2.dimension, block2.location),
-    onTick: ({ block: block2 }) => {
-      if (block2.typeId === "decayed:concentrated_decay") block2.setPermutation(permutation(fluidOf(block2)));
-      enqueue4(block2.dimension, block2.location);
-    },
-    onBreak: ({ block: block2 }) => wake2(block2.dimension, block2.location)
-  }));
-  itemComponentRegistry.registerCustomComponent("decayed:fluid_bucket", { onUse: ({ source }) => queueUse(source), onUseOn: ({ source }) => {
-    if (source.typeId === "minecraft:player") queueUse(source);
-  } });
-});
-var faces = { Up: { x: 0, y: 1, z: 0 }, Down: { x: 0, y: -1, z: 0 }, North: { x: 0, y: 0, z: -1 }, South: { x: 0, y: 0, z: 1 }, East: { x: 1, y: 0, z: 0 }, West: { x: -1, y: 0, z: 0 } };
-var queued = /* @__PURE__ */ new Map();
-var bucketFluid = (id) => id.endsWith("_bucket") && isFluid2(id.slice(0, -7)) ? canonical(id.slice(0, -7)) : void 0;
-var useBucket = (player, dimension, slot, itemId, p, face2) => {
-  if (!player.isValid || player.dimension.id !== dimension.id || player.selectedSlotIndex !== slot) return;
-  const mode = player.getGameMode();
-  if (mode === GameMode16.Adventure || mode === GameMode16.Spectator) return;
-  const inventory = player.getComponent("minecraft:inventory")?.container, held = inventory?.getItem(slot), block2 = lookup(dimension, p);
-  if (!inventory || !held || held.typeId !== itemId || !block2 || Math.hypot(player.location.x - p.x, player.location.y - p.y, player.location.z - p.z) > 7) return;
-  const fluid = bucketFluid(itemId);
-  if (fluid) {
-    const direction = faces[face2];
-    if (!direction) return;
-    const target = lookup(dimension, offsetFluid(p, direction));
-    if (!target?.isAir) return;
-    target.setPermutation(permutation({ id: fluid, source: true, falling: false, level: 0 }));
-    wake2(dimension, target.location);
-    if (mode !== GameMode16.Creative) inventory.setItem(slot, new ItemStack16("minecraft:bucket"));
-  } else if (itemId === "minecraft:bucket") {
-    const source = fluidOf(block2);
-    if (!source?.source) return;
-    let destination = slot;
-    if (held.amount > 1) {
-      destination = -1;
-      for (let i2 = 0; i2 < inventory.size; i2++) if (!inventory.getItem(i2)) {
-        destination = i2;
+  return 1 + best;
+}
+var tileOrigin = (x, z) => [Math.floor(x / TILE) * TILE, Math.floor(z / TILE) * TILE];
+function cellCode(core, t, p) {
+  const b2 = core.get(p);
+  if (b2.fluid && b2.fluid.type === t) {
+    const up = core.get([p[0], p[1] + 1, p[2]]);
+    if (up.fluid && up.fluid.type === t) return COVERED + b2.fluid.amount;
+    if (up.solid && b2.fluid.amount === 8 && !fluidSurface(core, p).faces.up) return CAPPED;
+    return FLUID + b2.fluid.amount;
+  }
+  if (b2.fluid) return OPEN;
+  if (b2.solid) return SOLID;
+  const below = core.get([p[0], p[1] - 1, p[2]]).fluid;
+  return OPEN + (below && below.type === t ? below.amount : 0);
+}
+var SIDE_DIRS = [["north", "nw", "ne"], ["east", "ne", "se"], ["south", "se", "sw"], ["west", "sw", "nw"]];
+function tileState(core, t, x0, y, z0) {
+  const codes = [];
+  for (let gz = 0; gz < GRID; gz++) for (let gx = 0; gx < GRID; gx++) codes.push(cellCode(core, t, [x0 - 1 + gx, y, z0 - 1 + gz]));
+  const words = [];
+  for (let w = 0; w < CODE_WORDS; w++) {
+    let v = 0;
+    for (let r = PER_WORD - 1; r >= 0; r--) v = v * BASE + (codes[w * PER_WORD + r] ?? OPEN);
+    words.push(v);
+  }
+  let active7 = false;
+  const sides2 = [], cells2 = [];
+  for (let i2 = 0; i2 < TILE; i2++) for (let k = 0; k < TILE; k++) {
+    const code = codes[(k + 1) * GRID + i2 + 1];
+    if (code <= SOLID) continue;
+    const p = [x0 + i2, y, z0 + k];
+    cells2.push(p);
+    const s = fluidSurface(core, p);
+    const amount = core.get(p).fluid.amount;
+    const plain = code > COVERED && code !== CAPPED || core.get(p).fluid.falling ? 1 : amount / 9;
+    const c = s.corners;
+    if (!([c.nw, c.ne, c.se, c.sw].every((h) => Math.abs(h - plain) < 1e-4) && !(s.faces.up && s.angle !== null))) active7 = true;
+    SIDE_DIRS.forEach(([face2, c0, c1], d) => {
+      if (!s.faces[face2] || Math.max(c[c0], c[c1]) <= 0.01 / 16) return;
+      sides2.push(SIDE_VALID + (k * TILE + i2) * 65536 + d * 16384 + cornerIndex(c[c1]) * 128 + cornerIndex(c[c0]));
+    });
+  }
+  return { active: active7, words, sides: sides2, cells: cells2 };
+}
+
+// src/fluids/fluid_far_pack.js
+var FAR_AREA = 8;
+var FAR_SLOTS = 16;
+var CORNER_STEPS = 63;
+var SLOT_BITS = 11;
+var CELL_BITS = 7;
+var GROUPS_PER_WORD = 3;
+var X_WORDS = FAR_SLOTS / 2;
+var G_WORDS = Math.ceil(FAR_SLOTS / GROUPS_PER_WORD);
+var FAR_PROPS = [
+  ...Array.from({ length: FAR_SLOTS }, (_, i2) => `fc${i2}`),
+  ...Array.from({ length: X_WORDS }, (_, j) => `fx${j}`),
+  ...Array.from({ length: G_WORDS }, (_, j) => `fg${j}`)
+];
+var farOrigin = (x, z) => [Math.floor(x / FAR_AREA) * FAR_AREA, Math.floor(z / FAR_AREA) * FAR_AREA];
+var farPos = (x, z) => {
+  const [x0, z0] = farOrigin(x, z);
+  return x - x0 + FAR_AREA * (z - z0);
+};
+var q6 = (h) => Math.max(0, Math.min(CORNER_STEPS, Math.round(h * CORNER_STEPS)));
+var tileable = (shape) => !!shape && (shape.shape & 1) === 1 && (shape.shape & 30) === 0;
+function farWords(slots2) {
+  const groups = [], out = {};
+  const code = Array.from({ length: FAR_SLOTS }, (_, i2) => {
+    const s = slots2[i2];
+    if (!s) return 0;
+    const cell2 = s[1].shape >> 5;
+    let g = groups.indexOf(cell2);
+    if (g < 0) {
+      g = groups.length;
+      groups.push(cell2);
+    }
+    return 1 + s[0] + 64 * g;
+  });
+  for (let i2 = 0; i2 < FAR_SLOTS; i2++) {
+    const s = slots2[i2]?.[1];
+    out[`fc${i2}`] = s ? q6(s.nw) + 64 * q6(s.ne) + 4096 * q6(s.se) + 262144 * q6(s.sw) : 0;
+  }
+  for (let j = 0; j < X_WORDS; j++) out[`fx${j}`] = code[2 * j] + code[2 * j + 1] * 2 ** SLOT_BITS;
+  for (let j = 0; j < G_WORDS; j++) {
+    let w = 0;
+    for (let k = GROUPS_PER_WORD - 1; k >= 0; k--) {
+      const g = groups[GROUPS_PER_WORD * j + k];
+      w = w * 2 ** CELL_BITS + (g === void 0 ? 0 : g + 1);
+    }
+    out[`fg${j}`] = w;
+  }
+  return { words: out, groups };
+}
+
+// src/fluids/fluid_sheet_pack.js
+var SHEET_WORDS = 30;
+var WORD_BITS = 24;
+var SHEET_BITS = SHEET_WORDS * WORD_BITS;
+var SHEET_SLOTS = 96;
+var SHEET_FACES = 48;
+var SHEET_GROUPS = 16;
+var sideCount = (faces) => (faces >> 1 & 1) + (faces >> 2 & 1) + (faces >> 3 & 1) + (faces >> 4 & 1);
+var XZ_BITS = 5;
+var SHEET_SPAN = 2 ** XZ_BITS;
+var SHEET_HALF = SHEET_SPAN / 2;
+var SHEET_YS = 16;
+var SHEET_TILE = SHEET_SPAN;
+var sheetTile = (p) => `${Math.floor(p[0] / SHEET_TILE)},${Math.floor(p[2] / SHEET_TILE)}`;
+var SHEET_PROPS = [...Array.from({ length: SHEET_WORDS }, (_, i2) => `w${i2}`), "org"];
+var POS = { NEXT: 0, GAP: 1, ROW: 2, ROWX: 3, FARZ: 4, LAYER: 5 };
+var END = 24;
+var OP_SYMBOLS = 25;
+var CELLS = FLOW_DIRS.length + 1;
+var CORNERS = CORNER_VALUES.length;
+var SAME_LAST = CORNERS;
+var SAME_PARTNER = CORNERS + 1;
+var SAME_DIAG = CORNERS + 2;
+var CORNER_SYMBOLS = CORNERS + 3;
+var PARTNER = { nw: null, sw: "nw", ne: "nw", se: "sw" };
+var MAXLEN = 15;
+var SHEET_COUNTS = {
+  op: [27, 191, 213, 4049, 0, 0, 0, 0, 27, 33, 17, 948, 0, 9, 0, 0, 0, 0, 0, 0, 10, 51, 0, 0, 22],
+  cell: [3, 9, 43, 39, 51, 29, 44, 18, 43, 11, 11, 7, 7, 6, 9, 10, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+  corner: [67, 5, 39, 0, 93, 0, 0, 7, 2, 0, 82, 0, 1, 22, 0, 0, 73, 0, 0, 5, 2, 0, 82, 0, 0, 17, 0, 0, 68, 0, 0, 35, 0, 0, 43, 0, 0, 0, 0, 0, 0, 39, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 0, 0, 0, 0, 0, 0, 19, 0, 0, 0, 26, 38, 3801, 3093, 7]
+};
+function codeLengths(counts) {
+  let c = counts.map((x) => x + 0.25);
+  for (; ; ) {
+    const nodes = c.map((w, s) => ({ w, s }));
+    const len = new Array(c.length).fill(0);
+    const heap = [...nodes];
+    while (heap.length > 1) {
+      heap.sort((a2, b3) => a2.w - b3.w);
+      const a = heap.shift(), b2 = heap.shift();
+      heap.push({ w: a.w + b2.w, kids: [a, b2] });
+    }
+    const walk = (n2, d) => {
+      if (n2.kids) n2.kids.forEach((k) => walk(k, d + 1));
+      else len[n2.s] = Math.max(1, d);
+    };
+    walk(heap[0], 0);
+    if (Math.max(...len) <= MAXLEN) return len;
+    c = c.map((x) => x / 2 + 1);
+  }
+}
+function canonical(len) {
+  const maxLen = Math.max(...len);
+  const sorted = len.map((l, s) => [l, s]).sort((a, b2) => a[0] - b2[0] || a[1] - b2[1]).map(([, s]) => s);
+  const count = new Array(maxLen + 1).fill(0), first = new Array(maxLen + 1).fill(0), offset2 = new Array(maxLen + 1).fill(0);
+  for (const l of len) count[l]++;
+  const code = new Array(len.length);
+  let c = 0, k = 0;
+  for (let L = 1; L <= maxLen; L++) {
+    first[L] = c;
+    offset2[L] = k;
+    for (let i2 = 0; i2 < count[L]; i2++) code[sorted[k + i2]] = c + i2;
+    c = (c + count[L]) * 2;
+    k += count[L];
+  }
+  return { len, code, first, count, offset: offset2, sorted, maxLen };
+}
+var uniform = (n2) => new Array(n2).fill(1);
+var CODES = {
+  op: canonical(codeLengths(SHEET_COUNTS.op ?? uniform(OP_SYMBOLS))),
+  cell: canonical(codeLengths(SHEET_COUNTS.cell ?? uniform(CELLS))),
+  corner: canonical(codeLengths(SHEET_COUNTS.corner ?? uniform(CORNER_SYMBOLS)))
+};
+function model() {
+  return { prev: null, rowStart: 0, col: /* @__PURE__ */ new Map(), prevCell: 0, prevC: null };
+}
+var key8 = (y, z) => y * 512 + z;
+function predict(m, x, y, z) {
+  const p = m.prev;
+  const west = !!p && p.y === y && p.z === z && p.x === x - 1;
+  const at2 = (cx) => {
+    const e = m.col.get(cx);
+    return e && e.k === key8(y, z - 1) ? e : null;
+  };
+  const N = at2(x), NW = at2(x - 1), NE = at2(x + 1);
+  const cell2 = west ? m.prevCell : N ? N.cell : 0;
+  const known = { nw: west ? m.prevC.ne : N ? N.sw : null, sw: west ? m.prevC.se : null, ne: N ? N.se : null, se: null };
+  const diag = { nw: NW ? NW.se : null, sw: null, ne: NE ? NE.sw : null, se: null };
+  return { cell: cell2, known, diag };
+}
+function commit(m, b2) {
+  if (!m.prev || m.prev.y !== b2.y || m.prev.z !== b2.z) m.rowStart = b2.x;
+  m.prev = { x: b2.x, y: b2.y, z: b2.z };
+  m.prevCell = b2.cell;
+  m.prevC = b2.c;
+  m.col.set(b2.x, { k: key8(b2.y, b2.z), sw: b2.c.sw, se: b2.c.se, cell: b2.cell });
+}
+var CORNER_ORDER = ["nw", "sw", "ne", "se"];
+var Bits = class {
+  constructor() {
+    this.bits = [];
+  }
+  fixed(v, n2) {
+    for (let i2 = 0; i2 < n2; i2++) this.bits.push(v >> i2 & 1);
+  }
+  huff(t, s) {
+    const L = t.len[s], c = t.code[s];
+    for (let i2 = L - 1; i2 >= 0; i2--) this.bits.push(c >> i2 & 1);
+  }
+};
+function posOptions(m, b2) {
+  const p = m.prev, out = [];
+  if (p && p.y === b2.y && p.z === b2.z && b2.x === p.x + 1) out.push([POS.NEXT, []]);
+  if (p && p.y === b2.y && p.z === b2.z && b2.x - p.x - 1 >= 1 && b2.x - p.x - 1 <= 8) out.push([POS.GAP, [[b2.x - p.x - 2, 3]]]);
+  if (p && p.y === b2.y && b2.z === p.z + 1 && b2.x - m.rowStart >= -4 && b2.x - m.rowStart <= 3) out.push([POS.ROW, [[b2.x - m.rowStart + 4, 3]]]);
+  if (p && p.y === b2.y && b2.z - p.z >= 0 && b2.z - p.z <= 3 && (b2.z > p.z || b2.x > p.x)) out.push([POS.ROWX, [[b2.z - p.z, 2], [b2.x, XZ_BITS, 0]]]);
+  if (p && p.y === b2.y) out.push([POS.FARZ, [[b2.z, XZ_BITS, 2], [b2.x, XZ_BITS, 0]]]);
+  out.push([POS.LAYER, [[b2.y, 4, 1], [b2.z, XZ_BITS, 2], [b2.x, XZ_BITS, 0]]]);
+  return out;
+}
+function blockTokens(m, b2) {
+  const { cell: cell2, known, diag } = predict(m, b2.x, b2.y, b2.z);
+  const hit = b2.cell === cell2, top = b2.faces === 1;
+  let best = null;
+  for (const [pos, fields2] of posOptions(m, b2)) {
+    const sym = pos * 4 + (hit ? 2 : 0) + (top ? 1 : 0);
+    const bits2 = CODES.op.len[sym] + fields2.reduce((n2, [, w]) => n2 + w, 0);
+    if (!best || bits2 < best.bits) best = { bits: bits2, toks: [["h", "op", sym], ...fields2.map(([v, w, axis2]) => ["f", w, v, axis2])] };
+  }
+  const toks = best.toks;
+  let bits = best.bits;
+  if (!hit) {
+    toks.push(["h", "cell", b2.cell]);
+    bits += CODES.cell.len[b2.cell];
+  }
+  if (!top) {
+    toks.push(["f", 5, b2.faces]);
+    bits += 5;
+  }
+  let last3 = null;
+  for (const cn of CORNER_ORDER) {
+    const v = b2.c[cn];
+    if (known[cn] !== null) {
+      if (known[cn] !== v) throw new Error(`sheet: corner ${cn} of ${b2.x},${b2.y},${b2.z} disagrees with its decoded neighbour`);
+      last3 = v;
+      continue;
+    }
+    const sym = v === last3 ? SAME_LAST : PARTNER[cn] && v === b2.c[PARTNER[cn]] ? SAME_PARTNER : v === diag[cn] ? SAME_DIAG : v;
+    toks.push(["h", "corner", sym]);
+    bits += CODES.corner.len[sym];
+    last3 = v;
+  }
+  return { toks, bits };
+}
+var sheetBlock = (p, shape) => ({ p, c: Object.fromEntries(CORNER_ORDER.map((n2) => [n2, cornerIndex(shape[n2])])), cell: shape.shape >> 5, faces: shape.shape & 31 });
+function sheetStrips(blocks) {
+  if (!blocks.length) return [];
+  const xs = blocks.map((b2) => b2.p[0]), x0 = Math.min(...xs), width = Math.max(...xs) - x0 + 1;
+  const n2 = Math.ceil(width / SHEET_SPAN), w = Math.ceil(width / n2);
+  const strips = Array.from({ length: n2 }, () => []);
+  for (const b2 of blocks) strips[Math.floor((b2.p[0] - x0) / w)].push(b2);
+  return strips.filter((l) => l.length).map((l) => l.sort((a, b2) => a.p[1] - b2.p[1] || a.p[2] - b2.p[2] || a.p[0] - b2.p[0]));
+}
+function sheetEncode(blocks) {
+  const groups = [];
+  let cur = null;
+  const open3 = () => {
+    cur = { m: model(), blocks: [], toks: [], bits: 0, sides: 0, cells: /* @__PURE__ */ new Set(), lo: null, hi: null };
+    groups.push(cur);
+  };
+  for (const list of sheetStrips(blocks)) {
+    open3();
+    for (const b2 of list) {
+      const lb = { x: b2.p[0], y: b2.p[1], z: b2.p[2], c: b2.c, cell: b2.cell, faces: b2.faces };
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const { bits, toks } = blockTokens(cur.m, lb);
+        const side2 = sideCount(b2.faces);
+        const cells2 = new Set(cur.cells);
+        if (b2.faces & 1) cells2.add(b2.cell);
+        const lo = cur.lo ? cur.lo.map((v, i2) => Math.min(v, b2.p[i2])) : [...b2.p], hi = cur.hi ? cur.hi.map((v, i2) => Math.max(v, b2.p[i2])) : [...b2.p];
+        const framed = hi[0] - lo[0] < SHEET_SPAN && hi[2] - lo[2] < SHEET_SPAN && hi[1] - lo[1] < SHEET_YS;
+        const fits2 = framed && cur.bits + bits + CODES.op.len[END] <= SHEET_BITS && cur.blocks.length < SHEET_SLOTS && cur.sides + side2 <= SHEET_FACES && cells2.size <= SHEET_GROUPS;
+        if (!fits2 && cur.blocks.length) {
+          open3();
+          continue;
+        }
+        if (!fits2) throw new Error("sheet: a single block does not fit an empty sheet");
+        cur.bits += bits;
+        cur.sides += side2;
+        cur.cells = cells2;
+        cur.blocks.push(b2);
+        cur.toks.push(toks);
+        cur.lo = lo;
+        cur.hi = hi;
+        commit(cur.m, lb);
         break;
       }
-      if (destination < 0) return;
     }
-    const filled = new ItemStack16(`${source.id}_bucket`);
-    block2.setPermutation(BlockPermutation19.resolve("minecraft:air"));
-    wake2(dimension, p);
-    if (destination !== slot) {
-      held.amount--;
-      inventory.setItem(slot, held);
+  }
+  return groups.map((g) => {
+    const xs = g.blocks.map((b2) => b2.p[0]), zs = g.blocks.map((b2) => b2.p[2]), ys = g.blocks.map((b2) => b2.p[1]);
+    const cx = Math.floor((Math.min(...xs) + Math.max(...xs) + 1) / 2), cz = Math.floor((Math.min(...zs) + Math.max(...zs) + 1) / 2);
+    const frame = [cx - SHEET_HALF, Math.min(...ys), cz - SHEET_HALF];
+    const at2 = g.blocks.reduce((a, b2) => Math.hypot(b2.p[0] - cx, b2.p[2] - cz) < Math.hypot(a.p[0] - cx, a.p[2] - cz) ? b2 : a).p;
+    const w = new Bits();
+    for (const toks of g.toks) for (const [k, t, v, axis2] of toks) {
+      if (k === "h") {
+        w.huff(CODES[t], v);
+        continue;
+      }
+      const x = axis2 === void 0 ? v : v - frame[axis2];
+      if (x < 0 || x >= 2 ** t) throw new Error(`sheet: a block lies outside its sheet's frame`);
+      w.fixed(x, t);
     }
-    inventory.setItem(destination, filled);
+    w.huff(CODES.op, END);
+    if (w.bits.length > SHEET_BITS) throw new Error(`sheet: ${w.bits.length} bits re-based (costed ${g.bits})`);
+    const words = new Array(SHEET_WORDS).fill(0);
+    w.bits.forEach((bit, i2) => {
+      if (bit) words[Math.floor(i2 / WORD_BITS)] += 2 ** (i2 % WORD_BITS);
+    });
+    const org = at2[0] - frame[0] + SHEET_SPAN * (at2[2] - frame[2]) + SHEET_SPAN ** 2 * (at2[1] - frame[1]);
+    return { at: at2, frame, org, words, blocks: g.blocks.map((b2) => b2.p), bits: w.bits.length, slots: g.blocks.length, sides: g.sides, cells: [...g.cells] };
+  });
+}
+
+// src/fluids/fluid_surface.js
+var EPS = 1e-4;
+var SHEET_TICKS = 4;
+var PERF_TICKS = 200;
+var perf = {
+  log: false,
+  t: /* @__PURE__ */ new Map(),
+  // name -> [ms, calls, items]
+  add(name, ms, items = 0) {
+    const r = this.t.get(name) ?? [0, 0, 0];
+    r[0] += ms;
+    r[1]++;
+    r[2] += items;
+    this.t.set(name, r);
+  },
+  time(name, fn, items = 0) {
+    const s = Date.now();
+    try {
+      return fn();
+    } finally {
+      this.add(name, Date.now() - s, items);
+    }
+  },
+  report() {
+    if (!this.t.size) return;
+    if (!this.log) {
+      this.t.clear();
+      return;
+    }
+    const secs = PERF_TICKS / 20, parts2 = [...this.t].sort((a, b2) => b2[1][0] - a[1][0]).map(([n2, [ms, calls, items]]) => `${n2} ${(ms / secs).toFixed(1)} ms/s (${calls} calls${items ? `, ${items} items` : ""})`);
+    console.warn(`[java-fluids] perf over ${secs} s: ${parts2.join("; ")}`);
+    this.t.clear();
   }
 };
-var queueUse = (player, hit) => {
-  try {
-    const inventory = player.getComponent("minecraft:inventory")?.container, slot = player.selectedSlotIndex, held = inventory?.getItem(slot);
-    if (!held || !bucketFluid(held.typeId) && held.typeId !== "minecraft:bucket") return;
-    if (queued.get(player.id) === system114.currentTick) return;
-    if (!hit) {
-      const ray = player.getBlockFromViewDirection({ maxDistance: 6, includeLiquidBlocks: true, includePassableBlocks: true });
-      if (!ray) return;
-      hit = { p: { ...ray.block.location }, face: ray.face };
+system114.runInterval(() => perf.report(), PERF_TICKS);
+function surfaceShape(core, p, plainHeight) {
+  const s = fluidSurface(core, p);
+  if (!s) return null;
+  const c = s.corners;
+  const flat = [c.nw, c.ne, c.se, c.sw].every((h) => Math.abs(h - plainHeight) < EPS);
+  const flowing2 = s.faces.up && s.angle !== null;
+  if (flat && !flowing2) return null;
+  const f = s.faces;
+  const faces = (f.up ? 1 : 0) | (f.north ? 2 : 0) | (f.east ? 4 : 0) | (f.south ? 8 : 0) | (f.west ? 16 : 0);
+  let cell2 = 0;
+  if (s.angle !== null) {
+    cell2 = flowCell(s.angle);
+  }
+  return { nw: c.nw, ne: c.ne, se: c.se, sw: c.sw, shape: faces + 32 * cell2 };
+}
+var SurfaceManager = class {
+  /**
+   * surfaceOf: block id -> surface entity id; tileOf: block id -> far tile entity id (none: no far tiles); sheetOf:
+   * block id -> sheet entity id (sheets replace both for those fluids).
+   */
+  constructor({ ns, states: states16, core, inDim, surfaceOf, tileOf = /* @__PURE__ */ new Map(), sheetOf = /* @__PURE__ */ new Map(), budgetMs = 2, lodRadius = 16, farRadius = 64 }) {
+    Object.assign(this, { ns, states: states16, core, inDim, surfaceOf, tileOf, sheetOf, budgetMs, lodRadius, farRadius: lodRadius && tileOf.size ? farRadius : 0, sheetRadius: farRadius });
+    this.sets = /* @__PURE__ */ new Map();
+    this.memberOf = /* @__PURE__ */ new Map();
+    this.drawnBy = /* @__PURE__ */ new Map();
+    this.sheetIds = /* @__PURE__ */ new Set();
+    this.areas = /* @__PURE__ */ new Map();
+    this.slotOf = /* @__PURE__ */ new Map();
+    this.dirtyAreas = /* @__PURE__ */ new Set();
+    this.pageIds = /* @__PURE__ */ new Set();
+    this.wanted = /* @__PURE__ */ new Map();
+    this.players = [];
+    this.playersTick = -1;
+    this.dirty = /* @__PURE__ */ new Map();
+    this.healed = /* @__PURE__ */ new Set();
+    this.ents = /* @__PURE__ */ new Map();
+    this.searched = /* @__PURE__ */ new Set();
+    system114.runInterval(() => this.flush(), 1);
+    system114.runInterval(() => this.sweep(), 100);
+    system114.runInterval(() => this.lodPass(), 10);
+  }
+  /** Whether a player in dimension dimId is within r blocks of block p (always, with LOD off). */
+  nearPlayer(dimId, p, r) {
+    if (!this.lodRadius) return true;
+    if (this.playersTick !== system114.currentTick) {
+      this.players = world90.getAllPlayers().map((pl) => ({ d: pl.dimension.id, l: pl.location }));
+      this.playersTick = system114.currentTick;
     }
-    const dimension = player.dimension, id = held.typeId, p = { ...hit.p }, face2 = hit.face;
-    queued.set(player.id, system114.currentTick);
-    scheduleNextTick("content/fluid-bucket", "gameplay", () => {
-      queued.delete(player.id);
+    const x = p[0] + 0.5, y = p[1] + 0.5, z = p[2] + 0.5;
+    return this.players.some(({ d, l }) => d === dimId && (l.x - x) ** 2 + (l.y - y) ** 2 + (l.z - z) ** 2 <= r * r);
+  }
+  /**
+   * "near" (own entity), "far" (a tile slot) or null (the plain block) for a shaped block, with 4 blocks of hysteresis.
+   * farMode is what a block past lodRadius gets: "far" when a tile can draw it, "near" when it shows a side, else null.
+   */
+  lodOf(dimId, p, k, farMode) {
+    if (!this.lodRadius) return "near";
+    if (this.nearPlayer(dimId, p, this.ents.has(k) ? this.lodRadius + 4 : this.lodRadius)) return "near";
+    if (this.farRadius && this.nearPlayer(dimId, p, this.slotOf.has(k) || this.ents.has(k) ? this.farRadius + 4 : this.farRadius)) return farMode;
+    return null;
+  }
+  /** Shaped blocks whose entity or tile slot should appear or go as players move are rebuilt. */
+  lodPass() {
+    if (!this.lodRadius || !this.wanted.size) return;
+    perf.time("lod pass", () => this.lodPassNow(), this.wanted.size);
+  }
+  lodPassNow() {
+    for (const [k, v] of this.wanted) {
+      if (v.farMode === "sheet") {
+        if (this.sheetLod(v.dimId, v.p, k) !== this.memberOf.has(k)) this.dirty.set(k, v);
+        continue;
+      }
+      const now2 = this.ents.has(k) ? "near" : this.slotOf.has(k) ? "far" : null;
+      if (this.lodOf(v.dimId, v.p, k, v.farMode) !== now2) this.dirty.set(k, v);
+    }
+  }
+  /**
+   * A fluid block or a neighbour changed at p. Surfaces that read p: the 3x3 at its level (corners, faces), the 3x3
+   * below (a neighbour's height is 1 when the same fluid is above it), and the block above (its bottom face).
+   */
+  mark(dim, p) {
+    const add5 = (q) => this.dirty.set(`${dim.id}|${q}`, { dimId: dim.id, p: q });
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+      add5([p[0] + dx, p[1], p[2] + dz]);
+      add5([p[0] + dx, p[1] - 1, p[2] + dz]);
+    }
+    add5([p[0], p[1] + 1, p[2]]);
+  }
+  /** Once per block per session (the block's slow tick): surfaces of worlds saved before this ran, or lost. */
+  heal(dim, p) {
+    const k = `${dim.id}|${p}`;
+    if (this.healed.has(k)) return;
+    this.healed.add(k);
+    this.dirty.set(k, { dimId: dim.id, p: [...p] });
+  }
+  flush() {
+    if (this.dirty.size) {
+      const start = Date.now();
+      let n2 = 0;
+      for (const [k, v] of this.dirty) {
+        if (Date.now() - start > this.budgetMs) break;
+        this.dirty.delete(k);
+        n2++;
+        try {
+          const d = world90.getDimension(v.dimId);
+          this.inDim(d, () => this.rebuild(d, v.p));
+        } catch (e) {
+          console.warn(`[java-fluids] surface ${k}: ${e}`);
+        }
+      }
+      perf.add("surface rebuilds", Date.now() - start, n2);
+      this.flushAreas();
+    }
+    if (this.sets.size) this.flushSheets();
+  }
+  /** The surface entity of a block: from the map; the world is searched once per block per session at most. */
+  entityAt(dim, p, type) {
+    const k = `${dim.id}|${p}`;
+    const known = this.ents.get(k);
+    if (known?.isValid && known.typeId === type) return known;
+    this.ents.delete(k);
+    if (this.searched.has(k)) return void 0;
+    this.searched.add(k);
+    const center3 = { x: p[0] + 0.5, y: p[1], z: p[2] + 0.5 };
+    const all = dim.getEntities({ type, location: center3, maxDistance: 0.25 });
+    for (const extra of all.slice(1)) extra.remove();
+    if (all[0]) this.ents.set(k, all[0]);
+    return all[0];
+  }
+  drop(dim, p) {
+    const k = `${dim.id}|${p}`;
+    const e = this.ents.get(k);
+    this.ents.delete(k);
+    try {
+      if (e?.isValid) e.remove();
+    } catch {
+    }
+  }
+  rebuild(dim, p) {
+    let block2;
+    try {
+      block2 = dim.getBlock({ x: p[0], y: p[1], z: p[2] });
+    } catch {
+      this.wanted.delete(`${dim.id}|${p}`);
+      return;
+    }
+    if (!block2) return;
+    const type = this.surfaceOf.get(block2.typeId);
+    const key9 = `${dim.id}|${p}`;
+    if (!type) {
+      this.wanted.delete(key9);
+      this.drop(dim, p);
+      this.setSlot(dim, p, null, null);
+      this.setMember(dim, p, null, null);
+      return;
+    }
+    const perm = block2.permutation;
+    const S2 = this.states;
+    const plain = perm.getState(S2.falling) || perm.getState(S2.covered) ? 1 : (perm.getState(S2.amount) ?? 8) / 9;
+    const shape = surfaceShape(this.core, p, plain);
+    const sheetType = this.sheetOf.get(block2.typeId);
+    if (sheetType) {
+      if (shape) this.wanted.set(key9, { dimId: dim.id, p: [...p], farMode: "sheet" });
+      else this.wanted.delete(key9);
+      const on = !!shape && this.sheetLod(dim.id, p, key9);
+      this.setMember(dim, p, on ? sheetType : null, on ? shape : null);
+      if (!on && !this.drawnBy.has(key9) && perm.getState(S2.shaped)) block2.setPermutation(perm.withState(S2.shaped, false));
+      if (this.ents.has(key9)) this.drop(dim, p);
+      return;
+    }
+    const tileType = this.tileOf.get(block2.typeId);
+    const farMode = !shape || !tileType ? null : tileable(shape) ? "far" : shape.shape & 30 ? "near" : null;
+    if (shape) this.wanted.set(key9, { dimId: dim.id, p: [...p], farMode });
+    else this.wanted.delete(key9);
+    const lod = shape ? this.lodOf(dim.id, p, key9, farMode) : null;
+    const far = lod === "far";
+    this.setSlot(dim, p, far ? tileType : null, far ? shape : null);
+    const shaped = lod === "near" || far;
+    if (!!perm.getState(S2.shaped) !== shaped) block2.setPermutation(perm.withState(S2.shaped, shaped));
+    let e = this.entityAt(dim, p, type);
+    if (lod !== "near") {
+      if (e) this.drop(dim, p);
+      return;
+    }
+    if (!e) {
+      e = dim.spawnEntity(type, { x: p[0] + 0.5, y: p[1], z: p[2] + 0.5 });
+      this.ents.set(`${dim.id}|${p}`, e);
+      e.setRotation({ x: 0, y: 0 });
+      e.setProperty(`${this.ns}:phase`, system114.currentTick % 65536);
+    }
+    const ns = this.ns;
+    for (const c of ["nw", "ne", "se", "sw"]) if (Math.abs((e.getProperty(`${ns}:h_${c}`) ?? -1) - shape[c]) > 1e-6) e.setProperty(`${ns}:h_${c}`, shape[c]);
+    if (e.getProperty(`${ns}:shape`) !== shape.shape) e.setProperty(`${ns}:shape`, shape.shape);
+    for (const [n2, x] of Object.entries(planeParams(shape))) {
+      const id = `${ns}:${n2}`;
+      if (!(Math.abs((e.getProperty(id) ?? NaN) - x) <= 1e-4)) e.setProperty(id, x);
+    }
+  }
+  /** Block p is a far slot with shape in a tileType area (null: in none). The area is rewritten in flushAreas. */
+  setSlot(dim, p, tileType, shape) {
+    const k = `${dim.id}|${p}`, was = this.slotOf.get(k);
+    const [x0, z0] = farOrigin(p[0], p[2]), ak = tileType ? `${dim.id}|${tileType}|${x0},${p[1]},${z0}` : null, pos = farPos(p[0], p[2]);
+    if (was && was !== ak) {
+      const a2 = this.areas.get(was);
+      if (a2) {
+        a2.blocks.delete(pos);
+        this.dirtyAreas.add(was);
+      }
+      this.slotOf.delete(k);
+    }
+    if (!ak) return;
+    let a = this.areas.get(ak);
+    if (!a) this.areas.set(ak, a = { dimId: dim.id, type: tileType, o: [x0, p[1], z0], blocks: /* @__PURE__ */ new Map(), pages: [] });
+    const cur = a.blocks.get(pos);
+    this.slotOf.set(k, ak);
+    if (cur && ["nw", "ne", "se", "sw", "shape"].every((n2) => cur[n2] === shape[n2])) return;
+    a.blocks.set(pos, shape);
+    this.dirtyAreas.add(ak);
+  }
+  /** Writes every changed area: its blocks in position order, FAR_SLOTS per tile entity (page). */
+  flushAreas() {
+    for (const ak of this.dirtyAreas) {
+      this.dirtyAreas.delete(ak);
+      const a = this.areas.get(ak);
+      if (!a) continue;
       try {
-        useBucket(player, dimension, slot, id, p, face2);
-      } catch (error) {
-        reportCaughtError("content/fluids", "use bucket", error);
+        const dim = world90.getDimension(a.dimId);
+        this.inDim(dim, () => this.writeArea(dim, ak, a));
+      } catch (e) {
+        console.warn(`[java-fluids] far area ${ak}: ${e}`);
+      }
+    }
+  }
+  writeArea(dim, ak, a) {
+    const sorted = [...a.blocks.entries()].sort((x, y2) => x[0] - y2[0]);
+    const need = Math.ceil(sorted.length / FAR_SLOTS), [x0, y, z0] = a.o;
+    for (let k = need; k < a.pages.length; k++) this.removePage(a.pages[k]);
+    a.pages.length = need;
+    if (!need) {
+      this.areas.delete(ak);
+      return;
+    }
+    for (let k = 0; k < need; k++) {
+      const slots2 = sorted.slice(k * FAR_SLOTS, (k + 1) * FAR_SLOTS);
+      const pos = slots2[0][0], at2 = { x: x0 + pos % FAR_AREA + 0.5, y, z: z0 + Math.floor(pos / FAR_AREA) + 0.5 };
+      let e = a.pages[k];
+      if (!e?.isValid) {
+        e = a.pages[k] = dim.spawnEntity(a.type, at2);
+        this.pageIds.add(e.id);
+        e.setRotation({ x: 0, y: 0 });
+        e.setProperty(`${this.ns}:phase`, system114.currentTick % 65536);
+      } else if (Math.abs(e.location.x - at2.x) > 0.01 || Math.abs(e.location.z - at2.z) > 0.01 || Math.abs(e.location.y - y) > 0.01) e.teleport(at2);
+      for (const [n2, v] of Object.entries(farWords(slots2).words)) {
+        const id = `${this.ns}:${n2}`;
+        if (e.getProperty(id) !== v) e.setProperty(id, v);
+      }
+    }
+  }
+  removePage(e) {
+    try {
+      if (e?.isValid) {
+        this.pageIds.delete(e.id);
+        e.remove();
+      }
+    } catch {
+    }
+  }
+  /** Whether shaped block p belongs in a sheet: within sheetRadius of a player (4 blocks of hysteresis). */
+  sheetLod(dimId, p, k) {
+    return !this.lodRadius || this.nearPlayer(dimId, p, this.memberOf.has(k) ? this.sheetRadius + 4 : this.sheetRadius);
+  }
+  /** Block p is a member of its fluid's sheets with shape (sheetType null: of none). Sheets are rewritten in flushSheets. */
+  setMember(dim, p, sheetType, shape) {
+    const k = `${dim.id}|${p}`, was = this.memberOf.get(k), sk = sheetType ? `${dim.id}|${sheetType}|${sheetTile(p)}` : null, bk = String(p);
+    if (was && was !== sk) {
+      const s2 = this.sets.get(was);
+      if (s2) {
+        s2.blocks.delete(bk);
+        s2.dirty = true;
+      }
+      this.memberOf.delete(k);
+    }
+    if (!sk) return;
+    let s = this.sets.get(sk);
+    if (!s) this.sets.set(sk, s = { dimId: dim.id, type: sheetType, blocks: /* @__PURE__ */ new Map(), ents: [], written: /* @__PURE__ */ new Set(), dirty: false, at: -SHEET_TICKS });
+    this.memberOf.set(k, sk);
+    const b2 = sheetBlock([...p], shape), cur = s.blocks.get(bk);
+    if (cur && cur.cell === b2.cell && cur.faces === b2.faces && ["nw", "ne", "se", "sw"].every((c) => cur.c[c] === b2.c[c])) return;
+    s.blocks.set(bk, b2);
+    s.dirty = true;
+  }
+  /** Re-encodes every changed set (at most every SHEET_TICKS) and writes its sheet entities. */
+  /**
+   * Re-encodes changed tiles within budgetMs per tick (each at most every SHEET_TICKS), longest-waiting first. Without
+   * the budget, after a load or while honey flows many tiles were due together: several encodes in one tick.
+   */
+  flushSheets() {
+    const now2 = system114.currentTick, start = Date.now();
+    const due = [...this.sets].filter(([, s]) => s.dirty && now2 - s.at >= SHEET_TICKS).sort((a, b2) => a[1].at - b2[1].at);
+    for (const [sk, s] of due) {
+      if (Date.now() - start > this.budgetMs) break;
+      s.dirty = false;
+      s.at = now2;
+      try {
+        const dim = world90.getDimension(s.dimId);
+        this.inDim(dim, () => this.writeSheets(dim, sk, s));
+      } catch (e) {
+        console.warn(`[java-fluids] sheets ${sk}: ${e}`);
+      }
+    }
+  }
+  writeSheets(dim, sk, s) {
+    const list = perf.time("sheet encode", () => sheetEncode([...s.blocks.values()]), s.blocks.size);
+    perf.time("sheet write", () => this.writeSheetEntities(dim, sk, s, list), list.length);
+  }
+  writeSheetEntities(dim, sk, s, list) {
+    for (let i2 = list.length; i2 < s.ents.length; i2++) this.removeSheet(s.ents[i2]);
+    s.ents.length = list.length;
+    perf.time("sheet shaped states", () => this.writeShaped(dim, sk, s));
+    if (!list.length) {
+      this.sets.delete(sk);
+      return;
+    }
+    list.forEach((sh, i2) => {
+      const at2 = { x: sh.at[0] + 0.5, y: sh.at[1], z: sh.at[2] + 0.5 };
+      let e = s.ents[i2];
+      if (!e?.isValid) {
+        e = s.ents[i2] = dim.spawnEntity(s.type, at2);
+        this.sheetIds.add(e.id);
+        e.setRotation({ x: 0, y: 0 });
+        e.setProperty(`${this.ns}:phase`, system114.currentTick % 65536);
+      } else if (Math.abs(e.location.x - at2.x) > 0.01 || Math.abs(e.location.z - at2.z) > 0.01 || Math.abs(e.location.y - at2.y) > 0.01) e.teleport(at2);
+      const values2 = [...sh.words, sh.org];
+      SHEET_PROPS.forEach((n2, j) => {
+        const id = `${this.ns}:${n2}`;
+        if (e.getProperty(id) !== values2[j]) e.setProperty(id, values2[j]);
+      });
+    });
+  }
+  /** After a write: blocks the sheets now draw become shaped, blocks they no longer draw become plain. */
+  writeShaped(dim, sk, s) {
+    const now2 = new Set(s.blocks.keys());
+    const set2 = (bk, on) => {
+      const key9 = `${dim.id}|${bk}`;
+      if (on) this.drawnBy.set(key9, sk);
+      else if (this.drawnBy.get(key9) === sk) this.drawnBy.delete(key9);
+      const [x, y, z] = bk.split(",").map(Number);
+      let b2;
+      try {
+        b2 = dim.getBlock({ x, y, z });
+      } catch {
+        return;
+      }
+      if (!b2 || !this.sheetOf.has(b2.typeId)) return;
+      if (!!b2.permutation.getState(this.states.shaped) !== on) b2.setPermutation(b2.permutation.withState(this.states.shaped, on));
+    };
+    for (const bk of now2) if (!s.written.has(bk)) set2(bk, true);
+    for (const bk of s.written) if (!now2.has(bk)) set2(bk, false);
+    s.written = now2;
+  }
+  removeSheet(e) {
+    try {
+      if (e?.isValid) {
+        this.sheetIds.delete(e.id);
+        e.remove();
+      }
+    } catch {
+    }
+  }
+  /**
+   * Sheet mode: sheet entities this session did not spawn go (their blocks heal on their slow tick), and so do
+   * per-block surface entities and far tiles of sheet fluids (an older layout), whose blocks are rechecked.
+   */
+  sweepSheets(d) {
+    for (const t of new Set(this.sheetOf.values())) for (const e of d.getEntities({ type: t })) if (!this.sheetIds.has(e.id)) {
+      try {
+        e.remove();
+      } catch {
+      }
+    }
+    const sheetFluids = [...this.sheetOf.keys()];
+    const old = new Set([...sheetFluids.map((b2) => this.surfaceOf.get(b2)), ...sheetFluids.map((b2) => this.tileOf.get(b2))].filter(Boolean));
+    const tiles = new Set(this.tileOf.values());
+    for (const t of old) for (const e of d.getEntities({ type: t })) {
+      const l = e.location, q = [Math.floor(l.x), Math.round(l.y), Math.floor(l.z)];
+      try {
+        e.remove();
+      } catch {
+      }
+      if (!tiles.has(t)) {
+        this.dirty.set(`${d.id}|${q}`, { dimId: d.id, p: q });
+        continue;
+      }
+      const [x0, z0] = farOrigin(q[0], q[2]);
+      for (let i2 = 0; i2 < FAR_AREA * FAR_AREA; i2++) {
+        const r = [x0 + i2 % FAR_AREA, q[1], z0 + Math.floor(i2 / FAR_AREA)];
+        this.dirty.set(`${d.id}|${r}`, { dimId: d.id, p: r });
+      }
+    }
+    return old;
+  }
+  /** Surface entities whose block is no longer shaped fluid (pistons, commands, other packs) are rechecked. */
+  sweep() {
+    perf.time("sweep", () => this.sweepNow());
+  }
+  sweepNow() {
+    const types3 = new Set(this.surfaceOf.values());
+    for (const id of ["overworld", "nether", "the_end"]) {
+      let d;
+      try {
+        d = world90.getDimension(id);
+      } catch {
+        continue;
+      }
+      if (this.sheetOf.size) for (const t of this.sweepSheets(d)) types3.delete(t);
+      for (const t of new Set([...this.tileOf].filter(([b2]) => !this.sheetOf.has(b2)).map(([, t2]) => t2))) for (const e of d.getEntities({ type: t })) this.sweepTile(d, e);
+      for (const t of types3) for (const e of d.getEntities({ type: t })) {
+        const l = e.location;
+        if (Math.abs(l.x - Math.floor(l.x) - 0.5) > 0.01 || Math.abs(l.z - Math.floor(l.z) - 0.5) > 0.01 || Math.abs(l.y - Math.round(l.y)) > 0.01) {
+          const q = [Math.floor(l.x), Math.round(l.y), Math.floor(l.z)];
+          try {
+            e.remove();
+          } catch {
+          }
+          this.dirty.set(`${d.id}|${q}`, { dimId: d.id, p: q });
+          continue;
+        }
+        const p = [Math.floor(l.x), Math.floor(l.y + 0.01), Math.floor(l.z)];
+        const k = `${d.id}|${p}`, known = this.ents.get(k);
+        if (known?.isValid && known !== e) {
+          try {
+            e.remove();
+          } catch {
+          }
+          continue;
+        }
+        this.ents.set(k, e);
+        this.searched.add(k);
+        let b2;
+        try {
+          b2 = d.getBlock({ x: p[0], y: p[1], z: p[2] });
+        } catch {
+          continue;
+        }
+        if (!b2 || this.surfaceOf.get(b2.typeId) !== t || !b2.permutation.getState(this.states.shaped)) this.dirty.set(`${d.id}|${p}`, { dimId: d.id, p });
+      }
+    }
+  }
+  /**
+   * A tile entity this session did not spawn (saved in an earlier one, or left by an older layout) goes, and the blocks
+   * of the area it stood in are rechecked, so their own tiles are written.
+   */
+  sweepTile(d, e) {
+    if (this.pageIds.has(e.id)) return;
+    const l = e.location, y = Math.round(l.y), [x0, z0] = farOrigin(Math.floor(l.x), Math.floor(l.z));
+    try {
+      e.remove();
+    } catch {
+    }
+    for (let i2 = 0; i2 < FAR_AREA * FAR_AREA; i2++) {
+      const q = [x0 + i2 % FAR_AREA, y, z0 + Math.floor(i2 / FAR_AREA)];
+      this.dirty.set(`${d.id}|${q}`, { dimId: d.id, p: q });
+    }
+  }
+};
+
+// src/fluids/fluid_blob.js
+import { system as system115, world as world91 } from "@minecraft/server";
+var BlobManager = class {
+  /** blobs: block id -> { type (fluid id), tile (entity id), sides (entity id) }. */
+  constructor({ ns, states: states16, core, inDim, blobs, budgetMs = 2 }) {
+    Object.assign(this, { ns, states: states16, core, inDim, blobs, budgetMs });
+    this.dirty = /* @__PURE__ */ new Map();
+    this.tiles = /* @__PURE__ */ new Map();
+    this.searched = /* @__PURE__ */ new Set();
+    this.healed = /* @__PURE__ */ new Set();
+    this.types = new Set([...blobs.values()].flatMap((b2) => [b2.tile, b2.sides]));
+    system115.runInterval(() => this.flush(), 1);
+    system115.runInterval(() => this.sweep(), 100);
+  }
+  /** A block changed at p: its code and the codes above and below it (covered, drop-off) sit in up to 4 tiles each. */
+  mark(dim, p) {
+    for (const y of [p[1] - 1, p[1], p[1] + 1]) {
+      const xs = /* @__PURE__ */ new Set([tileOrigin(p[0] - 1, 0)[0], tileOrigin(p[0] + 1, 0)[0]]);
+      const zs = /* @__PURE__ */ new Set([tileOrigin(0, p[2] - 1)[1], tileOrigin(0, p[2] + 1)[1]]);
+      for (const x0 of xs) for (const z0 of zs) this.dirty.set(`${dim.id}|${x0},${y},${z0}`, { dimId: dim.id, x0, y, z0 });
+    }
+  }
+  /** Once per tile per session (a block's slow tick): tiles of worlds saved before this ran, or lost. */
+  heal(dim, p) {
+    const [x0, z0] = tileOrigin(p[0], p[2]);
+    const k = `${dim.id}|${x0},${p[1]},${z0}`;
+    if (this.healed.has(k)) return;
+    this.healed.add(k);
+    this.dirty.set(k, { dimId: dim.id, x0, y: p[1], z0 });
+  }
+  flush() {
+    if (!this.dirty.size) return;
+    const start = Date.now();
+    for (const [k, v] of this.dirty) {
+      if (Date.now() - start > this.budgetMs) break;
+      this.dirty.delete(k);
+      try {
+        const d = world91.getDimension(v.dimId);
+        this.inDim(d, () => this.rebuild(d, v));
+      } catch (e) {
+        console.warn(`[java-fluids] tile ${k}: ${e}`);
+      }
+    }
+  }
+  rebuild(dim, { x0, y, z0 }) {
+    const cache2 = /* @__PURE__ */ new Map(), core = this.core;
+    const view = Object.create(core);
+    view.get = (p) => {
+      const k = `${p[0]},${p[1]},${p[2]}`;
+      let b2 = cache2.get(k);
+      if (!b2) {
+        b2 = core.get(p);
+        cache2.set(k, b2);
+      }
+      return b2;
+    };
+    const present = /* @__PURE__ */ new Set();
+    for (let i2 = 0; i2 < TILE; i2++) for (let k = 0; k < TILE; k++) {
+      const f = view.get([x0 + i2, y, z0 + k]).fluid;
+      if (f) present.add(f.type);
+    }
+    for (const [block2, b2] of this.blobs) {
+      const key9 = `${dim.id}|${block2}|${x0},${y},${z0}`;
+      if (!present.has(b2.type) && !this.tiles.has(key9) && this.searched.has(key9)) continue;
+      this.apply(dim, key9, block2, b2, x0, y, z0, tileState(view, b2.type, x0, y, z0));
+    }
+  }
+  /** The tile's entities from the world: searched once per tile per session at most. */
+  entry(dim, key9, b2, centre) {
+    let t = this.tiles.get(key9);
+    if (t) return t;
+    t = { tile: void 0, words: [], sides: [] };
+    if (!this.searched.has(key9)) {
+      this.searched.add(key9);
+      const found = dim.getEntities({ type: b2.tile, location: centre, maxDistance: 0.25 });
+      for (const extra of found.slice(1)) extra.remove();
+      t.tile = found[0];
+      t.sides = dim.getEntities({ type: b2.sides, location: centre, maxDistance: 0.25 }).map((e) => ({ e, words: [] }));
+    }
+    this.tiles.set(key9, t);
+    return t;
+  }
+  apply(dim, key9, block2, b2, x0, y, z0, st) {
+    const centre = { x: x0 + TILE / 2, y, z: z0 + TILE / 2 };
+    const t = this.entry(dim, key9, b2, centre);
+    const shaped = this.states.shaped;
+    const setShaped = (on) => {
+      for (const p of st.cells) {
+        const blk = dim.getBlock({ x: p[0], y: p[1], z: p[2] });
+        if (blk?.typeId === block2 && !!blk.permutation.getState(shaped) !== on) blk.setPermutation(blk.permutation.withState(shaped, on));
+      }
+    };
+    if (!st.active) {
+      setShaped(false);
+      for (const e of [t.tile, ...t.sides.map((s) => s.e)]) {
+        try {
+          if (e?.isValid) e.remove();
+        } catch {
+        }
+      }
+      this.tiles.delete(key9);
+      return;
+    }
+    const ns = this.ns;
+    const spawn2 = (type) => {
+      const e = dim.spawnEntity(type, centre);
+      e.setRotation({ x: 0, y: 0 });
+      e.setProperty(`${ns}:phase`, system115.currentTick % 65536);
+      return e;
+    };
+    const write3 = (e, names2, values2, last3) => {
+      names2.forEach((n2, i2) => {
+        const cur = last3[i2] ?? e.getProperty(`${ns}:${n2}`);
+        if (cur !== values2[i2]) e.setProperty(`${ns}:${n2}`, values2[i2]);
+        last3[i2] = values2[i2];
+      });
+    };
+    if (!t.tile?.isValid) {
+      t.tile = spawn2(b2.tile);
+      t.words = [];
+    }
+    write3(t.tile, st.words.map((_, i2) => `c${i2}`), st.words, t.words);
+    const groups = Math.ceil(st.sides.length / SLOTS);
+    t.sides = t.sides.filter((s) => s.e?.isValid);
+    while (t.sides.length > groups) {
+      try {
+        t.sides.pop().e.remove();
+      } catch {
+      }
+    }
+    while (t.sides.length < groups) t.sides.push({ e: spawn2(b2.sides), words: [] });
+    t.sides.forEach((s, g) => {
+      const words = Array.from({ length: SLOTS }, (_, j) => st.sides[g * SLOTS + j] ?? 0);
+      write3(s.e, words.map((_, j) => `s${j}`), words, s.words);
+    });
+    setShaped(true);
+  }
+  /** Tile and side entities not at a tile centre are removed; the others are registered and their tiles rechecked. */
+  sweep() {
+    for (const id of ["overworld", "nether", "the_end"]) {
+      let d;
+      try {
+        d = world91.getDimension(id);
+      } catch {
+        continue;
+      }
+      for (const [block2, b2] of this.blobs) for (const type of [b2.tile, b2.sides]) for (const e of d.getEntities({ type })) {
+        const l = e.location, x0 = Math.round(l.x - TILE / 2), z0 = Math.round(l.z - TILE / 2), y = Math.round(l.y);
+        if (Math.abs(l.x - x0 - TILE / 2) > 0.01 || Math.abs(l.z - z0 - TILE / 2) > 0.01 || Math.abs(l.y - y) > 0.01 || x0 % TILE || z0 % TILE) {
+          try {
+            e.remove();
+          } catch {
+          }
+          continue;
+        }
+        const key9 = `${d.id}|${block2}|${x0},${y},${z0}`;
+        const t = this.tiles.get(key9) ?? { tile: void 0, words: [], sides: [] };
+        if (type === b2.tile) {
+          if (t.tile === e) continue;
+          if (t.tile?.isValid) {
+            try {
+              e.remove();
+            } catch {
+            }
+            continue;
+          }
+          t.tile = e;
+          t.words = [];
+        } else if (t.sides.some((s) => s.e === e)) continue;
+        else t.sides.push({ e, words: [] });
+        this.tiles.set(key9, t);
+        this.searched.add(key9);
+        this.dirty.set(`${d.id}|${x0},${y},${z0}`, { dimId: d.id, x0, y, z0 });
+      }
+    }
+  }
+};
+
+// src/fluids/fluid_bedrock.js
+var WATER_IDS = /* @__PURE__ */ new Set(["minecraft:water", "minecraft:flowing_water"]);
+var LAVA_IDS = /* @__PURE__ */ new Set(["minecraft:lava", "minecraft:flowing_lava"]);
+var WATER = LiquidType?.Water ?? "Water";
+function startJavaFluids({ ns, states: states16, defs, washable, isWashable, budgetMs = 3, entityPush = true, surfaceBudgetMs = 2, surfaceLod = 16, surfaceFar = 64 }) {
+  const byBlock = new Map(defs.map((d) => [d.block, d]));
+  const byId2 = new Map(defs.map((d) => [d.id, d]));
+  const wash = new Set(washable);
+  let dim = null;
+  const pending8 = /* @__PURE__ */ new Map();
+  const buckets = /* @__PURE__ */ new Map();
+  let carry = [];
+  let seq = 0;
+  const decodeLegacy = (type, d) => d === 0 ? { type, amount: 8, falling: false, source: true } : { type, amount: d >= 8 ? 8 - (d - 8) : 8 - d, falling: d >= 8, source: false };
+  const view = {
+    get(x, y, z) {
+      let b2;
+      try {
+        b2 = dim.getBlock({ x, y, z });
+      } catch {
+        b2 = void 0;
+      }
+      if (!b2) return { id: "minecraft:unloaded", solid: true, washable: false, container: false, fluid: null };
+      const id = b2.typeId;
+      const def = byBlock.get(id);
+      if (def) {
+        const amount = b2.permutation.getState(states16.amount) ?? 8;
+        const falling = !!b2.permutation.getState(states16.falling);
+        return { id, solid: false, washable: false, container: false, fluid: { type: def.id, amount, falling, source: amount === 8 && !falling } };
+      }
+      if (WATER_IDS.has(id) || LAVA_IDS.has(id)) {
+        const type = WATER_IDS.has(id) ? "minecraft:water" : "minecraft:lava";
+        return { id, solid: false, washable: true, container: false, fluid: decodeLegacy(type, b2.permutation.getState("liquid_depth") ?? 0) };
+      }
+      let washableHere = b2.isAir || wash.has(id);
+      if (!washableHere && isWashable) {
+        try {
+          washableHere = !!isWashable(b2);
+        } catch {
+          washableHere = false;
+        }
+      }
+      if (!washableHere && typeof b2.canBeDestroyedByLiquidSpread === "function") {
+        try {
+          washableHere = !!(b2.canBeDestroyedByLiquidSpread(WATER) || b2.liquidSpreadCausesSpawn?.(WATER));
+        } catch {
+          washableHere = false;
+        }
+      }
+      let container = false;
+      if (!washableHere) {
+        try {
+          container = !!b2.isWaterlogged || typeof b2.canContainLiquid === "function" && b2.canContainLiquid(WATER);
+        } catch {
+          container = false;
+        }
+      }
+      let solid2 = false;
+      if (!washableHere && typeof b2.isLiquidBlocking === "function") {
+        try {
+          solid2 = !!b2.isLiquidBlocking(WATER);
+        } catch {
+          solid2 = false;
+        }
+      }
+      return { id, solid: solid2, washable: washableHere, container, fluid: null };
+    },
+    setFluid(x, y, z, fs) {
+      const b2 = dim.getBlock({ x, y, z });
+      if (!b2) return;
+      surfaces?.mark(dim, [x, y, z]);
+      if (!fs) {
+        b2.setType("minecraft:air");
+        refreshCovered(x, y - 1, z);
+        return;
+      }
+      const def = byId2.get(fs.type);
+      if (!def) return;
+      const st = { [states16.amount]: fs.amount, [states16.falling]: !!fs.falling, [states16.covered]: isSameAbove(def, x, y, z) };
+      if (states16.shaped && (def.surface || def.blob)) st[states16.shaped] = b2.typeId === def.block && !!b2.permutation.getState(states16.shaped);
+      let perm = b2.typeId === def.block ? b2.permutation : BlockPermutation21.resolve(def.block);
+      for (const [k, v] of Object.entries(st)) perm = perm.withState(k, v);
+      b2.setPermutation(perm);
+      refreshCovered(x, y - 1, z);
+    },
+    destroy(x, y, z, how) {
+      if (how === "fizz") {
+        this.setBlock(x, y, z, "minecraft:air");
+        this.fizz(x, y, z);
+        return;
+      }
+      dim.runCommand(`setblock ${x} ${y} ${z} air destroy`);
+    },
+    setBlock(x, y, z, id) {
+      try {
+        dim.getBlock({ x, y, z })?.setType(id);
+      } catch {
+      }
+    },
+    fizz(x, y, z) {
+      dim.playSound("random.fizz", { x: x + 0.5, y: y + 0.5, z: z + 0.5 }, { volume: 0.5, pitch: 2.6 });
+    },
+    // levelEvent 1501
+    schedule(x, y, z, type, delay) {
+      const key9 = `${dim.id}|${x},${y},${z}`;
+      if (pending8.has(key9)) return;
+      const due = system116.currentTick + delay;
+      pending8.set(key9, { due, seq: seq++, dimId: dim.id, p: [x, y, z] });
+      const b2 = buckets.get(due);
+      if (b2) b2.push(key9);
+      else buckets.set(due, [key9]);
+    },
+    random: Math.random
+  };
+  const isSameAbove = (def, x, y, z) => {
+    try {
+      return dim.getBlock({ x, y: y + 1, z })?.typeId === def.block;
+    } catch {
+      return false;
+    }
+  };
+  function refreshCovered(x, y, z) {
+    let b2;
+    try {
+      b2 = dim.getBlock({ x, y, z });
+    } catch {
+      return;
+    }
+    const def = b2 && byBlock.get(b2.typeId);
+    if (!def) return;
+    const want = isSameAbove(def, x, y, z);
+    if (!!b2.permutation.getState(states16.covered) !== want) b2.setPermutation(b2.permutation.withState(states16.covered, want));
+  }
+  const core = new FluidCore(view, [
+    ...defs.map((d) => ({ ...d, interactions: d.lava ? [lavaContact(d.lava)] : [] })),
+    { ...VANILLA.water, foreign: true },
+    { ...VANILLA.lava, foreign: true }
+  ]);
+  const inDim = (d, fn) => {
+    const prev = dim;
+    dim = d;
+    try {
+      return fn();
+    } finally {
+      dim = prev;
+    }
+  };
+  const surfaceOf = new Map(defs.filter((d) => d.surface).map((d) => [d.block, d.surface]));
+  const tileOf = new Map(defs.filter((d) => d.surface && d.far).map((d) => [d.block, d.far]));
+  const sheetOf = new Map(defs.filter((d) => d.surface && d.sheet).map((d) => [d.block, d.sheet]));
+  const blobs = new Map(defs.filter((d) => d.blob).map((d) => [d.block, { type: d.id, ...d.blob }]));
+  const managers = !states16.shaped ? [] : [
+    ...surfaceOf.size ? [new SurfaceManager({ ns, states: states16, core, inDim, surfaceOf, tileOf, sheetOf, budgetMs: surfaceBudgetMs, lodRadius: surfaceLod, farRadius: surfaceFar })] : [],
+    ...blobs.size ? [new BlobManager({ ns, states: states16, core, inDim, blobs, budgetMs: surfaceBudgetMs })] : []
+  ];
+  const surfaces = managers.length ? {
+    mark: (d, p) => {
+      for (const m of managers) m.mark(d, p);
+    },
+    heal: (d, p) => {
+      for (const m of managers) m.heal(d, p);
+    },
+    flush: () => {
+      for (const m of managers) m.flush();
+    }
+  } : null;
+  system116.runInterval(() => {
+    if (!pending8.size) return;
+    const now2 = system116.currentTick, start = Date.now();
+    let due = carry;
+    for (const t of [...buckets.keys()].filter((t2) => t2 <= now2).sort((a, b2) => a - b2)) {
+      due = due.concat(buckets.get(t));
+      buckets.delete(t);
+    }
+    let i2 = 0;
+    for (; i2 < due.length && Date.now() - start <= budgetMs; i2++) {
+      const k = due[i2], v = pending8.get(k);
+      if (!v) continue;
+      pending8.delete(k);
+      try {
+        inDim(world92.getDimension(v.dimId), () => core.tick(v.p));
+      } catch (e) {
+        console.warn(`[java-fluids] tick ${k}: ${e}`);
+      }
+    }
+    perf.add("fluid ticks", Date.now() - start, i2);
+    carry = due.slice(i2);
+    surfaces?.flush();
+  }, 1);
+  const notify = (d, loc) => inDim(d, () => {
+    const p = [Math.floor(loc.x), Math.floor(loc.y), Math.floor(loc.z)];
+    core.onPlace(p);
+    core.updateNeighbors(p);
+    refreshCovered(p[0], p[1] - 1, p[2]);
+    surfaces?.mark(d, p);
+  });
+  world92.afterEvents.playerPlaceBlock.subscribe((e) => notify(e.block.dimension, e.block.location));
+  world92.afterEvents.playerBreakBlock.subscribe((e) => notify(e.block.dimension, e.block.location));
+  world92.afterEvents.blockExplode.subscribe((e) => notify(e.dimension, e.block.location));
+  world92.afterEvents.pistonActivate.subscribe((e) => {
+    for (const l of e.piston.getAttachedBlocksLocations?.() ?? []) notify(e.dimension, l);
+    notify(e.dimension, e.block.location);
+  });
+  system116.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
+    const heal = (b2) => {
+      inDim(b2.dimension, () => {
+        const p = [b2.location.x, b2.location.y, b2.location.z];
+        const fs = view.get(...p).fluid;
+        if (!fs) return;
+        surfaces?.heal(b2.dimension, p);
+        const def = core.def(fs.type);
+        if (def?.interactions?.length && core.interact(def, p)) return;
+        view.schedule(...p, fs.type, def.tickDelay);
+      });
+    };
+    blockComponentRegistry.registerCustomComponent(`${ns}:java_fluid`, {
+      onPlace(e) {
+        system116.run(() => notify(e.block.dimension, e.block.location));
+      },
+      onRandomTick(e) {
+        heal(e.block);
       }
     });
-  } catch (error) {
-    reportCaughtError("content/fluids", "target bucket", error);
-  }
-};
-world90.beforeEvents.playerInteractWithBlock.subscribe(profileCallback("content/fluids/interact", (event) => {
-  const id = event.itemStack?.typeId;
-  if (!id || !bucketFluid(id) && !(id === "minecraft:bucket" && isFluid2(event.block.typeId))) return;
-  event.cancel = true;
-  if (event.isFirstEvent) queueUse(event.player, { p: { ...event.block.location }, face: event.blockFace });
-}));
-world90.beforeEvents.itemUse.subscribe(profileCallback("content/fluids/use", (event) => {
-  const id = event.itemStack.typeId;
-  if (bucketFluid(id)) {
-    event.cancel = true;
-    queueUse(event.source);
-  } else if (id === "minecraft:bucket") {
-    try {
-      const hit = event.source.getBlockFromViewDirection({ maxDistance: 6, includeLiquidBlocks: true, includePassableBlocks: true });
-      if (hit && isFluid2(hit.block.typeId)) {
-        event.cancel = true;
-        queueUse(event.source, { p: { ...hit.block.location }, face: hit.face });
+    blockComponentRegistry.registerCustomComponent(`${ns}:java_fluid_tick`, {
+      onTick(e) {
+        const every = byBlock.get(e.block.typeId)?.tickInterval || 20;
+        if (every < 20 && Math.random() * 20 >= every) return;
+        heal(e.block);
       }
-    } catch (error) {
-      reportCaughtError("content/fluids", "target empty bucket", error);
+    });
+  });
+  const noPush = /* @__PURE__ */ new Set([...surfaceOf.values(), ...tileOf.values(), ...sheetOf.values(), ...[...blobs.values()].flatMap((b2) => [b2.tile, b2.sides])]);
+  if (entityPush) system116.runInterval(() => perf.time("entity current", () => pushEntities(core, byBlock, inDim, noPush)), 1);
+  const byBucket = new Map(defs.filter((d) => d.bucket).map((d) => [d.bucket, d]));
+  const FACE = { Up: [0, 1, 0], Down: [0, -1, 0], North: [0, 0, -1], South: [0, 0, 1], West: [-1, 0, 0], East: [1, 0, 0] };
+  if (byBucket.size) world92.beforeEvents.playerInteractWithBlock.subscribe((e) => {
+    const def = byBucket.get(e.itemStack?.typeId);
+    if (!def || e.isFirstEvent === false) return;
+    const d = e.block.dimension;
+    const takes = (p) => inDim(d, () => {
+      const b2 = view.get(...p);
+      return b2.washable || b2.fluid?.type === def.id && !b2.fluid.source;
+    });
+    const c = [e.block.location.x, e.block.location.y, e.block.location.z];
+    const o = FACE[e.blockFace] ?? [0, 1, 0];
+    const target = takes(c) ? c : takes([c[0] + o[0], c[1] + o[1], c[2] + o[2]]) ? [c[0] + o[0], c[1] + o[1], c[2] + o[2]] : null;
+    if (!target) return;
+    e.cancel = true;
+    const player = e.player;
+    system116.run(() => inDim(d, () => {
+      const b2 = view.get(...target);
+      if (b2.washable && b2.id !== "minecraft:air") view.destroy(...target, "drop");
+      core.setAndUpdate(target, { type: def.id, amount: 8, falling: false, source: true });
+      try {
+        d.playSound("bucket.empty_water", { x: target[0] + 0.5, y: target[1] + 0.5, z: target[2] + 0.5 });
+      } catch {
+      }
+      try {
+        if (player.getGameMode() === GameMode16.Creative) return;
+        const inv = player.getComponent("inventory")?.container;
+        const slot = player.selectedSlotIndex;
+        if (inv?.getItem(slot)?.typeId === def.bucket) inv.setItem(slot, new ItemStack17("minecraft:bucket", 1));
+      } catch {
+      }
+    }));
+  });
+  const api2 = {
+    core,
+    notify,
+    place(d, loc, fluidId) {
+      const def = byId2.get(fluidId);
+      if (!def) return false;
+      inDim(d, () => core.setAndUpdate([Math.floor(loc.x), Math.floor(loc.y), Math.floor(loc.z)], { type: fluidId, amount: 8, falling: false, source: true }));
+      return true;
+    },
+    pickup(d, loc) {
+      return inDim(d, () => {
+        const p = [Math.floor(loc.x), Math.floor(loc.y), Math.floor(loc.z)];
+        const fs = view.get(...p).fluid;
+        if (!fs || !fs.source || !byId2.has(fs.type)) return null;
+        core.setAndUpdate(p, null);
+        return fs.type;
+      });
+    },
+    fluidAt(d, loc) {
+      return inDim(d, () => view.get(Math.floor(loc.x), Math.floor(loc.y), Math.floor(loc.z)).fluid);
+    },
+    set(d, loc, fs) {
+      if (fs && !byId2.has(fs.type)) return false;
+      const p = [Math.floor(loc.x), Math.floor(loc.y), Math.floor(loc.z)];
+      const amount = fs ? Math.max(1, Math.min(8, Math.round(fs.amount))) : 0;
+      inDim(d, () => core.setAndUpdate(p, fs ? { type: fs.type, amount, falling: !!fs.falling, source: amount === 8 && !fs.falling } : null));
+      return true;
+    },
+    surfaceY(d, loc, lx, lz) {
+      return inDim(d, () => {
+        const p = [Math.floor(loc.x), Math.floor(loc.y), Math.floor(loc.z)];
+        const s = fluidSurface(core, p);
+        if (!s) return null;
+        const u = Math.max(0, Math.min(1, lx)), v = Math.max(0, Math.min(1, lz)), c = s.corners;
+        return (c.nw * (1 - u) + c.ne * u) * (1 - v) + (c.sw * (1 - u) + c.se * u) * v;
+      });
+    },
+    isOurs(type) {
+      return byId2.has(type);
+    }
+  };
+  setFluidApi(api2);
+  return api2;
+}
+function lavaContact({ source: source2, flowing: flowing2 }) {
+  return (core, p) => {
+    for (const d of ["DOWN", ...HORIZONTAL]) {
+      const o = DIR[d];
+      const lp = [p[0] + o[0], p[1] + o[1], p[2] + o[2]];
+      const fs = core.get(lp).fluid;
+      if (fs?.type !== "minecraft:lava") continue;
+      core.view.setBlock(lp[0], lp[1], lp[2], fs.source ? source2 : flowing2);
+      core.view.fizz(lp[0], lp[1], lp[2]);
+    }
+    return false;
+  };
+}
+function pushEntities(core, byBlock, inDim, noPush) {
+  for (const player of world92.getAllPlayers()) {
+    const d = player.dimension;
+    for (const e of d.getEntities({ location: player.location, maxDistance: 24, excludeFamilies: ["fluid_surface"] })) {
+      if (noPush.has(e.typeId)) continue;
+      const loc = e.location;
+      let acc = [0, 0, 0], n2 = 0, scale = 0;
+      inDim(d, () => {
+        for (const dy of [0, 1]) {
+          const p = [Math.floor(loc.x), Math.floor(loc.y) + dy, Math.floor(loc.z)];
+          const b2 = core.get(p);
+          const def = b2.fluid && byBlock.get(b2.id);
+          if (!def) continue;
+          const top = p[1] + core.height(b2.fluid, p);
+          if (top < loc.y) continue;
+          let f = core.getFlow(p);
+          const h = top - loc.y;
+          if (h < 0.4) f = f.map((v) => v * h);
+          acc = [acc[0] + f[0], acc[1] + f[1], acc[2] + f[2]];
+          n2++;
+          scale = def.motionScale ?? 0.014;
+        }
+      });
+      if (!n2 || acc[0] ** 2 + acc[1] ** 2 + acc[2] ** 2 < 1e-5) continue;
+      const isPlayer = e.typeId === "minecraft:player";
+      const len = Math.hypot(...acc);
+      let imp = isPlayer ? acc.map((v) => v / n2) : acc.map((v) => v / len);
+      imp = imp.map((v) => v * scale);
+      const vel = e.getVelocity();
+      if (Math.abs(vel.x) < 3e-3 && Math.abs(vel.z) < 3e-3 && Math.hypot(...imp) < 45e-4) {
+        const l = Math.hypot(...imp) || 1;
+        imp = imp.map((v) => v / l * 45e-4);
+      }
+      try {
+        if (isPlayer) e.applyKnockback({ x: imp[0], z: imp[2] }, imp[1]);
+        else e.applyImpulse({ x: imp[0], y: imp[1], z: imp[2] });
+      } catch {
+      }
     }
   }
-}));
+}
+
+// src/fluids/fluids.gen.js
+var FLUID_NS = "decayed";
+var FLUID_STATES = { "amount": "decayed:fluid_amount", "falling": "decayed:fluid_falling", "covered": "decayed:fluid_covered", "shaped": "decayed:fluid_shaped" };
+var FLUID_DEFS = [
+  {
+    "id": "decayed:stormed_blood",
+    "block": "decayed:stormed_blood",
+    "dropOff": 2,
+    "tickDelay": 12,
+    "slopeFindDistance": 3,
+    "canConvertToSource": false,
+    "inWashedTag": false,
+    "destroyMode": "drop",
+    "replaceRule": "modded",
+    "motionScale": 8e-3,
+    "fog": "#A235AF",
+    "lava": {
+      "source": "minecraft:obsidian",
+      "flowing": "decayed:burned_storm_flesh"
+    },
+    "surface": "decayed:fluid_surface_stormed_blood",
+    "far": "decayed:fluid_far_stormed_blood",
+    "sheet": null,
+    "blob": null,
+    "bucket": null,
+    "tickInterval": 0
+  },
+  {
+    "id": "decayed:liquified_decadence",
+    "block": "decayed:liquified_decadence",
+    "dropOff": 1,
+    "tickDelay": 8,
+    "slopeFindDistance": 4,
+    "canConvertToSource": false,
+    "inWashedTag": false,
+    "destroyMode": "drop",
+    "replaceRule": "modded",
+    "motionScale": 0.01,
+    "fog": "#312033",
+    "lava": {
+      "source": "minecraft:obsidian",
+      "flowing": "decayed:withered_cobblestone"
+    },
+    "surface": "decayed:fluid_surface_liquified_decadence",
+    "far": "decayed:fluid_far_liquified_decadence",
+    "sheet": null,
+    "blob": null,
+    "bucket": null,
+    "tickInterval": 0
+  },
+  {
+    "id": "decayed:concentrated_decay",
+    "block": "decayed:concentrated_decay",
+    "dropOff": 1,
+    "tickDelay": 8,
+    "slopeFindDistance": 4,
+    "canConvertToSource": false,
+    "inWashedTag": false,
+    "destroyMode": "drop",
+    "replaceRule": "modded",
+    "motionScale": 0.01,
+    "fog": "#312033",
+    "lava": {
+      "source": "minecraft:obsidian",
+      "flowing": "decayed:withered_cobblestone"
+    },
+    "surface": "decayed:fluid_surface_concentrated_decay",
+    "far": "decayed:fluid_far_concentrated_decay",
+    "sheet": null,
+    "blob": null,
+    "bucket": null,
+    "tickInterval": 0
+  },
+  {
+    "id": "decayed:stormed_stomach_acid",
+    "block": "decayed:stormed_stomach_acid",
+    "dropOff": 1,
+    "tickDelay": 5,
+    "slopeFindDistance": 4,
+    "canConvertToSource": false,
+    "inWashedTag": false,
+    "destroyMode": "drop",
+    "replaceRule": "modded",
+    "motionScale": 0.014,
+    "fog": "#F330DC",
+    "lava": {
+      "source": "minecraft:obsidian",
+      "flowing": "decayed:withered_stone"
+    },
+    "surface": "decayed:fluid_surface_stormed_stomach_acid",
+    "far": "decayed:fluid_far_stormed_stomach_acid",
+    "sheet": null,
+    "blob": null,
+    "bucket": null,
+    "tickInterval": 0
+  }
+];
+var WASHABLE = ["minecraft:acacia_button", "minecraft:acacia_sapling", "minecraft:activator_rail", "minecraft:air", "minecraft:allium", "minecraft:azalea", "minecraft:azure_bluet", "minecraft:bamboo_button", "minecraft:bamboo_sapling", "minecraft:beetroot", "minecraft:big_dripleaf", "minecraft:birch_button", "minecraft:birch_sapling", "minecraft:black_candle", "minecraft:black_carpet", "minecraft:blue_candle", "minecraft:blue_carpet", "minecraft:blue_orchid", "minecraft:brain_coral", "minecraft:brain_coral_fan", "minecraft:brown_candle", "minecraft:brown_carpet", "minecraft:brown_mushroom", "minecraft:bubble_coral", "minecraft:bubble_coral_fan", "minecraft:bush", "minecraft:cactus_flower", "minecraft:candle", "minecraft:carrots", "minecraft:cave_vines", "minecraft:cave_vines_body_with_berries", "minecraft:cave_vines_head_with_berries", "minecraft:cherry_button", "minecraft:cherry_sapling", "minecraft:chorus_flower", "minecraft:chorus_plant", "minecraft:closed_eyeblossom", "minecraft:cocoa", "minecraft:copper_golem_statue", "minecraft:copper_torch", "minecraft:cornflower", "minecraft:creeper_head", "minecraft:crimson_button", "minecraft:crimson_fungus", "minecraft:crimson_roots", "minecraft:cyan_candle", "minecraft:cyan_carpet", "minecraft:dandelion", "minecraft:dark_oak_button", "minecraft:dark_oak_sapling", "minecraft:deadbush", "minecraft:detector_rail", "minecraft:dragon_head", "minecraft:end_rod", "minecraft:exposed_copper_golem_statue", "minecraft:fern", "minecraft:fire", "minecraft:fire_coral", "minecraft:fire_coral_fan", "minecraft:firefly_bush", "minecraft:flower_pot", "minecraft:flowering_azalea", "minecraft:flowing_lava", "minecraft:flowing_water", "minecraft:frog_spawn", "minecraft:glow_lichen", "minecraft:golden_dandelion", "minecraft:gray_candle", "minecraft:gray_carpet", "minecraft:green_candle", "minecraft:green_carpet", "minecraft:hanging_roots", "minecraft:heavy_core", "minecraft:horn_coral", "minecraft:horn_coral_fan", "minecraft:jungle_button", "minecraft:jungle_sapling", "minecraft:kelp", "minecraft:large_fern", "minecraft:lava", "minecraft:leaf_litter", "minecraft:lever", "minecraft:light_block_0", "minecraft:light_block_1", "minecraft:light_block_10", "minecraft:light_block_11", "minecraft:light_block_12", "minecraft:light_block_13", "minecraft:light_block_14", "minecraft:light_block_15", "minecraft:light_block_2", "minecraft:light_block_3", "minecraft:light_block_4", "minecraft:light_block_5", "minecraft:light_block_6", "minecraft:light_block_7", "minecraft:light_block_8", "minecraft:light_block_9", "minecraft:light_blue_candle", "minecraft:light_blue_carpet", "minecraft:light_gray_candle", "minecraft:light_gray_carpet", "minecraft:lilac", "minecraft:lily_of_the_valley", "minecraft:lime_candle", "minecraft:lime_carpet", "minecraft:magenta_candle", "minecraft:magenta_carpet", "minecraft:mangrove_button", "minecraft:mangrove_propagule", "minecraft:melon_stem", "minecraft:moss_carpet", "minecraft:nether_sprouts", "minecraft:nether_wart", "minecraft:oak_button", "minecraft:oak_sapling", "minecraft:open_eyeblossom", "minecraft:orange_candle", "minecraft:orange_carpet", "minecraft:orange_tulip", "minecraft:oxeye_daisy", "minecraft:oxidized_copper_golem_statue", "minecraft:pale_hanging_moss", "minecraft:pale_moss_carpet", "minecraft:pale_oak_button", "minecraft:pale_oak_sapling", "minecraft:peony", "minecraft:piglin_head", "minecraft:pink_candle", "minecraft:pink_carpet", "minecraft:pink_petals", "minecraft:pink_tulip", "minecraft:pitcher_crop", "minecraft:pitcher_plant", "minecraft:player_head", "minecraft:polished_blackstone_button", "minecraft:poplar_button", "minecraft:poplar_sapling", "minecraft:poppy", "minecraft:potatoes", "minecraft:powder_snow", "minecraft:powered_comparator", "minecraft:powered_rail", "minecraft:powered_repeater", "minecraft:pumpkin_stem", "minecraft:purple_candle", "minecraft:purple_carpet", "minecraft:rail", "minecraft:red_candle", "minecraft:red_carpet", "minecraft:red_mushroom", "minecraft:red_shrub", "minecraft:red_tulip", "minecraft:redstone_torch", "minecraft:redstone_wire", "minecraft:resin_clump", "minecraft:rose_bush", "minecraft:scaffolding", "minecraft:sea_pickle", "minecraft:seagrass", "minecraft:shelf_mushroom", "minecraft:short_dry_grass", "minecraft:short_grass", "minecraft:skeleton_skull", "minecraft:small_dripleaf", "minecraft:snow_layer", "minecraft:soul_fire", "minecraft:soul_torch", "minecraft:spore_blossom", "minecraft:spruce_button", "minecraft:spruce_sapling", "minecraft:stone_button", "minecraft:straw_bed", "minecraft:sunflower", "minecraft:sweet_berry_bush", "minecraft:tall_dry_grass", "minecraft:tall_grass", "minecraft:tall_seagrass", "minecraft:torch", "minecraft:torchflower", "minecraft:torchflower_crop", "minecraft:trip_wire", "minecraft:tripwire_hook", "minecraft:tube_coral", "minecraft:tube_coral_fan", "minecraft:twisting_vines", "minecraft:unlit_redstone_torch", "minecraft:unpowered_comparator", "minecraft:unpowered_repeater", "minecraft:vine", "minecraft:warped_button", "minecraft:warped_fungus", "minecraft:warped_roots", "minecraft:water", "minecraft:waterlily", "minecraft:waxed_copper_golem_statue", "minecraft:waxed_exposed_copper_golem_statue", "minecraft:waxed_oxidized_copper_golem_statue", "minecraft:waxed_weathered_copper_golem_statue", "minecraft:weathered_copper_golem_statue", "minecraft:web", "minecraft:weeping_vines", "minecraft:wheat", "minecraft:white_candle", "minecraft:white_carpet", "minecraft:white_tulip", "minecraft:wildflowers", "minecraft:wither_rose", "minecraft:wither_skeleton_skull", "minecraft:yellow_candle", "minecraft:yellow_carpet", "minecraft:zombie_head"];
+
+// src/customComponents/fluids.ts
+var SCOPE5 = "content/fluids";
+var CAULDRON_LEVEL_STATE = "decayed:level";
+var CAULDRON_MAX_LEVEL = 3;
+var CAULDRON_COOLDOWN_TICKS = 5;
+var BUCKET_REACH = 6;
+var BUCKET_TO_FLUID = {
+  "decayed:stormed_blood_bucket": "decayed:stormed_blood",
+  "decayed:liquified_decadence_bucket": "decayed:liquified_decadence",
+  "decayed:concentrated_decay_bucket": "decayed:concentrated_decay",
+  "decayed:stormed_stomach_acid_bucket": "decayed:stormed_stomach_acid"
+};
+var FLUID_TO_BUCKET = {
+  "decayed:stormed_blood": "decayed:stormed_blood_bucket",
+  "decayed:liquified_decadence": "decayed:liquified_decadence_bucket",
+  "decayed:concentrated_decay": "decayed:concentrated_decay_bucket",
+  "decayed:stormed_stomach_acid": "decayed:stormed_stomach_acid_bucket"
+};
+var CAULDRON_STORMED_BLOOD = {
+  block: "decayed:stormed_blood_cauldron",
+  bucketId: "decayed:stormed_blood_bucket"
+};
+var CAULDRON_LIQUIFIED_DECADENCE = {
+  block: "decayed:liquified_decadence_cauldron",
+  bucketId: "decayed:liquified_decadence_bucket"
+};
+var CAULDRON_STOMACH_ACID = {
+  block: "decayed:stormed_stomach_acid_cauldron",
+  bucketId: "decayed:stormed_stomach_acid_bucket"
+};
+var CAULDRON_BY_BUCKET = {
+  "decayed:stormed_blood_bucket": CAULDRON_STORMED_BLOOD,
+  "decayed:liquified_decadence_bucket": CAULDRON_LIQUIFIED_DECADENCE,
+  "decayed:concentrated_decay_bucket": CAULDRON_LIQUIFIED_DECADENCE,
+  "decayed:stormed_stomach_acid_bucket": CAULDRON_STOMACH_ACID
+};
+var CAULDRON_BY_BLOCK = {
+  [CAULDRON_STORMED_BLOOD.block]: CAULDRON_STORMED_BLOOD,
+  [CAULDRON_LIQUIFIED_DECADENCE.block]: CAULDRON_LIQUIFIED_DECADENCE,
+  [CAULDRON_STOMACH_ACID.block]: CAULDRON_STOMACH_ACID
+};
+var VANILLA_LIQUIDS = /* @__PURE__ */ new Set([
+  "minecraft:water",
+  "minecraft:flowing_water",
+  "minecraft:lava",
+  "minecraft:flowing_lava"
+]);
+var FACE_OFFSETS = {
+  [Direction2.Up]: { x: 0, y: 1, z: 0 },
+  [Direction2.Down]: { x: 0, y: -1, z: 0 },
+  [Direction2.North]: { x: 0, y: 0, z: -1 },
+  [Direction2.South]: { x: 0, y: 0, z: 1 },
+  [Direction2.West]: { x: -1, y: 0, z: 0 },
+  [Direction2.East]: { x: 1, y: 0, z: 0 }
+};
+var WASHABLE_SET = new Set(WASHABLE);
+var cauldronCooldowns = /* @__PURE__ */ new Map();
+var blockInteractTicks = /* @__PURE__ */ new Map();
+var lastBucketTicks = /* @__PURE__ */ new Map();
+startJavaFluids({
+  ns: FLUID_NS,
+  states: FLUID_STATES,
+  defs: FLUID_DEFS,
+  washable: WASHABLE,
+  isWashable: (block2) => {
+    try {
+      return block2.hasComponent("minecraft:replaceable");
+    } catch {
+      return false;
+    }
+  }
+});
+var isCustomCauldron = (typeId) => Object.prototype.hasOwnProperty.call(CAULDRON_BY_BLOCK, typeId);
+var isCustomFluid = (fluidId) => Object.prototype.hasOwnProperty.call(FLUID_TO_BUCKET, fluidId);
+var isFluidSurfaceEntity3 = (entity) => {
+  if (entity.typeId.startsWith("decayed:fluid_")) return true;
+  try {
+    return entity.matches({ families: ["fluid_surface"] });
+  } catch {
+    return false;
+  }
+};
+var safeState = (permutation, key9) => {
+  try {
+    return state(permutation, key9);
+  } catch {
+    return void 0;
+  }
+};
+var safeIntState = (permutation, key9) => {
+  const value4 = Number(safeState(permutation, key9) ?? 0);
+  return Number.isFinite(value4) ? value4 : 0;
+};
+var center2 = (loc) => ({ x: loc.x + 0.5, y: loc.y + 0.5, z: loc.z + 0.5 });
+var offsetByFace = (loc, face2) => {
+  const offset2 = FACE_OFFSETS[face2] ?? FACE_OFFSETS[Direction2.Up];
+  return { x: loc.x + offset2.x, y: loc.y + offset2.y, z: loc.z + offset2.z };
+};
+var readBlockSafe = (dimension, loc) => {
+  if (loc.y < dimension.heightRange.min || loc.y >= dimension.heightRange.max) return void 0;
+  try {
+    if (!dimension.isChunkLoaded(loc)) return void 0;
+    countRuntimeOperation("blockQueries");
+    return dimension.getBlock(loc);
+  } catch {
+    return void 0;
+  }
+};
+var getHeldItem = (player, expectedSlot = player.selectedSlotIndex) => {
+  if (!player.isValid || player.selectedSlotIndex !== expectedSlot) return void 0;
+  const inventory = player.getComponent(EntityComponentTypes.Inventory);
+  return inventory?.container?.getItem(expectedSlot);
+};
+var exchangeSelectedItem = (player, consumeTypeId, giveTypeId, expectedSlot = player.selectedSlotIndex) => {
+  if (!player.isValid) return false;
+  if (player.getGameMode() === GameMode17.Creative) return true;
+  if (player.selectedSlotIndex !== expectedSlot) return false;
+  const container = player.getComponent(EntityComponentTypes.Inventory)?.container;
+  if (!container) return false;
+  const item = container.getItem(expectedSlot);
+  if (!item || item.typeId !== consumeTypeId) return false;
+  if (item.amount === 1) {
+    container.setItem(expectedSlot, new ItemStack18(giveTypeId, 1));
+  } else {
+    item.amount -= 1;
+    container.setItem(expectedSlot, item);
+    const leftover = container.addItem(new ItemStack18(giveTypeId, 1));
+    if (leftover) {
+      player.dimension.spawnItem(leftover, player.location);
+    }
+  }
+  return true;
+};
+var canFluidReplaceBlock = (dimension, loc, fluidId) => {
+  const block2 = readBlockSafe(dimension, loc);
+  if (!block2) return false;
+  if (block2.isAir) return true;
+  const id = block2.typeId;
+  if (VANILLA_LIQUIDS.has(id)) return true;
+  const fs = fluidAt(dimension, loc);
+  if (fs) {
+    return fs.type === fluidId && !fs.source;
+  }
+  if (WASHABLE_SET.has(id)) return true;
+  try {
+    if (block2.hasComponent("minecraft:replaceable")) return true;
+  } catch {
+  }
+  try {
+    if (block2.canBeDestroyedByLiquidSpread(LiquidType2.Water)) return true;
+    if (block2.liquidSpreadCausesSpawn(LiquidType2.Water)) return true;
+  } catch {
+  }
+  return false;
+};
+var resolvePourTarget = (dimension, hitLoc, face2, fluidId) => {
+  if (canFluidReplaceBlock(dimension, hitLoc, fluidId)) return { ...hitLoc };
+  const adjacent = offsetByFace(hitLoc, face2);
+  return canFluidReplaceBlock(dimension, adjacent, fluidId) ? adjacent : void 0;
+};
+var hasCloserVanillaLiquid = (player, targetLoc) => {
+  try {
+    const hit = player.getBlockFromViewDirection({
+      maxDistance: BUCKET_REACH,
+      includeLiquidBlocks: true,
+      includePassableBlocks: false
+    });
+    if (!hit || !VANILLA_LIQUIDS.has(hit.block.typeId)) return false;
+    const eye = player.getHeadLocation();
+    const hc = center2(hit.block.location);
+    const tc = center2(targetLoc);
+    const hitDistSq = (hc.x - eye.x) ** 2 + (hc.y - eye.y) ** 2 + (hc.z - eye.z) ** 2;
+    const targetDistSq = (tc.x - eye.x) ** 2 + (tc.y - eye.y) ** 2 + (tc.z - eye.z) ** 2;
+    return hitDistSq < targetDistSq;
+  } catch {
+    return false;
+  }
+};
+var resolveCustomSourceInView = (player, clickedBlock) => {
+  if (clickedBlock) {
+    const direct = fluidAt(clickedBlock.dimension, clickedBlock.location);
+    if (direct && isCustomFluid(direct.type) && direct.source) {
+      return { ...clickedBlock.location };
+    }
+  }
+  const viewed = findFluidSourceInView(player, BUCKET_REACH);
+  if (!viewed) return void 0;
+  const fs = fluidAt(player.dimension, viewed);
+  if (!fs || !isCustomFluid(fs.type) || !fs.source) return void 0;
+  if (hasCloserVanillaLiquid(player, viewed)) return void 0;
+  return viewed;
+};
+var queueWorldPour = (player, dimension, slot, bucketId, fluidId, targetLoc) => {
+  const loc = { ...targetLoc };
+  system117.run(() => {
+    try {
+      if (!player.isValid || player.dimension.id !== dimension.id) return;
+      const mode = player.getGameMode();
+      if (mode === GameMode17.Adventure || mode === GameMode17.Spectator) return;
+      if (getHeldItem(player, slot)?.typeId !== bucketId) return;
+      if (!canFluidReplaceBlock(dimension, loc, fluidId)) return;
+      const block2 = readBlockSafe(dimension, loc);
+      const existingFs = fluidAt(dimension, loc);
+      if (block2 && !block2.isAir && !existingFs) {
+        try {
+          dimension.runCommand(`setblock ${loc.x} ${loc.y} ${loc.z} air destroy`);
+        } catch {
+        }
+      }
+      let placed = placeFluidSource(dimension, loc, fluidId);
+      if (!placed && fluidId === "decayed:concentrated_decay") {
+        placed = placeFluidSource(dimension, loc, "decayed:liquified_decadence");
+      }
+      if (!placed) {
+        notifyFluids(dimension, loc);
+        return;
+      }
+      if (mode !== GameMode17.Creative) {
+        exchangeSelectedItem(player, bucketId, "minecraft:bucket", slot);
+      }
+      try {
+        dimension.playSound("bucket.empty_water", center2(loc));
+      } catch {
+      }
+    } catch (error) {
+      reportCaughtError(SCOPE5, "pour fluid bucket", error);
+    }
+  });
+};
+var queueWorldPickup = (player, dimension, slot, srcLoc) => {
+  const loc = { ...srcLoc };
+  system117.run(() => {
+    try {
+      if (!player.isValid || player.dimension.id !== dimension.id) return;
+      const mode = player.getGameMode();
+      if (mode === GameMode17.Adventure || mode === GameMode17.Spectator) return;
+      if (getHeldItem(player, slot)?.typeId !== "minecraft:bucket") return;
+      const pickedFluid = pickupFluidSource(dimension, loc);
+      if (!pickedFluid) return;
+      const bucketId = FLUID_TO_BUCKET[pickedFluid];
+      if (!bucketId) return;
+      if (mode !== GameMode17.Creative) {
+        exchangeSelectedItem(player, "minecraft:bucket", bucketId, slot);
+      }
+      try {
+        dimension.playSound("bucket.fill_water", center2(loc));
+      } catch {
+      }
+    } catch (error) {
+      reportCaughtError(SCOPE5, "pickup fluid source", error);
+    }
+  });
+};
+var queueCustomCauldronMutation = (player, block2, cauldronCfg, slot, heldTypeId, action) => {
+  const dimension = block2.dimension;
+  const loc = { ...block2.location };
+  system117.run(() => {
+    try {
+      if (!player.isValid || player.dimension.id !== dimension.id) return;
+      if (player.getGameMode() === GameMode17.Spectator) return;
+      const liveBlock = readBlockSafe(dimension, loc);
+      if (!liveBlock || liveBlock.typeId !== cauldronCfg.block) return;
+      const level = safeIntState(liveBlock.permutation, CAULDRON_LEVEL_STATE);
+      if (action === "scoop") {
+        if (level !== CAULDRON_MAX_LEVEL) return;
+        if (!exchangeSelectedItem(player, "minecraft:bucket", cauldronCfg.bucketId, slot)) return;
+        liveBlock.setType("minecraft:cauldron");
+        try {
+          dimension.playSound("bucket.fill_water", center2(loc));
+        } catch {
+        }
+        return;
+      }
+      if (level <= 0 || level >= CAULDRON_MAX_LEVEL) return;
+      if (!exchangeSelectedItem(player, heldTypeId, "minecraft:bucket", slot)) return;
+      liveBlock.setPermutation(withState(BlockPermutation22.resolve(cauldronCfg.block), CAULDRON_LEVEL_STATE, CAULDRON_MAX_LEVEL));
+      try {
+        dimension.playSound("cauldron.fillwater", center2(loc));
+      } catch {
+      }
+    } catch (error) {
+      reportCaughtError(SCOPE5, `custom cauldron ${action}`, error);
+    }
+  });
+};
+var handleCustomCauldronInteract = (player, block2) => {
+  if (!player.isValid || !block2.isValid) return;
+  if (player.getGameMode() === GameMode17.Spectator) return;
+  const cauldronCfg = CAULDRON_BY_BLOCK[block2.typeId];
+  if (!cauldronCfg) return;
+  const tick4 = system117.currentTick;
+  if (tick4 - (cauldronCooldowns.get(player.id) ?? -999) < CAULDRON_COOLDOWN_TICKS) return;
+  const slot = player.selectedSlotIndex;
+  const held = getHeldItem(player, slot);
+  if (!held) return;
+  const level = safeIntState(block2.permutation, CAULDRON_LEVEL_STATE);
+  if (held.typeId === "minecraft:bucket") {
+    if (level !== CAULDRON_MAX_LEVEL) return;
+    cauldronCooldowns.set(player.id, tick4);
+    queueCustomCauldronMutation(player, block2, cauldronCfg, slot, held.typeId, "scoop");
+    return;
+  }
+  const bucketCauldron = CAULDRON_BY_BUCKET[held.typeId];
+  if (bucketCauldron?.block === cauldronCfg.block && level > 0 && level < CAULDRON_MAX_LEVEL) {
+    cauldronCooldowns.set(player.id, tick4);
+    queueCustomCauldronMutation(player, block2, cauldronCfg, slot, held.typeId, "topoff");
+  }
+};
+system117.beforeEvents.startup.subscribe(
+  profileCallback(`${SCOPE5}/startup`, ({ blockComponentRegistry, itemComponentRegistry }) => {
+    blockComponentRegistry.registerCustomComponent(
+      "decayed:fluid_cauldron",
+      profileBlockComponent(`${SCOPE5}/cauldron`, {
+        onPlayerInteract({ player, block: block2 }) {
+          if (!player) return;
+          handleCustomCauldronInteract(player, block2);
+        }
+      })
+    );
+    itemComponentRegistry.registerCustomComponent("decayed:fluid_bucket", {});
+  })
+);
+world93.beforeEvents.playerInteractWithEntity.subscribe(
+  profileCallback(`${SCOPE5}/entity-interact`, (event) => {
+    if (!isFluidSurfaceEntity3(event.target)) {
+      blockInteractTicks.set(event.player.id, system117.currentTick);
+    }
+  })
+);
+world93.beforeEvents.playerInteractWithBlock.subscribe(
+  profileCallback(`${SCOPE5}/interact`, (event) => {
+    const itemId = event.itemStack?.typeId;
+    if (!itemId) return;
+    const isOurBucket = Object.prototype.hasOwnProperty.call(BUCKET_TO_FLUID, itemId);
+    const isEmptyBucket = itemId === "minecraft:bucket";
+    if (!isOurBucket && !isEmptyBucket) return;
+    const player = event.player;
+    const tick4 = system117.currentTick;
+    blockInteractTicks.set(player.id, tick4);
+    if (isCustomCauldron(event.block.typeId)) return;
+    if (event.block.typeId === "minecraft:cauldron") {
+      if (isOurBucket) {
+        const fillLevel = safeIntState(event.block.permutation, "fill_level");
+        const cauldronCfg = CAULDRON_BY_BUCKET[itemId];
+        if (fillLevel === 0 && cauldronCfg) {
+          if (player.getGameMode() === GameMode17.Spectator) return;
+          event.cancel = true;
+          if (tick4 - (cauldronCooldowns.get(player.id) ?? -999) < CAULDRON_COOLDOWN_TICKS) return;
+          cauldronCooldowns.set(player.id, tick4);
+          const dimension2 = event.block.dimension;
+          const loc = { ...event.block.location };
+          const slot = player.selectedSlotIndex;
+          system117.run(() => {
+            try {
+              if (!player.isValid || player.dimension.id !== dimension2.id) return;
+              if (player.getGameMode() === GameMode17.Spectator) return;
+              const liveBlock = readBlockSafe(dimension2, loc);
+              if (!liveBlock || liveBlock.typeId !== "minecraft:cauldron") return;
+              if (safeIntState(liveBlock.permutation, "fill_level") !== 0) return;
+              if (!exchangeSelectedItem(player, itemId, "minecraft:bucket", slot)) return;
+              liveBlock.setPermutation(withState(BlockPermutation22.resolve(cauldronCfg.block), CAULDRON_LEVEL_STATE, CAULDRON_MAX_LEVEL));
+              try {
+                dimension2.playSound("cauldron.fillwater", center2(loc));
+              } catch {
+              }
+            } catch (error) {
+              reportCaughtError(SCOPE5, "fill empty vanilla cauldron", error);
+            }
+          });
+          return;
+        }
+        if (!player.isSneaking) return;
+      } else {
+        return;
+      }
+    }
+    if (event.isFirstEvent === false) return;
+    if (tick4 - (lastBucketTicks.get(player.id) ?? -999) < 2) return;
+    const mode = player.getGameMode();
+    if (mode === GameMode17.Adventure || mode === GameMode17.Spectator) return;
+    const dimension = event.block.dimension;
+    if (isOurBucket) {
+      const fluidId = BUCKET_TO_FLUID[itemId];
+      const targetLoc = resolvePourTarget(dimension, event.block.location, event.blockFace, fluidId);
+      if (!targetLoc) return;
+      event.cancel = true;
+      lastBucketTicks.set(player.id, tick4);
+      queueWorldPour(player, dimension, player.selectedSlotIndex, itemId, fluidId, targetLoc);
+      return;
+    }
+    const srcLoc = resolveCustomSourceInView(player, event.block);
+    if (!srcLoc) return;
+    event.cancel = true;
+    lastBucketTicks.set(player.id, tick4);
+    queueWorldPickup(player, dimension, player.selectedSlotIndex, srcLoc);
+  })
+);
+world93.beforeEvents.itemUse.subscribe(
+  profileCallback(`${SCOPE5}/use`, (event) => {
+    const itemId = event.itemStack.typeId;
+    const isOurBucket = Object.prototype.hasOwnProperty.call(BUCKET_TO_FLUID, itemId);
+    const isEmptyBucket = itemId === "minecraft:bucket";
+    if (!isOurBucket && !isEmptyBucket) return;
+    const player = event.source;
+    const tick4 = system117.currentTick;
+    if (blockInteractTicks.get(player.id) === tick4) return;
+    if (tick4 - (lastBucketTicks.get(player.id) ?? -999) < 2) return;
+    const mode = player.getGameMode();
+    if (mode === GameMode17.Adventure || mode === GameMode17.Spectator) return;
+    if (isOurBucket) {
+      let hit;
+      try {
+        hit = player.getBlockFromViewDirection({
+          maxDistance: BUCKET_REACH,
+          includeLiquidBlocks: false,
+          includePassableBlocks: true
+        });
+      } catch {
+        return;
+      }
+      if (!hit) return;
+      if (hit.block.typeId === "minecraft:cauldron" || isCustomCauldron(hit.block.typeId)) return;
+      const fluidId = BUCKET_TO_FLUID[itemId];
+      const targetLoc = resolvePourTarget(player.dimension, hit.block.location, hit.face, fluidId);
+      if (!targetLoc) return;
+      event.cancel = true;
+      lastBucketTicks.set(player.id, tick4);
+      queueWorldPour(player, player.dimension, player.selectedSlotIndex, itemId, fluidId, targetLoc);
+      return;
+    }
+    const srcLoc = resolveCustomSourceInView(player);
+    if (!srcLoc) return;
+    try {
+      const hit = player.getBlockFromViewDirection({
+        maxDistance: BUCKET_REACH,
+        includeLiquidBlocks: false,
+        includePassableBlocks: true
+      });
+      if (hit && (hit.block.typeId === "minecraft:cauldron" || isCustomCauldron(hit.block.typeId))) {
+        const eye = player.getHeadLocation();
+        const hc = center2(hit.block.location);
+        const sc = center2(srcLoc);
+        const hitDistSq = (hc.x - eye.x) ** 2 + (hc.y - eye.y) ** 2 + (hc.z - eye.z) ** 2;
+        const srcDistSq = (sc.x - eye.x) ** 2 + (sc.y - eye.y) ** 2 + (sc.z - eye.z) ** 2;
+        if (hitDistSq <= srcDistSq) return;
+      }
+    } catch {
+    }
+    event.cancel = true;
+    lastBucketTicks.set(player.id, tick4);
+    queueWorldPickup(player, player.dimension, player.selectedSlotIndex, srcLoc);
+  })
+);
+world93.afterEvents.playerLeave.subscribe(
+  profileCallback(`${SCOPE5}/leave`, ({ playerId }) => {
+    cauldronCooldowns.delete(playerId);
+    blockInteractTicks.delete(playerId);
+    lastBucketTicks.delete(playerId);
+  })
+);
 
 // src/main.ts
 var BOWELS_DIMENSION_ID2 = "decayed:bowels";
@@ -50824,7 +53531,7 @@ var repairStormDistance = (player, dimension, shouldRespawn) => {
   if (dimension.id === BOWELS_DIMENSION_ID2 || player.dimension.id === BOWELS_DIMENSION_ID2) return;
   void fixStormDistance(player, dimension, shouldRespawn).catch(profileCallback("main/catch:0", (error) => reportCaughtError("main", "repair storm distance", error, { level: "error", cooldownTicks: 40 })));
 };
-world91.afterEvents.playerSpawn.subscribe(profileCallback("main/event:PlayerSpawnAfterEventSignal", ({ player, initialSpawn }) => {
+world94.afterEvents.playerSpawn.subscribe(profileCallback("main/event:PlayerSpawnAfterEventSignal", ({ player, initialSpawn }) => {
   if (!initialSpawn) return;
   if (player.dimension.id !== BOWELS_DIMENSION_ID2) {
     repairStormDistance(player, player.dimension, true);
@@ -50833,15 +53540,15 @@ world91.afterEvents.playerSpawn.subscribe(profileCallback("main/event:PlayerSpaw
     console.info("Main.js systems loaded successfully");
   }, 60);
 }));
-world91.afterEvents.playerDimensionChange.subscribe(profileCallback("main/event:PlayerDimensionChangeAfterEventSignal", ({ player, toDimension }) => {
+world94.afterEvents.playerDimensionChange.subscribe(profileCallback("main/event:PlayerDimensionChangeAfterEventSignal", ({ player, toDimension }) => {
   if (toDimension.id === BOWELS_DIMENSION_ID2 || player.dimension.id === BOWELS_DIMENSION_ID2) return;
   repairStormDistance(player, toDimension);
 }));
-system115.afterEvents.scriptEventReceive.subscribe(profileCallback("main/event:ScriptEventCommandMessageAfterEventSignal", ({ sourceEntity, id }) => {
+system118.afterEvents.scriptEventReceive.subscribe(profileCallback("main/event:ScriptEventCommandMessageAfterEventSignal", ({ sourceEntity, id }) => {
   if (!(sourceEntity instanceof Player30) || id !== "test:playerjoin" || sourceEntity.dimension.id === BOWELS_DIMENSION_ID2) return;
   repairStormDistance(sourceEntity, sourceEntity.dimension, true);
 }));
-world91.afterEvents.playerSpawn.subscribe(profileCallback("main/event:PlayerSpawnAfterEventSignal", ({ initialSpawn }) => {
+world94.afterEvents.playerSpawn.subscribe(profileCallback("main/event:PlayerSpawnAfterEventSignal", ({ initialSpawn }) => {
   if (!initialSpawn) return;
   const ow = overworld();
   if (ow) tryGenerateEndertown(ow);
