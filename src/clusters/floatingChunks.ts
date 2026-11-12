@@ -1,4 +1,4 @@
-import { countRuntimeOperation,profileCallback } from "../core/RuntimePerformance.js";
+import { countRuntimeOperation,profileCallback,isRuntimeProfileEnabled,setRuntimeGauge } from "../core/RuntimePerformance.js";
 import { isCatalystState } from "../core/stormIdentity.js";
 import { catalystProgress,isGrassTerrain,isDestroyerClusterSource,destroyerGrassKind,selectPhaseClusterVariant } from "./variantSelection.js";
 import { clusterPhaseProgress } from "./phaseProgress.js";
@@ -27,6 +27,7 @@ type SpawnKind="group"|"single";
 export type ClusterSummonOptions={center?:Vector3;members?:number;radius?:number};
 
 type ClusterJob={
+  queuedAt?:number;retryTick?:number;
   source:Entity;
   sourceId:string;
   sourceMode:ClusterPullMode;
@@ -44,7 +45,7 @@ type ClusterJob={
 type SpawnBatch={source:Entity;sourceId:string;spec:WaveSpec;selected:Vector3[];remaining:number};
 type ScheduledSpawn={batch:SpawnBatch;kind:SpawnKind;readyTick:number};
 type SurfaceState={nextTick:number;near:boolean;radius:number};
-type LeafJob={source:Entity;sourceId:string;dimension:Dimension;center:Vector3;offsets:ClusterShapeOffset[];reservationKeys:string[];index:number;leader?:Entity;leaderOffset?:ClusterShapeOffset;spawned:number};
+type LeafJob={queuedAt?:number;retryTick?:number;source:Entity;sourceId:string;dimension:Dimension;center:Vector3;offsets:ClusterShapeOffset[];reservationKeys:string[];index:number;leader?:Entity;leaderOffset?:ClusterShapeOffset;spawned:number};
 type LeafGroupState={leader:Entity;source:Entity;sourceId:string;born:number};
 type TerrainImpactJob={cluster:Entity;dimension:Dimension;variant?:number;flatVariant?:number;center:Vector3;offsets:ClusterShapeOffset[];index:number;removed:number;maxBlocks:number;allowTreeBlocks:boolean};
 
@@ -68,7 +69,7 @@ const nextWaveTick=new Map<string,number>();
 const surfaceStates=new Map<string,SurfaceState>();
 const reservedBlocks=new Set<string>();
 const extractionExplosions=new Set<string>();
-let cursor=0,smallCursor=0,smallSourceCursor=0,leafCursor=0,started=false;
+let cursor=0,smallCursor=0,smallSourceCursor=0,leafCursor=0,leafSourceCursor=0,started=false;
 
 const reservationKey=(dimension:Dimension,x:number,y:number,z:number):string=>`${dimension.id}|${x}|${y}|${z}`;
 type CatalystOutput={tick:number;attempts:number;generated:number;attemptLimit:number;generationLimit:number;attemptCarry:number;generationCarry:number;live:Map<string,Entity>;snapshot?:readonly Entity[]};
@@ -247,7 +248,7 @@ const enqueueAtBlock=(source:Entity,mode:ClusterPullMode,block:Block,members:num
   if(!offsets.length)return false;
   const reservationKeys=reserveShape(block.dimension,center,offsets);
   if(!reservationKeys)return false;
-  jobs.push({source,sourceId:source.id,sourceMode:mode,dimension:block.dimension,center,offsets,reservationKeys,index:0,spawned:0,terrainExplosion:isTerrainGroundBlock(block.typeId)});
+  jobs.push({queuedAt:system.currentTick,source,sourceId:source.id,sourceMode:mode,dimension:block.dimension,center,offsets,reservationKeys,index:0,spawned:0,terrainExplosion:isTerrainGroundBlock(block.typeId)});
   return true;
 };
 
@@ -255,7 +256,7 @@ const enqueueSmallAtBlock=(source:Entity,block:Block):boolean=>{
   if(smallJobs.length>=SMALL_INDIVIDUAL_CLUSTER_CONFIG.queueLimit||!validSource(source,"vortex")||(isGrassTerrain(block.typeId)&&!isDestroyerClusterSource(source)&&!isCatalystState(source))||!withinBodyBlock(source,block))return false;
   const center={x:block.x,y:block.y,z:block.z},offsets:ClusterShapeOffset[]=[{x:0,y:0,z:0,d2:0}],reservationKeys=reserveShape(block.dimension,center,offsets);
   if(!reservationKeys)return false;
-  smallJobs.push({source,sourceId:source.id,sourceMode:"vortex",dimension:block.dimension,center,offsets,reservationKeys,index:0,spawned:0,terrainExplosion:isTerrainGroundBlock(block.typeId)});
+  smallJobs.push({queuedAt:system.currentTick,source,sourceId:source.id,sourceMode:"vortex",dimension:block.dimension,center,offsets,reservationKeys,index:0,spawned:0,terrainExplosion:isTerrainGroundBlock(block.typeId)});
   return true;
 };
 
@@ -406,9 +407,16 @@ const finishJob=(index:number):void=>{
   if(cursor>=jobs.length)cursor=0;
 };
 
+const deferUnloadedJob=(job:ClusterJob|LeafJob):boolean=>{
+  if(system.currentTick<(job.retryTick??0))return true;
+  const offset=job.offsets[job.index],point={x:job.center.x+offset.x,y:job.center.y+offset.y,z:job.center.z+offset.z},range=job.dimension.heightRange;
+  if(point.y>=range.min&&point.y<range.max&&!job.dimension.isChunkLoaded(point)){job.retryTick=system.currentTick+SPAWN_CONFIG.jobTickInterval;countRuntimeOperation("deferredJobs");return true}
+  return false;
+};
 /** Extracts one block and attaches it to the job's rigid leader. */
 const processOperation=(job:ClusterJob):boolean=>{
   if(job.index>=job.offsets.length)return true;
+  if(deferUnloadedJob(job))return false;
   const offset=job.offsets[job.index++];
   const block=terrainAt(job.dimension,job.center.x+offset.x,job.center.y+offset.y,job.center.z+offset.z);
   if(!block||!isValidTerrainBlock(block)||(isGrassTerrain(block.typeId)&&!isDestroyerClusterSource(job.source)&&!isCatalystState(job.source)))return job.index>=job.offsets.length;
@@ -440,7 +448,7 @@ export const processSmallIndividualClusters=():number=>{
   const health=getSchedulerHealth(),pressure=CLUSTER_WATCHDOG_LIMITS_ENABLED?Math.max(0,Math.min(3,health.pressure)):0,deadline=CLUSTER_WATCHDOG_LIMITS_ENABLED?workNow()+SMALL_INDIVIDUAL_CLUSTER_CONFIG.sliceMs*SMALL_INDIVIDUAL_CLUSTER_CONFIG.pressureScale[pressure]:Infinity;
   for(let index=smallJobs.length-1;index>=0;index--){
     const job=smallJobs[index],center={x:job.center.x+0.5,y:job.center.y+0.5,z:job.center.z+0.5};
-    if(job.source.id!==job.sourceId||!validSource(job.source,"vortex")||!withinBodyRadius(job.source,center))finishSmallJob(index);
+    if(job.source.id!==job.sourceId||!validSource(job.source,"vortex")||job.source.dimension.id!==job.dimension.id||job.leader&&!validEntity(job.leader)||!withinBodyRadius(job.source,center))finishSmallJob(index);
   }
   let operations=CLUSTER_WATCHDOG_LIMITS_ENABLED?SMALL_INDIVIDUAL_CLUSTER_CONFIG.operationsPerRun:Number.MAX_SAFE_INTEGER,spawned=0;
   const drain=():void=>{while(operations>0&&smallJobs.length&&workNow()<deadline){if(smallCursor>=smallJobs.length)smallCursor=0;operations--;const job=smallJobs[smallCursor],before=job.spawned;if(processOperation(job))finishSmallJob(smallCursor);else smallCursor++;spawned+=job.spawned-before}};
@@ -465,13 +473,13 @@ const leafOffsets=(members:number):ClusterShapeOffset[]=>LEAF_OFFSETS.slice(0,Ma
 const enqueueLeafGroup=(source:Entity,block:Block):boolean=>{
   if(leafJobs.length>=LEAF_ABSORPTION_CONFIG.maxQueuedGroups||activeLeafGroups(source.id)>=LEAF_ABSORPTION_CONFIG.maxGroupsPerStorm)return false;
   const members=randomInt(LEAF_ABSORPTION_CONFIG.membersMin,LEAF_ABSORPTION_CONFIG.membersMax),offsets=leafOffsets(members),center={x:block.x,y:block.y,z:block.z},reservationKeys=reserveShape(block.dimension,center,offsets);
-  if(!reservationKeys)return false;leafJobs.push({source,sourceId:source.id,dimension:block.dimension,center,offsets,reservationKeys,index:0,spawned:0});return true;
+  if(!reservationKeys)return false;leafJobs.push({queuedAt:system.currentTick,source,sourceId:source.id,dimension:block.dimension,center,offsets,reservationKeys,index:0,spawned:0});return true;
 };
 const discoverLeaves=():void=>{
   const tick=system.currentTick,sources=(cache.vortexSources??[]).filter(source=>activeLeafSource(source)),alive=new Set(sources.map(source=>source.id));let rayBudget=CLUSTER_WATCHDOG_LIMITS_ENABLED?LEAF_ABSORPTION_CONFIG.maxDiscoveryRaysPerTick:sources.length*LEAF_ABSORPTION_CONFIG.scanRays;
-  for(const source of sources){
+  for(let checked=0;checked<sources.length&&rayBudget>0;checked++){
+    const source=sources[leafSourceCursor%sources.length];leafSourceCursor=(leafSourceCursor+1)%sources.length;
     let state=leafScanState.get(source.id);if(!state){state={nextTick:tick+(source.id.length%LEAF_ABSORPTION_CONFIG.scanInterval),cursor:0};leafScanState.set(source.id,state)}
-    if(rayBudget<=0)break;
     if(tick<state.nextTick||activeLeafGroups(source.id)>=LEAF_ABSORPTION_CONFIG.maxGroupsPerStorm)continue;state.nextTick=tick+LEAF_ABSORPTION_CONFIG.scanInterval;
     const range=source.dimension.heightRange,span=LEAF_ABSORPTION_CONFIG.maxRadius-LEAF_ABSORPTION_CONFIG.minRadius;
     for(let ray=0;ray<LEAF_ABSORPTION_CONFIG.scanRays&&rayBudget>0&&activeLeafGroups(source.id)<LEAF_ABSORPTION_CONFIG.maxGroupsPerStorm;ray++){
@@ -484,10 +492,11 @@ const discoverLeaves=():void=>{
     }
   }
   for(const id of [...leafScanState.keys()])if(!alive.has(id))leafScanState.delete(id);
+  if(!sources.length)leafSourceCursor=0;
 };
 const finishLeafJob=(index:number):void=>{const [job]=leafJobs.splice(index,1);if(job)for(const key of job.reservationKeys)reservedBlocks.delete(key);if(leafCursor>=leafJobs.length)leafCursor=0};
 const processLeafOperation=(job:LeafJob):boolean=>{
-  if(job.index>=job.offsets.length)return true;const offset=job.offsets[job.index++],block=terrainAt(job.dimension,job.center.x+offset.x,job.center.y+offset.y,job.center.z+offset.z);
+  if(job.index>=job.offsets.length)return true;if(deferUnloadedJob(job))return false;const offset=job.offsets[job.index++],block=terrainAt(job.dimension,job.center.x+offset.x,job.center.y+offset.y,job.center.z+offset.z);
   if(!isLeafBlock(block))return job.index>=job.offsets.length;
   let entity:Entity|undefined;try{entity=createForSource(job.source,block,{x:block.x+.5,y:block.y,z:block.z+.5})}catch(error){reportCaughtError("clusters/floatingChunks","convert leaf debris",error,{cooldownTicks:40});return true}
   if(!entity)return job.index>=job.offsets.length;try{entity.addTag("decayed:leaf_debris")}catch(error){reportCaughtError("clusters/floatingChunks","tag leaf debris",error,{cooldownTicks:100})}
@@ -503,7 +512,7 @@ const cleanupLeafGroups=():void=>{
 };
 const processLeafJobs=():number=>{
   discoverLeaves();cleanupLeafGroups();const budget=CLUSTER_WATCHDOG_LIMITS_ENABLED?LEAF_ABSORPTION_CONFIG.operationsPerTick:leafJobs.reduce((total,job)=>total+Math.max(0,job.offsets.length-job.index),0);let operations=budget;
-  for(let index=leafJobs.length-1;index>=0;index--){const job=leafJobs[index];if(job.source.id!==job.sourceId||!activeLeafSource(job.source)||job.dimension.id!==job.source.dimension.id)finishLeafJob(index)}
+  for(let index=leafJobs.length-1;index>=0;index--){const job=leafJobs[index];if(job.source.id!==job.sourceId||!activeLeafSource(job.source)||job.dimension.id!==job.source.dimension.id||job.leader&&!validEntity(job.leader))finishLeafJob(index)}
   while(operations>0&&leafJobs.length){if(leafCursor>=leafJobs.length)leafCursor=0;operations--;if(processLeafOperation(leafJobs[leafCursor]))finishLeafJob(leafCursor);else leafCursor++}
   return CLUSTER_WATCHDOG_LIMITS_ENABLED?budget-operations:0;
 };
@@ -535,7 +544,7 @@ const processJobs=():void=>{
   const leafOperations=processLeafJobs();
   for(let index=jobs.length-1;index>=0;index--){
     const job=jobs[index],center={x:job.center.x+0.5,y:job.center.y+0.5,z:job.center.z+0.5};
-    if(job.source.id!==job.sourceId||!validSource(job.source,job.sourceMode)||(job.sourceMode==="vortex"&&!withinBodyRadius(job.source,center)))finishJob(index);
+    if(job.source.id!==job.sourceId||!validSource(job.source,job.sourceMode)||job.source.dimension.id!==job.dimension.id||job.leader&&!validEntity(job.leader)||(job.sourceMode==="vortex"&&!withinBodyRadius(job.source,center)))finishJob(index);
   }
   let operations=CLUSTER_WATCHDOG_LIMITS_ENABLED?Math.max(0,SPAWN_CONFIG.operationsPerTick-leafOperations):jobs.reduce((total,job)=>total+Math.max(0,job.offsets.length-job.index),0);
   while(operations-->0&&jobs.length){
@@ -543,6 +552,7 @@ const processJobs=():void=>{
     if(processOperation(jobs[cursor]))finishJob(cursor);
     else cursor++;
   }
+  if(isRuntimeProfileEnabled())for(const [scope,queue]of [["clusters/extraction",jobs],["clusters/small-extraction",smallJobs],["clusters/leaf-extraction",leafJobs]] as const){setRuntimeGauge(scope,"queueDepth",queue.length);setRuntimeGauge(scope,"queueDelayTicks",queue.reduce((age,job)=>Math.max(age,system.currentTick-(job.queuedAt??system.currentTick)),0))}
 };
 
 /** Starts the terrain-cluster summoning queue once. */

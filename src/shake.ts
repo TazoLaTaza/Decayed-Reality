@@ -1,7 +1,7 @@
 import { countRuntimeOperation } from "./core/RuntimePerformance.js";
 import { profileCallback } from "./core/RuntimePerformance.js";
 import { system,world } from "@minecraft/server";
-import type { Dimension,Vector3,Player } from "@minecraft/server";
+import type { Dimension,Vector3,Player,Entity } from "@minecraft/server";
 import { cache } from "./clusters/cache.js";
 import { getSchedulerHealth,scheduleInterval } from "./core/Scheduler.js";
 import { reportCaughtError } from "./core/diagnostics.js";
@@ -11,6 +11,8 @@ import { spawnCrumblingBlock } from "./biology/crumbling.js";
 import {spawnRumbleCluster} from "./clusters/rumbleClusters.js";
 type Candidate={manual?:true;release?:Vector3;dimension:Dimension;location:Vector3;type:string;states:string;ready:number;playerId:string};
 const queue:Candidate[]=[],cooldowns=new Map<string,number>();
+export const CAVE_RUMBLE_RULES={maxAltitude:40,stormRadius:200} as const;
+const caveStorm=(player:Entity)=>player.isValid&&player.location.y<CAVE_RUMBLE_RULES.maxAltitude?nearbyStorm(player,CAVE_RUMBLE_RULES.stormRadius):undefined;
 let cursor=0;
 export const triggerRumble=(player:Player,intensity=2,radius=16):number=>{
  if(!Number.isInteger(intensity)||intensity<1||intensity>4||!Number.isFinite(radius)||radius<4||radius>32)throw Error("Rumble intensity must be 1..4 and radius 4..32.");
@@ -32,7 +34,7 @@ scheduleInterval("shake","background",()=>{
   if(!player?.isValid||!["Survival","Adventure"].includes(player.getGameMode()))return;
   if((cooldowns.get(player.id)??0)>system.currentTick)return;
   try{
-    const storm=nearbyStorm(player,120);if(!storm)return;
+    const storm=caveStorm(player);if(!storm)return;
     cooldowns.set(player.id,system.currentTick+10);
     const origin=player.getHeadLocation(),ceiling=(countRuntimeOperation("raycasts"),player.dimension.getBlockFromRay(origin,{x:0,y:1,z:0},{maxDistance:6,includeLiquidBlocks:true}))?.block;
     if(ceiling?.isLiquid)return;
@@ -70,7 +72,7 @@ scheduleInterval("biology/crumbling","gameplay",()=>{
     if(system.currentTick-candidate.ready>200)continue;
     try{
       const player=world.getEntity(candidate.playerId);
-      if(!player?.isValid||player.dimension.id!==candidate.dimension.id||distanceSquared(player.location,candidate.location)>40*40||!candidate.manual&&!nearbyStorm(player,120))continue;
+      if(!player?.isValid||player.dimension.id!==candidate.dimension.id||distanceSquared(player.location,candidate.location)>40*40||!candidate.manual&&!caveStorm(player))continue;
       const block=(countRuntimeOperation("blockQueries"),candidate.dimension.getBlock(candidate.location));
       if(block?.typeId===candidate.type&&JSON.stringify(block.permutation.getAllStates())===candidate.states)if(!spawnRumbleCluster(block,candidate.release))spawnCrumblingBlock(block,!!candidate.release,undefined,undefined,candidate.release);
     }catch(error){reportCaughtError("biology/crumbling","recheck queued ceiling",error)}
@@ -82,7 +84,7 @@ scheduleInterval("shake/overhead","background",()=>{
   const players=cache.players??[],player=players.length?players[cursor++%players.length]:undefined;
   if(!player?.isValid||!["Survival","Adventure"].includes(player.getGameMode())||Math.random()>=.75)return;
   try{
-    if(!nearbyStorm(player,120))return;
+    if(!caveStorm(player))return;
     for(let probe=0;probe<2;probe++){
       const p=player.getHeadLocation(),origin={x:p.x+Math.floor(Math.random()*17)-8,y:p.y,z:p.z+Math.floor(Math.random()*17)-8};
       const block=(countRuntimeOperation("raycasts"),player.dimension.getBlockFromRay(origin,{x:0,y:1,z:0},{maxDistance:24,includeLiquidBlocks:true}))?.block;

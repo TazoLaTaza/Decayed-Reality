@@ -17,9 +17,6 @@
     },
     "components": {
       "tag:pumpkin": {},
-      "minecraft:movable": {
-        "movement_type": "popped"
-      },
       "minecraft:destructible_by_mining": {
         "seconds_to_destroy": 1
       },

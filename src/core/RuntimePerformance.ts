@@ -10,9 +10,10 @@ interface ScopeState{duration:DistributionState;self:DistributionState;errors:nu
 interface TickSample{tick:number;totalMs:number;driftMs:number;scopes:Record<string,number>;}
 interface Span{scope:string;state:ScopeState|undefined;started:number;childrenMs:number;generation:number;}
 export interface RuntimeProfileScope{scope:string;execution:RuntimeDistribution;self:RuntimeDistribution;perTick:RuntimeDistribution;errors:number;asyncCallbacks:number;executionsPerSecond:number;counters:Partial<Record<RuntimeCounter,number>>;gauges:Partial<Record<RuntimeGauge,number>>;}
-export interface RuntimeProfileReport{enabled:boolean;label:string;clock:"performance.now"|"Date.now";startedTick:number;completedTicks:number;retainedTicks:number;durationSeconds:number;droppedScopes:number;unwrappedComponentCallbacks:number;coveredSynchronous:RuntimeDistribution;tickDrift:RuntimeDistribution;systems:RuntimeProfileScope[];limitations:string[];}
+export interface RuntimeProfileReport{enabled:boolean;label:string;clock:"performance.now"|"Date.now";startedTick:number;completedTicks:number;retainedTicks:number;durationSeconds:number;droppedScopes:number;unwrappedComponentCallbacks:number;coveredSynchronous:RuntimeDistribution;coveredSpikes:{thresholdMs:number;overBudgetTicks:number;runCount:number;longestRunTicks:number};tickDrift:RuntimeDistribution;systems:RuntimeProfileScope[];limitations:string[];}
 
 const TICK_CAPACITY=1200,EXECUTION_CAPACITY=256,SCOPE_CAPACITY=256;
+const SPIKE_THRESHOLD_MS=45;
 const scopes=new Map<string,ScopeState>(),spans:Span[]=[],profiledCallbacks=new WeakSet<Function>();
 let live=false;
 let liveTicks:TickSample[]=[];
@@ -20,6 +21,7 @@ export const setRuntimeLive=(value:boolean):void=>{live=value;liveTicks=[]};
 let enabled=false,generation=0,label="",startedTick=-1,startedWall=0,stoppedWall=0,current:TickSample|undefined,lastWall=0,lastSampleTick=-1;
 let unwrappedComponentCallbacks=0;
 let ticks:TickSample[]=[],tickCursor=0,completedTicks=0,droppedScopes=0,totalMs=0,maxMs=0,driftTotal=0,driftMax=0;
+let overBudgetTicks=0,spikeRunCount=0,spikeRun=0,longestSpikeRun=0,lastCompletedTick=-1;
 const clockKind=():"performance.now"|"Date.now"=>{
   try{if(typeof (globalThis as typeof globalThis&{performance?:{now?:unknown}}).performance?.now==="function")return"performance.now"}catch{}
   return"Date.now";
@@ -45,6 +47,12 @@ const scopeState=(scope:string):ScopeState|undefined=>{
 };
 const flush=():void=>{
   if(!current)return;
+  if(current.totalMs>SPIKE_THRESHOLD_MS){
+    overBudgetTicks++;
+    if(!spikeRun||current.tick!==lastCompletedTick+1){spikeRun=0;spikeRunCount++}
+    longestSpikeRun=Math.max(longestSpikeRun,++spikeRun);
+  }else spikeRun=0;
+  lastCompletedTick=current.tick;
   if(live){
     liveTicks.push(current);
     if(liveTicks.length>=20){
@@ -70,15 +78,17 @@ export const startRuntimeProfile=(name="capture"):void=>{
   enabled=true;generation++;label=name;startedTick=system.currentTick+1;startedWall=Date.now();stoppedWall=0;lastWall=startedWall;lastSampleTick=-1;
   liveTicks=[];
   scopes.clear();spans.length=0;ticks=[];tickCursor=0;current=undefined;completedTicks=0;droppedScopes=0;totalMs=0;maxMs=0;driftTotal=0;driftMax=0;
+  overBudgetTicks=0;spikeRunCount=0;spikeRun=0;longestSpikeRun=0;lastCompletedTick=-1;
 };
 export const getRuntimeProfileReport=():RuntimeProfileReport=>{
   if(enabled&&current&&current.tick<system.currentTick)flush();
   const durationSeconds=startedTick<0?0:Math.max(0,(enabled?Date.now():stoppedWall)-startedWall)/1000;
   return{enabled,label,clock:clockKind(),startedTick,completedTicks,retainedTicks:ticks.length,durationSeconds,droppedScopes,unwrappedComponentCallbacks,
     coveredSynchronous:summarize(ticks.map(tick=>tick.totalMs),completedTicks,totalMs,maxMs),
+    coveredSpikes:{thresholdMs:SPIKE_THRESHOLD_MS,overBudgetTicks,runCount:spikeRunCount,longestRunTicks:longestSpikeRun},
     tickDrift:summarize(ticks.map(tick=>tick.driftMs),completedTicks,driftTotal,driftMax),
     systems:[...scopes].map(([scope,state])=>({scope,execution:summarizeState(state.duration),self:summarizeState(state.self),perTick:summarize(ticks.map(tick=>tick.scopes[scope]??0)),errors:state.errors,asyncCallbacks:state.asyncCallbacks,executionsPerSecond:durationSeconds?state.duration.count/durationSeconds:0,counters:{...state.counters},gauges:{...state.gauges}})),
-    limitations:["Covered synchronous callback wall time only; CPU after await and unwrapped callbacks are excluded. Explicit Promise handlers are measured synchronously.","Nested system times overlap; never sum their percentiles. Gauges are the latest value at an instrumented owner update, not a tick average or peak.","Current incomplete tick is excluded from tick distributions. Invocation metrics include completed callbacks in that tick. Quantiles use retained bounded windows; totals and maxima cover the capture.","Date.now fallback has millisecond precision. Tick drift also includes engine and other-pack time.","API counters count attempts at instrumented source calls. Counters outside wrapped spans are attributed to unwrapped/counter. Allocations and watchdog warnings require native diagnostics; allocatedObjects counts only explicitly instrumented objects."]};
+    limitations:["Covered synchronous callback wall time only; CPU after await and unwrapped callbacks are excluded. Explicit Promise handlers are measured synchronously.","Nested system times overlap; never sum their percentiles. Gauges are the latest value at an instrumented owner update, not a tick average or peak.","Current incomplete tick is excluded from tick distributions. Invocation metrics include completed callbacks in that tick. Quantiles use retained bounded windows; totals and maxima cover the capture.","Covered spikes count completed observed ticks strictly above 45 ms across the capture; missing ticks break runs. This project threshold is not a watchdog threshold or native aggregate acceptance.","Date.now fallback has millisecond precision. Tick drift also includes engine and other-pack time.","API counters count attempts at instrumented source calls. Counters outside wrapped spans are attributed to unwrapped/counter. Allocations and watchdog warnings require native diagnostics; allocatedObjects counts only explicitly instrumented objects."]};
 };
 export const stopRuntimeProfile=():RuntimeProfileReport=>{
   if(current&&current.tick<system.currentTick)flush();

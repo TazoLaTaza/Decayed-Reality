@@ -28,7 +28,7 @@ const GLUED_CHANCE=0.42;
 const nextSpawn=new Map<string,number>();
 type PendingCapture={cluster:Entity;source:Entity;dueTick:number;attempts:number;expires:number;active?:boolean};
 type SpawnJob={source:Entity;offsets:{x:number;z:number}[];index:number;spawned:number;visited:Set<string>;startedTick:number;construction:boolean};
-type BeamContact={block?:Block;point:Vector3;normal?:Vector3;distance:number;tick:number;origin:Vector3;direction:Vector3};
+type BeamContact={block?:Block;point:Vector3;normal?:Vector3;distance:number;tick:number;origin:Vector3;direction:Vector3;dimension:string;maxDistance:number;rayDistance:number};
 type BeamVisualState={distance:number;lastSynced:number};
 type SweepState={lastContact?:Vector3;nextSweepTick:number;recent:Map<string,number>};
 type BeamRejectReason="cooldown"|"missingContact"|"invalidBlock"|"outsideBeam"|"duplicate"|"spawnFailed"|"terrainBudget"|"invalidSource"|"staleJob";
@@ -86,11 +86,12 @@ const queueCapture=(cluster:Entity,source:Entity):void=>{
   (countRuntimeOperation("dynamicWrites"),cluster.setDynamicProperty("decayed:beam_capture_until",system.currentTick+200));
   pendingCaptures.set(cluster.id,{cluster,source,dueTick:system.currentTick+1,attempts:0,expires:system.currentTick+200});
 };
-const tickPendingCaptures=():void=>{
+const tickPendingCaptures=():BeamSourceData[]|undefined=>{
   let sources:BeamSourceData[]|undefined;
-  const finish=(id:string,pending:PendingCapture):void=>{if(valid(pending.cluster))(countRuntimeOperation("dynamicWrites"),pending.cluster.setDynamicProperty("decayed:beam_capture_until",undefined));pendingCaptures.delete(id)};
+  const finish=(id:string,pending:PendingCapture):void=>{pendingCaptures.delete(id);if(valid(pending.cluster))try{(countRuntimeOperation("dynamicWrites"),pending.cluster.setDynamicProperty("decayed:beam_capture_until",undefined))}catch(error){reportCaughtError("storm_head/beamClusters","clear terminal pending capture",error)}};
   let processed=0;const limit=CLUSTER_WATCHDOG_LIMITS_ENABLED?CAPTURES_PER_TICK:Math.min(32,pendingCaptures.size);
   for(const [id,pending] of pendingCaptures){
+    if(!valid(pending.cluster)||!valid(pending.source)||pending.cluster.dimension.id!==pending.source.dimension.id){finish(id,pending);continue}
     if(system.currentTick<pending.dueTick)continue;
     if(++processed>limit)break;
     if(system.currentTick>=pending.expires||!valid(pending.cluster)){finish(id,pending);continue}
@@ -100,6 +101,7 @@ const tickPendingCaptures=():void=>{
     if(relockGeneratedCluster(pending.cluster,pending.source,sources)){finish(id,pending);continue}
     pending.attempts++;if(pending.attempts>=5)finish(id,pending);else pending.dueTick=system.currentTick+8;
   }
+  return sources;
 };
 
 const decorate=(cluster:Entity,source:Entity):void=>{
@@ -142,14 +144,14 @@ const spawnCluster=(source:BeamSourceData,block:Block,constructionOnly=false,ter
 
 const hitPoint=(hit:BlockRaycastHit):Vector3=>({x:hit.block.x+(hit.faceLocation?.x??.5),y:hit.block.y+(hit.faceLocation?.y??.5),z:hit.block.z+(hit.faceLocation?.z??.5)});
 export const getBeamTerrainContact=(source:BeamSourceData,maxAge=0):BeamContact=>{
-  const cached=beamContacts.get(source.entity.id),tick=system.currentTick;
-  if(cached&&tick-cached.tick<=maxAge&&dist(cached.origin,source.origin)<.01&&dist(cached.direction,source.direction)<.001)return cached;
+  const cached=beamContacts.get(source.entity.id),tick=system.currentTick,dimension=source.entity.dimension.id,rayDistance=Math.min(source.maxDistance,GROUND_BEAM_CFG.maxDistance);
+  if(cached&&tick-cached.tick<=maxAge&&cached.dimension===dimension&&cached.maxDistance===source.maxDistance&&cached.rayDistance===rayDistance&&cached.block?.isValid!==false&&dist(cached.origin,source.origin)<.01&&dist(cached.direction,source.direction)<.001)return cached;
   let hit:BlockRaycastHit|undefined;
-  try{hit=(countRuntimeOperation("raycasts"),source.entity.dimension.getBlockFromRay(source.origin,source.direction,{maxDistance:Math.min(source.maxDistance,GROUND_BEAM_CFG.maxDistance),includeLiquidBlocks:false,includePassableBlocks:false}))}
+  try{hit=(countRuntimeOperation("raycasts"),source.entity.dimension.getBlockFromRay(source.origin,source.direction,{maxDistance:rayDistance,includeLiquidBlocks:false,includePassableBlocks:false}))}
   catch(error){reportCaughtError("storm_head/beamClusters","raycast beam terrain",error,{cooldownTicks:100})}
   const block=hit?.block,point=hit?hitPoint(hit):pointOnRay(source.origin,source.direction,source.maxDistance),distance=block?clamp(closestRayT(point,source.origin,source.direction),0,source.maxDistance):source.maxDistance;
   const face=String(hit?.face),normal=face==="Up"?{x:0,y:1,z:0}:face==="Down"?{x:0,y:-1,z:0}:face==="East"?{x:1,y:0,z:0}:face==="West"?{x:-1,y:0,z:0}:face==="South"?{x:0,y:0,z:1}:{x:0,y:0,z:-1};
-  const contact={block,point,normal,distance,tick,origin:{...source.origin},direction:{...source.direction}};beamContacts.set(source.entity.id,contact);return contact;
+  const contact={block,point,normal,distance,tick,origin:{...source.origin},direction:{...source.direction},dimension,maxDistance:source.maxDistance,rayDistance};beamContacts.set(source.entity.id,contact);return contact;
 };
 const groundHit=(source:BeamSourceData):Block|undefined=>{const contact=getBeamTerrainContact(source);return contact.block?.isValid&&source.entity.dimension.isChunkLoaded(contact.point)?contact.block:undefined};
 const onBeamPath=(source:BeamSourceData,block:Block):boolean=>{
@@ -248,8 +250,8 @@ export const tickBeamVisualLength=():void=>syncBeamVisualLength(false);
 export const tickBeamVisualContinuity=():void=>syncBeamVisualLength(true);
 
 export const tickBeamClusters=():void=>{
-  tickPendingCaptures();rollDiagnostics();if(!GROUND_BEAM_CFG.enabled||lastGenerationTick===system.currentTick)return;lastGenerationTick=system.currentTick;
-  const sources=collectBeamSources(),alive=new Set(sources.map(source=>source.entity.id)),tick=system.currentTick;
+  const pendingSources=tickPendingCaptures();rollDiagnostics();if(!GROUND_BEAM_CFG.enabled||lastGenerationTick===system.currentTick)return;lastGenerationTick=system.currentTick;
+  const sources=pendingSources??collectBeamSources(),alive=new Set(sources.map(source=>source.entity.id)),tick=system.currentTick;
   for(const id of [...nextSpawn.keys()])if(!alive.has(id)){nextSpawn.delete(id);spawnJobs.delete(id)}
   for(const id of [...generalBudgetCarry.keys()])if(!alive.has(id))generalBudgetCarry.delete(id);
   for(const id of [...beamContacts.keys()])if(!alive.has(id))beamContacts.delete(id);

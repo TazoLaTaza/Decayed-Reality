@@ -82,7 +82,7 @@
 						}
 					}
 				},
-				"power": 0.6,
+				"power": 2.6,
 				"gravity": 0,
 				"inertia": 1,
 				"liquid_inertia": 1,

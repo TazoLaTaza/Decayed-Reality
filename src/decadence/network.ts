@@ -63,12 +63,13 @@ export class DecadenceNetwork{
  private readonly inbox:{dimension:string;signal:ResourceSignal}[]=[];
  private random=(colony:Colony):number=>{colony.seed=(Math.imul(colony.seed,1664525)+1013904223)>>>0;return colony.seed/4294967296};
  private stampCost=(stamp:CorruptionStamp):number=>stamp.kind==="vein"&&stamp.front!==undefined?2:1;
- private stampShare=():number=>Math.max(2,Math.floor(C.maxStamps/Math.max(1,[...this.colonies.values()].filter(c=>!c.paused&&!c.dissipating&&(c.fronts.some(f=>f.status!=="dormant")||this.stamps.some(s=>s.colony===c.id)||c.parked?.stamps.length)).length)));
- canAdmitStamp=(owner:number,slots=1):boolean=>this.stamps.filter(s=>s.colony===owner).reduce((n,s)=>n+this.stampCost(s),0)+slots<=this.stampShare();
+ private stampShare=():number=>{const owners=new Set(this.stamps.map(stamp=>stamp.colony));let active=0;for(const colony of this.colonies.values())if(!colony.paused&&!colony.dissipating&&(colony.fronts.some(front=>front.status!=="dormant")||owners.has(colony.id)||colony.parked?.stamps.length))active++;return Math.max(2,Math.floor(C.maxStamps/Math.max(1,active)))};
+ canAdmitStamp=(owner:number,slots=1):boolean=>{let cost=slots;for(const stamp of this.stamps)if(stamp.colony===owner)cost+=this.stampCost(stamp);return cost<=this.stampShare()};
  private stampRoom=(slots=1,primary=false,owner?:number):boolean=>this.stamps.reduce((n,s)=>n+this.stampCost(s),0)+slots<=C.maxStamps-(primary?0:2)&&(owner===undefined||this.canAdmitStamp(owner,slots));
  private balanceStamps=():void=>{
-  const share=this.stampShare();
-  for(const colony of this.colonies.values())if(!colony.paused&&!colony.dissipating){const owned=this.stamps.filter(s=>s.colony===colony.id);if(owned.reduce((n,s)=>n+this.stampCost(s),0)<=share)continue;const stamp=owned[owned.length-1];colony.parked??={jobs:[],stamps:[]};if(colony.parked.stamps.length>=(colony.automatic?C.maxNodes-1:C.maxStamps))continue;colony.parked.stamps.push(stamp);this.stamps.splice(this.stamps.indexOf(stamp),1);this.dirty=true;return}
+  const share=this.stampShare(),commitments=new Map<number,{cost:number;last:CorruptionStamp}>();
+  for(const stamp of this.stamps){const previous=commitments.get(stamp.colony);if(previous){previous.cost+=this.stampCost(stamp);previous.last=stamp}else commitments.set(stamp.colony,{cost:this.stampCost(stamp),last:stamp})}
+  for(const colony of this.colonies.values())if(!colony.paused&&!colony.dissipating){const owned=commitments.get(colony.id);if(!owned||owned.cost<=share)continue;const stamp=owned.last;colony.parked??={jobs:[],stamps:[]};if(colony.parked.stamps.length>=(colony.automatic?C.maxNodes-1:C.maxStamps))continue;colony.parked.stamps.push(stamp);this.stamps.splice(this.stamps.indexOf(stamp),1);this.dirty=true;return}
  };
  private launchDistance=(front:Front):number=>front.launch?Math.hypot(front.pos.x-front.launch.x,front.pos.z-front.launch.z):front.steps;
  private primaryFront=(colony:Colony):Front|undefined=>colony.fronts.filter(f=>f.status!=="dormant").sort((a,b)=>distanceSquared(a.pos,colony.origin)-distanceSquared(b.pos,colony.origin)||a.id-b.id)[0];
