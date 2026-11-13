@@ -111,4 +111,3 @@ import "./customComponents/configBook.js";
 import "./decadence/atmosphere.js";
 import "./customComponents/witheredStalagmite.js";
 import "./customComponents/fluids.js";
-import "./content/witheringGrass.js";

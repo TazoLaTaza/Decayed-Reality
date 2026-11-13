@@ -67,6 +67,7 @@
         "*": {
           "texture": "decayed_content_withered_leaves",
           "render_method": "alpha_test_to_opaque",          
+          "ambient_occlusion": 1,
           "face_dimming": true
         }
       },

@@ -1,0 +1,45 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "decayed:sickness_screen",
+      "materials": {
+        "tint": "decayed_screen_tint",
+        "flash": "decayed_screen_flash",
+        "invert": "decayed_screen_invert"
+      },
+      "textures": {
+        "default": "textures/ui/sickness/screen_white",
+        "tint": "textures/ui/sickness/screen_tint",
+        "flash": "textures/ui/sickness/screen_flash"
+      },
+      "geometry": {
+        "default": "geometry.decayed.sickness_screen"
+      },
+      "scripts": {
+        "initialize": [
+          "v.sickness = 0.0; v.radiation = 0.0; v.phase = 0.0;"
+        ],
+        "pre_animation": [
+          "v.sickness = math.lerp(v.sickness, q.property('decayed:screen_sickness'), math.min(1.0, q.delta_time * 1.5));",
+          "v.radiation = math.lerp(v.radiation, q.property('decayed:screen_radiation'), math.min(1.0, q.delta_time * 1.2));",
+          "v.phase = math.mod(v.phase + q.delta_time * (0.125 + 0.375 * v.radiation), 1.0);"
+        ]
+      },
+      "render_controllers": [
+        {
+          "controller.render.decayed.screen_sickness": "q.is_in_ui && v.sickness > 0.001"
+        },
+        {
+          "controller.render.decayed.screen_radiation": "q.is_in_ui && (v.sickness > 0.001 || v.radiation > 0.001)"
+        },
+        {
+          "controller.render.decayed.screen_flash": "q.is_in_ui && q.property('decayed:screen_flash') > 0.0"
+        },
+        {
+          "controller.render.decayed.screen_invert": "q.is_in_ui && q.property('decayed:screen_invert') > 0.5"
+        }
+      ]
+    }
+  }
+}

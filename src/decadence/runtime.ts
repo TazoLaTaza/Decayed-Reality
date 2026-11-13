@@ -1,3 +1,4 @@
+import {sourceSpreadReady} from "./proximity.js";
 import {AmbientDecay} from "./ambient.js";
 import {registerOwnedMobDecay} from "./mobDecay.js";
 import {insideTerritory,provenance,validProvenance,validStormId} from "./provenance.js";
@@ -10,7 +11,7 @@ import {DecadenceStructures,DECADENCE_STRUCTURE_RULES} from "./structures.js";
 import type {StructureEnvironment} from "./structures.js";
 import {decadenceSourceFamily} from "./materials.js";
 import {decadenceCollapsePatch} from "./dissipation.js";
-import {BlockPermutation,EntityDamageCause,MolangVariableMap,Player,world} from "@minecraft/server";
+import {ListBlockVolume,BlockPermutation,EntityDamageCause,MolangVariableMap,Player,world} from "@minecraft/server";
 import type {Block,Dimension,Entity} from "@minecraft/server";
 import {cache} from "../clusters/cache.js";
 import {countRuntimeOperation,getRuntimeProfileReport,profileCallback,setRuntimeGauge} from "../core/RuntimePerformance.js";
@@ -40,7 +41,7 @@ import type {DecadenceWork} from "./network.js";
 import {rememberReactiveFlora,tickReactiveFlora,reactiveFloraDiagnostics} from "./floraInteraction.js";
 import {DecadenceFleshVeins,FLESH_VEINS,WITHERED_VINE,ROTTED_VINE,decadenceVine,isSurfaceLayer,veinMask,veinStates,veinSupport,veinOffset,veinInnerBand} from "./fleshVeins.js";
 import {DecadenceEcology,SOLIDIFIED_DECADENCE,WITHERED_SHORT_GRASS,WITHERED_TALL_GRASS,isCorruptibleFluid,vegetationKind} from "./ecology.js";
-import type {EcologyEnvironment} from "./ecology.js";
+import type {EcologyJob,EcologyEnvironment} from "./ecology.js";
 import {emitDecadenceParticle,conversionParticles} from "./surfaceHazards.js";
 import {VeinProofCache} from "./veinProof.js";
 import {VirtualDecadenceCores} from "./cores.js";
@@ -64,9 +65,10 @@ let hostDiscoveryCursor=0,directorPlayerCursor=0;
 export let decadenceDebug=false;
 export const setDecadenceDebug=(value:boolean):void=>{decadenceDebug=value};
 let checkpointRequired=false;
+const pendingStarters=new Map<string,{dimension:string;pos:Position;player:Player;atSource?:true;retryAt?:number}>();
 let loaded=false,graphLoaded=false,ownershipReconciled=false,huntCursor=0,visualCursor=0,probes=0,nextSave=0,terrainWrites=0,starterCursor=0,cleanupCursor=0,quietUntil=0;
 let convertedSample=0,blocksPerSecond=0,lastSampleTick=0,totalProbes=0,probesSample=0,probesPerSecond=0;
-const workLimits:Record<DecadenceWork,number>={forward:3,fill:6,widening:6,underground:2,relief:1,decoration:6,tendril:3},workWrites:Record<DecadenceWork,number>={forward:0,fill:0,widening:0,underground:0,relief:0,decoration:0,tendril:0},workTotals={...workWrites},workDeferrals={...workWrites};
+const workLimits:Record<DecadenceWork,number>={forward:3,fill:6,widening:6,underground:6,relief:1,decoration:6,tendril:3},workWrites:Record<DecadenceWork,number>={forward:0,fill:0,widening:0,underground:0,relief:0,decoration:0,tendril:0},workTotals={...workWrites},workDeferrals={...workWrites};
 let stormOwnedWork=false;
 const unlimitedSpread=()=>!stormOwnedWork&&Config.get<boolean>("decadence.unlimited_spread",false)===true;
 const claimRoom=(dimension:string,pos:Position):boolean=>{if(unlimitedSpread()&&!corruptionOwnership.canClaim(dimension,pos))corruptionOwnership.flush();return corruptionOwnership.canClaim(dimension,pos)};
@@ -88,6 +90,8 @@ let probeBudgetDeferrals=0,unavailableProbes=0,heightRangeReads=0;
 const vegetation=decadence.vegetation;
 const cleanup=new Map<number,{buckets:Map<number,string[]>;bucket:number;iterator:Iterator<string>;fallback?:Iterator<number>;collecting:boolean;cursor:number;patch?:Position[];patchCounted?:boolean;nextAt?:number}>();
 const verifiedStarters=new Set<number>();
+let lifecycleCursor:Iterator<number>|undefined;
+const inactivePositions=new Map<number,Iterator<Position>>();
 const pendingEdits=new Map<string,{dimension:string;pos:Position}>();
 type DeathSnapshot={id:string;dimension:string;pos:Position;reward:number;tick:number};
 const deathSnapshots=new Map<string,DeathSnapshot>();
@@ -178,6 +182,11 @@ const blockAt=(dimensionId:string,pos:Position):Block|"unloaded"|"budget"|"obsta
  try{const dimension=getDimension(dimensionId);let height=heightRanges.get(dimensionId);if(!height){height=dimension.heightRange;heightRanges.set(dimensionId,height);heightRangeReads++;}if(pos.y<height.min||pos.y>=height.max)return "obstacle";const available=dimension.isChunkLoaded(pos);decadenceProfiler.chunk(dimensionId,pos,available);if(!available){unavailableProbes++;blockCache.set(key,"unloaded");return "unloaded"}countRuntimeOperation("blockQueries");blockReadAttempts++;const block=dimension.getBlock(pos);const result=block??"unloaded";blockCache.set(key,result);return result}catch(error){reportCaughtError("decadence","read loaded surface",error);return "unloaded"}
 };
 const axial:Position[]=[{x:1,y:0,z:0},{x:-1,y:0,z:0},{x:0,y:1,z:0},{x:0,y:-1,z:0},{x:0,y:0,z:1},{x:0,y:0,z:-1}];
+const sourceReady=(owner:number,pos:Position):boolean=>{
+ const colony=decadence.colonies.get(owner);if(!colony||colony.storm||colony.automatic||colony.outbreakStarter)return true;
+ let distance=Infinity;for(const player of cache.players)if(player.isValid&&player.dimension.id===colony.dimension)distance=Math.min(distance,Math.hypot(player.location.x-colony.origin.x,player.location.z-colony.origin.z),Math.hypot(player.location.x-pos.x,player.location.z-pos.z));
+ return sourceSpreadReady(now(),owner,distance);
+};
 const nearPlayer=(dimension:string,pos:Position):boolean=>outbreakChunks.contains(dimension,pos)||cache.players.some(p=>p.isValid&&p.dimension.id===dimension&&distanceSquared(p.location,pos)<=C.visualDistance**2)||(cache.dragons??[]).slice(0,16).some(storm=>storm.isValid&&storm.dimension.id===dimension&&massCorruptionGrowth(storm)>0&&Math.hypot(storm.location.x-pos.x,storm.location.z-pos.z)<=128);
 const blockVegetation=(block:Block)=>vegetationKind(block.typeId,block.typeId==="minecraft:double_plant"?block.permutation.getAllStates():{});
 const ownedDecoration=(dimension:string,block:Block):boolean=>{const owned=corruptionOwnership.get(dimension,block.location);return !!owned&&owned.kind>=1&&owned.kind!==4&&owned.type===block.typeId};
@@ -301,7 +310,7 @@ const decorationRoom=(colony:number):boolean=>vegetation.length<C.vegetationJobs
 let conversionWaitReason:"veins"|"ecology"|"foliage"|"budget"|"prerequisites"="budget";
 const environment:DecadenceEnvironment={node:ensureOutbreakNode,deferral:()=>conversionWaitReason,settings:()=>({speed:spreadSpeed(),fronts:Math.max(4,Math.min(C.maxActiveFronts,Number(Config.get("decadence.active_frontiers",24))||24)),width:Math.max(.5,Math.min(3,Number(Config.get("decadence.width_multiplier",1))||1)),reach:Math.max(64,Math.min(8192,Number(Config.get("decadence.max_horizontal_reach",1536))||1536))}),sample,surface,nearPlayer,infected:(dimension,pos)=>{const block=blockAt(dimension,pos);return typeof block==="string"?block==="obstacle"?false:block:DECADENCE_CORRUPTED_IDS.has(block.typeId)&&block.typeId!==WITHERING_GRASS},anchor:(dimension,origin,cursor)=>findDecadenceAnchor(origin,cursor,pos=>sample(dimension,pos,true)),decorate:(dimension,pos,strength,colony=0,heading={x:1,y:0,z:0},kind)=>{const owner=decadence.colonies.get(colony);if(owner?.automatic)return;if(owner&&(!owner.territory||!!owner.territory.player)&&structuresEnabled&&structures.ready(now())&&Config.get<boolean>("decadence.custom_structures",true)!==false)structures.consider(now(),{encounter:!!owner.territory?.player,colony,dimension,pos:{...pos},origin:owner.origin,strength,region:decadenceBiomeAt(pos,colony),sourceFamily:decadenceSourceFamily(convertedSources.get(dimension+":"+pos.x+","+pos.y+","+pos.z)??""),top:sample(dimension,pos)==="top",get proceduralPoints(){const nearest=cache.dragons.filter(storm=>storm.isValid&&storm.dimension.id===dimension).sort((a,b)=>distanceSquared(a.location,pos)-distanceSquared(b.location,pos))[0];if(!nearest)return 0;const value=nearest.getDynamicProperty("decayed:procedural_level");return typeof value==="number"&&Number.isFinite(value)?Math.max(0,value):0}},structureEnvironment);const request=decorationRequest(pos,colony,kind!==undefined&&kind!=="vein"&&kind!=="field");floraEligible++;if(!request.flora)return;if(decorationRoom(colony)){vegetation.push({dimension,pos:{...pos},strength,colony,heading,kind,...request});floraQueued++}},enabled:()=>Config.get<boolean>("decadence.enabled",true)!==false&&world.gameRules.mobGriefing,convert:(dimension,pos,colony=0,kind=0,work="forward",lead)=>{
  conversionWaitReason="budget";
- if(colony){const owner=decadence.colonies.get(colony);if(!owner||owner.dissipating||owner.dormant||!insideTerritory(owner,pos))return "blocked";if(!verifiedStarters.has(colony))return "unloaded";}
+ if(colony){const owner=decadence.colonies.get(colony);if(!owner||owner.dissipating||owner.dormant||!insideTerritory(owner,pos))return "blocked";if(!verifiedStarters.has(colony))return "unloaded";if(!sourceReady(colony,pos)){conversionWaitReason="budget";return "deferred";}}
  const conversionKey=dimension+":"+colony+":"+kind+":"+pos.x+","+pos.y+","+pos.z+(lead?":"+lead.x+","+lead.y+","+lead.z:"");
  if(deferredConversions.has(conversionKey)){conversionWaitReason="veins";return "deferred";};
  if(terrainWrites>=writeLimit())return "budget";
@@ -313,12 +322,12 @@ const environment:DecadenceEnvironment={node:ensureOutbreakNode,deferral:()=>con
  if(!colony||!claimRoom(dimension,pos))return "budget";
  const owner=decadence.colonies.get(colony);if(!owner||owner.dissipating)return "blocked";
  const frontierKey=dimension+":"+pos.x+","+pos.y+","+pos.z;
- if(kind===5){if(!lead||lead.x!==pos.x||lead.z!==pos.z||lead.y<=pos.y||lead.y-pos.y>2||corruptionOwnership.get(dimension,lead)?.owner!==colony)return "blocked";if(veinProofs.check(dimension,lead,colony,point=>veinEnvironment.read(dimension,point))!==true){fleshVeins.seed(dimension,lead,colony);deferredConversions.add(conversionKey);conversionWaitReason="veins";return "deferred"}}
+ if(kind===5){if(!lead||lead.x!==pos.x||lead.z!==pos.z||lead.y<=pos.y||lead.y-pos.y>2)return "blocked";const anchor=corruptionOwnership.get(dimension,lead),surface=blockAt(dimension,lead);if(surface==="budget"||surface==="unloaded")return surface;if(anchor?.owner!==colony||typeof surface!=="object"||anchor.type!==surface.typeId||!veinSupport(surface))return "blocked";}
  if(kind!==5){
   const exposed=sample(dimension,pos);if(exposed==="budget"||exposed==="unloaded")return exposed;
   if(exposed==="interior"||exposed==="obstacle"||!veinSupport(block))return "blocked";
   let advanceDirection:Position|undefined;const advanceDirections:Position[]=[];
-  if(!(kind===4&&(distanceSquared(pos,owner.nodes[0].pos)===0||mobOrigins.has(frontierKey)||!!owner.automatic&&decadence.stamps.some(s=>s.colony===colony&&s.outbreak!==undefined&&s.detailCursor===undefined&&distanceSquared(s.center,pos)===0)))){let connected=false;for(const offset of [...axial,...[-1,1].flatMap(y=>[-1,1].flatMap(a=>[{x:a,y,z:0},{x:0,y,z:a}]))]){const neighbor=blockAt(dimension,{x:pos.x+offset.x,y:pos.y+offset.y,z:pos.z+offset.z});if(neighbor==="budget"||neighbor==="unloaded")return neighbor;if(typeof neighbor!=="string"&&veinSupport(neighbor)&&(DECADENCE_CORRUPTED_IDS.has(neighbor.typeId)||neighbor.typeId===DECADENCE_STARTER)&&corruptionOwnership.get(dimension,neighbor.location)?.owner===colony){connected=true;advanceDirections.push({x:-offset.x,y:-offset.y,z:-offset.z})}}if(!connected){if(owner.automatic){conversionWaitReason="prerequisites";return "deferred"}return "blocked"}let direction=proofDirections.get(frontierKey);if(!direction){if(proofDirections.size>=256)proofDirections.delete(proofDirections.keys().next().value!);direction={tick:now(),index:corruptionHash(pos.x,pos.y,pos.z,colony)%advanceDirections.length};proofDirections.set(frontierKey,direction)}else if(direction.tick!==now()){direction.tick=now();direction.index=(direction.index+1)%advanceDirections.length}advanceDirection=advanceDirections[direction.index%advanceDirections.length]}
+  if(veinProofs.check(dimension,pos,colony,point=>veinEnvironment.read(dimension,point))!==true&&!(kind===4&&(distanceSquared(pos,owner.nodes[0].pos)===0||mobOrigins.has(frontierKey)||!!owner.automatic&&decadence.stamps.some(s=>s.colony===colony&&s.outbreak!==undefined&&s.detailCursor===undefined&&distanceSquared(s.center,pos)===0)))){let connected=false;for(const offset of [...axial,...[-1,1].flatMap(y=>[-1,1].flatMap(a=>[{x:a,y,z:0},{x:0,y,z:a}]))]){const neighbor=blockAt(dimension,{x:pos.x+offset.x,y:pos.y+offset.y,z:pos.z+offset.z});if(neighbor==="budget"||neighbor==="unloaded")return neighbor;if(typeof neighbor!=="string"&&veinSupport(neighbor)&&(DECADENCE_CORRUPTED_IDS.has(neighbor.typeId)||neighbor.typeId===DECADENCE_STARTER)&&corruptionOwnership.get(dimension,neighbor.location)?.owner===colony){connected=true;advanceDirections.push({x:-offset.x,y:-offset.y,z:-offset.z})}}if(!connected){if(owner.automatic){conversionWaitReason="prerequisites";return "deferred"}return "blocked"}let direction=proofDirections.get(frontierKey);if(!direction){if(proofDirections.size>=256)proofDirections.delete(proofDirections.keys().next().value!);direction={tick:now(),index:corruptionHash(pos.x,pos.y,pos.z,colony)%advanceDirections.length};proofDirections.set(frontierKey,direction)}else if(direction.tick!==now()){direction.tick=now();direction.index=(direction.index+1)%advanceDirections.length}advanceDirection=advanceDirections[direction.index%advanceDirections.length]}
   const established=veinProofs.check(dimension,pos,colony,point=>veinEnvironment.read(dimension,point),advanceDirection);
   if(established!==true){if(!frontierStarts.has(frontierKey)&&frontierStarts.size<96)frontierStarts.set(frontierKey,now());if(exposed==="top"&&advanceDirection&&!advanceDirection.y)fleshVeins.invade(dimension,pos,colony,advanceDirection);else fleshVeins.seed(dimension,pos,colony,FLESH_VEINS,exposed==="top"?0:exposed==="ceiling"?1:undefined);deferredConversions.add(conversionKey);conversionWaitReason="veins";return "deferred"}
  }
@@ -411,7 +420,7 @@ const witheringZoneStep=(tick:number):void=>{
  const deadline=Date.now()+numericSetting("decadence.ambient_budget_ms",3,1,8),writeCap=Math.min(Math.max(1,Math.floor(writeLimit()/2)),Math.floor(numericSetting("decadence.ambient_writes",8,1,64))),probeCap=Math.min(probeLimit(),probes+128);let writes=0;
  ambientDecay.step(256,{
   available:()=>writes<writeCap&&terrainWrites<writeLimit()&&probes<probeCap&&Date.now()<deadline,
-  valid:(id,pos)=>{const c=decadence.colonies.get(id);return !c||c.dissipating||c.dormant?false:c.paused||!nearPlayer(c.dimension,{...pos,y:c.origin.y})?"defer":true},
+  valid:(id,pos)=>{const c=decadence.colonies.get(id);return !c||c.dissipating||c.dormant?false:c.paused||!sourceReady(id,pos)?"defer":true},
   top:(id,pos)=>{const c=decadence.colonies.get(id)!;if(!insideTerritory(c,{...pos,y:c.origin.y}))return "blocked";try{const d=getDimension(c.dimension);if(!d.isChunkLoaded({...pos,y:c.origin.y}))return "defer";countRuntimeOperation("blockQueries");blockReadAttempts++;probes++;const top=d.getTopmostBlock(pos);if(!top)return "blocked";if(probes>=probeCap)return "defer";countRuntimeOperation("blockQueries");blockReadAttempts++;probes++;const start=Math.min(d.heightRange.max-1,top.location.y+48),canopy=d.getBlockFromRay({x:pos.x+.5,y:start,z:pos.z+.5},{x:0,y:-1,z:0},{maxDistance:start-top.location.y+1,includePassableBlocks:true,includeLiquidBlocks:true});return canopy?.block.location.y??top.location.y}catch(error){reportCaughtError("decadence/ambient","project loaded column",error);return "defer"}},
   cell:(id,pos)=>{
    const c=decadence.colonies.get(id)!;if(!insideTerritory(c,pos))return "column";
@@ -422,10 +431,19 @@ const witheringZoneStep=(tick:number):void=>{
    if(!claimRoom(c.dimension,pos))return "defer";
    const above=ground?blockAt(c.dimension,{...pos,y:pos.y+1}):undefined;if(above==="budget"||above==="unloaded")return "defer";
    const plants=typeof above==="object"&&blockVegetation(above)?[{...pos,y:pos.y+1}]:[];if(ground&&!ecology.canSeed(c.dimension,pos,plants))return "defer";
-   const original=block.permutation,target=leaf?"decayed:withered_leaves":WITHERING_GRASS;
-   try{if(!corruptionOwnership.claim(c.dimension,pos,id,target,leaf?1:0))return "defer";writePermutation(block,BlockPermutation.resolve(target,leaf?{"decayed:persistent":original.getState("persistent_bit")===true}:{}));wrote("fill");writes++;decadence.dirty=true;if(leaf)ambientLeaves++;else{ambientGround++;if(grassAsh.length>=64)grassAsh.shift();grassAsh.push({dimension:c.dimension,pos:{...pos}})}}
-   catch(error){try{writePermutation(block,original);corruptionOwnership.release(c.dimension,pos)}catch(rollback){corruptionOwnership.blocked=true;reportCaughtError("decadence/ambient","restore ambient terrain",rollback,{level:"error"})}reportCaughtError("decadence/ambient","convert ambient terrain",error);return "defer"}
-   if(ground)ecology.seed(c.dimension,pos,id,plants);
+   const original=block.permutation,target=leaf?"decayed:withered_leaves":WITHERING_GRASS,foliage:{block:Block;permutation:BlockPermutation}[]=[];
+   const kind=typeof above==="object"?blockVegetation(above):undefined;
+   if(typeof above==="object"&&(kind==="short"||kind==="tall")){
+    foliage.push({block:above,permutation:above.permutation});
+    if(kind==="tall"){const upper=blockAt(c.dimension,{...pos,y:pos.y+2});if(upper==="budget"||upper==="unloaded")return "defer";if(typeof upper!=="object"||blockVegetation(upper)!=="tall"||!upper.permutation.getState("upper_block_bit")||above.permutation.getState("upper_block_bit"))return "column";foliage.push({block:upper,permutation:upper.permutation})}
+    if(terrainWrites+foliage.length+1>writeLimit())return "defer";
+   }
+   try{
+    if(!corruptionOwnership.claim(c.dimension,pos,id,target,leaf?1:0))return "defer";
+    if(foliage.length&&ecologyEnvironment.convert({dimension:c.dimension,pos:foliage[0].block.location,anchor:pos,owner:id,depth:0,tries:0},{type:foliage[0].permutation.type.id,states:foliage[0].permutation.getAllStates()})!=="placed"){corruptionOwnership.release(c.dimension,pos);return "defer"}
+    writePermutation(block,BlockPermutation.resolve(target,leaf?{"decayed:persistent":original.getState("persistent_bit")===true}:{}));wrote("fill");writes++;decadence.dirty=true;if(leaf)ambientLeaves++;else{ambientGround++;if(grassAsh.length>=64)grassAsh.shift();grassAsh.push({dimension:c.dimension,pos:{...pos}})}
+   }catch(error){try{writePermutation(block,original);corruptionOwnership.release(c.dimension,pos);for(const plant of foliage){writePermutation(plant.block,plant.permutation);corruptionOwnership.release(c.dimension,plant.block.location)}}catch(rollback){corruptionOwnership.blocked=true;reportCaughtError("decadence/ambient","restore ambient terrain",rollback,{level:"error"})}reportCaughtError("decadence/ambient","convert ambient terrain",error);return "defer"}
+   if(ground){ecology.seed(c.dimension,pos,id,plants);if(corruptionHash(pos.x,pos.y,pos.z,id)%7<2)fleshVeins.seed(c.dimension,pos,id,FLESH_VEINS,0,true,false);}
    return leaf?"next":"column";
   }
  });
@@ -455,7 +473,36 @@ const secondaryDecayStep=(tick:number):void=>{
  for(let i=0;i<8;i++){const point={x:Math.floor(p.x)+Math.floor(Math.random()*7)-3,y:Math.floor(p.y),z:Math.floor(p.z)+Math.floor(Math.random()*7)-3},cell=corruptionOwnership.get(dimension,point);if(!cell||cell.type!==FLESH_VEINS)continue;const colony=decadence.colonies.get(cell.owner),block=blockAt(dimension,point);if(colony&&!colony.paused&&!colony.dissipating&&(colony.territory?.growth??colony.automatic?.growth??0)>=3&&typeof block==="object"&&block.typeId===FLESH_VEINS){anchor=point;owner=cell.owner;break}}
  if(anchor)seedSecondaryDecay(dimension,anchor,owner,tick);
 };
+let bulkCalls=0,bulkCells=0;
+const convertUndergroundBatch=(jobs:readonly EcologyJob[]):readonly EcologyJob[]=>{
+ const limit=Math.min(8,writeLimit()-terrainWrites,workLimits.underground*spreadSpeed()-workWrites.underground);if(limit<2)return [];
+ const accepted:{job:EcologyJob;block:Block;original:BlockPermutation;target:BlockPermutation}[]=[];let owner=0,dimension="",chunkX=0,chunkZ=0,layerY=0,targetKey="";
+ for(const job of jobs){
+  if(accepted.length>=limit)break;
+  const colony=decadence.colonies.get(job.owner);if(!colony||colony.paused||colony.dissipating||colony.dormant||!verifiedStarters.has(job.owner)||!insideTerritory(colony,job.pos)||!sourceReady(job.owner,job.pos)||!colony.automatic&&colony.energy<accepted.length+1)continue;
+  if(owner&&(owner!==job.owner||dimension!==job.dimension||chunkX!==Math.floor(job.pos.x/16)||chunkZ!==Math.floor(job.pos.z/16)||layerY!==job.pos.y))continue;
+  const anchor=corruptionOwnership.get(job.dimension,job.anchor);if(anchor?.owner!==job.owner||job.anchor.y-job.pos.y<1||job.anchor.y-job.pos.y>2)continue;
+  const surface=blockAt(job.dimension,job.anchor);if(typeof surface!=="object"||surface.typeId!==anchor.type||!veinSupport(surface))continue;
+  const block=blockAt(job.dimension,job.pos);if(typeof block!=="object"||!DECADENCE_NATURAL_SOURCE_IDS.has(block.typeId)||block.isWaterlogged||block.getComponent("minecraft:inventory")||corruptionOwnership.get(job.dimension,job.pos)||!claimRoom(job.dimension,job.pos))continue;
+  const plan=planDecadenceConversion(block.typeId,block.permutation.getAllStates(),false,{pos:job.pos,seed:job.owner});if(!plan)continue;
+  const key=JSON.stringify(plan);if(targetKey&&targetKey!==key)continue;
+  owner=job.owner;dimension=job.dimension;chunkX=Math.floor(job.pos.x/16);chunkZ=Math.floor(job.pos.z/16);layerY=job.pos.y;targetKey=key;accepted.push({job,block,original:block.permutation,target:BlockPermutation.resolve(plan.type,plan.states)});
+ }
+ if(accepted.length<2)return [];
+ const dim=getDimension(dimension),claimed:Position[]=[];
+ try{
+  for(const entry of accepted){if(!corruptionOwnership.claim(dimension,entry.job.pos,owner,entry.target.type.id,5))throw Error("Bulk underground ownership rejected");claimed.push(entry.job.pos)}
+  for(const _entry of accepted)countRuntimeOperation("blockWrites");dim.fillBlocks(new ListBlockVolume(accepted.map(entry=>entry.job.pos)),accepted[0].target,{blockFilter:{includePermutations:accepted.map(entry=>entry.original)}});
+ }catch(error){
+  for(const entry of accepted)try{writePermutation(entry.block,entry.original)}catch(rollback){corruptionOwnership.blocked=true;reportCaughtError("decadence/bulk","restore partial native fill",rollback,{level:"error"})}
+  for(const pos of claimed)corruptionOwnership.release(dimension,pos);reportCaughtError("decadence/bulk","commit exact underground batch",error);return [];
+ }
+ bulkCalls++;bulkCells+=accepted.length;permutationAttempts+=accepted.length;sampleCache.clear();deferredConversions.clear();
+ for(const {job}of accepted){wrote("underground");veinCells.delete(dimension+":"+job.pos.x+","+job.pos.y+","+job.pos.z);veinProofs.invalidate(dimension,job.pos);fallingTerrainChanged(dimension,job.pos);fleshVeins.changed(dimension,job.anchor)}
+ const colony=decadence.colonies.get(owner)!;if(!colony.automatic)colony.energy-=accepted.length;decadence.metrics.converted+=accepted.length;decadence.metrics.interiorConversions+=accepted.length;decadence.dirty=true;return accepted.map(entry=>entry.job);
+};
 const ecologyEnvironment:EcologyEnvironment={
+ bulk:convertUndergroundBatch,
  valid:owner=>{const colony=decadence.colonies.get(owner);return !colony||colony.dissipating?false:veinEnvironment.valid(owner)?true:"defer"},
  read:(dimension,pos)=>{const block=blockAt(dimension,pos);return block==="budget"||block==="unloaded"?"defer":typeof block==="string"?undefined:{type:block.typeId,states:block.permutation.getAllStates(),owner:corruptionOwnership.get(dimension,pos)?.owner}},
  convert:(job,cell)=>{
@@ -464,18 +511,19 @@ const ecologyEnvironment:EcologyEnvironment={
   const fluid=isCorruptibleFluid(cell.type),kind=vegetationKind(cell.type,cell.states),lower=kind==="tall"&&cell.states.upper_block_bit?{...job.pos,y:job.pos.y-1}:job.pos;
   if(!fluid&&Config.get<boolean>("decadence.vegetation",true)===false)return "blocked";
   if(fluid){let connected=false;for(const offset of axial){const block=blockAt(job.dimension,{x:job.pos.x+offset.x,y:job.pos.y+offset.y,z:job.pos.z+offset.z});if(block==="budget"||block==="unloaded")return "defer";if(typeof block!=="string"&&DECADENCE_CORRUPTED_IDS.has(block.typeId)&&corruptionOwnership.get(job.dimension,block.location)?.owner===job.owner)connected=true}if(!connected)return "blocked"}
-  const targets=[{pos:lower,type:fluid?SOLIDIFIED_DECADENCE:kind==="vine"?decadenceVine(lower,job.owner):kind==="tall"?WITHERED_TALL_GRASS:WITHERED_SHORT_GRASS,states:{...(kind==="short"||kind==="vine"?{"decayed:variant":corruptionHash(lower.x,lower.y,lower.z,job.owner)%(kind==="short"?2:4)}:{})} as Record<string,string|number|boolean>}];
+  const roots=kind==="roots"?planDecadenceConversion(cell.type,cell.states):undefined;if(kind==="roots"&&!roots)return "blocked";
+  const targets=[{pos:lower,type:roots?.type??(fluid?SOLIDIFIED_DECADENCE:kind==="vine"?decadenceVine(lower,job.owner):kind==="tall"?WITHERED_TALL_GRASS:WITHERED_SHORT_GRASS),states:roots?.states??{...(kind==="short"||kind==="vine"?{"decayed:variant":corruptionHash(lower.x,lower.y,lower.z,job.owner)%(kind==="short"?2:4)}:{})} as Record<string,string|number|boolean>}];
   if(kind==="tall"){targets[0].states={"decayed:half":0};targets.push({pos:{...lower,y:lower.y+1},type:WITHERED_TALL_GRASS,states:{"decayed:half":1}})}
   if(terrainWrites+targets.length>writeLimit()||workWrites.decoration+targets.length>workLimits.decoration)return "defer";
   if(kind==="vine"){let mask=0;for(let face=0;face<6;face++){const support=blockAt(job.dimension,{x:lower.x+[0,0,0,0,1,-1][face],y:lower.y+[-1,1,0,0,0,0][face],z:lower.z+[0,0,-1,1,0,0][face]});if(support==="budget"||support==="unloaded")return "defer";if(typeof support!=="string"&&veinSupport(support))mask|=1<<face}if(!mask)return "blocked";targets[0].states={...targets[0].states,...veinStates(mask)}}
-  if(!fluid&&kind!=="vine"){const support=blockAt(job.dimension,{...lower,y:lower.y-1});if(support==="budget"||support==="unloaded")return "defer";if(typeof support==="string"||!veinSupport(support))return "blocked"}
+  if(!fluid&&kind!=="vine"&&kind!=="roots"){const support=blockAt(job.dimension,{...lower,y:lower.y-1});if(support==="budget"||support==="unloaded")return "defer";if(typeof support==="string"||!veinSupport(support))return "blocked"}
   const originals:{block:Block;permutation:BlockPermutation;wet:boolean}[]=[];
   for(const target of targets){if(!insideTerritory(colony,target.pos))return "blocked";const block=blockAt(job.dimension,target.pos);if(block==="budget"||block==="unloaded")return "defer";if(typeof block==="string"||block.getComponent("minecraft:inventory")||corruptionOwnership.get(job.dimension,target.pos))return "blocked";if(fluid?!isCorruptibleFluid(block.typeId):blockVegetation(block)!==kind)return "blocked";if(kind==="tall"&&!!block.permutation.getState("upper_block_bit")!==!!target.states["decayed:half"])return "blocked";if(!claimRoom(job.dimension,target.pos))return "defer";originals.push({block,permutation:block.permutation,wet:block.isWaterlogged})}
   const claimed:Position[]=[];
   try{
    const permutations=targets.map(target=>BlockPermutation.resolve(target.type,target.states));
    for(const target of targets){if(!corruptionOwnership.claim(job.dimension,target.pos,job.owner,target.type,fluid?0:1))throw new Error("Ecology ownership claim rejected");claimed.push(target.pos)}
-   for(let i=0;i<targets.length;i++){writePermutation(originals[i].block,permutations[i]);wrote("decoration");}
+   for(let i=targets.length-1;i>=0;i--){writePermutation(originals[i].block,permutations[i]);wrote("decoration");fallingTerrainChanged(job.dimension,targets[i].pos);}
    for(const target of targets)emitDecadenceParticle(getDimension(job.dimension),{x:target.pos.x+.5,y:target.pos.y+.5,z:target.pos.z+.5},"decayed:block_decay");
    return "placed";
   }catch(error){for(const original of originals)try{writePermutation(original.block,original.permutation);if(original.wet)original.block.setWaterlogged(true)}catch(rollback){reportCaughtError("decadence/ecology","restore vegetation/fluid",rollback,{level:"error"})}for(const pos of claimed)corruptionOwnership.release(job.dimension,pos);reportCaughtError("decadence/ecology","convert vegetation/fluid",error);return "blocked"}
@@ -589,12 +637,24 @@ world.afterEvents.entityDie.subscribe(profileCallback("decadence/death",({deadEn
  }catch(error){reportCaughtError("decadence","capture mob death",error)}
 }));
 const releasePlayerEdit=(dimension:string,pos:Position):void=>{decadence.invalidateCompletion(dimension,pos);veinProofs.invalidate(dimension,pos);veinCells.clear();foliageSupport.changed(dimension,pos);if(loaded){corruptionOwnership.release(dimension,pos);return}if(pendingEdits.size>=4096){corruptionOwnership.blocked=true;reportCaughtError("decadence","retain startup player edit",new Error("Decadence startup edit limit exceeded; cleanup disabled."),{level:"error"});return}pendingEdits.set(dimension+":"+pos.x+","+pos.y+","+pos.z,{dimension,pos:{...pos}})};
+const activateStarter=(block:Block,player:Player,atSource=false,notify=true):void=>{
+ const key=block.dimension.id+":"+block.location.x+","+block.location.y+","+block.location.z,queue=()=>{if(pendingStarters.size>=128&&!pendingStarters.has(key))throw Error("Decadence starter queue is full. Retry after pending sources register.");pendingStarters.set(key,{dimension:block.dimension.id,pos:{...block.location},player,...(atSource?{atSource:true as const}:{}),retryAt:loaded?now()+100:0})};
+ try{
+  if(!loaded&&!corruptionOwnership.blocked&&!persistence.blocked){queue();if(player.isValid)player.sendMessage("Decadence is loading saved colonies. This starter is queued.");return}
+  decadenceReady();const colony=startDecadenceColony(block.dimension,atSource?block.location:starterGround(block.dimension,block.location));if(!atSource)writePermutation(block,BlockPermutation.resolve("minecraft:air"));pendingStarters.delete(key);if(player.isValid)player.sendMessage("The Decadence colony "+colony.id+" registered.");
+ }catch(error){if(String(error).includes("persistence capacity reached"))queue();if(notify&&player.isValid)player.sendMessage(String(error));reportCaughtError("decadence","register starter",error,{cooldownTicks:1200})}
+};
 world.afterEvents.playerPlaceBlock.subscribe(profileCallback("decadence/starter",({block,player})=>{
  releasePlayerEdit(block.dimension.id,block.location);fleshVeins.changed(block.dimension.id,block.location);
  if(block.typeId===WITHERED_TALL_GRASS)releasePlayerEdit(block.dimension.id,{...block.location,y:block.location.y+1});
  if(isSurfaceLayer(block.typeId))fleshVeins.refresh(block.dimension.id,block.location);
- if(block.typeId!==DECADENCE_STARTER)return;
- try{decadenceReady();const colony=startDecadenceColony(block.dimension,starterGround(block.dimension,block.location));writePermutation(block,BlockPermutation.resolve("minecraft:air"));player.sendMessage("The Decadence colony "+colony.id+" registered in the ground.")}catch(error){player.sendMessage(String(error));reportCaughtError("decadence","register starter",error)}
+ if(block.typeId===DECADENCE_STARTER)activateStarter(block,player);
+}));
+world.beforeEvents?.playerInteractWithBlock?.subscribe(profileCallback("decadence/starter-use",event=>{
+ const {block,player,isFirstEvent}=event;if(event.cancel||block.typeId!==DECADENCE_STARTER||!isFirstEvent)return;
+ const owner=corruptionOwnership.get(block.dimension.id,block.location);if(owner&&decadence.colonies.has(owner.owner))return;
+ const key=block.dimension.id+":"+block.location.x+","+block.location.y+","+block.location.z;if(pendingStarters.size>=128&&!pendingStarters.has(key))return;
+ event.cancel=true;pendingStarters.set(key,{dimension:block.dimension.id,pos:{...block.location},player,atSource:true});
 }));
 world.afterEvents.explosion?.subscribe(profileCallback("decadence/vein-supports",event=>{for(const block of event.getImpactedBlocks().slice(0,64)){fleshVeins.changed(event.dimension.id,block.location);foliageSupport.changed(event.dimension.id,block.location)}}));
 world.afterEvents.playerBreakBlock.subscribe(profileCallback("decadence/break",({block,brokenBlockPermutation})=>{
@@ -604,7 +664,7 @@ world.afterEvents.playerBreakBlock.subscribe(profileCallback("decadence/break",(
 }));
 const collapseEffect=(dimension:string,pos:Position):void=>{try{const target=getDimension(dimension);if(target.isChunkLoaded(pos))target.spawnParticle("decayed:decadence_collapse",{x:pos.x+.5,y:pos.y+.5,z:pos.z+.5})}catch(error){reportCaughtError("decadence","collapse effect",error)}};
 const cleanupStep=():void=>{
- const colonies=[...decadence.colonies.values()].filter(c=>c.dissipating);if(!colonies.length)return;const colony=colonies[cleanupCursor++%colonies.length];if(!(corruptionOwnership.counts.get(colony.id)??0)){if(corruptionOwnership.hasPending(colony.id))return;structures.retire(colony.id,structureEnvironment);corruptionOwnership.retireOwner(colony.id);if(colony.reclaiming&&colony.storm&&![...corruptionOwnership.registrations.values()].some(owner=>owner.storm===colony.storm))world.setDynamicProperty(DEFEAT_PREFIX+colony.storm);cleanup.delete(colony.id);verifiedStarters.delete(colony.id);decadence.remove(colony.id,true);nextSave=0;return}
+ const colonies=[...decadence.colonies.values()].filter(c=>c.dissipating&&!c.expired);if(!colonies.length)return;const colony=colonies[cleanupCursor++%colonies.length];if(!(corruptionOwnership.counts.get(colony.id)??0)){if(corruptionOwnership.hasPending(colony.id))return;structures.retire(colony.id,structureEnvironment);corruptionOwnership.retireOwner(colony.id);if(colony.reclaiming&&colony.storm&&![...corruptionOwnership.registrations.values()].some(owner=>owner.storm===colony.storm))world.setDynamicProperty(DEFEAT_PREFIX+colony.storm);cleanup.delete(colony.id);inactivePositions.delete(colony.id);verifiedStarters.delete(colony.id);decadence.remove(colony.id,true);nextSave=0;return}
  let state=cleanup.get(colony.id);if(!state){state={buckets:new Map(),bucket:0,iterator:(corruptionOwnership.owners.get(colony.id)??new Set<string>()).values(),collecting:true,cursor:0};cleanup.set(colony.id,state)}
  if(state.collecting){for(let i=0;i<64;i++){const next=state.iterator.next();if(next.done){state.collecting=false;break}const bucket=corruptionOwnership.pageDistance(next.value,colony.origin),keys=state.buckets.get(bucket)??[];keys.push(next.value);state.buckets.set(bucket,keys);state.bucket=Math.max(state.bucket,bucket)}return}
  if(!state.buckets.get(state.bucket)?.length)state.buckets.delete(state.bucket);
@@ -625,11 +685,43 @@ const cleanupStep=():void=>{
 
  }
 };
+const inactiveLocations=function*(colony:import("./network.js").Colony):Generator<Position>{
+ for(const node of colony.nodes)yield node.pos;
+ for(const front of colony.fronts){yield front.pos;if(front.planned)yield front.planned;for(const node of front.core?.path??[])yield node.support;if(front.core?.pending)yield front.core.pending.support}
+ for(const stamp of [...decadence.stamps,...(colony.parked?.stamps??[])])if(stamp.colony===colony.id)yield stamp.center;
+ for(const job of [...decadence.jobs,...(colony.parked?.jobs??[])])if(job.colony===colony.id)yield job.pos;
+ for(const plan of colony.automatic?.plans??[])yield plan.center;
+ for(const key of corruptionOwnership.owners.get(colony.id)??[]){const cell=corruptionOwnership.first(key,colony.id);if(cell)yield cell.pos}
+};
+const colonyLifecycleStep=(tick:number):void=>{
+ for(let turn=0;turn<2;turn++){
+  lifecycleCursor??=corruptionOwnership.registrations.keys();let next=lifecycleCursor.next();if(next.done){lifecycleCursor=corruptionOwnership.registrations.keys();next=lifecycleCursor.next()}if(next.done)return;
+  const id=next.value,owner=corruptionOwnership.registrations.get(id)!,colony=decadence.colonies.get(id);
+  if(owner.expired){
+   if(colony){decadence.dissipate(id);colony.expired=true;colony.fronts.length=0;colony.nodes.splice(1);decadence.dirty=true}
+   ambientDecay.forget(id);ecology.forget(id);fleshVeins.forget(id);naturalCollapse.forget(id);veinProofs.forget(id);virtualCores.forget(id);if(collapseLoaded&&naturalCollapse.dirty){world.setDynamicProperty(COLLAPSE_JOURNAL,naturalCollapse.save());naturalCollapse.dirty=false}blockTendrils.forget(id,decadenceTendrilEnvironment,tick);for(let i=mobDecayJobs.length-1;i>=0;i--)if(mobDecayJobs[i].owner===id)mobDecayJobs.splice(i,1);for(const [key,job]of secondaryDecay)if(job.owner===id)secondaryDecay.delete(key);verifiedStarters.delete(id);inactivePositions.delete(id);cleanup.delete(id);
+   for(let n=0;n<2&&corruptionOwnership.forgetPage(id);n++);
+   if(!(corruptionOwnership.counts.get(id)??0)&&!corruptionOwnership.hasPending(id)){structures.retire(id,structureEnvironment);corruptionOwnership.retireOwner(id);decadence.remove(id,true);nextSave=0}
+   continue;
+  }
+  if(!colony||colony.reclaiming)continue;
+  const available=(pos:Position):boolean=>getDimension(colony.dimension).isChunkLoaded(pos)||cache.players.some(player=>player.isValid&&player.dimension.id===colony.dimension&&Math.hypot(player.location.x-pos.x,player.location.z-pos.z)<256);
+  const active=available(colony.origin)||!!colony.automatic?.host&&available(colony.automatic.host.pos);
+  if(active){if(colony.inactiveSince!==undefined){delete colony.inactiveSince;decadence.dirty=true}inactivePositions.delete(id);continue}
+  const positions=inactivePositions.get(id)??inactiveLocations(colony);inactivePositions.set(id,positions);let complete=false,loadedPage=false;
+  for(let n=0;n<8;n++){const point=positions.next();if(point.done){complete=true;break}if(available(point.value)){loadedPage=true;break}}
+  if(loadedPage){delete colony.inactiveSince;inactivePositions.delete(id);decadence.dirty=true;continue}
+  if(!complete)continue;inactivePositions.delete(id);
+  if(colony.inactiveSince===undefined){colony.inactiveSince=tick;decadence.dirty=true;continue}
+  if(tick-colony.inactiveSince<numericSetting("decadence.inactive_expiry_ticks",72000,1200,12096000))continue;
+  corruptionOwnership.expireOwner(id);decadence.dissipate(id);colony.expired=true;colony.fronts.length=0;colony.nodes.splice(1);checkpointRequired=true;nextSave=0;
+ }
+};
 scheduleNextTick("decadence/load","background",()=>{if(!deathSnapshotSignal)reportCaughtError("decadence","subscribe living death snapshots",new Error("world.beforeEvents.entityHurt is unavailable; invalid dead entities cannot feed colonies."),{level:"error"});try{persistence.load();corruptionOwnership.beginLoad();graphLoaded=true;if(persistence.warning)console.warn(persistence.warning)}catch(error){loaded=true;corruptionOwnership.blocked=true;reportCaughtError("decadence","load colonies",error,{level:"error"})}});
 registerScheduledTask({id:"decadence/simulation",scope:"decadence/simulation",lane:"background",interval:1,budgetExempt:true,run:()=>{
  if(loaded)try{outbreakChunks.step()}catch(error){reportCaughtError("decadence/chunks","expire temporary areas",error,{cooldownTicks:100})}
  let resumed=false;
- if(!loaded&&graphLoaded&&!corruptionOwnership.blocked)try{if(corruptionOwnership.loadStep()){if(!ownershipReconciled){
+ if(!loaded&&graphLoaded&&!corruptionOwnership.blocked)try{let complete=false;const started=Date.now();for(let pages=0;pages<32;pages++){if(corruptionOwnership.loadStep()){complete=true;break}if(Date.now()-started>=2)break}if(complete){if(!ownershipReconciled){
   for(const owner of corruptionOwnership.owners.keys())if(corruptionOwnership.registryLoaded&&!corruptionOwnership.registrations.has(owner))throw new Error("Decadence ownership has no registered starter; writes disabled.");
   if(!corruptionOwnership.registryLoaded)corruptionOwnership.registerOwners([...decadence.colonies.values()].map(colony=>({id:colony.id,dimension:colony.dimension,origin:colony.origin,...provenance(colony),...(colony.automatic?{automatic:true as const}:{})})));else for(const colony of decadence.colonies.values())if(!corruptionOwnership.registrations.has(colony.id))decadence.remove(colony.id,true);
   for(const owner of corruptionOwnership.owners.keys())if(!corruptionOwnership.registrations.has(owner))throw new Error("Decadence ownership has no registered starter; writes disabled.");
@@ -644,6 +736,8 @@ registerScheduledTask({id:"decadence/simulation",scope:"decadence/simulation",la
  for(const colony of decadence.colonies.values())if(!colony.dissipating&&!verifiedStarters.has(colony.id)){if(colony.automatic){verifiedStarters.add(colony.id);continue}const starter=blockAt(colony.dimension,colony.origin);if(typeof starter==="string")continue;if(starter.typeId===DECADENCE_STARTER){verifiedStarters.add(colony.id);seedWitheringZone(colony)}else{decadence.dissipate(colony.id);nextSave=0}}
  if(tick%20===0&&decadence.colonies.size){const colonies=[...decadence.colonies.values()],colony=colonies[starterCursor++%colonies.length];if(!colony.dissipating&&!colony.automatic){const starter=blockAt(colony.dimension,colony.origin);if(typeof starter!=="string"&&starter.typeId!==DECADENCE_STARTER){decadence.dissipate(colony.id);nextSave=0}}}
  if(resumed||corruptionOwnership.blocked)return;
+ if(tick%20===0)colonyLifecycleStep(tick);
+ for(const [key,starter]of pendingStarters){if(tick<(starter.retryAt??0))continue;const dimension=getDimension(starter.dimension);if(!dimension.isChunkLoaded(starter.pos))continue;pendingStarters.delete(key);const block=dimension.getBlock(starter.pos);if(block?.typeId===DECADENCE_STARTER)activateStarter(block,starter.player,!!starter.atSource,false);break}
  for(const storm of pendingDefeats){try{reclaimStormDecadence(storm)}catch(error){reportCaughtError("decadence","retry persistent reclamation admission",error,{level:"error"})}break}
  if(pendingDefeats.size)return;
  for(const colony of decadence.colonies.values())if(colony.territory&&!colony.paused&&!colony.dissipating&&colony.starterMass&&!ambientDecay.has(colony.id)&&!ecology.has(colony.id)&&!colony.parkedEcology?.length&&colony.fronts.every(front=>front.status==="dormant")&&!decadence.stamps.some(stamp=>stamp.colony===colony.id)&&!decadence.jobs.some(job=>job.colony===colony.id)&&!colony.parked){colony.dormant=true;colony.paused=true;decadence.dirty=true;checkpointRequired=true;nextSave=0}
@@ -697,5 +791,5 @@ export const decadenceDiagnostics=():string=>{
   if(inspected>=8)break;
  }
  const profile=getRuntimeProfileReport(),timings=profile.systems.filter(s=>s.scope.startsWith("decadence/")).map(s=>({scope:s.scope,perTick:s.perTick}));
- return JSON.stringify({runtimeRevision:"storm-owned-reclamation-1",ambient:{pending:ambientDecay.size,columns:ambientDecay.columns,ground:ambientGround,leaves:ambientLeaves,writeCap:Math.min(Math.max(1,Math.floor(writeLimit()/2)),numericSetting("decadence.ambient_writes",8,1,64)),probeCap:128,budgetMs:numericSetting("decadence.ambient_budget_ms",3,1,8)},reclaimedBlocks,director:corruptionDirector.diagnostics(),conversionParticles,probeBudgetDeferrals,unavailableProbes,heightRangeReads,sharedScheduler:{measurement:"shared scheduler callback wall time; not native engine script_tick",health:getSchedulerHealth()},persistenceState:{saving:persistence.saving,hasCommitted:persistence.hasCommitted,graphDirty:decadence.dirty,nextCheckpointTick:nextSave,terrainPausedForCheckpoint:checkpointRequired||persistence.hasCommitted&&(persistence.saving||now()>=nextSave&&decadence.dirty)},connectionWorker:{pending:connectedBlocks.pending,capacity:512,probeCap:64,writeCap:4,measurement:"independent native callback, excluded from colony callback timings"},virtualCores:virtualCores.diagnostics(),connectivity:veinProofs.diagnostics(),runtimeProfiler:decadenceProfiler.snapshot(),configuredBudgets:{writes:Number(Config.get("decadence.write_budget",8)),probes:Number(Config.get("decadence.probe_budget",256)),effectiveWrites:unlimitedSpread()?"unlimited":writeLimit(),effectiveProbes:unlimitedSpread()?"unlimited":probeLimit(),unlimited:unlimitedSpread(),spreadSpeed:unlimitedSpread()?"unlimited":spreadSpeed(),pressureLimited:false},chunkLoading:outbreakChunks.diagnostics(),colonies:colonies.length,activeColonies:colonies.filter(c=>!c.paused&&!c.dissipating).length,activeColonyLimit:activeColonyLimit(),colonyState:colonies.map(c=>({id:c.id,origin:c.origin,dimension:c.dimension,...provenance(c),anchored:c.anchored,dissipating:c.dissipating,paused:c.paused,owned:corruptionOwnership.counts.get(c.id)??0})),enabled:environment.enabled(),mobGriefing:world.gameRules.mobGriefing,pressure:getSchedulerHealth().pressure,nodes:colonies.reduce((n,c)=>n+c.nodes.length,0),activeFronts:fronts.filter(f=>f.status==="active"||f.status==="queued").length,dormantFronts:fronts.filter(f=>f.status==="dormant").length,unloadedFronts:fronts.filter(f=>f.status==="unloaded").length,loadedFronts:fronts.filter(f=>f.status!=="unloaded").length,pendingConversions:decadence.jobs.length,pendingStamps:decadence.stamps.length,vegetationJobs:vegetation.length,ecologyJobs:ecology.pending,...ecology.diagnostics(),frontierStages:frontierStarts.size,visualDebtLimit:C.maxVisualDebt,cleanupBacklog:colonies.filter(c=>c.dissipating).reduce((n,c)=>n+(corruptionOwnership.counts.get(c.id)??0),0),cleanupHints,blocksPerSecond,probesPerSecond,signals:colonies.reduce((n,c)=>n+c.signals.length,0),energy:colonies.reduce((n,c)=>n+c.energy,0),...decadence.metrics,...decadence.massDiagnostics(),...decadence.fieldDiagnostics(),patchPlanning:decadence.patchDiagnostics(),workLimits,workWrites,workTotals,workDeferrals,...structures.metrics,primaryMaterialPlacements,variantPlacements,verticalProjectedConversions,dissipationPatches,dissipationBlocksRemoved,floraRejected:floraEligible-floraPlaced,floraEligible,floraQueued,floraPlaced,...blockTendrils.diagnostics(),...reactiveFloraDiagnostics(),...fleshVeins.diagnostics(),initialGraphCommitted:persistence.hasCommitted,...corruptionOwnership.diagnostics(),gameplayClock:gameplayClockDiagnostics(),saveBlocked:persistence.blocked||corruptionOwnership.blocked,debug:decadenceDebug,clock:profile.clock,timings,profiling:profile.enabled});
+ return JSON.stringify({runtimeRevision:"storm-owned-reclamation-1",bulkUnderground:{calls:bulkCalls,cells:bulkCells,maxCells:8},ambient:{pending:ambientDecay.size,columns:ambientDecay.columns,ground:ambientGround,leaves:ambientLeaves,writeCap:Math.min(Math.max(1,Math.floor(writeLimit()/2)),numericSetting("decadence.ambient_writes",8,1,64)),probeCap:128,budgetMs:numericSetting("decadence.ambient_budget_ms",3,1,8)},reclaimedBlocks,director:corruptionDirector.diagnostics(),conversionParticles,probeBudgetDeferrals,unavailableProbes,heightRangeReads,sharedScheduler:{measurement:"shared scheduler callback wall time; not native engine script_tick",health:getSchedulerHealth()},persistenceState:{saving:persistence.saving,hasCommitted:persistence.hasCommitted,graphDirty:decadence.dirty,nextCheckpointTick:nextSave,terrainPausedForCheckpoint:checkpointRequired||persistence.hasCommitted&&(persistence.saving||now()>=nextSave&&decadence.dirty)},connectionWorker:{pending:connectedBlocks.pending,capacity:512,probeCap:64,writeCap:4,measurement:"independent native callback, excluded from colony callback timings"},virtualCores:virtualCores.diagnostics(),connectivity:veinProofs.diagnostics(),runtimeProfiler:decadenceProfiler.snapshot(),configuredBudgets:{writes:Number(Config.get("decadence.write_budget",8)),probes:Number(Config.get("decadence.probe_budget",256)),effectiveWrites:unlimitedSpread()?"unlimited":writeLimit(),effectiveProbes:unlimitedSpread()?"unlimited":probeLimit(),unlimited:unlimitedSpread(),spreadSpeed:unlimitedSpread()?"unlimited":spreadSpeed(),pressureLimited:false},chunkLoading:outbreakChunks.diagnostics(),colonies:colonies.length,activeColonies:colonies.filter(c=>!c.paused&&!c.dissipating).length,activeColonyLimit:activeColonyLimit(),colonyState:colonies.map(c=>({id:c.id,origin:c.origin,dimension:c.dimension,...provenance(c),anchored:c.anchored,dissipating:c.dissipating,paused:c.paused,owned:corruptionOwnership.counts.get(c.id)??0})),enabled:environment.enabled(),mobGriefing:world.gameRules.mobGriefing,pressure:getSchedulerHealth().pressure,nodes:colonies.reduce((n,c)=>n+c.nodes.length,0),activeFronts:fronts.filter(f=>f.status==="active"||f.status==="queued").length,dormantFronts:fronts.filter(f=>f.status==="dormant").length,unloadedFronts:fronts.filter(f=>f.status==="unloaded").length,loadedFronts:fronts.filter(f=>f.status!=="unloaded").length,pendingConversions:decadence.jobs.length,pendingStamps:decadence.stamps.length,vegetationJobs:vegetation.length,ecologyJobs:ecology.pending,...ecology.diagnostics(),frontierStages:frontierStarts.size,visualDebtLimit:C.maxVisualDebt,cleanupBacklog:colonies.filter(c=>c.dissipating).reduce((n,c)=>n+(corruptionOwnership.counts.get(c.id)??0),0),cleanupHints,blocksPerSecond,probesPerSecond,signals:colonies.reduce((n,c)=>n+c.signals.length,0),energy:colonies.reduce((n,c)=>n+c.energy,0),...decadence.metrics,...decadence.massDiagnostics(),...decadence.fieldDiagnostics(),patchPlanning:decadence.patchDiagnostics(),workLimits,workWrites,workTotals,workDeferrals,...structures.metrics,primaryMaterialPlacements,variantPlacements,verticalProjectedConversions,dissipationPatches,dissipationBlocksRemoved,floraRejected:floraEligible-floraPlaced,floraEligible,floraQueued,floraPlaced,...blockTendrils.diagnostics(),...reactiveFloraDiagnostics(),...fleshVeins.diagnostics(),initialGraphCommitted:persistence.hasCommitted,...corruptionOwnership.diagnostics(),gameplayClock:gameplayClockDiagnostics(),saveBlocked:persistence.blocked||corruptionOwnership.blocked,debug:decadenceDebug,clock:profile.clock,timings,profiling:profile.enabled});
 };

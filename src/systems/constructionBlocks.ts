@@ -59,7 +59,7 @@ const terrainMaterials:Record<string,number>={
 /** Maps a natural source block to the copied terrain-cluster texture table. */
 export const terrainClusterVisual=(typeId:string):TerrainClusterVisual=>{
   const id=typeId.startsWith("minecraft:")?typeId.slice(10):typeId;
-  let material=terrainMaterials[id];
+  let material=isStormTerrainException(typeId)?183:terrainMaterials[id];
   if(material===undefined){
     if(id.endsWith("_leaves"))material=37;
     else if(id.endsWith("_log")||id.endsWith("_wood"))material=128;

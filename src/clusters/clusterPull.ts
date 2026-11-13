@@ -3,6 +3,7 @@ import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { feedAbsorbedEntity } from "../storm_head/absorption.js";
 import { isCatalystState } from "../core/stormIdentity.js";
 import {clusterVortexOwner} from "./clusterConsumer.js";
+import {isStormAbsorptionProtectedEntity} from "./sourceEligibility.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { CLUSTER_WATCHDOG_LIMITS_ENABLED, clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
@@ -730,7 +731,7 @@ const collectLeaders = (limit:number): Entity[] => {
   const start=leaderCursor%candidates.length;let scanned=0;
   while(scanned<Math.min(candidates.length,limit*4)&&leaders.length<limit){
     const candidate=candidates[(start+scanned)%candidates.length];scanned++;
-    if(!validEntity(candidate)||!isClusterPullable(candidate))continue;
+    if(!validEntity(candidate)||!isClusterPullable(candidate)||isStormAbsorptionProtectedEntity(candidate))continue;
     const leader=resolveClusterLeader(candidate);
     if(!leader||seen.has(leader.id)||beamLocks.has(leader.id)||!isClusterPullable(leader)||Number((countRuntimeOperation("dynamicReads"),leader.getDynamicProperty("decayed:beam_capture_until"))??0)>system.currentTick)continue;
     seen.add(leader.id);leaders.push(leader);
@@ -774,7 +775,7 @@ const tickVortex = (): void => {
     const miscLimit=CLUSTER_WATCHDOG_LIMITS_ENABLED?CLUSTER_RUNTIME_CONFIG.miscPullEntitiesPerTick:misc.length;
     while(scanned<misc.length&&processed<miscLimit){
       const candidate=misc[(start+scanned)%misc.length];scanned++;
-      if(!validEntity(candidate)||candidate.typeId===CLUSTER_ENTITY_TYPE||beamLocks.has(candidate.id))continue;
+      if(!validEntity(candidate)||candidate.typeId===CLUSTER_ENTITY_TYPE||beamLocks.has(candidate.id)||isStormAbsorptionProtectedEntity(candidate))continue;
       processed++;const source=nearestStorm(candidate,sources);if(source)applyPull(candidate,source,{x:0,y:0,z:0});
     }
     miscCursor=(start+scanned)%misc.length;

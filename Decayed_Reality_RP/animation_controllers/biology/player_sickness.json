@@ -1,0 +1,84 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.decayed.player_sickness": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "transitions": [
+            {
+              "shiver": "v.is_paperdoll || q.is_in_ui ? 0.0 : (q.has_property('decayed:sickness_reaction') && (q.property('decayed:sickness_reaction') == 1))"
+            },
+            {
+              "headache": "v.is_paperdoll || q.is_in_ui ? 0.0 : (q.has_property('decayed:sickness_reaction') && (q.property('decayed:sickness_reaction') == 2))"
+            },
+            {
+              "massive_headache": "v.is_paperdoll || q.is_in_ui ? 0.0 : (q.has_property('decayed:sickness_reaction') && (q.property('decayed:sickness_reaction') == 3))"
+            }
+          ]
+        },
+        "done": {
+          "transitions": [
+            {
+              "idle": "v.is_paperdoll || q.is_in_ui ? 0.0 : (q.property('decayed:sickness_reaction') != v.sickness_player_active)"
+            }
+          ]
+        },
+        "shiver": {
+          "on_entry": [
+            "v.sickness_player_active = 1;"
+          ],
+          "animations": [
+            {
+              "decayed_sickness_shiver": "!v.is_first_person"
+            }
+          ],
+          "transitions": [
+            {
+              "idle": "v.is_paperdoll || q.is_in_ui ? 0.0 : (q.property('decayed:sickness_reaction') != 1)"
+            },
+            {
+              "done": "v.is_paperdoll || q.is_in_ui ? 0.0 : (q.all_animations_finished)"
+            }
+          ]
+        },
+        "headache": {
+          "on_entry": [
+            "v.sickness_player_active = 2;"
+          ],
+          "animations": [
+            {
+              "decayed_sickness_headache": "!v.is_first_person"
+            }
+          ],
+          "transitions": [
+            {
+              "idle": "v.is_paperdoll || q.is_in_ui ? 0.0 : (q.property('decayed:sickness_reaction') != 2)"
+            },
+            {
+              "done": "v.is_paperdoll || q.is_in_ui ? 0.0 : (q.all_animations_finished)"
+            }
+          ]
+        },
+        "massive_headache": {
+          "on_entry": [
+            "v.sickness_player_active = 3;"
+          ],
+          "animations": [
+            {
+              "decayed_sickness_massive_headache": "!v.is_first_person"
+            }
+          ],
+          "transitions": [
+            {
+              "idle": "v.is_paperdoll || q.is_in_ui ? 0.0 : (q.property('decayed:sickness_reaction') != 3)"
+            },
+            {
+              "done": "v.is_paperdoll || q.is_in_ui ? 0.0 : (q.all_animations_finished)"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

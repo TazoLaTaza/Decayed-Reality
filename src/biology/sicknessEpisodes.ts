@@ -13,11 +13,11 @@ export const sicknessEpisodeDelay=(stage:number):number=>{
  let min=interval("sickness.episode_min_ticks",120),max=interval("sickness.episode_max_ticks",2400);if(max<min){min=120;max=2400;}
  const band=(max-min)/5;return Math.round(min+band*(5-Math.max(1,Math.min(5,stage))+Math.random()));
 };
-export const resetSicknessEpisodes=(player:Player)=>{episodes.delete(player);resetSicknessReaction(player)};
+export const resetSicknessEpisodes=(player:Player,preserveForced=false)=>{episodes.delete(player);resetSicknessReaction(player,preserveForced)};
 export const tickSicknessEpisode=(player:Player,stage:number):boolean=>{
- if(!player.isValid||!["Survival","Adventure"].includes(player.getGameMode())||(player.getComponent("minecraft:health")?.currentValue??0)<=0){resetSicknessEpisodes(player);return false;}
+ if(!player.isValid||!["Survival","Adventure"].includes(player.getGameMode())||(player.getComponent("minecraft:health")?.currentValue??0)<=0){resetSicknessEpisodes(player,player.isValid&&(player.getComponent("minecraft:health")?.currentValue??0)>0);return false;}
  tickSicknessReaction(player);
- if(stage<1){resetSicknessEpisodes(player);return false;}
+ if(stage<1){resetSicknessEpisodes(player,true);return false;}
  let episode=episodes.get(player);if(!episode){episodes.set(player,{stage,next:system.currentTick+sicknessEpisodeDelay(stage)});return false;}
  if(episode.stage!==stage){episode.next=Math.min(episode.next,system.currentTick+sicknessEpisodeDelay(stage));episode.stage=stage;}
  if(system.currentTick<episode.next)return false;

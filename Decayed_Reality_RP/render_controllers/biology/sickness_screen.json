@@ -1,0 +1,87 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.decayed.screen_sickness": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.tint"
+        }
+      ],
+      "textures": [
+        "Texture.tint"
+      ],
+      "uv_anim": {
+        "offset": [
+          "(math.floor(math.clamp(v.sickness, 0.0, 1.0) * 255.0) + 0.5) / 256.0",
+          0.5
+        ],
+        "scale": [
+          0,
+          0
+        ]
+      },
+      "ignore_lighting": true,
+      "light_color_multiplier": 1
+    },
+    "controller.render.decayed.screen_radiation": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.tint"
+        }
+      ],
+      "textures": [
+        "Texture.tint"
+      ],
+      "uv_anim": {
+        "offset": [
+          "(math.floor(math.clamp(math.min(0.16, (v.sickness * 0.045 + v.radiation * 0.12) * math.pow(0.5 + 0.5 * math.sin(v.phase * 360.0), 1.0 - 0.65 * v.radiation)), 0.0, 1.0) * 255.0) + 0.5) / 256.0",
+          0.5
+        ],
+        "scale": [
+          0,
+          0
+        ]
+      },
+      "ignore_lighting": true,
+      "light_color_multiplier": 1
+    },
+    "controller.render.decayed.screen_flash": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.flash"
+        }
+      ],
+      "textures": [
+        "Texture.flash"
+      ],
+      "uv_anim": {
+        "offset": [
+          "(math.floor(math.clamp(q.property('decayed:screen_flash'), 0.0, 1.0) * 255.0) + 0.5) / 256.0",
+          0.5
+        ],
+        "scale": [
+          0,
+          0
+        ]
+      },
+      "ignore_lighting": true,
+      "light_color_multiplier": 1
+    },
+    "controller.render.decayed.screen_invert": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.invert"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "ignore_lighting": true,
+      "light_color_multiplier": 1
+    }
+  }
+}

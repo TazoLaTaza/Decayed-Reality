@@ -49,9 +49,9 @@
 						"amplifier": 1
 					}
 				},
-				"power": 1.5,
+				"power": 2.5,
 				"gravity": 0.0,
-				"anchor": 1,
+				"anchor": "origin",
 				"offset": [
 					0,
 					-5,

@@ -65,6 +65,7 @@ export class DecadenceBlockTendrils{
  };
  private persist=(env:TendrilEnvironment,tick:number):void=>{try{env.save(this.snapshot());this.blocked=false}catch(error){this.blocked=true;this.retryAt=tick+20;throw error}};
  hasWork=():boolean=>this.jobs.length>0;
+ forget=(id:number,env:TendrilEnvironment,tick:number):void=>{if(this.journalInvalid)throw Error("Block tendril journal is invalid; expiration deferred.");const changed=this.jobs.some(job=>job.colony===id)||this.completed.has(id)||this.cooldowns.has(id);this.jobs=this.jobs.filter(job=>job.colony!==id);this.completed.delete(id);this.cooldowns.delete(id);this.nodeCursors.delete(id);if(changed||this.blocked)this.persist(env,tick)};
  diagnostics=()=>({activeTendrils:this.jobs.filter(j=>j.phase==="grow").length,tendrilJobs:this.jobs.length,completedPersistentTendrils:[...this.completed.values()].reduce((a,b)=>a+b,0),tendrilPlaced:this.jobs.reduce((n,j)=>n+j.placed,0),tendrilJournalBytes:this.snapshot().length,tendrilSaveBlocked:this.blocked});
  private stop=(job:Tendril,tick:number,env:TendrilEnvironment):void=>{const index=this.jobs.indexOf(job);if(index<0)return;this.jobs.splice(index,1);this.completed.set(job.colony,(this.completed.get(job.colony)??0)+1);env.sound?.(job.dimension,job.lastTip??job.origin,"completion");this.persist(env,tick)};
  private acquire=(tick:number,colonies:readonly Colony[],players:readonly TendrilPlayer[],env:TendrilEnvironment,options:TendrilOptions):void=>{

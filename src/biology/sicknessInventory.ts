@@ -17,6 +17,7 @@ export const maintainSicknessInventory=(player:Player,stage:number,force=false):
  stage=Math.max(0,Math.min(5,Math.floor(stage)));const inventory=player.getComponent("minecraft:inventory")?.container;if(!inventory)return;
  let state=states.get(player);if(!state){state={stage:-1,dirty:new Set()};states.set(player,state)}
  const changed=state.stage!==stage||force,visit=new Set<number>(changed?Array.from({length:Math.min(36,inventory.size)},(_,i)=>i):[...state.dirty].slice(0,6));
+ if(changed){player.setProperty("decayed:sickness_stage",stage);if(stage<3)player.setProperty("decayed:sickness_texture",0);else if(!Number(player.getProperty("decayed:sickness_texture")))player.setProperty("decayed:sickness_texture",1+Math.floor(Math.random()*3))}
  for(const slot of visit){countRuntimeOperation("inventoryReads");const item=inventory.getItem(slot);
   if(owned(item,player)&&item!.typeId===WEAKNESS_ITEM)inventory.setItem(slot);state.dirty.delete(slot);
  }

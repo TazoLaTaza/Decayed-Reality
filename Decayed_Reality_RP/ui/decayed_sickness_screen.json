@@ -1,0 +1,62 @@
+{
+  "namespace": "decayed_sickness_screen",
+  "renderer": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "controls": [
+      {
+        "data_control": {
+          "type": "panel",
+          "size": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_title_text_string"
+            },
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_name": "#hud_title_text_string",
+              "binding_name_override": "#preserved_text",
+              "binding_condition": "visibility_changed"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not (#hud_title_text_string = #preserved_text) and (#hud_subtitle_text_string = ('!sf.' + #hud_title_text_string)))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "filter_renderer": {
+          "type": "custom",
+          "renderer": "live_horse_renderer",
+          "layer": 0,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "data_control",
+              "source_property_name": "#preserved_text",
+              "target_property_name": "#entity_id"
+            }
+          ],
+          "size": [
+            120,
+            120
+          ],
+          "offset": [
+            "100%",
+            "-100%"
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -4,24 +4,15 @@
     "description": {
       "identifier": "decayed:broken_mind",
       "materials": {
-        "default": "entity_alphatest"
+        "default": "decayed_sickness_overlay"
       },
       "textures": {
-        "default": "textures/entity/effects/sickness"
+        "variant1": "textures/entity/effects/generated/wither_sickness_overlay",
+        "variant2": "textures/entity/effects/generated/wither_sickness_overlay2",
+        "variant3": "textures/entity/effects/generated/wither_sickness_overlay3"
       },
       "geometry": {
         "default": "geometry.player.sickness"
-      },
-      "animations": {
-        "shiver": "animation.decayed.sickness.shiver",
-        "headache": "animation.decayed.sickness.headache",
-        "massive_headache": "animation.decayed.sickness.massive_headache",
-        "reaction": "controller.animation.decayed.sickness_reactions"
-      },
-      "scripts": {
-        "animate": [
-          "reaction"
-        ]
       },
       "render_controllers": [
         "controller.render.decayed.sickness_armor"

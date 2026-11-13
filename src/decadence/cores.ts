@@ -20,6 +20,7 @@ export class VirtualDecadenceCores{
  private completed=new Map<string,number>();
  private reach:number=C.maxHorizontalReach;
  get activeChunkCount():number{return this.chunks.size}
+ forget(owner:number):void{for(const key of this.completed.keys())if(key.startsWith(owner+":"))this.completed.delete(key);for(const [key,bucket]of this.chunks){const remaining=bucket.filter(entry=>entry.colony.id!==owner);if(remaining.length)this.chunks.set(key,remaining);else this.chunks.delete(key)}}
  readonly metrics={advances:0,merges:0,unavailable:0,restarts:0,widthDeferrals:0,storageDeferrals:0};
  sync(colonies:Iterable<Colony>,tick:number,reach:number=C.maxHorizontalReach):boolean{
   this.tick=tick;this.reach=reach;this.chunks.clear();const all=[...colonies];let changed=false;this.storedCores=0;this.storedNodes=0;

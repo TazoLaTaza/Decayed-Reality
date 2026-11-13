@@ -22,7 +22,8 @@
         "tags": "animation.commanded.tags",
         "catalyst_star_drop": "animation.wither_storm.command_star_drop",
         "glide_right": "animation.wither_commanded_glide.right",
-        "glide_left": "animation.wither_commanded_glide.left"
+        "glide_left": "animation.wither_commanded_glide.left",
+        "devour_screen_pulses": "animation.decayed.devour_screen_pulses"
       },
       "scripts": {
         "animate": [
@@ -61,6 +62,9 @@
           },
           {
             "witherdash": "!q.is_tamed && ((q.property('decayed:catalyst')) && (query.health > 1 && query.mark_variant<=15))"
+          },
+          {
+            "devour_screen_pulses": "!q.is_tamed && (q.is_alive && !q.property('decayed:catalyst') && q.skin_id == 3 && q.variant >= 16)"
           }
         ]
       },

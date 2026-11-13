@@ -74,14 +74,11 @@
         ]
       },
       "minecraft:replaceable": {},
-      "minecraft:tags": [
-        "replaceable"
-      ],
       "minecraft:material_instances": {
         "*": {
           "texture": "decadence_rotted_vine_0",
           "render_method": "alpha_test",
-          "ambient_occlusion": 1.0,
+          "ambient_occlusion": 1,
           "face_dimming": true
         }
       },
@@ -115,7 +112,10 @@
       "minecraft:loot": "loot_tables/empty.json",
       "minecraft:map_color": "#250A2F",
       "decayed:rotted_vine_layer": {},
-      "minecraft:friction": 0.4
+      "minecraft:friction": 0.4,
+      "minecraft:tags": [
+        "replaceable"
+      ]
     },
     "permutations": [
       {
@@ -227,7 +227,7 @@
             "*": {
               "texture": "decadence_rotted_vine_0",
               "render_method": "alpha_test",
-              "ambient_occlusion": 1.0,
+              "ambient_occlusion": 1,
               "face_dimming": true
             }
           }
@@ -240,7 +240,7 @@
             "*": {
               "texture": "decadence_rotted_vine_1",
               "render_method": "alpha_test",
-              "ambient_occlusion": 1.0,
+              "ambient_occlusion": 1,
               "face_dimming": true
             }
           }
@@ -253,7 +253,7 @@
             "*": {
               "texture": "decadence_rotted_vine_2",
               "render_method": "alpha_test",
-              "ambient_occlusion": 1.0,
+              "ambient_occlusion": 1,
               "face_dimming": true
             }
           }
@@ -266,7 +266,7 @@
             "*": {
               "texture": "decadence_rotted_vine_3",
               "render_method": "alpha_test",
-              "ambient_occlusion": 1.0,
+              "ambient_occlusion": 1,
               "face_dimming": true
             }
           }

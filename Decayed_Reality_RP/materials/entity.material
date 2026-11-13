@@ -277,6 +277,68 @@
             "+defines": [
                 "USE_UV_ANIM"
             ]
+        },
+        "decayed_screen_invert:entity_alphablend": {
+            "+states": [
+                "Blending",
+                "DisableCulling",
+                "DisableDepthTest",
+                "DisableAlphaWrite"
+            ],
+            "blendSrc": "OneMinusDestColor",
+            "blendDst": "OneMinusSrcColor"
+        },
+        "decayed_screen_tint:entity_alphablend": {
+            "+states": [
+                "Blending",
+                "DisableCulling",
+                "DisableDepthTest",
+                "DisableAlphaWrite"
+            ],
+            "blendSrc": "SourceAlpha",
+            "blendDst": "OneMinusSrcAlpha",
+            "+defines": [
+                "USE_UV_ANIM"
+            ],
+            "samplerStates": [
+                {
+                    "samplerIndex": 0,
+                    "textureFilter": "Point",
+                    "textureWrap": "Clamp"
+                }
+            ]
+        },
+        "decayed_screen_flash:entity_alphablend": {
+            "+states": [
+                "Blending",
+                "DisableCulling",
+                "DisableDepthTest",
+                "DisableAlphaWrite"
+            ],
+            "blendSrc": "SourceAlpha",
+            "blendDst": "One",
+            "+defines": [
+                "USE_UV_ANIM"
+            ],
+            "samplerStates": [
+                {
+                    "samplerIndex": 0,
+                    "textureFilter": "Point",
+                    "textureWrap": "Clamp"
+                }
+            ]
+        },
+        "decayed_sickness_overlay:entity_alphablend": {
+            "+defines": [
+                "USE_UV_ANIM"
+            ],
+            "samplerStates": [
+                {
+                    "samplerIndex": 0,
+                    "textureFilter": "Point",
+                    "textureWrap": "Clamp"
+                }
+            ]
         }
     }
 }

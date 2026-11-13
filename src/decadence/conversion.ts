@@ -18,6 +18,7 @@ export const planDecadenceConversion=(type:string,source:BlockStates,waterlogged
  const states:BlockStates={},supports=(key:string)=>key in entry!.states;
  const put=(key:string,value:string|number|boolean):boolean=>{const allowed=entry!.states[key];if(!allowed)return false;if(Array.isArray(allowed)&&!allowed.includes(value))return false;states[key]=value;return true};
  for(const [key,value]of Object.entries(source))put(key,value);
+ if(type==="minecraft:snow_layer"&&(!Number.isInteger(source.height)||Number(source.height)<0||Number(source.height)>7||!put("custom:layer_state",Number(source.height))))return;
  if(source.weirdo_direction!==undefined&&!put("minecraft:cardinal_direction",directions[Number(source.weirdo_direction)]))return;
  if(source.upside_down_bit!==undefined&&!put("minecraft:vertical_half",source.upside_down_bit?"top":"bottom"))return;
  if(source.top_slot_bit!==undefined&&!put("minecraft:vertical_half",source.top_slot_bit?"top":"bottom"))return;

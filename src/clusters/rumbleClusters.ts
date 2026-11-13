@@ -3,7 +3,7 @@ import type {Block,Entity,Vector3} from "@minecraft/server";
 import {cache} from "./cache.js";
 import {CLUSTER_TUNING} from "./clusterConfig.js";
 import {createClusterFromBlock} from "./displayEntity.js";
-import {beginClusterFall,claimTerrainClusterSpawnBudget,consumeClusterGroup,markClusterActivated,markTerrainCluster} from "./clusterData.js";
+import {beginClusterFall,claimTerrainClusterSpawnBudget,consumeClusterGroup,markClusterActivated} from "./clusterData.js";
 import {commitClusterFootprint,prepareClusterFootprint} from "./atomicFootprint.js";
 import {crumblingBlocks} from "../biology/rules.js";
 import {countRuntimeOperation,profileCallback,setRuntimeGauge} from "../core/RuntimePerformance.js";
@@ -15,10 +15,10 @@ export const spawnRumbleCluster=(block:Block,release?:Vector3):boolean=>{
  for(const [id,entity]of active)if(!entity.isValid)active.delete(id);
  if(!world.gameRules.mobGriefing||active.size>=8||cache.clusterEntities.length>=CLUSTER_TUNING.maxActive||!crumblingBlocks.has(block.typeId)||block.isWaterlogged||block.getComponent("minecraft:inventory"))return false;
  if(release){const opening=block.dimension.getBlock(release);if(!opening?.isAir||!opening.below()?.isAir)return false}else if(!block.below()?.isAir)return false;
- const offsets=[{x:0,y:0,z:0},{x:0,y:0,z:1},{x:-1,y:-1,z:0}],prepared=prepareClusterFootprint(block.dimension,block.location,offsets,3,false);if(!prepared?.blocks.length||prepared.blocks.some(b=>!crumblingBlocks.has(b.typeId)||b.isWaterlogged)||!claimTerrainClusterSpawnBudget())return false;
- const sourceType=block.typeId,payload=prepared.blocks.map((b,i)=>({type:b.typeId,states:prepared.permutations[i].getAllStates(),offset:{x:b.x-block.x,y:b.y-block.y,z:b.z-block.z}})),p=release??block.location;
+ const offsets=[{x:0,y:0,z:0}],prepared=prepareClusterFootprint(block.dimension,block.location,offsets,3,false);if(!prepared?.blocks.length||prepared.blocks.some(b=>!crumblingBlocks.has(b.typeId)||b.isWaterlogged)||!claimTerrainClusterSpawnBudget())return false;
+ const payload=prepared.blocks.map((b,i)=>({type:b.typeId,states:prepared.permutations[i].getAllStates(),offset:{x:b.x-block.x,y:b.y-block.y,z:b.z-block.z}})),p=release??block.location;
  try{const entity=commitClusterFootprint(prepared,()=>createClusterFromBlock(block,{x:p.x+.5,y:p.y+1,z:p.z+.5},1),(entity)=>{
-  entity.addTag("decayed:rumble_debris");entity.setDynamicProperty(PAYLOAD,JSON.stringify(payload));entity.setDynamicProperty("decayed:rumble_expiry",Date.now()+15000);markTerrainCluster(entity,0,sourceType);markClusterActivated(entity);beginClusterFall(entity);entity.clearVelocity();entity.applyImpulse({x:0,y:-.08,z:0});active.set(entity.id,entity);
+  entity.addTag("decayed:rumble_debris");entity.setDynamicProperty(PAYLOAD,JSON.stringify(payload));entity.setDynamicProperty("decayed:rumble_expiry",Date.now()+30000);markClusterActivated(entity);beginClusterFall(entity);entity.clearVelocity();entity.applyImpulse({x:Math.random()*.76-.38,y:-.08,z:Math.random()*.76-.38});active.set(entity.id,entity);
  });if(entity){setRuntimeGauge("shake/clusters","activeEntities",active.size);countRuntimeOperation("blockWrites");return true}}catch(error){reportCaughtError("shake/clusters","detach small footprint",error)}return false;
 };
 export const landRumbleCluster=(entity:Entity,ground:Vector3):boolean=>{

@@ -1740,6 +1740,7 @@ const completeArrivalTeleport = (
   arrivalPos: Vector3,
   coreFocus: Vector3
 ): void => {
+  if(!retainBowelsEntry(entity))return;
   try {
     entity.clearVelocity();
   } catch {}
@@ -1775,6 +1776,7 @@ const fallbackImmediateTouchdownEntry = (
   arrivalPos: Vector3,
   coreFocus: Vector3
 ): void => {
+  if(!retainBowelsEntry(entity))return;
   try {
     entity.clearVelocity();
   } catch {}
@@ -1812,6 +1814,16 @@ const fallbackImmediateTouchdownEntry = (
   }
 };
 
+const bowelsEntryHealthAllowed=(rawParent:Entity):boolean=>{
+ const parent=resolveBowelsTarget(rawParent),health=parent?.getComponent("minecraft:health")?.currentValue;
+ return typeof health==="number"&&Number.isFinite(health)&&health<600;
+};
+const retainBowelsEntry=(entity:Entity):boolean=>{
+ if(!(entity instanceof Player)||entity.dimension.id===BOWELS_DIMENSION)return true;
+ const record=recordFor(entity),parent=record?resolveBowelsTarget(world.getEntity(record.owner)):undefined;
+ if(parent&&isBowelsParent(parent)&&parent.dimension.id===entity.dimension.id&&bowelsEntryHealthAllowed(parent))return true;
+ forgetTravel(entity);return false;
+};
 export const enterBowels = (entity: Entity, targetParent: Entity): void => {
   const bowelsDim = ensureBowelsDimension();
   if (!bowelsDim) {
@@ -1830,6 +1842,8 @@ export const enterBowels = (entity: Entity, targetParent: Entity): void => {
   if (!parent || !isBowelsParent(parent) || parent.dimension.id !== entity.dimension.id) {
     throw new Error("Choose an active main Storm or Catalyst in your dimension.");
   }
+
+  if(entity instanceof Player&&!bowelsEntryHealthAllowed(parent))throw new Error("Bowels entry requires main Storm health strictly below 600.");
 
   releaseBeamLock(entity, false);
 
@@ -2216,7 +2230,7 @@ const tickNaturalBowelsEntry = (): void => {
         const horizSq = dx * dx + dz * dz;
         if (horizSq > 14.0 * 14.0) continue;
 
-        if (!isBowelsParent(cand)) continue;
+        if (!isBowelsParent(cand)||!bowelsEntryHealthAllowed(cand)) continue;
         const playDead = isPlayDeadStorm(cand);
         if (playDead) {
           if (horizSq <= 7.5 * 7.5 && dy >= -3 && dy <= 9) {
@@ -2376,7 +2390,8 @@ registerBeamMouthSwallow({
     && !isInBowelsExitGrace(player)
     && player.dimension.id !== BOWELS_DIMENSION
     && player.dimension.id === owner.dimension.id
-    && isBowelsParent(owner),
+    && isBowelsParent(owner)
+    && bowelsEntryHealthAllowed(owner),
   onApproach: (player, owner) => {
     try {
       prewarmBowelsForStorm(owner, player);

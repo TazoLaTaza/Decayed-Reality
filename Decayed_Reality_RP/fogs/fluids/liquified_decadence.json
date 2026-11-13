@@ -35,12 +35,28 @@
       },
       "media_coefficients": {
         "air": {
-          "scattering": [0.096, 0.063, 0.1],
-          "absorption": [0.32, 0.42, 0.3]
+          "scattering": [
+            0.096,
+            0.063,
+            0.1
+          ],
+          "absorption": [
+            0.32,
+            0.42,
+            0.3
+          ]
         },
         "water": {
-          "scattering": [0.096, 0.063, 0.1],
-          "absorption": [0.32, 0.42, 0.3]
+          "scattering": [
+            0.096,
+            0.063,
+            0.1
+          ],
+          "absorption": [
+            0.32,
+            0.42,
+            0.3
+          ]
         }
       },
       "henyey_greenstein_g": {

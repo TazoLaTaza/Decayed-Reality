@@ -36,7 +36,7 @@
 				},
 				"decayed:terrain_material": {
 					"type": "int",
-					"range": [0, 182],
+					"range": [0, 183],
 					"default": 4,
 					"client_sync": true
 				},

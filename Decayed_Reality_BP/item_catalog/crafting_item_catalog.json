@@ -60,7 +60,8 @@
               "decayed:withered_mushroom_model",
               "decayed:withered_vine",
               "decayed:root_placer",
-              "decayed:withered_roots"
+              "decayed:withered_roots",
+              "decayed:withering_grass_block"
             ]
           },
           {

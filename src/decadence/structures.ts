@@ -56,5 +56,5 @@ export class DecadenceStructures{
    if(++job.cursor===job.cells.length){this.metrics.structurePlacements++;this.job=undefined;env.completed?.(job.site)}
   }catch(error){this.job=undefined;this.metrics.structureRejected++;env.error(error)}
  };
- retire=(colony:number,env:StructureEnvironment):void=>{const marks=this.marks.filter(mark=>mark.colony!==colony);if(marks.length!==this.marks.length){env.save(marks);this.marks=marks}};
+ retire=(colony:number,env:StructureEnvironment):void=>{if(this.job?.site.colony===colony)this.job=undefined;const marks=this.marks.filter(mark=>mark.colony!==colony);if(marks.length!==this.marks.length){env.save(marks);this.marks=marks}};
 }

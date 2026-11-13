@@ -1,7 +1,8 @@
 import type {Position} from "./network.js";
 import {corruptionHash} from "./stamps.js";
 type Mask=[number,number];
-type Tile={x:number;z:number;cursor:number;mask:Mask;y?:number;bottom?:number};
+type Tile={x:number;z:number;cursor:number;mask:Mask;order:readonly number[];y?:number;bottom?:number};
+const columnOrders=Array.from({length:64},(_,anchor)=>Array.from({length:64},(_,i)=>i).sort((a,b)=>(a%8-anchor%8)**2+(Math.floor(a/8)-Math.floor(anchor/8))**2-((b%8-anchor%8)**2+(Math.floor(b/8)-Math.floor(anchor/8))**2)||corruptionHash(a,0,anchor)-corruptionHash(b,0,anchor)));
 export const ambientCoverage=(owner:number,center:Position,radius:number,x:number,z:number):boolean=>{
  const gx=Math.floor(x/8),gz=Math.floor(z/8),fx=x/8-gx,fz=z/8-gz,sx=fx*fx*(3-2*fx),sz=fz*fz*(3-2*fz),noise=(dx:number,dz:number)=>(corruptionHash(gx+dx,0,gz+dz,owner)%1024)/1023;
  const a=noise(0,0)*(1-sx)+noise(1,0)*sx,b=noise(0,1)*(1-sx)+noise(1,1)*sx;
@@ -24,7 +25,7 @@ export class AmbientDecay{
    for(let i=0;i<64;i++){const half=i>>>5,bit=1<<(i&31);if((done[half]|(old?.mask[half]??0))&bit)continue;if(distance<=radius-10||ambientCoverage(owner,center,radius,x*8+i%8,z*8+Math.floor(i/8)))mask[half]|=bit;}
    if(!mask[0]&&!mask[1])continue;
    if(old){old.mask[0]|=mask[0];old.mask[1]|=mask[1];old.cursor=0;old.y=undefined;continue}
-   if(this.count>=4096)break;jobs.set(key,{x:x*8,z:z*8,cursor:0,mask});this.count++;
+   if(this.count>=4096)break;const anchor=Math.max(0,Math.min(7,center.x-x*8))+8*Math.max(0,Math.min(7,center.z-z*8));jobs.set(key,{x:x*8,z:z*8,cursor:0,mask,order:columnOrders[anchor]});this.count++;
   }
   if(jobs.size)this.pending.set(owner,jobs);
  }
@@ -36,15 +37,15 @@ export class AmbientDecay{
     const [key,tile]=jobs.entries().next().value!,valid=env.valid(owner,{x:tile.x+4,y:tile.y??0,z:tile.z+4});
     if(!valid){jobs.delete(key);this.count--;continue}
     if(valid==="defer"){jobs.delete(key);jobs.set(key,tile);break}
-    while(tile.cursor<64&&!(tile.mask[tile.cursor>>>5]&(1<<(tile.cursor&31))))tile.cursor++;
+    while(tile.cursor<64&&!(tile.mask[tile.order[tile.cursor]>>>5]&(1<<(tile.order[tile.cursor]&31))))tile.cursor++;
     if(tile.cursor>=64){jobs.delete(key);this.count--;continue}
-    const pos={x:tile.x+tile.cursor%8,y:tile.y??0,z:tile.z+Math.floor(tile.cursor/8)};reads++;
+    const column=tile.order[tile.cursor],pos={x:tile.x+column%8,y:tile.y??0,z:tile.z+Math.floor(column/8)};reads++;
     let result:"next"|"column"|"defer";
     if(tile.y===undefined){const top=env.top(owner,pos);if(typeof top==="number"){tile.y=top;tile.bottom=top-48;continue}result=top==="defer"?"defer":"column"}
     else result=env.cell(owner,pos);
     if(result==="defer"){jobs.delete(key);jobs.set(key,tile);break}
     if(result==="next"){tile.y=tile.y!-1;if(tile.y!<tile.bottom!)result="column"}
-    if(result==="column"){const half=tile.cursor>>>5,bit=1<<(tile.cursor&31),done=this.completed.get(key)??[0,0];tile.mask[half]&=~bit;done[half]|=bit;this.completed.set(key,done);if(this.completed.size>4096)this.completed.delete(this.completed.keys().next().value!);tile.cursor++;tile.y=undefined;this.columns++}
+    if(result==="column"){const half=column>>>5,bit=1<<(column&31),done=this.completed.get(key)??[0,0];tile.mask[half]&=~bit;done[half]|=bit;this.completed.set(key,done);if(this.completed.size>4096)this.completed.delete(this.completed.keys().next().value!);tile.cursor++;tile.y=undefined;this.columns++}
     if(!tile.mask[0]&&!tile.mask[1]){jobs.delete(key);this.count--;}
    }
    if(jobs.size)this.pending.set(owner,jobs);
@@ -52,4 +53,5 @@ export class AmbientDecay{
  }
  get size():number{return this.count}
  has(owner:number):boolean{return this.pending.has(owner)}
+ forget(owner:number):void{this.count-=this.pending.get(owner)?.size??0;this.pending.delete(owner);for(const key of this.completed.keys())if(key.startsWith(owner+":"))this.completed.delete(key)}
 }

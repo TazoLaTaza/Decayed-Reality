@@ -6,14 +6,15 @@ export const SOLIDIFIED_DECADENCE="decayed:solidified_decadence";
 export const WITHERED_SHORT_GRASS="decayed:withered_short_grass";
 export const WITHERED_TALL_GRASS="decayed:withered_tall_grass";
 export const isCorruptibleFluid=(type:string):boolean=>/^minecraft:(?:flowing_)?(?:water|lava)$/.test(type);
-export const vegetationKind=(type:string,states:Record<string,string|number|boolean>):"short"|"tall"|"vine"|undefined=>{
+export const vegetationKind=(type:string,states:Record<string,string|number|boolean>):"short"|"tall"|"vine"|"roots"|undefined=>{
+ if(type==="minecraft:snow_layer")return "roots";
  if(type==="minecraft:vine")return "vine";
  if(["minecraft:tall_grass","minecraft:large_fern"].includes(type)||type==="minecraft:double_plant"&&["grass","fern"].includes(String(states.double_plant_type)))return "tall";
  if(["minecraft:short_grass","minecraft:fern","minecraft:deadbush","minecraft:dead_bush","minecraft:bush","minecraft:firefly_bush","minecraft:sweet_berry_bush","minecraft:azalea","minecraft:flowering_azalea","minecraft:short_dry_grass","minecraft:tall_dry_grass"].includes(type)||type==="minecraft:tallgrass")return "short";
 };
 export type EcologyCell={type:string;states:Record<string,string|number|boolean>;owner?:number};
 export type EcologyJob={queuedAt?:number;retryAt?:number;dimension:string;pos:Position;anchor:Position;owner:number;depth:number;tries:number};
-export type EcologyEnvironment={read:(dimension:string,pos:Position)=>EcologyCell|"defer"|undefined;valid:(owner:number)=>boolean|"defer";convert:(job:EcologyJob,cell:EcologyCell)=>"placed"|"blocked"|"defer"};
+export type EcologyEnvironment={bulk?:(jobs:readonly EcologyJob[])=>readonly EcologyJob[];read:(dimension:string,pos:Position)=>EcologyCell|"defer"|undefined;valid:(owner:number)=>boolean|"defer";convert:(job:EcologyJob,cell:EcologyCell)=>"placed"|"blocked"|"defer"};
 export class DecadenceEcology{
  private jobs=new Map<string,EcologyJob>();
  private transferCursor=0;
@@ -26,6 +27,7 @@ export class DecadenceEcology{
  dirty=false;
  get pending():number{return this.jobs.size}
  has(owner:number):boolean{for(const job of this.jobs.values())if(job.owner===owner)return true;return false}
+ forget(owner:number):void{for(const [key,job]of this.jobs)if(job.owner===owner){this.jobs.delete(key);this.track(job,-1);this.dirty=true}}
  private enqueue(job:EcologyJob):void{job.queuedAt??=this.tick;const key=job.dimension+":"+job.pos.x+","+job.pos.y+","+job.pos.z;if(!this.jobs.has(key)&&this.jobs.size<96){this.jobs.set(key,job);this.track(job,1);this.dirty=true}}
  transfer(colonies:ReadonlyMap<number,Colony>):boolean{
   let changed=false;const retained=[...colonies.values()].reduce((n,colony)=>n+(colony.parkedEcology?.length??0),0);
@@ -56,6 +58,9 @@ export class DecadenceEcology{
  canSeed(dimension:string,pos:Position,points=VEIN_OFFSETS.map(offset=>({x:pos.x+offset.x,y:pos.y+offset.y,z:pos.z+offset.z}))):boolean{return this.jobs.size+points.filter(point=>!this.jobs.has(dimension+":"+point.x+","+point.y+","+point.z)).length<=96}
  seed(dimension:string,pos:Position,owner:number,points=VEIN_OFFSETS.map(offset=>({x:pos.x+offset.x,y:pos.y+offset.y,z:pos.z+offset.z}))):void{for(const point of points)this.enqueue({dimension,pos:{...point},anchor:{...pos},owner,depth:1,tries:0})}
  step(env:EcologyEnvironment,fluidDepth=2):void{
+  const candidates=[...this.jobs.values()].filter(job=>job.pos.x===job.anchor.x&&job.pos.z===job.anchor.z&&job.pos.y<job.anchor.y&&job.depth<=2&&(job.retryAt??0)<=this.tick);
+  for(const job of env.bulk?.(candidates)??[]){const key=job.dimension+":"+job.pos.x+","+job.pos.y+","+job.pos.z;if(!this.jobs.delete(key))continue;this.track(job,-1);this.dirty=true;if(job.depth<2)this.enqueue({...job,pos:{...job.pos,y:job.pos.y-1},depth:job.depth+1,tries:0,retryAt:this.tick+1});}
+
   for(let n=0;n<4&&this.jobs.size;n++){
    const [key,job]=this.jobs.entries().next().value!;this.jobs.delete(key);this.track(job,-1);this.dirty=true;const valid=env.valid(job.owner);if(valid==="defer"){this.enqueue(job);continue}if(!valid)continue;
    if((job.retryAt??0)>this.tick){this.enqueue(job);continue}

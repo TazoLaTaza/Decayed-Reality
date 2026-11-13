@@ -2,6 +2,15 @@
   "format_version": "1.8.0",
   "render_controllers": {
     "controller.render.decayed.sickness_armor": {
+      "arrays": {
+        "textures": {
+          "Array.variants": [
+            "Texture.variant1",
+            "Texture.variant2",
+            "Texture.variant3"
+          ]
+        }
+      },
       "geometry": "Geometry.default",
       "materials": [
         {
@@ -9,11 +18,21 @@
         }
       ],
       "textures": [
-        "Texture.default"
+        "Array.variants[math.clamp(q.property('decayed:sickness_texture') - 1, 0, 2)]"
       ],
+      "uv_anim": {
+        "scale": [
+          1,
+          0.0625
+        ],
+        "offset": [
+          0,
+          "math.floor((q.property('decayed:sickness_stage') >= 5 ? 1.0 : q.property('decayed:sickness_stage') >= 4 ? 0.65 : 0.35) * (0.85 + 0.15 * (1.0 - q.heartbeat_phase)) * 15.0) / 16.0"
+        ]
+      },
       "part_visibility": [
         {
-          "*": "!c.is_first_person"
+          "*": "!(v.is_first_person ?? 0.0)"
         }
       ]
     }

@@ -4,7 +4,8 @@
     "description": {
       "identifier": "decayed:withering_grass_block",
       "menu_category": {
-        "category": "nature"
+        "category": "nature",
+        "group": "decayed:itemGroup.withered_plants"
       }
     },
     "components": {
@@ -39,12 +40,11 @@
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 0.6
       },
-      "minecraft:friction": 0.3,
+      "minecraft:friction": 0.4,
       "minecraft:map_color": "#777371",
       "minecraft:loot": "loot_tables/blocks/withering_grass_block.json",
       "tag:minecraft:dirt": {},
-      "tag:minecraft:grass": {},
-      "decayed:withering_grass": {}
+      "tag:minecraft:grass": {}
     }
   }
 }

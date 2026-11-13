@@ -11,6 +11,7 @@ export class VeinProofCache{
  readonly metrics={hits:0,misses:0,invalidations:0,searches:0,revalidations:0,deferred:0};
  private remove(id:string):void{const entry=this.entries.get(id);if(!entry)return;this.entries.delete(id);this.validated.delete(id);for(const node of entry.path)for(const pos of [node.layer,node.support]){const dependency=key(entry.dimension,pos),set=this.dependencies.get(dependency);set?.delete(id);if(!set?.size)this.dependencies.delete(dependency)}}
  begin():void{this.negative.clear();this.validated.clear()}
+ forget(owner:number):void{for(const [id,entry]of this.entries)if(entry.owner===owner)this.remove(id);this.negative.clear()}
  invalidate(dimension:string,pos:Position):void{this.negative.clear();for(const id of [...this.dependencies.get(key(dimension,pos))??[]]){this.remove(id);this.metrics.invalidations++}}
  clear():void{this.metrics.invalidations+=this.entries.size;this.entries.clear();this.dependencies.clear();this.negative.clear();this.validated.clear()}
  check(dimension:string,pos:Position,owner:number,read:(pos:Position)=>ReturnType<VeinEnvironment["read"]>,heading?:Position):boolean|"defer"{

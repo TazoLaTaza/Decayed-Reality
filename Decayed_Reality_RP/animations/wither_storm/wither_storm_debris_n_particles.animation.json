@@ -1341,67 +1341,11 @@
 			"sound_effects": {
 				"0.0": {
 					"effect": "storm_whispers"
-				},
-				"3.75": {
-					"effect": "devour_thunder"
-				},
-				"10.3333": {
-					"effect": "devour_thunder"
-				},
-				"17.5": {
-					"effect": "devour_thunder"
-				},
-				"25.1667": {
-					"effect": "devour_thunder"
-				},
-				"34.6667": {
-					"effect": "devour_thunder"
-				},
-				"42.4167": {
-					"effect": "devour_thunder"
-				},
-				"50.8333": {
-					"effect": "devour_thunder"
-				},
-				"58.3333": {
-					"effect": "devour_thunder"
 				}
 			},
 			"particle_effects": {
 				"0.0": {
 					"effect": "storm_devour_glow",
-					"locator": "devour_glow"
-				},
-				"3.4167": {
-					"effect": "storm_devour_flash",
-					"locator": "devour_glow"
-				},
-				"10.0": {
-					"effect": "storm_devour_flash",
-					"locator": "devour_glow"
-				},
-				"17.1667": {
-					"effect": "storm_devour_flash",
-					"locator": "devour_glow"
-				},
-				"24.8333": {
-					"effect": "storm_devour_flash",
-					"locator": "devour_glow"
-				},
-				"34.3333": {
-					"effect": "storm_devour_flash",
-					"locator": "devour_glow"
-				},
-				"42.0833": {
-					"effect": "storm_devour_flash",
-					"locator": "devour_glow"
-				},
-				"50.5": {
-					"effect": "storm_devour_flash",
-					"locator": "devour_glow"
-				},
-				"58.0": {
-					"effect": "storm_devour_flash",
 					"locator": "devour_glow"
 				}
 			}

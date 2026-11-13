@@ -81,6 +81,24 @@
           ],
           "default": 0,
           "client_sync": true
+        },
+        "decayed:sickness_stage": {
+          "type": "int",
+          "range": [
+            0,
+            5
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "decayed:sickness_texture": {
+          "type": "int",
+          "range": [
+            0,
+            3
+          ],
+          "default": 0,
+          "client_sync": true
         }
       },
       "scripts": {
@@ -453,6 +471,9 @@
             }
           }
         ]
+      },
+      "minecraft:heartbeat": {
+        "interval": "q.property('decayed:sickness_stage') >= 3 ? 1.5 - 0.2 * (q.property('decayed:sickness_stage') - 3) : 0.0"
       }
     },
     "events": {

@@ -21,6 +21,7 @@ import { FLUID_DEFS, FLUID_NS, FLUID_STATES, WASHABLE } from "../fluids/fluids.g
 import { state, withState } from "../content/blockState.js";
 import { countRuntimeOperation, profileBlockComponent, profileCallback } from "../core/RuntimePerformance.js";
 import { reportCaughtError } from "../core/diagnostics.js";
+import {scheduleNextTick} from "../core/Scheduler.js";
 
 const SCOPE = "content/fluids";
 const CAULDRON_LEVEL_STATE = "decayed:level";
@@ -264,7 +265,7 @@ const queueWorldPour = (
   targetLoc: Vector3
 ): void => {
   const loc = { ...targetLoc };
-  system.run(() => {
+  scheduleNextTick(`${SCOPE}/pour`,"gameplay",() => {
     try {
       if (!player.isValid || player.dimension.id !== dimension.id) return;
       const mode = player.getGameMode();
@@ -307,7 +308,7 @@ const queueWorldPour = (
 
 const queueWorldPickup = (player: Player, dimension: Dimension, slot: number, srcLoc: Vector3): void => {
   const loc = { ...srcLoc };
-  system.run(() => {
+  scheduleNextTick(`${SCOPE}/pickup`,"gameplay",() => {
     try {
       if (!player.isValid || player.dimension.id !== dimension.id) return;
       const mode = player.getGameMode();
@@ -344,7 +345,7 @@ const queueCustomCauldronMutation = (
 ): void => {
   const dimension = block.dimension;
   const loc = { ...block.location };
-  system.run(() => {
+  scheduleNextTick(`${SCOPE}/cauldron`,"gameplay",() => {
     try {
       if (!player.isValid || player.dimension.id !== dimension.id) return;
       if (player.getGameMode() === GameMode.Spectator) return;
@@ -460,7 +461,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe(
           const dimension = event.block.dimension;
           const loc = { ...event.block.location };
           const slot = player.selectedSlotIndex;
-          system.run(() => {
+          scheduleNextTick(`${SCOPE}/fill-cauldron`,"gameplay",() => {
             try {
               if (!player.isValid || player.dimension.id !== dimension.id) return;
               if (player.getGameMode() === GameMode.Spectator) return;

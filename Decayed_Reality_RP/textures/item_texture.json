@@ -1,30 +1,29 @@
 {
 	"texture_data": {
-"spawn_egg_decaying_cat": {
-  "textures": "textures/items/spawn_egg_decaying_cat"
-},
-"spawn_egg_decaying_human": {
-  "textures": "textures/items/spawn_egg_decaying_human"
-},
-"spawn_egg_decaying_sheep": {
-  "textures": "textures/items/spawn_egg_decaying_sheep"
-},
-"spawn_egg_decaying_wolf": {
-  "textures": "textures/items/spawn_egg_decaying_wolf"
-},
-"spawn_egg_decaying_pig": {
-  "textures": "textures/items/spawn_egg_decaying_pig"
-},
-"spawn_egg_decaying_cow": {
-  "textures": "textures/items/spawn_egg_decaying_cow"
-},
-"spawn_egg_decaying_chicken": {
-  "textures": "textures/items/spawn_egg_decaying_chicken"
-},
-"withered_chicken_baby_egg": {
-  "textures": "textures/items/withered_chicken_baby_egg"
-},
-
+		"spawn_egg_decaying_cat": {
+			"textures": "textures/items/spawn_egg_decaying_cat"
+		},
+		"spawn_egg_decaying_human": {
+			"textures": "textures/items/spawn_egg_decaying_human"
+		},
+		"spawn_egg_decaying_sheep": {
+			"textures": "textures/items/spawn_egg_decaying_sheep"
+		},
+		"spawn_egg_decaying_wolf": {
+			"textures": "textures/items/spawn_egg_decaying_wolf"
+		},
+		"spawn_egg_decaying_pig": {
+			"textures": "textures/items/spawn_egg_decaying_pig"
+		},
+		"spawn_egg_decaying_cow": {
+			"textures": "textures/items/spawn_egg_decaying_cow"
+		},
+		"spawn_egg_decaying_chicken": {
+			"textures": "textures/items/spawn_egg_decaying_chicken"
+		},
+		"withered_chicken_baby_egg": {
+			"textures": "textures/items/withered_chicken_baby_egg"
+		},
 		"withered_brick": {
 			"textures": "textures/items/withered_brick.png"
 		},
@@ -466,30 +465,30 @@
 		"decayed:invisible_block": {
 			"textures": "textures/items/invisible_block_item"
 		},
-"sickened_beef": {
-	"textures": "textures/items/sickened/sickened_beef"
-},
-"cooked_sickened_beef": {
-	"textures": "textures/items/sickened/sickened_beef_cooked"
-},
-"sickened_porkchop": {
-	"textures": "textures/items/sickened/sickened_porkchop"
-},
-"cooked_sickened_porkchop": {
-	"textures": "textures/items/sickened/sickened_porkchop_cooked"
-},
-"sickened_chicken": {
-	"textures": "textures/items/sickened/sickened_chicken"
-},
-"cooked_sickened_chicken": {
-	"textures": "textures/items/sickened/sickened_chicken_cooked"
-},
-"sickened_mutton": {
-	"textures": "textures/items/sickened/sickened_mutton"
-},
-"cooked_sickened_mutton": {
-	"textures": "textures/items/sickened/sickened_mutton_cooked"
-}
+		"sickened_beef": {
+			"textures": "textures/items/sickened/sickened_beef"
+		},
+		"cooked_sickened_beef": {
+			"textures": "textures/items/sickened/sickened_beef_cooked"
+		},
+		"sickened_porkchop": {
+			"textures": "textures/items/sickened/sickened_porkchop"
+		},
+		"cooked_sickened_porkchop": {
+			"textures": "textures/items/sickened/sickened_porkchop_cooked"
+		},
+		"sickened_chicken": {
+			"textures": "textures/items/sickened/sickened_chicken"
+		},
+		"cooked_sickened_chicken": {
+			"textures": "textures/items/sickened/sickened_chicken_cooked"
+		},
+		"sickened_mutton": {
+			"textures": "textures/items/sickened/sickened_mutton"
+		},
+		"cooked_sickened_mutton": {
+			"textures": "textures/items/sickened/sickened_mutton_cooked"
+		}
 	},
 	"resource_pack_name": "New Project",
 	"texture_name": "atlas.items"

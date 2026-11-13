@@ -1,0 +1,19 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.decayed.devour_screen_pulse": {
+      "animation_length": 1,
+      "particle_effects": {
+        "0.0": {
+          "effect": "storm_devour_flash",
+          "locator": "devour_glow"
+        }
+      },
+      "sound_effects": {
+        "0.3333": {
+          "effect": "devour_thunder"
+        }
+      }
+    }
+  }
+}

@@ -197,6 +197,7 @@
 				"block180": "textures/entity/cluster/blocks/stone/deepslate",
 				"block181": "textures/entity/cluster/blocks/utility/fire",
 				"block182": "textures/entity/cluster/blocks/foliage/short_grass",
+				"block183": "textures/entity/cluster/blocks/foliage/withering_grass_block",
 				"cluster1": "textures/entity/cluster/blocks/utility/cluster1",
 				"cluster2": "textures/entity/cluster/blocks/utility/cluster2",
 				"cluster3": "textures/entity/cluster/blocks/utility/cluster3",

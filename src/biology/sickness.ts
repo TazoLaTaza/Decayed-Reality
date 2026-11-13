@@ -62,7 +62,7 @@ export const setSicknessStage=(player:Player,stage:number):void=>{
   const newlyInfected=read(player,AGE)===undefined;
   write(player,IMMUNE);write(player,AGE,(stage-1)*Math.max(1,setting("sickness.stage_duration",SICKNESS_STEP*4)));write(player,DOSE,SICKNESS_EXPOSURE);write(player,STAGE,stage);
   if(newlyInfected)shakeOnset(player);
-  last.set(player,system.currentTick);hud.delete(player.id);maintainSicknessInventory(player,stage,true);updateSicknessOverlay(player,stage,!!exposureOwners.get(player));showHud(player,stage,SICKNESS_EXPOSURE);
+  last.set(player,system.currentTick);hud.delete(player.id);maintainSicknessInventory(player,stage,true);updateSicknessOverlay(player,stage,!!exposureOwners.get(player),sicknessStageProgress(number(player,AGE),setting("sickness.stage_duration",SICKNESS_STEP*4)));showHud(player,stage,SICKNESS_EXPOSURE);
 };
 export const addSicknessExposure=(entity:Entity,amount:number,source="exposure",owner?:Entity):boolean=>{
   try{
@@ -79,7 +79,7 @@ export const addSicknessExposure=(entity:Entity,amount:number,source="exposure",
       write(entity,AGE,0);write(entity,STAGE,1);
       if(entity.typeId==="minecraft:player"){const player=entity as Player;shakeOnset(player);player.sendMessage({translate:"decayed.sickness.infected"});player.playSound("mob.zombie.say",{pitch:.6,volume:.5})}
     }
-    if(entity.typeId==="minecraft:player")recordSicknessRadiation(entity,Math.ceil((cache.players?.length??0)/4)*5+10);
+    if(entity.typeId==="minecraft:player")recordSicknessRadiation(entity,Math.ceil((cache.players?.length??0)/4)*5+10,Math.min(1,amount/100));
     return true;
   }catch(error){reportCaughtError("biology/sickness","apply exposure",error);return false}
 };
@@ -97,6 +97,7 @@ export const sampleSicknessExposure=(entity:Entity,elapsed:number):number|undefi
   }catch(error){reportCaughtError("biology/sickness","sample cached Storm",error,{cooldownTicks:100})}
   if(responsible&&number(entity,DOSE)>0&&read(entity,SICKNESS_OWNER)===undefined){const id=stormEncounterId(responsible);if(id&&read(entity,AGE)!==undefined)entity.setDynamicProperty(SICKNESS_OWNER,id)}
   exposureOwners.set(entity,responsible);
+  if(entity.typeId==="minecraft:player"&&(groundDose>0||stormDose>0))recordSicknessRadiation(entity,Math.ceil((cache.players?.length??0)/4)*5+10,Math.min(1,groundDose/.25*setting("sickness_corruption_exposure")+stormDose/.025*setting("sickness_storm_exposure")));
   return Math.max(0,elapsed)*(groundDose*setting("sickness_corruption_exposure")+stormDose*setting("sickness_storm_exposure"));
 };
 export const updateSickness=(entity:Entity,elapsed:number):number=>{
@@ -131,8 +132,8 @@ export const updateSickness=(entity:Entity,elapsed:number):number=>{
 const tickPlayer=(player:Player):void=>{
   const elapsed=Math.min(1200,Math.max(0,system.currentTick-(last.get(player)??system.currentTick)));last.set(player,system.currentTick);
   const owner=read(player,SICKNESS_OWNER);if(typeof owner==="string"&&encounterDefeated(owner))cureSickness(player);
-  if(!sicknessEnabled()||!["Survival","Adventure"].includes(player.getGameMode())){resetSicknessOverlay(player);maintainSicknessInventory(player,number(player,STAGE));resetSicknessEpisodes(player);clearHud(player);return}
-  const stage=updateSickness(player,elapsed)||number(player,STAGE),dose=number(player,DOSE);updateSicknessOverlay(player,stage,!!exposureOwners.get(player));maintainSicknessInventory(player,stage);tickSicknessEpisode(player,stage);showHud(player,stage,dose);
+  if(!sicknessEnabled()||!["Survival","Adventure"].includes(player.getGameMode())){resetSicknessOverlay(player,true);maintainSicknessInventory(player,number(player,STAGE));resetSicknessEpisodes(player,true);clearHud(player);return}
+  const stage=updateSickness(player,elapsed)||number(player,STAGE),dose=number(player,DOSE);updateSicknessOverlay(player,stage,!!exposureOwners.get(player),sicknessStageProgress(number(player,AGE),setting("sickness.stage_duration",SICKNESS_STEP*4)));maintainSicknessInventory(player,stage);tickSicknessEpisode(player,stage);showHud(player,stage,dose);
 };
 scheduleInterval("biology/sickness","gameplay",()=>{
   const players=cache.players??[];for(let n=0;n<Math.min(4,players.length);n++){const player=players[cursor++%players.length];if(player?.isValid)try{tickPlayer(player)}catch(error){reportCaughtError("biology/sickness","update player",error)}}

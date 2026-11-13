@@ -15,6 +15,7 @@ export class NaturalCollapse{
  dirty=false;
  readonly metrics={checked:0,collapsed:0,deferred:0};
  get size():number{return this.candidates.size}
+ forget=(owner:number):void=>{for(const [key,candidate]of this.candidates)if(candidate.cell.owner===owner){this.candidates.delete(key);this.dirty=true}};
  offer=(cell:OwnedCell,min:number,max:number):void=>{
   if(cell.kind!==0||!NATURAL_COLLAPSE_TYPES.has(cell.type)||this.candidates.has(cell.key+":"+cell.index)||this.size>=CAPACITY)return;
   if(!Number.isSafeInteger(min)||!Number.isSafeInteger(max)||min<1||max<min||max>72000)throw new Error("Invalid natural collapse delays.");

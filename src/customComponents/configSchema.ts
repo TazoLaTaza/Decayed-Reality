@@ -77,6 +77,7 @@ export const CONFIG_SCHEMA=[
   numberSetting("decadence.surface_bias","Decadence","Decadence surface preference","Priority of exposed top terrain over walls and caves.",8,0,16,1),
   numberSetting("decadence.width_multiplier","Decadence","Decadence route width","Width of irregular corruption routes under the same conversion budget.",1,.5,3,.25),
   numberSetting("decadence.cleanup_rate","Decadence","Decadence collapse rate","Maximum owned blocks removed per tick after a starter is destroyed. Shares the terrain write budget.",3,1,3,1),
+  numberSetting("decadence.inactive_expiry_ticks","Decadence","Inactive colony expiration","Gameplay ticks without loaded colony terrain or players within 256 blocks before permanent retirement. Existing corrupted terrain remains.",72000,1200,12096000,1200),
   booleanSetting("decadence.natural_collapse","Decadence","Gradual terrain collapse","Allow naturally corrupted unsupported terrain to loosen after a long loaded delay."),
   numberSetting("decadence.collapse_min_ticks","Decadence","Minimum terrain deterioration time","Minimum sampled loaded ticks before a selected natural block may fall.",12000,1200,72000,1200),
   numberSetting("decadence.collapse_max_ticks","Decadence","Maximum terrain deterioration time","Maximum initial delay for selected blocks. Must be at least the minimum.",36000,1200,72000,1200),
