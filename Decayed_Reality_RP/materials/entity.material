@@ -329,9 +329,6 @@
             ]
         },
         "decayed_sickness_overlay:entity_alphablend": {
-            "+defines": [
-                "USE_UV_ANIM"
-            ],
             "samplerStates": [
                 {
                     "samplerIndex": 0,

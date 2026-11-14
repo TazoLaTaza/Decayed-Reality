@@ -3,30 +3,30 @@
   "animations": {
     "animation.decayed.devour_screen_pulses": {
       "loop": true,
-      "animation_length": 60,
+      "animation_length": 120,
       "timeline": {
-        "3.4167": [
+        "6.8334": [
           "/scriptevent decayed:devour_screen_pulse flash"
         ],
-        "10.0": [
+        "20.0000": [
           "/scriptevent decayed:devour_screen_pulse flash"
         ],
-        "17.1667": [
+        "34.3334": [
           "/scriptevent decayed:devour_screen_pulse flash"
         ],
-        "24.8333": [
+        "49.6666": [
           "/scriptevent decayed:devour_screen_pulse flash"
         ],
-        "34.3333": [
+        "68.6666": [
           "/scriptevent decayed:devour_screen_pulse flash"
         ],
-        "42.0833": [
+        "84.1666": [
           "/scriptevent decayed:devour_screen_pulse flash"
         ],
-        "50.5": [
+        "101.0000": [
           "/scriptevent decayed:devour_screen_pulse flash"
         ],
-        "58.0": [
+        "116.0000": [
           "/scriptevent decayed:devour_screen_pulse flash"
         ]
       }

@@ -4,7 +4,7 @@ import {Config} from "../customComponents/config.js";
 import {configBookOpen,standaloneTentacleVictims} from "../core/HudPriority.js";
 import {stormTentacleVictims} from "../systems/stormTentacleReservations.js";
 import {reportCaughtError} from "../core/diagnostics.js";
-import {HEADACHE_WINDOWS,headacheWindow,sicknessScreenStrength,devourScreenFalloff,screenFlashEnvelope} from "./sicknessScreenMath.js";
+import {HEADACHE_WINDOWS,headacheWindow,sicknessScreenStrength,devourScreenFalloff,screenFlashEnvelope,DEVOUR_SCREEN_FLASH_TICKS} from "./sicknessScreenMath.js";
 type Screen={player:Player;dimension:string;actor?:Entity;announced:boolean;strength:number;exposure:number;until:number;idleSince?:number;headache?:{severity:1|2;start:number;window:number};flashes:{start:number;strength:number}[];sent:Map<string,number>};
 const screens=new Map<string,Screen>(),actorKey="decayed:screen_actor";
 const stateFor=(player:Player):Screen=>{
@@ -64,7 +64,7 @@ export const triggerDevourScreenPulse=(storm:Entity):void=>{
   const point=player.location,strength=devourScreenFalloff(Math.hypot(point.x-origin.x,point.y-origin.y,point.z-origin.z));if(!strength)continue;
   const state=stateFor(player),now=system.currentTick;
   syncActor(state);
-  state.flashes=state.flashes.filter(flash=>now-flash.start<20);
+  state.flashes=state.flashes.filter(flash=>now-flash.start<DEVOUR_SCREEN_FLASH_TICKS);
   const simultaneous=state.flashes.find(flash=>flash.start===now);
   if(simultaneous)simultaneous.strength=1-(1-simultaneous.strength)*(1-strength);else state.flashes.push({start:now,strength});
  }
@@ -74,13 +74,13 @@ export const tickSicknessScreens=():void=>{
  for(const state of screens.values())try{
   const player=state.player;
   if(!player.isValid||player.dimension.id!==state.dimension||(player.getComponent("minecraft:health")?.currentValue??0)<=0){removeSicknessScreen(player.id);continue}
-  if(state.strength===0&&now>=state.until&&!state.headache&&!state.flashes.some(flash=>now-flash.start<20)){state.idleSince??=now;if(now-state.idleSince>=120){removeSicknessScreen(player.id);continue}}else state.idleSince=undefined;
+  if(state.strength===0&&now>=state.until&&!state.headache&&!state.flashes.some(flash=>now-flash.start<DEVOUR_SCREEN_FLASH_TICKS)){state.idleSince??=now;if(now-state.idleSince>=120){removeSicknessScreen(player.id);continue}}else state.idleSince=undefined;
   if(now%5===0){
    syncActor(state);
    set(state,"sickness",state.strength);set(state,"radiation",now<state.until?state.exposure:0);
   }
   tickHeadache(state);
-  if(state.flashes.length){state.flashes=state.flashes.filter(flash=>now-flash.start<20);set(state,"flash",Math.min(.35,state.flashes.reduce((sum,flash)=>sum+flash.strength*screenFlashEnvelope(now-flash.start)*.35,0)))}else set(state,"flash",0);
+  if(state.flashes.length){state.flashes=state.flashes.filter(flash=>now-flash.start<DEVOUR_SCREEN_FLASH_TICKS);set(state,"flash",Math.min(.35,state.flashes.reduce((sum,flash)=>sum+flash.strength*screenFlashEnvelope(now-flash.start)*.35,0)))}else set(state,"flash",0);
  }catch(error){reportCaughtError("biology/sickness","screen layers",error,{cooldownTicks:100})}
 };
 system.afterEvents.scriptEventReceive.subscribe(({id,sourceEntity})=>{if(id==="decayed:devour_screen_pulse"&&sourceEntity)try{triggerDevourScreenPulse(sourceEntity)}catch(error){reportCaughtError("biology/sickness","Devour screen pulse",error)}});

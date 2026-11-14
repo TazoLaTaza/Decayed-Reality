@@ -2,7 +2,7 @@
   "format_version": "1.8.0",
   "animations": {
     "animation.decayed.devour_screen_pulse": {
-      "animation_length": 1,
+      "animation_length": 2,
       "particle_effects": {
         "0.0": {
           "effect": "storm_devour_flash",
@@ -10,7 +10,7 @@
         }
       },
       "sound_effects": {
-        "0.3333": {
+        "0.6666": {
           "effect": "devour_thunder"
         }
       }

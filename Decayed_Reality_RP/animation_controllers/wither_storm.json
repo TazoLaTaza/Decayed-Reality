@@ -288,7 +288,7 @@
               "awaken": "query.is_chested"
             }
           ],
-          "blend_transition": 1
+          "blend_transition": 1.8833
         },
         "awaken": {
           "animations": [
@@ -339,7 +339,7 @@
               "idle_left": "query.all_animations_finished"
             }
           ],
-          "blend_transition": 1
+          "blend_transition": 1.5313
         },
         "idle_left": {
           "animations": [
@@ -379,7 +379,7 @@
               "idle_right": "query.all_animations_finished"
             }
           ],
-          "blend_transition": 1
+          "blend_transition": 1.3208
         },
         "idle_right": {
           "animations": [
@@ -397,7 +397,7 @@
               "severed_left_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='severed_left'"
             }
           ],
-          "blend_transition": 0.5,
+          "blend_transition": 0.5854,
           "animations": [
             {
               "severed_left_idle": "!v.s_enabled"
@@ -441,7 +441,7 @@
               "severed_right_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='severed_right'"
             }
           ],
-          "blend_transition": 0.5,
+          "blend_transition": 0.5896,
           "animations": [
             {
               "severed_right_idle": "!v.s_enabled"
@@ -495,7 +495,8 @@
             {
               "agitated": "query.health<900"
             }
-          ]
+          ],
+          "blend_transition": 0.75
         },
         "agitated": {
           "animations": [

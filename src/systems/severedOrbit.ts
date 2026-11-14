@@ -77,6 +77,8 @@ interface FormationState{
 }
 
 interface SeveredState{
+  anchor?:Entity;
+  lastOrbitTick?:number;
   catalystDetached?:boolean;
   seed:number;
   lane:1|-1;
@@ -279,7 +281,8 @@ const targetPosition=(center:Vector3,formation:FormationState,state:SeveredState
   }
 
   const speedFactor=1+state.lane*LANE_SPEED_ASYMMETRY;
-  state.orbitAngle+=formation.angularSpeed*speedFactor*state.orbitDirection;
+  state.orbitAngle+=formation.angularSpeed*speedFactor*state.orbitDirection*Math.max(1,Math.min(20,tick-(state.lastOrbitTick??tick-1)));
+  state.lastOrbitTick=tick;
   if(state.orbitAngle>TAU)state.orbitAngle-=TAU;
   else if(state.orbitAngle<0)state.orbitAngle+=TAU;
 
@@ -384,7 +387,7 @@ const clampToRadius=(position:Vector3,center:Vector3,state:SeveredState):Vector3
 const moveSevered=(entity:Entity,anchor:Entity,formation:FormationState,peers:Entity[],tick:number):void=>{
   let location:Vector3,center:Vector3;
   try{location=entity.location;center=anchor.location}catch(error){reportCaughtError("systems/severedOrbit","location=entity.location;center=anchor.location at source line 375",error);return}
-  const state=stateFor(entity,tick),centerDistance=distance(location,center);
+  const state=stateFor(entity,tick),centerDistance=distance(location,center);state.anchor=anchor;
   if(steerStormCatalyst(entity)){setCatalystDetached(entity,state,true);state.velocity={x:0,y:0,z:0};return}
   if(state.catalystDetached){
     const returning=targetPosition(center,formation,state,tick),dx=returning.x-center.x,dz=returning.z-center.z,length=Math.hypot(dx,dz)||1;
@@ -481,14 +484,26 @@ scheduleInterval("systems/severedOrbit","gameplay",()=>{
 
   cleanup(tick);
 },1);
-// Native dragon AI resets pitch when the budgeted orbit update is deferred.
+// Continue cached formations without repeating anchor discovery under scheduler pressure.
 scheduleVisualContinuity("systems/severedOrbit/facing",()=>{
   const tick=system.currentTick;
   for(const entity of cache.dragons??[]){
-    const state=states.get(entity.id);
-    if(!state||state.catalystDetached||!valid(entity)||!activeSevered(entity)||getStormMotionOwner(entity,tick)===STORM_MOTION_OWNER.SIDE)continue;
+    if(!valid(entity)||!activeSevered(entity)||getStormMotionOwner(entity,tick)===STORM_MOTION_OWNER.SIDE)continue;
+    let state=states.get(entity.id);
+    if(!state||!valid(state.anchor)){
+      const owner=entity.getDynamicProperty("decayed:revive_owner"),anchor=typeof owner==="string"?cache.stormDragonDataById?.get(owner)?.entity:undefined;
+      if(!valid(anchor)||!anchorCandidate(anchor)||anchor.dimension.id!==entity.dimension.id)continue;
+      state=stateFor(entity,tick);state.anchor=anchor;formationFor(anchor,tick);
+    }
+    if(state.catalystDetached)continue;
     if(!claimStormMotionOwner(entity,STORM_MOTION_OWNER.SIDE,tick))continue;
-    try{entity.setRotation({x:state.pitch,y:state.yaw})}catch(error){reportCaughtError("systems/severedOrbit","restore deferred facing",error)}
+    state.lastSeenTick=tick;
+    try{
+      if(valid(state.anchor)&&state.anchor.dimension.id===entity.dimension.id){
+        const formation=formations.get(state.anchor.id);
+        if(formation){updateFormation(state.anchor,formation,tick);moveSevered(entity,state.anchor,formation,[],tick);}
+      }else entity.setRotation({x:state.pitch,y:state.yaw});
+    }catch(error){reportCaughtError("systems/severedOrbit","continue deferred patrol",error)}
   }
 },1,-90);
 onStormReloadCleanup(ids=>{for(const id of ids){states.delete(id);formations.delete(id)}});

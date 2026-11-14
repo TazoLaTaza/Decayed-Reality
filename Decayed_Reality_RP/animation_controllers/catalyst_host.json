@@ -296,7 +296,7 @@
               "destroyer_storm_idle": "query.mark_variant>=34&&query.mark_variant<35"
             }
           ],
-          "blend_transition": 1
+          "blend_transition": 1.8792
         },
         "storm_idle": {
           "animations": [
@@ -313,7 +313,7 @@
               "charging": "q.is_charged"
             }
           ],
-          "blend_transition": 1
+          "blend_transition": 1.8792
         },
         "destroyer_storm_idle": {
           "animations": [
@@ -330,7 +330,7 @@
               "charging": "q.is_charged"
             }
           ],
-          "blend_transition": 1
+          "blend_transition": 1.0382
         },
         "charging": {
           "animations": [
@@ -531,7 +531,8 @@
             {
               "healthy": "query.health>114"
             }
-          ]
+          ],
+          "blend_transition": 0.3167
         },
         "damage_state2": {
           "animations": [
@@ -541,7 +542,8 @@
             {
               "damage_state1": "query.health>90"
             }
-          ]
+          ],
+          "blend_transition": 0.2896
         }
       }
     },

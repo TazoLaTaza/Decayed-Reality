@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "decayed:broken_mind_1_stage_1",
+      "materials": {
+        "default": "decayed_sickness_overlay"
+      },
+      "textures": {
+        "default": "textures/entity/effects/generated/wither_sickness_overlay_stage_1"
+      },
+      "geometry": {
+        "default": "geometry.player.sickness"
+      },
+      "render_controllers": [
+        "controller.render.decayed.sickness_armor"
+      ]
+    }
+  }
+}

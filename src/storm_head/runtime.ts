@@ -1,5 +1,4 @@
 import { tickHeadTerrain } from "./terrain.js";
-import {tickCatalystBeamParticles} from "./catalystBeam.js";
 import { startCommandedHeadSystem,tickCommandedHeads } from "./commandedHeads.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { registerScheduledTask } from "../core/Scheduler.js";
@@ -37,7 +36,6 @@ export const startStormHeadRuntime=():void=>{
   stage("beam-locks","gameplay",90,1,1,()=>{tickBeamEntityLocks();metrics.lockCount=getBeamLockCount();metrics.clusterLockCount=getClusterBeamLockCount()});
   stage("cluster-beam-locks","cluster",90,1,1,tickClusterBeamLocks);
   stage("beam-contact","visual",60,BEAM_VISUAL_CFG.contactRefreshInterval,1,()=>tickBeamVisualContacts(1));
-  stage("catalyst-particles","visual",40,4,3,tickCatalystBeamParticles);
   stage("beam-length","visual",55,BEAM_VISUAL_CFG.interval,1,tickBeamVisualContinuity,true);
   stage("beam-acquire","gameplay",30,2,2,()=>tickBeamAcquisition(1));
   stage("ground-clusters","cluster",85,GROUND_BEAM_CFG.interval,1,tickBeamClusters);
