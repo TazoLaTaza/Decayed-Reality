@@ -40,7 +40,7 @@
 				"bite": {
 					"transitions": [
 						{
-							"default": "query.is_alive"
+							"default": "!query.is_delayed_attacking"
 						}
 					],
 					"on_entry": [

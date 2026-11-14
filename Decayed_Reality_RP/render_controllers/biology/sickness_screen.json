@@ -13,7 +13,7 @@
       ],
       "uv_anim": {
         "offset": [
-          "(math.floor(math.clamp(v.sickness, 0.0, 1.0) * 255.0) + 0.5) / 256.0",
+          "(math.floor(math.clamp(v.sickness * 0.4, 0.0, 1.0) * 255.0) + 0.5) / 256.0",
           0.5
         ],
         "scale": [

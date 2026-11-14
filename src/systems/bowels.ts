@@ -1814,9 +1814,10 @@ const fallbackImmediateTouchdownEntry = (
   }
 };
 
+const bowelsEntryPhaseAllowed=(parent:Entity):boolean=>parent.getComponent("minecraft:skin_id")?.value!==4&&!isCatalystState(parent);
 const bowelsEntryHealthAllowed=(rawParent:Entity):boolean=>{
  const parent=resolveBowelsTarget(rawParent),health=parent?.getComponent("minecraft:health")?.currentValue;
- return typeof health==="number"&&Number.isFinite(health)&&health<600;
+ return !!parent&&bowelsEntryPhaseAllowed(parent)&&typeof health==="number"&&Number.isFinite(health)&&health<600;
 };
 const retainBowelsEntry=(entity:Entity):boolean=>{
  if(!(entity instanceof Player)||entity.dimension.id===BOWELS_DIMENSION)return true;
@@ -1843,6 +1844,7 @@ export const enterBowels = (entity: Entity, targetParent: Entity): void => {
     throw new Error("Choose an active main Storm or Catalyst in your dimension.");
   }
 
+  if(!bowelsEntryPhaseAllowed(parent))throw new Error("Bowels entry is unavailable during the Commanded Wither stage.");
   if(entity instanceof Player&&!bowelsEntryHealthAllowed(parent))throw new Error("Bowels entry requires main Storm health strictly below 600.");
 
   releaseBeamLock(entity, false);

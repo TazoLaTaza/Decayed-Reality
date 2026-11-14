@@ -113,7 +113,9 @@ export const updateSickness=(entity:Entity,elapsed:number):number=>{
   const previousAge=number(entity,AGE),age=previousAge+elapsed*setting("sickness_severity"),stage=sicknessDiseaseStage(age,setting("sickness.stage_duration",SICKNESS_STEP*4));
   write(entity,AGE,age);
   const previousStage=number(entity,STAGE);write(entity,STAGE,stage);
-  const cap=Math.max(1,health.effectiveMax*sicknessCap(age)/20);if(health.currentValue>cap)health.setCurrentValue(cap);
+  if(entity.typeId!=="minecraft:player"){
+    const cap=Math.max(1,health.effectiveMax*sicknessCap(age)/20);if(health.currentValue>cap)health.setCurrentValue(cap);
+  }
   if(stage>=4&&Math.floor(age/SICKNESS_STEP)>Math.floor(previousAge/SICKNESS_STEP)){
     const damage=entity.typeId==="minecraft:player"?2:Math.min(2,Math.max(0,health.currentValue-1));
     if(damage>0)entity.applyDamage(damage,{cause:EntityDamageCause.wither});

@@ -64,7 +64,7 @@ const fallCluster=(leader:Entity):void=>{
   if(!state)return;
   const contact=findClusterGroundContact(leader);
   if(contact){
-    if(landRumbleCluster(leader,contact.block.location))return;
+    if(leader.hasTag("decayed:rumble_debris")){landRumbleCluster(leader,contact.block.location);return}
     if(restoreClusterGroup(leader,contact)>0)return;
     try{leader.applyImpulse({x:(Math.random()-0.5)*0.025,y:0.08,z:(Math.random()-0.5)*0.025})}catch(error){reportCaughtError("clusters/clusterSpawn","leader.applyImpulse({x:(Math.random()-0.5)*0.025,y:0.08,z:(Math.random()-0.5)*0.025}) at source line 53",error);}
     return;

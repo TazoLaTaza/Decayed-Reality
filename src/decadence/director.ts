@@ -4,7 +4,7 @@ import type {CorruptionStamp} from "./stamps.js";
 import {DECADENCE_CONFIG as C} from "./config.js";
 
 export type OutbreakPlan={player?:string;underground?:true;scanY?:number;id:number;center:Position;seed:number;width:number;retryAt:number;attempts:number};
-export type CorruptionEpoch={host?:{dimension:string;pos:Position;growth:number;active:boolean};cooldowns?:[string,number][];plantedStarters?:number;suspendedPlans?:OutbreakPlan[];completedRegions?:string[];growth?:number;focusSequence?:number;undergroundSkipped?:number;lastExpansion?:number;version:1;spacing:number;seed:number;sequence:number;completed:number;rejected:number;cursor:number;nextTick:number;plans:OutbreakPlan[]};
+export type CorruptionEpoch={lastPlantTick?:number;host?:{dimension:string;pos:Position;growth:number;active:boolean};cooldowns?:[string,number][];plantedStarters?:number;suspendedPlans?:OutbreakPlan[];completedRegions?:string[];growth?:number;focusSequence?:number;undergroundSkipped?:number;lastExpansion?:number;version:1;spacing:number;seed:number;sequence:number;completed:number;rejected:number;cursor:number;nextTick:number;plans:OutbreakPlan[]};
 export type DirectorEnvironment={
  owned?:boolean;cooldown?:number;
  hosts:readonly {loaded?:boolean;storm?:string;dimension:string;pos:Position;growth?:number}[];
@@ -18,6 +18,7 @@ export type DirectorEnvironment={
 const integer=(n:unknown):n is number=>Number.isSafeInteger(n)&&Number(n)>=0;
 const position=(p:Position)=>!!p&&[p.x,p.y,p.z].every(Number.isSafeInteger)&&Math.abs(p.x)<=30000000&&Math.abs(p.z)<=30000000&&Math.abs(p.y)<2048;
 export const validCorruptionEpoch=(e:CorruptionEpoch):boolean=>{
+ if(e?.lastPlantTick!==undefined&&!integer(e.lastPlantTick))return false;
  if(e?.host!==undefined&&(!e.host||typeof e.host.dimension!=="string"||e.host.dimension.length>128||!position(e.host.pos)||!integer(e.host.growth)||e.host.growth<1||e.host.growth>4||typeof e.host.active!=="boolean"))return false;
  if(e?.cooldowns!==undefined&&(!Array.isArray(e.cooldowns)||e.cooldowns.length>64||e.cooldowns.some(entry=>!Array.isArray(entry)||entry.length!==2||typeof entry[0]!=="string"||entry[0].length>128||!integer(entry[1]))||new Set(e.cooldowns.map(entry=>entry[0])).size!==e.cooldowns.length))return false;
  if(e?.plantedStarters!==undefined&&!integer(e.plantedStarters))return false;
@@ -93,6 +94,7 @@ export class DecadenceDirector{
    epoch.nextTick=tick+(epoch.sequence<4?Math.min(4,interval):interval);this.network.dirty=true;return true;
   }
   if(!epoch.plans.length||this.network.stamps.length>=C.maxStamps-2||!env.plant&&!this.network.canAdmitStamp(colony.id)||colony.nodes.length>=C.maxNodes)return false;
+  if(env.owned&&env.plant&&epoch.lastPlantTick!==undefined&&tick-epoch.lastPlantTick<(env.cooldown??400))return false;
   const ready=epoch.plans.filter(p=>p.retryAt<=tick);if(!ready.length)return false;
    const surfacePlans=ready.filter(p=>!p.underground),eligible=surfacePlans.length&&epoch.cursor%4!==3?surfacePlans:ready;
   const plan=eligible[epoch.cursor++%eligible.length];if(plan.retryAt>tick)return false;
@@ -108,6 +110,7 @@ export class DecadenceDirector{
   if(!awayFromPlayers(point)){plan.retryAt=tick+C.chunkRetryInterval;this.network.dirty=true;return false}
   if(env.plant){
    if(!env.plant(colony.dimension,point,colony,plan)){plan.retryAt=tick+C.chunkRetryInterval;this.network.dirty=true;return false}
+   if(env.owned)epoch.lastPlantTick=tick;
    epoch.plans.splice(epoch.plans.indexOf(plan),1);epoch.plantedStarters=(epoch.plantedStarters??0)+1;
    const regions=epoch.completedRegions??=[],key=point.x+","+point.z;if(!regions.includes(key)&&regions.length<4096)regions.push(key);epoch.completedRegions=regions;
    this.network.dirty=true;return true;

@@ -883,7 +883,7 @@
             "catalyst_c_admin_damage_state": "(q.property('decayed:catalyst') && q.skin_id == 4) && (query.mark_variant>=0)"
           },
           {
-            "catalyst_c_dash": "(q.property('decayed:catalyst') && q.skin_id == 4) && (q.health>1)"
+            "catalyst_c_dash": "q.property('decayed:catalyst') && q.skin_id == 4 && q.health > 1 && q.mark_variant < 16"
           },
           {
             "catalyst_c_wither_ambience": "(q.property('decayed:catalyst') && q.skin_id == 4) && (1)"
@@ -2159,7 +2159,7 @@
           "controller.render.wither_storm_devour_phase_body_pulsate": "(!q.property('decayed:catalyst') && q.skin_id != 0) && (query.variant>=16&&query.skin_id==3&&query.health<950)"
         },
         {
-          "controller.render.wither_storm.beam": "(!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10)"
+          "controller.render.wither_storm.beam": "(!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10) && !q.property('decayed:commanded_head')"
         },
         {
           "controller.render.wither_storm.head_dragon_skin": "(!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==10)"

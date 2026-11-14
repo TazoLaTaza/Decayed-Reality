@@ -105,7 +105,7 @@ scheduleInterval("biology/sickened","gameplay",()=>{
    countRuntimeOperation("entityQueries");
    for(const target of entity.dimension.getEntities({location:entity.location,maxDistance:3,closest:4,families:["mob"]}))if(types.has(target.typeId))addSicknessExposure(target,100,"sickened-proximity",entity);
    const previous=trailLast.get(entity),p=entity.location;
-   if(!previous||distanceSquared(previous,p)>=9){if(queueTerrainCorruption(entity.dimension,{x:p.x,y:Math.floor(p.y)-1,z:p.z},0,true,"sickened"))trailLast.set(entity,{...p})}
+   if(!previous||distanceSquared(previous,p)>=9){if(queueTerrainCorruption(entity.dimension,{x:p.x,y:Math.floor(p.y)-1,z:p.z},0,true,"sickened",true))trailLast.set(entity,{...p})}
   }catch(error){reportCaughtError("biology/mobs","advance sickened infection",error)}
  }
 },20);
@@ -142,7 +142,7 @@ scheduleInterval("biology/mobSickness","gameplay",()=>{
   }
 },20);
 world.afterEvents.entityHurt.subscribe(profileCallback("biology/mobs/event:EntityHurtAfterEventSignal",({hurtEntity,damageSource,damage})=>{
-  if(damage>0&&[EntityDamageCause.entityAttack,EntityDamageCause.projectile].includes(damageSource.cause)&&damageSource.damagingEntity?.isValid)witheredTerrainHurt(hurtEntity);
+  if(damage>0&&[EntityDamageCause.entityAttack,EntityDamageCause.projectile].includes(damageSource.cause))witheredTerrainHurt(hurtEntity);
   const attacker=damageSource.damagingEntity;if(!attacker||!witheredMobs.has(attacker.typeId)&&!sickenedMobType(attacker.typeId))return;
   if(hurtEntity.typeId==="minecraft:player"&&attacker.hasTag("decayed:spore_origin"))return;
   try{addSicknessExposure(hurtEntity,100,"sickened-attack",attacker)}

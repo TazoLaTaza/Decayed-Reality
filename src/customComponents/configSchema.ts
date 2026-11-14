@@ -16,7 +16,7 @@ export const CONFIG_SCHEMA=[
   numberSetting("sickness.food_wither_ticks","Sickness","Raw Sickened food Wither duration","Wither duration after raw Sickened meat. Cooked meat causes no Wither.",100,0,1200,20),
   numberSetting("sickness.food_amplifier","Sickness","Sickened food effect strength","Zero is effect level one.",0,0,3,1),
   numberSetting("decadence.outbreak_radius","Decadence","Outbreak territory radius","Fixed radius saved when each Storm-owned node starts. Branches keep this origin.",100,16,100,4),
-  numberSetting("decadence.outbreak_cooldown","Decadence","Player outbreak cooldown","Ticks between outbreak plans for one player and Storm in a dimension.",400,100,12000,100),
+  numberSetting("decadence.outbreak_cooldown","Decadence","Outbreak cooldown","Minimum ticks between planted starters for one Storm, and between its outbreak plans for each player.",400,100,12000,100),
   numberSetting("decadence.outbreak_per_player","Decadence","Outbreaks per player","Simultaneous active nodes per player and Storm. Paused and dormant nodes release admission slots.",4,1,16,1),
   numberSetting("decadence.outbreak_per_storm","Decadence","Outbreaks per Storm","Simultaneous active nodes across all dimensions for one Storm.",16,1,48,1),
   numberSetting("decadence.outbreak_per_dimension","Decadence","Outbreaks per dimension","Simultaneous active Storm-owned nodes in one dimension.",24,1,48,1),

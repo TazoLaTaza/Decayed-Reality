@@ -8,16 +8,16 @@ import { reportCaughtError } from "./core/diagnostics.js";
 import { nearbyStorm } from "./biology/context.js";
 import { crumblingBlocks,distanceSquared } from "./biology/rules.js";
 import { spawnCrumblingBlock } from "./biology/crumbling.js";
-import {spawnRumbleCluster} from "./clusters/rumbleClusters.js";
+import {isRumbleBlock,spawnRumbleCluster} from "./clusters/rumbleClusters.js";
 type Candidate={stormId?:string;manual?:true;release?:Vector3;dimension:Dimension;location:Vector3;type:string;states:string;ready:number;playerId:string};
 const queue:Candidate[]=[],cooldowns=new Map<string,number>();
-export const CAVE_RUMBLE_RULES={maxAltitude:62,stormRadius:330} as const;
+export const CAVE_RUMBLE_RULES={stormRadius:330} as const;
 const caveStorm=(player:Entity)=>{
- if(!player.isValid||player.dimension.id!=="minecraft:overworld"||player.location.y>CAVE_RUMBLE_RULES.maxAltitude)return;
+ if(!player.isValid||player.dimension.id!=="minecraft:overworld")return;
  const storm=nearbyStorm(player,CAVE_RUMBLE_RULES.stormRadius);if(!storm)return;
- countRuntimeOperation("blockQueries");let top=player.dimension.getTopmostBlock(player.location);
+ countRuntimeOperation("blockQueries");let top=player.dimension.getTopmostBlock(player.location);const liquid=top?.isLiquid===true;
  if(top&&(top.isAir||top.isLiquid)){countRuntimeOperation("raycasts");top=player.dimension.getBlockFromRay({x:player.location.x,y:top.y+.5,z:player.location.z},{x:0,y:-1,z:0},{maxDistance:top.y-player.dimension.heightRange.min+.5,includeLiquidBlocks:false,includePassableBlocks:true})?.block;}
- if(!top||player.location.y>=top.y)return;
+ if(!top||liquid&&player.location.y>=top.y)return;
  return storm;
 };
 export const triggerRumble=(player:Player,intensity=2,radius=16):number=>{
@@ -43,7 +43,7 @@ scheduleInterval("shake","background",()=>{
    const elapsed=system.currentTick-(cooldowns.get(player.id)??0);if(elapsed<100)continue;
    const storm=caveStorm(player);if(!storm||elapsed<20*(5+Math.random()*23))continue;
    cooldowns.set(player.id,system.currentTick);
-   if(world.gameRules.mobGriefing&&!bursts.has(player.id)&&bursts.size<32)bursts.set(player.id,{playerId:player.id,stormId:storm.id,remaining:Math.floor(32+Math.random()*48),attempts:0,expires:system.currentTick+600,origin:{...player.location},dimension:player.dimension});
+   if(world.gameRules.mobGriefing&&!bursts.has(player.id)&&bursts.size<32)bursts.set(player.id,{playerId:player.id,stormId:storm.id,remaining:Math.floor(48+Math.random()*48),attempts:0,expires:system.currentTick+600,origin:{...player.location},dimension:player.dimension});
    player.playSound("ambient.world.rumble");player.runCommand("camerashake stop @s");
    for(let duration=1;duration<=5;duration++)player.runCommand("camerashake add @s 0.1 "+duration.toFixed(1)+" positional");
   }catch(error){reportCaughtError("shake","reference cave warning",error)}
@@ -61,8 +61,9 @@ scheduleInterval("biology/crumbling","gameplay",()=>{
     countRuntimeOperation("blockQueries");const air=burst.dimension.isChunkLoaded(p)?burst.dimension.getBlock(p):undefined;
     if(air?.isAir){
      burst.remaining--;burst.attempts=0;const from={x:Math.floor(p.x)+.5,y:Math.floor(p.y+2),z:Math.floor(p.z)+.5},distance=Math.min(319,burst.dimension.heightRange.max-1)-from.y;
-     countRuntimeOperation("raycasts");const block=distance>0?burst.dimension.getBlockFromRay(from,{x:0,y:1,z:0},{maxDistance:distance,includeLiquidBlocks:true,includePassableBlocks:true})?.block:undefined;
-     if(block&&!block.isLiquid&&!block.isWaterlogged&&crumblingBlocks.has(block.typeId)&&block.below()?.isAir&&Math.random()<=.7&&!queue.some(c=>c.dimension.id===burst.dimension.id&&distanceSquared(c.location,block.location)===0))queue.push({stormId:burst.stormId,dimension:burst.dimension,location:{...block.location},type:block.typeId,states:JSON.stringify(block.permutation.getAllStates()),ready:system.currentTick+5,playerId:id});
+     countRuntimeOperation("raycasts");let block=distance>0?burst.dimension.getBlockFromRay(from,{x:0,y:1,z:0},{maxDistance:distance,includeLiquidBlocks:true,includePassableBlocks:true})?.block:undefined,release:Vector3|undefined;
+     if(!block){countRuntimeOperation("blockQueries");const top=burst.dimension.getTopmostBlock(p);if(top&&top.y<=player.location.y&&top.y+3<burst.dimension.heightRange.max&&burst.dimension.isChunkLoaded(top.location)){const above=burst.dimension.getBlock({...top.location,y:top.y+1}),opening=burst.dimension.getBlock({...top.location,y:top.y+2});if(above?.isAir&&opening?.isAir){block=top;release={...top.location,y:top.y+2}}}}
+     if(block&&!block.isLiquid&&!block.isWaterlogged&&isRumbleBlock(block.typeId)&&(release||block.below()?.isAir)&&Math.random()<=.7&&!queue.some(c=>c.dimension.id===burst.dimension.id&&distanceSquared(c.location,block.location)===0))queue.push({...(release?{release}:{}),stormId:burst.stormId,dimension:burst.dimension,location:{...block.location},type:block.typeId,states:JSON.stringify(block.permutation.getAllStates()),ready:system.currentTick+5,playerId:id});
     }else if(++burst.attempts>=800){burst.remaining--;burst.attempts=0}
    }catch(error){reportCaughtError("shake","resume reference ceiling sample",error);burst.remaining--}
    if(burst.remaining>0)bursts.set(id,burst);

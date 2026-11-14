@@ -16,7 +16,7 @@ export const spawnCrumblingBlock=(block:Block,natural=false,support?:Block,paylo
   let entity:Entity|undefined;
   try{
     const target=payload??permutation,item=new ItemStack(target.type.id);
-    if(release){if(!block.dimension.isChunkLoaded(release))return false;const opening=block.dimension.getBlock(release);if(!opening?.isAir||!opening.below()?.isAir||Math.abs(release.x-block.x)+Math.abs(release.y-block.y)+Math.abs(release.z-block.z)!==1)return false}
+    if(release){if(!block.dimension.isChunkLoaded(release))return false;const opening=block.dimension.getBlock(release);if(!opening?.isAir||!opening.below()?.isAir||Math.abs(release.x-block.x)+Math.abs(release.y-block.y)+Math.abs(release.z-block.z)!==1&&!(natural&&release.x===block.x&&release.z===block.z&&release.y===block.y+2))return false}
     entity=block.dimension.spawnEntity("decayed:falling_block",{x:(release?.x??block.x)+0.5,y:release?.y??block.y,z:(release?.z??block.z)+0.5},{spawnEvent:"cave_blocks"});
     (countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty(PAYLOAD,JSON.stringify({type:target.type.id,states:target.getAllStates(),...(natural&&support&&!support.isAir?{rubble:true}:{})})));
     (countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty("decayed:storm_falling_block_type",target.type.id));

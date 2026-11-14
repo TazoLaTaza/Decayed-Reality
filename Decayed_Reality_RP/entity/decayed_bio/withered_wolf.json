@@ -39,9 +39,10 @@
             "wolf_shaking": "query.is_shaking_wetness"
           },
           {
-            "withered_pose": "!query.is_sitting && (query.modified_move_speed < 0.05 || query.property('decayed:warning'))"
+            "withered_pose": "!q.property('decayed:warning') && (!query.is_sitting && (query.modified_move_speed < 0.05 || query.property('decayed:warning')))"
           },
           "wolf_look_at",
+          "warning_controller",
           "possession",
           {
             "baby_head": "query.is_baby"
@@ -60,7 +61,9 @@
         "possesed": "animation.decayed.withered.possesed",
         "not_possesed": "animation.decayed.withered.not_possesed",
         "possession_transform": "animation.decayed.withered.possesed",
-        "possession_look": "animation.common.look_at_target"
+        "possession_look": "animation.common.look_at_target",
+        "warning": "animation.decayed.withered.wolf.bark",
+        "warning_controller": "controller.animation.decayed.withered_warning.wolf"
       },
       "spawn_egg": {
         "texture": "spawn_egg_decaying_wolf"
@@ -71,7 +74,10 @@
           "controller.render.decayed.withered_wolf.collar": "query.property('decayed:lost_master')"
         }
       ],
-      "enable_attachables": true
+      "enable_attachables": true,
+      "sound_effects": {
+        "warning": "decayed.withered_wolf_bark"
+      }
     }
   }
 }

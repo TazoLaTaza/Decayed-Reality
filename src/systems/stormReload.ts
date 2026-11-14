@@ -114,7 +114,7 @@ const tickCheckpoint=():void=>{
   const key=keys[checkpointCursor++%keys.length],state=checkpoints.get(key),dimension=loadedDimensions().find(dimension=>dimension.id===state?.encounter.dimension);
   if(dimension&&state&&dimension.isChunkLoaded(state.encounter.nodes.find(node=>node.id===state.encounter.owner)!.position)){void recoverStormCheckpoint(key,dimension).catch(error=>reportCaughtError("systems/stormReload","defer saved encounter recovery",error,{level:"warn",cooldownTicks:200}));return;}
  }
- const owners=cache.mainStormDragons.filter(entity=>entity.isValid&&isOwner(entity)&&!isStormRehydrating(entity));if(!owners.length)return;
+ const owners=[...cache.mainStormDragons,...cache.commandedWithers].filter(entity=>entity.isValid&&isOwner(entity)&&!isStormRehydrating(entity));if(!owners.length)return;
  const owner=owners[checkpointCursor++%owners.length];
  // shortcut: one encounter is sampled per 20-tick callback; abrupt exits can replay the unsaved interval.
  checkpointStormEncounter(owner,cache.dragons);

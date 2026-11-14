@@ -29,7 +29,9 @@
         "possesed": "animation.decayed.withered.possesed",
         "not_possesed": "animation.decayed.withered.not_possesed",
         "possession_transform": "animation.decayed.withered.cat.transform",
-        "possession_look": "animation.common.look_at_target"
+        "possession_look": "animation.common.look_at_target",
+        "warning": "animation.decayed.withered.cat.hizz",
+        "warning_controller": "controller.animation.decayed.withered_warning.cat"
       },
       "spawn_egg": {
         "texture": "spawn_egg_decaying_cat"
@@ -40,13 +42,17 @@
       "scripts": {
         "animate": [
           {
-            "blend_controller": "query.property('decayed:possession_phase') != 1"
+            "blend_controller": "!q.property('decayed:warning') && (query.property('decayed:possession_phase') != 1)"
           },
+          "warning_controller",
           "possession",
           {
             "baby_head": "query.is_baby"
           }
         ]
+      },
+      "sound_effects": {
+        "warning": "decayed.withered_cat_hiss"
       }
     }
   }

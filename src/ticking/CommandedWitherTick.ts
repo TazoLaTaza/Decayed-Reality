@@ -1,6 +1,7 @@
 import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
+import {scheduleNextTick} from "../core/Scheduler.js";
 import "./legacyCatalyst.js";
 import { isCatalystState } from "../core/stormIdentity.js";
 import { registerStormFeeder } from "../storm_head/absorption.js";
@@ -94,7 +95,7 @@ export const feedCommandedWither=(wither:Entity,points=1):void=>{
   if(!isCatalystState(wither)||(wither.getComponent("minecraft:health")?.currentValue??0)<=1)return;
   if(!Number.isFinite(points)||points<=0)return;
   const configured=Number(Config.get("evolution.catalyst_growth_multiplier",.25)),multiplier=Number.isFinite(configured)?clamp(configured,.1,1):.25;
-  const saved=wither.getDynamicProperty("decayed:catalyst_growth_remainder"),remainder=typeof saved==="number"&&saved>=0&&saved<1?saved:0,total=points*multiplier+remainder,amount=Math.floor(total);
+  const saved=wither.getDynamicProperty("decayed:catalyst_growth_remainder"),remainder=typeof saved==="number"&&saved>=0&&saved<1?saved:0,total=points*multiplier*2+remainder,amount=Math.floor(total);
   wither.setDynamicProperty("decayed:catalyst_growth_remainder",total-amount);if(!amount)return;
   const previous=sbGet(wither,O_PTS),next=previous+amount;
   sbSet(wither,O_PTS,next);
@@ -205,6 +206,7 @@ export const setCommandedStage=(wither:Entity,stage:string):void=>{
 export const transformCommandedWither=(wither:Entity):Entity=>{
   if(!isCatalystState(wither))throw new Error("Expected a Catalyst storm host.");
   wither.triggerEvent("decayed:owned_storm_birth");
+  scheduleNextTick("ticking/CommandedWitherTick/evolution-health","critical",()=>{if(!wither.isValid||isCatalystState(wither))return;const health=wither.getComponent("minecraft:health");if(health&&health.currentValue>0)health.setCurrentValue(health.effectiveMax)});
   removeCommandedHeads(wither);stageQueues.delete(wither.id);targetCache.delete(wither.id);mismatch.delete(wither.id);clusterCursors.delete(wither.id);clearCommandedMotion(wither.id);
   for(const tag of ["command_block_exposed","command_block_covered","lefty","righty"])if(wither.hasTag(tag))wither.removeTag(tag);
   for(const [score,value] of [["ws_dg",0],["ws_dv",1],["ws_pe",0],["ws_dl",0],["ws_ps",1]] as const)sbSet(wither,score,value);

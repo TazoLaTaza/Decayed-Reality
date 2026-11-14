@@ -57,6 +57,12 @@ export class CorruptionOwnership{
  private markDirty=(key:string,owner:number):void=>{this.dirty.add(key);const keys=this.dirtyOwners.get(owner)??new Set<string>();keys.add(key);this.dirtyOwners.set(owner,keys)};
  hasPending=(owner:number):boolean=>(this.dirtyOwners.get(owner)?.size??0)>0;
  canClaim=(dimension:string,pos:Position):boolean=>{const {key}=address(dimension,pos);return !this.blocked&&(this.pages.has(key)||this.pages.size<MAX_PAGES)&&(this.dirty.has(key)||this.dirty.size<8)};
+ canClaimAll=(dimension:string,positions:readonly Position[]):boolean=>{
+  if(this.blocked)return false;
+  const keys=new Set(positions.map(pos=>address(dimension,pos).key));let pages=this.pages.size,dirty=this.dirty.size;
+  for(const key of keys){if(!this.pages.has(key))pages++;if(!this.dirty.has(key))dirty++;}
+  return pages<=MAX_PAGES&&dirty<=8;
+ };
  get=(dimension:string,pos:Position):OwnedCell|undefined=>{const {key,index}=address(dimension,pos),page=this.pages.get(key);if(!page)return;for(let i=0;i<page.spans.length;i+=5){if(page.spans[i]>index)break;if(page.spans[i+1]>=index)return{key,index,owner:page.spans[i+2],type:page.types[page.spans[i+3]],kind:page.spans[i+4],pos,dimension}}};
  claim=(dimension:string,pos:Position,owner:number,type:string,kind=0):boolean=>{
   if(!Number.isSafeInteger(owner)||owner<1||!validDimension(dimension)||!validPosition(pos)||(!validOwnedType(type)||type===DECADENCE_STARTER&&kind!==4)||!Number.isInteger(kind)||kind<0||kind>5||!this.canClaim(dimension,pos)||this.get(dimension,pos))return false;

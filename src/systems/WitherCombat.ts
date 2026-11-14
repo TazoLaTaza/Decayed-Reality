@@ -18,6 +18,7 @@ import { cache } from "../clusters/cache.js";
 import { StormAI } from "./stormAI.js";
 import { Config } from "../customComponents/config.js";
 import { commandedDashes } from "../ticking/commandedDash.js";
+import {commandedSlotsForStage,commandedStage} from "../storm_head/commandedHeads.js";
 import { stormCatalystDestination } from "./stormCatalystAttraction.js";
 
 // ---- tiny utils ----
@@ -265,6 +266,7 @@ function scheduleNext(w,c,aiAction){
 
 function startDash(w,type,c,force=false){
   if(!isCatalystState(w)||(w.getComponent("minecraft:health")?.currentValue??0)<=1)return;
+  if(commandedSlotsForStage(commandedStage(w)).length)return;
   if(!w?.isValid||dashState.has(w.id)||system.currentTick<(nextDash.get(w.id)??0))return;
   if(c.dash.requireGateComponent && !hasComp(w,c.dash.gateComponent)) { setDash(w,c.dash.propName,"none"); return; }
 
@@ -352,6 +354,7 @@ scheduleInterval("systems/WitherCombat","gameplay",()=>{
   if(!c.enabled || !c.dash.enabled){for(const st of dashState.values())setDash(st.w,c.dash.propName,"none");dashState.clear();return}
 
   const now=system.currentTick;
+  for(const owner of cache.commandedWithers)if(isCatalystState(owner)&&commandedSlotsForStage(commandedStage(owner)).length){if(dashState.has(owner.id)||owner.getProperty("decayed:dash")!=="none"){dashState.delete(owner.id);senseCache.delete(owner.id);nextDash.delete(owner.id);setDash(owner,c.dash.propName,"none")}}
   if(c.dash.tick>1 && (now % c.dash.tick)!==0) return;
 
   // update active dashes
@@ -387,6 +390,7 @@ scheduleInterval("systems/WitherCombat","gameplay",()=>{
   const arr=cache.commandedWithers||[];
   for(const w of arr){
     if(!isCatalystState(w)) continue;
+    if(commandedSlotsForStage(commandedStage(w)).length)continue;
     if(stormCatalystDestination(w))continue;
     const id=w.id;
     if(dashState.has(id)) continue;

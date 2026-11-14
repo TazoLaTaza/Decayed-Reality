@@ -867,7 +867,7 @@
         },
         "minecraft:timer": {
           "looping": false,
-          "time": 0.6,
+          "time": 0.9,
           "time_down_event": {
             "event": "decayed:pursue",
             "target": "self"
@@ -2464,9 +2464,6 @@
         },
         "set_property": {
           "decayed:warning": true
-        },
-        "queue_command": {
-          "command": "playsound decayed.withered_cat_hiss @a[r=32] ~ ~ ~"
         }
       },
       "decayed:pursue": {

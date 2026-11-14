@@ -34,8 +34,8 @@ const GROUPS = [
 const GROUP_LOOKUP = new Map();
 const ENUM_VALUES = new Map();
 const NORMALIZED_GROUPS = GROUPS.flatMap(def=>{
- const group=normalizeGroup(def);if(!group)return[];const variants=nativeVariants(group);
- return[{...group,parameters:variants.length?group.parameters.map(p=>p.type===CustomCommandParamType.Enum?{...p,name:p.argName??p.name,type:CustomCommandParamType.String}:p):group.parameters},...variants.map(v=>({...group,name:group.name+"_"+v.suffix,group:group.group+"_"+v.suffix,defaultAction:"",nativeParent:group.group,fixedAction:v.actions?undefined:v.action,category:v.category,parameters:v.parameters,commands:Object.fromEntries((v.actions??[v.action]).map(action=>[action,group.commands[action]]))}))];
+ const group=normalizeGroup(def);if(!group)return[];const actions=Object.keys(group.commands),variants=actions.length===1?[]:nativeVariants(group);
+ return[{...group,...(actions.length===1?{fixedAction:actions[0]}:{}),parameters:variants.length?group.parameters.map(p=>p.type===CustomCommandParamType.Enum?{...p,name:p.argName??p.name,type:CustomCommandParamType.String}:p):group.parameters},...variants.map(v=>({...group,name:group.name+"_"+v.suffix,group:group.group+"_"+v.suffix,defaultAction:"",nativeParent:group.group,fixedAction:v.actions?undefined:v.action,category:v.category,parameters:v.parameters,commands:Object.fromEntries((v.actions??[v.action]).map(action=>[action,group.commands[action]]))}))];
 });
 const TRACE_COMMAND_ARGS = false;
 const names=new Set<string>();
@@ -190,7 +190,7 @@ function traceCommandArgs(group, actionName, rawArgs, args, ctxArgs) {
 
 function groupHelp(group) {
   const lines = [`\u00A76${group.group}\u00A7r - ${group.description}`];
-  for (const [actionName, action] of Object.entries(group.commands)) lines.push(`\u00A7e/${NS}:${group.name} ${actionName}\u00A77 - ${action.description ?? "No description"}`);
+  for (const [actionName, action] of Object.entries(group.commands)) lines.push(`\u00A7e/${NS}:${group.name} ${group.fixedAction?group.parameters.map(p=>p.optional?"["+p.name+"]":"<"+p.name+">").join(" "):actionName}\u00A77 - ${action.description ?? "No description"}`);
   for(const variant of nativeVariants(group))lines.push(`\u00A7e/${NS}:${group.name}_${variant.suffix} ${variant.actions?"<"+variant.actions.join("|")+"> ":""}${variant.parameters.map(p=>p.optional?"["+(p.argName??p.name)+"]":"<"+(p.argName??p.name)+">").join(" ")}\u00A77 - typed ${variant.action}`);
   return lines;
 }

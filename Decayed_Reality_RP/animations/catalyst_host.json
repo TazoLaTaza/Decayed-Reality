@@ -230,7 +230,7 @@
     },
     "animation.catalyst.wither_admin.particle": {
       "loop": true,
-      "animation_length": 60.0417,
+      "animation_length": 60,
       "particle_effects": {
         "0.0": [
           {
