@@ -102,9 +102,14 @@
                 "texture": "textures/ui/beam_overlay",
                 "bindings": [
                   {
+                    "binding_name": "#hud_title_text_string"
+                  },
+                  {
+                    "binding_name": "#hud_subtitle_text_string"
+                  },
+                  {
                     "binding_type": "view",
-                    "source_control_name": "spore_overlay",
-                    "source_property_name": "(('%.7s' * #hud_subtitle_text_string) = '!sp.010')",
+                    "source_property_name": "(((#hud_subtitle_text_string = ('!sf.' + #hud_title_text_string)) or ((('%.4s' * #hud_subtitle_text_string) = '!sp.') and ((#hud_subtitle_text_string - ('%.8s' * #hud_subtitle_text_string)) = #hud_title_text_string))) and (('%.7s' * #hud_subtitle_text_string) = '!sp.010'))",
                     "target_property_name": "#visible"
                   }
                 ]
@@ -122,9 +127,14 @@
                 "texture": "textures/ui/beam_overlay",
                 "bindings": [
                   {
+                    "binding_name": "#hud_title_text_string"
+                  },
+                  {
+                    "binding_name": "#hud_subtitle_text_string"
+                  },
+                  {
                     "binding_type": "view",
-                    "source_control_name": "spore_overlay",
-                    "source_property_name": "(('%.7s' * #hud_subtitle_text_string) = '!sp.020')",
+                    "source_property_name": "(((#hud_subtitle_text_string = ('!sf.' + #hud_title_text_string)) or ((('%.4s' * #hud_subtitle_text_string) = '!sp.') and ((#hud_subtitle_text_string - ('%.8s' * #hud_subtitle_text_string)) = #hud_title_text_string))) and (('%.7s' * #hud_subtitle_text_string) = '!sp.020'))",
                     "target_property_name": "#visible"
                   }
                 ]
@@ -142,9 +152,14 @@
                 "texture": "textures/ui/beam_overlay",
                 "bindings": [
                   {
+                    "binding_name": "#hud_title_text_string"
+                  },
+                  {
+                    "binding_name": "#hud_subtitle_text_string"
+                  },
+                  {
                     "binding_type": "view",
-                    "source_control_name": "spore_overlay",
-                    "source_property_name": "(('%.7s' * #hud_subtitle_text_string) = '!sp.030')",
+                    "source_property_name": "(((#hud_subtitle_text_string = ('!sf.' + #hud_title_text_string)) or ((('%.4s' * #hud_subtitle_text_string) = '!sp.') and ((#hud_subtitle_text_string - ('%.8s' * #hud_subtitle_text_string)) = #hud_title_text_string))) and (('%.7s' * #hud_subtitle_text_string) = '!sp.030'))",
                     "target_property_name": "#visible"
                   }
                 ]
@@ -162,9 +177,14 @@
                 "texture": "textures/ui/beam_overlay",
                 "bindings": [
                   {
+                    "binding_name": "#hud_title_text_string"
+                  },
+                  {
+                    "binding_name": "#hud_subtitle_text_string"
+                  },
+                  {
                     "binding_type": "view",
-                    "source_control_name": "spore_overlay",
-                    "source_property_name": "(('%.7s' * #hud_subtitle_text_string) = '!sp.040')",
+                    "source_property_name": "(((#hud_subtitle_text_string = ('!sf.' + #hud_title_text_string)) or ((('%.4s' * #hud_subtitle_text_string) = '!sp.') and ((#hud_subtitle_text_string - ('%.8s' * #hud_subtitle_text_string)) = #hud_title_text_string))) and (('%.7s' * #hud_subtitle_text_string) = '!sp.040'))",
                     "target_property_name": "#visible"
                   }
                 ]
@@ -182,9 +202,14 @@
                 "texture": "textures/ui/beam_overlay",
                 "bindings": [
                   {
+                    "binding_name": "#hud_title_text_string"
+                  },
+                  {
+                    "binding_name": "#hud_subtitle_text_string"
+                  },
+                  {
                     "binding_type": "view",
-                    "source_control_name": "spore_overlay",
-                    "source_property_name": "(('%.7s' * #hud_subtitle_text_string) = '!sp.050')",
+                    "source_property_name": "(((#hud_subtitle_text_string = ('!sf.' + #hud_title_text_string)) or ((('%.4s' * #hud_subtitle_text_string) = '!sp.') and ((#hud_subtitle_text_string - ('%.8s' * #hud_subtitle_text_string)) = #hud_title_text_string))) and (('%.7s' * #hud_subtitle_text_string) = '!sp.050'))",
                     "target_property_name": "#visible"
                   }
                 ]
@@ -202,9 +227,14 @@
                 "texture": "textures/ui/beam_overlay",
                 "bindings": [
                   {
+                    "binding_name": "#hud_title_text_string"
+                  },
+                  {
+                    "binding_name": "#hud_subtitle_text_string"
+                  },
+                  {
                     "binding_type": "view",
-                    "source_control_name": "spore_overlay",
-                    "source_property_name": "(('%.7s' * #hud_subtitle_text_string) = '!sp.060')",
+                    "source_property_name": "(((#hud_subtitle_text_string = ('!sf.' + #hud_title_text_string)) or ((('%.4s' * #hud_subtitle_text_string) = '!sp.') and ((#hud_subtitle_text_string - ('%.8s' * #hud_subtitle_text_string)) = #hud_title_text_string))) and (('%.7s' * #hud_subtitle_text_string) = '!sp.060'))",
                     "target_property_name": "#visible"
                   }
                 ]
@@ -222,9 +252,14 @@
                 "texture": "textures/ui/beam_overlay",
                 "bindings": [
                   {
+                    "binding_name": "#hud_title_text_string"
+                  },
+                  {
+                    "binding_name": "#hud_subtitle_text_string"
+                  },
+                  {
                     "binding_type": "view",
-                    "source_control_name": "spore_overlay",
-                    "source_property_name": "(('%.7s' * #hud_subtitle_text_string) = '!sp.070')",
+                    "source_property_name": "(((#hud_subtitle_text_string = ('!sf.' + #hud_title_text_string)) or ((('%.4s' * #hud_subtitle_text_string) = '!sp.') and ((#hud_subtitle_text_string - ('%.8s' * #hud_subtitle_text_string)) = #hud_title_text_string))) and (('%.7s' * #hud_subtitle_text_string) = '!sp.070'))",
                     "target_property_name": "#visible"
                   }
                 ]
@@ -242,9 +277,14 @@
                 "texture": "textures/ui/beam_overlay",
                 "bindings": [
                   {
+                    "binding_name": "#hud_title_text_string"
+                  },
+                  {
+                    "binding_name": "#hud_subtitle_text_string"
+                  },
+                  {
                     "binding_type": "view",
-                    "source_control_name": "spore_overlay",
-                    "source_property_name": "(('%.7s' * #hud_subtitle_text_string) = '!sp.080')",
+                    "source_property_name": "(((#hud_subtitle_text_string = ('!sf.' + #hud_title_text_string)) or ((('%.4s' * #hud_subtitle_text_string) = '!sp.') and ((#hud_subtitle_text_string - ('%.8s' * #hud_subtitle_text_string)) = #hud_title_text_string))) and (('%.7s' * #hud_subtitle_text_string) = '!sp.080'))",
                     "target_property_name": "#visible"
                   }
                 ]
@@ -262,9 +302,14 @@
                 "texture": "textures/ui/beam_overlay",
                 "bindings": [
                   {
+                    "binding_name": "#hud_title_text_string"
+                  },
+                  {
+                    "binding_name": "#hud_subtitle_text_string"
+                  },
+                  {
                     "binding_type": "view",
-                    "source_control_name": "spore_overlay",
-                    "source_property_name": "(('%.7s' * #hud_subtitle_text_string) = '!sp.090')",
+                    "source_property_name": "(((#hud_subtitle_text_string = ('!sf.' + #hud_title_text_string)) or ((('%.4s' * #hud_subtitle_text_string) = '!sp.') and ((#hud_subtitle_text_string - ('%.8s' * #hud_subtitle_text_string)) = #hud_title_text_string))) and (('%.7s' * #hud_subtitle_text_string) = '!sp.090'))",
                     "target_property_name": "#visible"
                   }
                 ]
@@ -282,9 +327,14 @@
                 "texture": "textures/ui/beam_overlay",
                 "bindings": [
                   {
+                    "binding_name": "#hud_title_text_string"
+                  },
+                  {
+                    "binding_name": "#hud_subtitle_text_string"
+                  },
+                  {
                     "binding_type": "view",
-                    "source_control_name": "spore_overlay",
-                    "source_property_name": "(('%.7s' * #hud_subtitle_text_string) = '!sp.100')",
+                    "source_property_name": "(((#hud_subtitle_text_string = ('!sf.' + #hud_title_text_string)) or ((('%.4s' * #hud_subtitle_text_string) = '!sp.') and ((#hud_subtitle_text_string - ('%.8s' * #hud_subtitle_text_string)) = #hud_title_text_string))) and (('%.7s' * #hud_subtitle_text_string) = '!sp.100'))",
                     "target_property_name": "#visible"
                   }
                 ]

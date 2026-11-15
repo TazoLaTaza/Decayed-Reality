@@ -1781,5 +1781,8 @@
 	},
 	"decayed:unknown_block": {
 		"sound": "stone"
+	},
+	"decayed:tormented_flesh_veins": {
+		"sound": "slime"
 	}
 }

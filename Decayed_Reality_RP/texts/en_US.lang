@@ -1475,3 +1475,4 @@ item.spawn_egg.entity.decayed:sickened_wolf.name=Sickened Wolf Spawn Egg
 item.spawn_egg.entity.decayed:sickened_zombie.name=Sickened Zombie Spawn Egg
 tile.decayed:fleshy_spore_spreader.name=Fleshy Spore Spreader
 tile.decayed:unknown_block.name=??? Block
+tile.decayed:tormented_flesh_veins.name=Tormented Flesh Veins

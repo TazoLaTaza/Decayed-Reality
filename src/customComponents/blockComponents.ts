@@ -5,7 +5,7 @@ import type { Block, BlockCustomComponent, Dimension, Vector3 } from "@minecraft
 import { scheduleInterval } from "../core/Scheduler.js";
 import { jukeboxManager } from "../jukebox/jukeboxManager.js";
 import { reportCaughtError } from "../core/diagnostics.js";
-import {fleshVeinsComponent,witheredVineComponent,rottedVineComponent} from "./fleshVeins.js";
+import {tormentedFleshVeinsComponent,fleshVeinsComponent,witheredVineComponent,rottedVineComponent} from "./fleshVeins.js";
 import {solidifiedDecadenceComponent} from "../decadence/surfaceHazards.js";
 import {plantSupportComponent,grassVariantsComponent} from "./connectedBlocks.js";
 import {leavesSupportComponent} from "../content/leafDecay.js";
@@ -48,6 +48,7 @@ scheduleInterval("customComponents/fire-timers","background",()=>{
 const blockComponents:Array<{id:string;data:BlockCustomComponent}> = [
     {id:"decayed:solidified_decadence",data:solidifiedDecadenceComponent},
     {id:"decayed:tall_grass",data:witheredTallGrassComponent},
+    {id:"decayed:tormented_flesh_veins",data:tormentedFleshVeinsComponent},
     {id:"decayed:flesh_veins",data:fleshVeinsComponent},
     {id:"decayed:withered_vine_layer",data:witheredVineComponent},
     {id:"decayed:rotted_vine_layer",data:rottedVineComponent},

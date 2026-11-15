@@ -89,6 +89,7 @@ export const blockList = [
     "decayed:withered_vine",
     "decayed:rotted_vine",
     "decayed:withered_flesh_veins",
+    "decayed:tormented_flesh_veins",
     "minecraft:air",
     "minecraft:water",
     "minecraft:flowing_water",

@@ -1,7 +1,7 @@
 import type {Position} from "../decadence/network.js";
-import {FLESH_VEINS,isSurfaceLayer,VEIN_OFFSETS,veinMask,veinOffset,veinStates,veinStyle} from "../decadence/fleshVeins.js";
+import {TORMENTED_FLESH_VEINS,isFleshVeins,isSurfaceLayer,VEIN_OFFSETS,veinMask,veinOffset,veinStates,veinStyle} from "../decadence/fleshVeins.js";
 import {groundPlants,surfacePlants} from "./plantSupport.js";
-export type ConnectedCell={type:string;states:Record<string,string|number|boolean>;solid:boolean;corrupted?:boolean;plantSupport?:boolean};
+export type ConnectedCell={type:string;states:Record<string,string|number|boolean>;solid:boolean;attachable?:boolean;corrupted?:boolean;plantSupport?:boolean};
 export type ConnectedEnvironment={read:(dimension:string,pos:Position)=>ConnectedCell|undefined;write:(dimension:string,pos:Position,type:string,states:Record<string,string|number|boolean>,remove?:boolean)=>boolean};
 const key=(dimension:string,pos:Position)=>dimension+":"+pos.x+","+pos.y+","+pos.z;
 export class ConnectedBlocks{
@@ -14,9 +14,9 @@ export class ConnectedBlocks{
   for(let n=0,count=Math.min(32,this.jobs.size);n<count&&reads<48&&writes<4;n++){
    const [id,job]=this.jobs.entries().next().value!;this.jobs.delete(id);const cell=read(job.dimension,job.pos);if(!cell){this.enqueue(job.dimension,job.pos,job.decay);continue}let states={...cell.states},remove=false;
    if(isSurfaceLayer(cell.type)){
-    let mask=veinMask(states);for(let face=0;face<6;face++)if(mask&1<<face){const support=read(job.dimension,veinOffset(job.pos,face));if(!support){this.enqueue(job.dimension,job.pos);mask=-1;break}if(!support.solid)mask&=~(1<<face)}if(mask<0)continue;
+    let mask=veinMask(states);for(let face=0;face<6;face++)if(mask&1<<face){const support=read(job.dimension,veinOffset(job.pos,face));if(!support){this.enqueue(job.dimension,job.pos);mask=-1;break}if(!(cell.type===TORMENTED_FLESH_VEINS?(support.attachable??support.solid):support.solid))mask&=~(1<<face)}if(mask<0)continue;
     remove=!mask;states={...states,...veinStates(mask)};
-    if(mask&&cell.type===FLESH_VEINS){const style=veinStyle(job.pos,mask,pos=>{const neighbor=read(job.dimension,pos);return neighbor?{type:neighbor.type,mask:isSurfaceLayer(neighbor.type)?veinMask(neighbor.states):0,solid:neighbor.solid,corrupted:!!neighbor.corrupted}:"defer"});if(style==="defer"){this.enqueue(job.dimension,job.pos);continue}states["decayed:style"]=style}
+    if(mask&&isFleshVeins(cell.type)){const style=veinStyle(job.pos,mask,pos=>{const neighbor=read(job.dimension,pos);return neighbor?{type:neighbor.type,mask:isSurfaceLayer(neighbor.type)?veinMask(neighbor.states):0,solid:neighbor.solid,corrupted:!!neighbor.corrupted}:"defer"},cell.type);if(style==="defer"){this.enqueue(job.dimension,job.pos);continue}states["decayed:style"]=style}
    }else if(surfacePlants.has(cell.type)){
     const faces=["down","up","north","south","east","west"],face=faces.indexOf(String(states["minecraft:block_face"]??"up")),support=read(job.dimension,veinOffset(job.pos,Math.max(0,face)^1));if(!support){this.enqueue(job.dimension,job.pos);continue}remove=!(support.plantSupport??support.solid);
    }else if(cell.type==="decayed:withered_tall_grass"){

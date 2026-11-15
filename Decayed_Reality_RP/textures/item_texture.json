@@ -488,6 +488,9 @@
 		},
 		"cooked_sickened_mutton": {
 			"textures": "textures/items/sickened/sickened_mutton_cooked"
+		},
+		"tormented_flesh_veins": {
+			"textures": "textures/blocks/decayed_blocks/tormented_rainbow/tormenteD_flesh_veins_fade_a"
 		}
 	},
 	"resource_pack_name": "New Project",

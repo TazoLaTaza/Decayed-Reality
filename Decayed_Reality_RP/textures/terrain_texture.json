@@ -4294,6 +4294,51 @@
 		},
 		"decayed_unknown_block": {
 			"textures": "textures/blocks/unknown_block"
+		},
+		"tormented_vein_center_0": {
+			"textures": "textures/blocks/decayed_blocks/tormented_rainbow/tormenteD_flesh_veins_center_a"
+		},
+		"tormented_vein_center_1": {
+			"textures": "textures/blocks/decayed_blocks/tormented_rainbow/tormenteD_flesh_veins_center_b"
+		},
+		"tormented_vein_center_2": {
+			"textures": "textures/blocks/decayed_blocks/tormented_rainbow/tormenteD_flesh_veins_center_c"
+		},
+		"tormented_vein_center_3": {
+			"textures": "textures/blocks/decayed_blocks/tormented_rainbow/tormenteD_flesh_veins_center_d"
+		},
+		"tormented_vein_center_4": {
+			"textures": "textures/blocks/decayed_blocks/tormented_rainbow/tormenteD_flesh_veins_center_e"
+		},
+		"tormented_vein_border_0": {
+			"textures": "textures/blocks/decayed_blocks/tormented_rainbow/tormenteD_flesh_veins_border_a"
+		},
+		"tormented_vein_border_1": {
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/tormenteD_flesh_veins_border_b"
+		},
+		"tormented_vein_border_2": {
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/tormenteD_flesh_veins_border_c"
+		},
+		"tormented_vein_border_3": {
+			"textures": "textures/blocks/decayed_blocks/tormented_rainbow/tormenteD_flesh_veins_border_d"
+		},
+		"tormented_vein_border_4": {
+			"textures": "textures/blocks/decayed_blocks/tormented_rainbow/tormenteD_flesh_veins_border_e"
+		},
+		"tormented_vein_fade_0": {
+			"textures": "textures/blocks/decayed_blocks/tormented_rainbow/tormenteD_flesh_veins_fade_a"
+		},
+		"tormented_vein_fade_1": {
+			"textures": "textures/blocks/decayed_blocks/tormented_rainbow/tormenteD_flesh_veins_fade_b"
+		},
+		"tormented_vein_fade_2": {
+			"textures": "textures/blocks/decayed_blocks/tormented_rainbow/tormenteD_flesh_veins_fade_c"
+		},
+		"tormented_vein_fade_3": {
+			"textures": "textures/blocks/decayed_blocks/tormented_rainbow/tormenteD_flesh_veins_fade_d"
+		},
+		"tormented_vein_fade_4": {
+			"textures": "textures/blocks/decayed_blocks/tormented_rainbow/tormenteD_flesh_veins_fade_e"
 		}
 	}
 }

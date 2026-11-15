@@ -4,10 +4,12 @@ import {corruptionHash} from "./stamps.js";
 import {DECADENCE_VEGETATION_SUPPORT} from "./vegetation.js";
 import {decadenceNoise} from "./biomes.js";
 export const FLESH_VEINS="decayed:withered_flesh_veins";
+export const TORMENTED_FLESH_VEINS="decayed:tormented_flesh_veins";
+export const isFleshVeins=(type:string):boolean=>type===FLESH_VEINS||type===TORMENTED_FLESH_VEINS;
 export const WITHERED_VINE="decayed:withered_vine";
 export const ROTTED_VINE="decayed:rotted_vine";
 export const decadenceVine=(pos:Position,seed:number):string=>corruptionHash(Math.floor(pos.x/4),Math.floor(pos.y/4),Math.floor(pos.z/4),seed+137)%4===0?ROTTED_VINE:WITHERED_VINE;
-export const isSurfaceLayer=(type:string):boolean=>type===FLESH_VEINS||type===WITHERED_VINE||type===ROTTED_VINE;
+export const isSurfaceLayer=(type:string):boolean=>isFleshVeins(type)||type===WITHERED_VINE||type===ROTTED_VINE;
 export const vineTrail=(pos:Position,face:number,seed:number,depth:number):boolean=>{
  const density=decadenceNoise((pos.x+pos.y*.37)/5,(pos.z-pos.y*.19)/5,seed+59);
  return density>(depth<2?.3:.92)&&corruptionHash(pos.x,pos.y,pos.z,seed+face)%11!==0;
@@ -46,9 +48,9 @@ export const veinProofPath=(pos:Position,owner:number,read:(pos:Position)=>Retur
  for(let face=0;face<6;face++){const roots=nodes(veinOffset(pos,face^1));if(roots==="defer"){deferred=true;continue}for(const root of roots)if(same(root.support,pos)){const path=walk([root],heading);if(path)return path}}return deferred?"defer":false;
 };
 export const veinAdvance=(pos:Position,owner:number,read:(pos:Position)=>ReturnType<VeinEnvironment["read"]>,heading?:Position):boolean|"defer"=>{const path=veinProofPath(pos,owner,read,heading);return Array.isArray(path)?true:path};
-export const veinStyle=(pos:Position,mask:number,read:(pos:Position)=>ReturnType<VeinEnvironment["read"]>):number|"defer"=>{
+export const veinStyle=(pos:Position,mask:number,read:(pos:Position)=>ReturnType<VeinEnvironment["read"]>,type=FLESH_VEINS):number|"defer"=>{
  const face=VEIN_FACES.findIndex((_,i)=>!!(mask&1<<i)),tangents=VEIN_OFFSETS.filter((_,i)=>(i>>1)!==(face>>1)),cache=new Map<string,boolean|"defer">(),variant=corruptionHash(pos.x,pos.y,pos.z,97)%4;
- const connected=(point:Position):boolean|"defer"=>{const key=point.x+","+point.y+","+point.z,known=cache.get(key);if(known!==undefined)return known;const cell=read(point),value=cell==="defer"?cell:typeof cell!=="string"&&cell.type===FLESH_VEINS&&!!(cell.mask&1<<face);cache.set(key,value);return value};
+ const connected=(point:Position):boolean|"defer"=>{const key=point.x+","+point.y+","+point.z,known=cache.get(key);if(known!==undefined)return known;const cell=read(point),value=cell==="defer"?cell:typeof cell!=="string"&&cell.type===type&&!!(cell.mask&1<<face);cache.set(key,value);return value};
  const move=(point:Position,offset:Position):Position=>({x:point.x+offset.x,y:point.y+offset.y,z:point.z+offset.z}),neighbors=tangents.map(offset=>connected(move(pos,offset)));if(neighbors.includes("defer"))return "defer";
  const along=tangents.filter((_,i)=>neighbors[i]===true),strand=along.length===2&&along[0].x+along[1].x===0&&along[0].y+along[1].y===0&&along[0].z+along[1].z===0;
  if(along.length<4&&!strand)return 8+variant;
@@ -89,6 +91,7 @@ export class DecadenceFleshVeins{
    if((job.retryAt??0)>this.tick){this.enqueue(job);continue;}
    const retry=():void=>{if(++job.tries<120)this.enqueue(job);else if(job.required&&!job.refresh){job.tries=0;job.retryAt=this.tick+20;this.requiredRetries++;this.enqueue(job);}else this.rejected++;};
    const cell=read(job.dimension,job.pos);if(cell==="defer"){retry();continue}if(cell==="blocked")continue;
+   if(cell.type===TORMENTED_FLESH_VEINS)continue;
    const existing=isSurfaceLayer(cell.type);
    if(job.refresh&&!existing&&cell.type==="minecraft:air"){
     let owner:number|undefined,deferred=false;
