@@ -8,7 +8,7 @@ import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } fr
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
-import type { Block, Dimension, Entity, Vector3 } from "@minecraft/server";
+import type { Block, Dimension, Entity, Vector2, Vector3 } from "@minecraft/server";
 import { cache } from "./cache.js";
 import {clearModelHand} from "./modelEquipment.js";
 import { getComponentValue, hasFamily, isReplaceableBlock, validEntity } from "./clusterUtils.js";
@@ -136,7 +136,7 @@ const LANDING_OFFSETS:readonly Vector3[]=[
 
 type PayloadMode="mixed"|"flesh";
 type KnownBody={dimension:Dimension;location:Vector3;skin:number;health:number;playDead:boolean;devour:boolean};
-type KnownSevered={dimension:Dimension;location:Vector3;health:number};
+type KnownSevered={dimension:Dimension;location:Vector3;health:number;rotation:Vector2;pitch:number;roll:number};
 type DeathEmitter={storm?:Entity;dimension:Dimension;location:Vector3;remaining:number;chance:number;burst:number;bigChance:number;payloadMode:PayloadMode;severed:boolean};
 
 const knownBodies=new Map<string,KnownBody>();
@@ -200,7 +200,7 @@ const rememberSevered=(entity:Entity,currentHealth=health(entity)):KnownSevered|
   if(!isSeveredBodyIdentity(entity)&&!knownSevereds.has(entity.id))return undefined;
   const previous=knownSevereds.get(entity.id);
   try{
-    const snapshot:KnownSevered={dimension:entity.dimension,location:{...entity.location},health:Number.isFinite(currentHealth)?currentHealth:previous?.health??Infinity};
+    const snapshot:KnownSevered={dimension:entity.dimension,location:{...entity.location},health:Number.isFinite(currentHealth)?currentHealth:previous?.health??Infinity,rotation:currentHealth<=0&&previous?previous.rotation:entity.getRotation(),pitch:currentHealth<=0&&previous?previous.pitch:Number(entity.getProperty("decayed:head_aim_pitch")??0),roll:currentHealth<=0&&previous?previous.roll:Number(entity.getProperty("decayed:head_aim_yaw")??0)};
     knownSevereds.set(entity.id,snapshot);return snapshot;
   }catch(error){reportCaughtError("clusters/stormDeathScatter","const snapshot:KnownSevered={dimension:entity.dimension,location:{...entity.location},health:Number.isFinite(currentHealth)?currentHealth:pr at source line 192",error);return previous}
 };
@@ -332,7 +332,9 @@ const startSeveredDeathEmitter=(entity:Entity,reason="severed_death"):void=>{
   deathEmitters.set(id,{storm:validEntity(entity)?entity:undefined,dimension,location,remaining:STORM_DEATH_SCATTER_CONFIG.severedDeathBurstTicks,chance:STORM_DEATH_SCATTER_CONFIG.severedDeathChance,burst:STORM_DEATH_SCATTER_CONFIG.severedDeathBurst,bigChance:STORM_DEATH_SCATTER_CONFIG.severedDeathBigChance,payloadMode:"flesh",severed:true});
   if(validEntity(entity))try{
     const lane=getComponentValue(entity,"minecraft:variant")===15?"right":"left",visual=dimension.spawnEntity("minecraft:ender_dragon",location,{spawnEvent:"decayed:severed_death_"+lane+"_visual"});
-    visual.setRotation(entity.getRotation());entity.remove();
+    visual.setRotation(known?.rotation??entity.getRotation());
+    visual.setProperty("decayed:head_aim_pitch",known?.pitch??0);visual.setProperty("decayed:head_aim_yaw",known?.roll??0);
+    entity.remove();
   }catch(error){reportCaughtError("clusters/stormDeathScatter","start native Severed death visual",error)}
   spawnBurst(dimension,location,STORM_DEATH_SCATTER_CONFIG.severedDeathInitialBurst,STORM_DEATH_SCATTER_CONFIG.severedDeathBigChance,"flesh");
   if(STORM_FALLING_BLOCK_DEV.log)console.warn(`[StormFallingBlock] severed death emitter ${id.slice(0,8)} reason=${reason}`);

@@ -2,7 +2,7 @@ import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import {proceduralAttachmentGrowth} from "../procedural/attachmentGrowth.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { commandedHeadSeats,clampCommandedLook } from "./config.js";
-import { STORM_HEAD_OWNER,STORM_HEAD_SLOT,stormHeadOwner,COMMANDED_SLOTS,commandedStage,commandedHeadSlot,commandedHeadOwner,isCommandedHead,stormHeadProgressionRemaining,cleanupDeadHead,removeStormBodyHeads } from "./commandedHeads.js";
+import { STORM_HEAD_OWNER,STORM_HEAD_SLOT,stormHeadOwner,COMMANDED_SLOTS,commandedStage,commandedHeadSlot,commandedHeadOwner,isCommandedHead,stormHeadProgressionRemaining,cleanupDeadHead,removeStormBodyHeads,syncStormHeadBirth } from "./commandedHeads.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { Player,system } from "@minecraft/server";
 import type { Entity, Vector2, Vector3 } from "@minecraft/server";
@@ -214,6 +214,12 @@ export const tickHeadController=():number=>{
     for(const {head,seatIndex} of assignments)try{
       if(!valid(head))continue;
       if((head.getComponent("minecraft:health")?.currentValue??1)<=0||head.getProperty("decayed:death")){cleanupDeadHead(head);continue;}
+      if(syncStormHeadBirth(head,storm,seatIndex)){
+        const rotation=frame.active?carrier.raw:carrier.rotation;
+        head.teleport(attachmentPoint(frame,seats[seatIndex]),{dimension:storm.dimension,rotation,checkForBlocks:false,keepVelocity:false});syncHeadAim(head,rotation);
+        syncOrientationProperty(head,HEAD_ROLL_PROPERTY,encodeHeadRoll(frame.active?inheritedHeadRoll(frame.basis,rotation):0),0);
+        continue;
+      }
       const previous=headStates.get(head.id);if(previous)previous.visualOnlyTarget=undefined;const scan=targetQueryHeads.has(head.id),bomb=formidibombTarget(head);if(bomb)pauseHeadStructureSession(head);
       const locked=attackTargets.get(head.id);if(valid(locked)&&locked.typeId!=="decayed:cluster")reserved.add(locked.id);else if(!bomb&&!clusterAimTargets.has(head.id)&&!isHeadStructureAttackActive(head))refreshAttackCandidate(head,carrier.rotation.y,severed,reserved,frame);
       const resolved=desiredMode(head,storm,carrier.rotation.y,severed,reserved,scan,frame),modeSeat=seatForMode(seats[seatIndex],resolved.mode),baseSeat=attachmentPoint(frame,modeSeat);let state=headStates.get(head.id);if(!state||state.stormId&&state.stormId!==storm.id){state=makeHeadState(head,baseSeat,tick);headStates.set(head.id,state)}

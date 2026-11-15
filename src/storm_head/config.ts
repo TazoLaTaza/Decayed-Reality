@@ -18,15 +18,15 @@ export const HEAD_SEATS={
 
 // Stage values use tenths: 16 = Catalyst 1.6. Offsets are local X/Y/Z.
 export const COMMANDED_HEAD_RIDES:readonly {stage:number;center:readonly [number,number,number];left:readonly [number,number,number];right:readonly [number,number,number]}[]=[
-  {stage:16,center:[-0.5,3,1],left:[-1.8,3,0.4],right:[1.8,-3.2,0.4]},
-  {stage:19,center:[-0.5,3,1],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
-  {stage:22,center:[-0.5,3,1],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
-  {stage:25,center:[-0.5,3,1],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
-  {stage:28,center:[-0.5,3.2,1],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
-  {stage:31,center:[-0.5,3.2,1],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
-  {stage:34,center:[-0.5,3.2,1],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
-  {stage:37,center:[-0.5,3.2,1],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]},
-  {stage:39,center:[-0.5,3.2,1],left:[-1.8,3,0.4],right:[1.8,3.2,0.4]}
+  {stage:16,center:[-0.5,3,1],left:[0,0,0],right:[0,0,0]},
+  {stage:19,center:[-0.5,4,1],left:[0,0,0],right:[0,0,0]},
+  {stage:22,center:[-0.5,4,2],left:[0,0,0],right:[0,0,0]},
+  {stage:25,center:[-0.5,3,1],left:[0,0,0],right:[0,0,0]},
+  {stage:28,center:[-0.5,3.2,1],left:[0,0,0],right:[3.5,4.2,0.4]},
+  {stage:31,center:[-0.5,3.2,1],left:[-4.5,4.2,0.4],right:[3.5,4.2,0.4]},
+  {stage:34,center:[-0.5,3.2,2],left:[-4.5,4.2,2],right:[3.5,4.2,2]},
+  {stage:37,center:[-0.5,3.2,2],left:[-4.5,2.2,2],right:[3.5,2.2,2]},
+  {stage:39,center:[-0.5,3.2,1],left:[-4.5,4.2,2],right:[3.5,4.2,0.4]},
 ];
 export const commandedHeadSeats=(stage:number):SeatSet=>{
   let ride=COMMANDED_HEAD_RIDES[0];for(const checkpoint of COMMANDED_HEAD_RIDES){if(stage<checkpoint.stage)break;ride=checkpoint}

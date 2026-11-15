@@ -37,27 +37,44 @@
       },
       "decayed:storm_aggression": {
         "minecraft:behavior.nearest_attackable_target": {
-          "priority": 3,
-          "reselect_targets": true,
-          "must_see": true,
+          "priority": 2,
+          "must_see": false,
+          "reselect_targets": false,
+          "within_radius": 32,
           "entity_types": [
-            {
-              "filters": {
-                "test": "is_family",
-                "subject": "other",
-                "value": "player"
-              },
-              "max_dist": 48
-            },
             {
               "filters": {
                 "all_of": [
                   {
                     "all_of": [
                       {
-                        "test": "is_family",
-                        "subject": "other",
-                        "value": "mob"
+                        "all_of": [
+                          {
+                            "test": "has_component",
+                            "subject": "other",
+                            "value": "minecraft:health"
+                          },
+                          {
+                            "test": "actor_health",
+                            "subject": "other",
+                            "operator": ">",
+                            "value": 0
+                          },
+                          {
+                            "any_of": [
+                              {
+                                "test": "is_family",
+                                "subject": "other",
+                                "value": "mob"
+                              },
+                              {
+                                "test": "is_family",
+                                "subject": "other",
+                                "value": "player"
+                              }
+                            ]
+                          }
+                        ]
                       },
                       {
                         "test": "is_family",
@@ -70,12 +87,11 @@
                   {
                     "test": "is_family",
                     "subject": "other",
-                    "operator": "!=",
-                    "value": "wither_storm"
+                    "value": "player"
                   }
                 ]
               },
-              "max_dist": 48
+              "max_dist": 32
             }
           ]
         },
@@ -740,7 +756,7 @@
           "probability": 0.02
         },
         "minecraft:follow_range": {
-          "value": 48
+          "value": 32
         }
       },
       "decayed:possesed": {
@@ -857,7 +873,7 @@
         },
         "minecraft:behavior.nearest_prioritized_attackable_target": {
           "priority": 0,
-          "must_see": true,
+          "must_see": false,
           "reselect_targets": true,
           "within_radius": 32,
           "scan_interval": 5,
@@ -957,7 +973,7 @@
       },
       "decayed:retaliation_restore": {
         "minecraft:follow_range": {
-          "value": 48
+          "value": 32
         }
       }
     },
@@ -1239,7 +1255,7 @@
         "priority": 8
       },
       "minecraft:follow_range": {
-        "value": 48
+        "value": 32
       },
       "minecraft:despawn": {
         "filters": {
@@ -1303,9 +1319,9 @@
       },
       "minecraft:behavior.nearest_attackable_target": {
         "priority": 2,
-        "must_see": true,
+        "must_see": false,
         "reselect_targets": false,
-        "within_radius": 3.5,
+        "within_radius": 32,
         "entity_types": [
           {
             "filters": {
@@ -1356,7 +1372,7 @@
                 }
               ]
             },
-            "max_dist": 3.5
+            "max_dist": 32
           }
         ]
       }

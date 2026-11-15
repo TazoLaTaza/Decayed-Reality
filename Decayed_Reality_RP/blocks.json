@@ -1775,5 +1775,11 @@
 	},
 	"decayed:withering_grass_block": {
 		"sound": "grass"
+	},
+	"decayed:fleshy_spore_spreader": {
+		"sound": "slime"
+	},
+	"decayed:unknown_block": {
+		"sound": "stone"
 	}
 }

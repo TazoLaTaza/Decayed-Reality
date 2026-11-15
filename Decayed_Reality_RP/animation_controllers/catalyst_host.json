@@ -254,13 +254,10 @@
               "storm_birth": "query.is_chested&&query.mark_variant==0"
             },
             {
-              "wither_idle": "!query.is_chested&&query.mark_variant<=9"
+              "wither_idle": "!query.is_chested&&(!q.property('decayed:separate_center') && q.mark_variant != 39)"
             },
             {
-              "storm_idle": "!query.is_chested&&query.mark_variant>=10&&query.mark_variant<34"
-            },
-            {
-              "destroyer_storm_idle": "!query.is_chested&&query.mark_variant>=34&&query.mark_variant<35"
+              "storm_idle": "!query.is_chested&&(q.property('decayed:separate_center') || q.mark_variant == 39)"
             }
           ]
         },
@@ -270,13 +267,10 @@
           ],
           "transitions": [
             {
-              "wither_idle": "query.all_animations_finished&&query.mark_variant<=9"
+              "wither_idle": "query.all_animations_finished&&(!q.property('decayed:separate_center') && q.mark_variant != 39)"
             },
             {
-              "storm_idle": "query.all_animations_finished&&query.mark_variant>=10&&query.mark_variant<34"
-            },
-            {
-              "destroyer_storm_idle": "query.all_animations_finished&&query.mark_variant>=34&&query.mark_variant<35"
+              "storm_idle": "query.all_animations_finished&&(q.property('decayed:separate_center') || q.mark_variant == 39)"
             }
           ],
           "blend_transition": 1
@@ -287,13 +281,10 @@
           ],
           "transitions": [
             {
-              "storm_idle": "query.mark_variant>=10&&query.mark_variant<29"
+              "storm_idle": "(q.property('decayed:separate_center') || q.mark_variant == 39)"
             },
             {
               "charging": "q.is_charging"
-            },
-            {
-              "destroyer_storm_idle": "query.mark_variant>=34&&query.mark_variant<35"
             }
           ],
           "blend_transition": 1.8792
@@ -304,33 +295,13 @@
           ],
           "transitions": [
             {
-              "wither_idle": "query.mark_variant<=8"
-            },
-            {
-              "destroyer_storm_idle": "query.mark_variant>=34"
+              "wither_idle": "(!q.property('decayed:separate_center') && q.mark_variant != 39)"
             },
             {
               "charging": "q.is_charged"
             }
           ],
           "blend_transition": 1.8792
-        },
-        "destroyer_storm_idle": {
-          "animations": [
-            "catalyst_wither_idle_destroyer_storm"
-          ],
-          "transitions": [
-            {
-              "wither_idle": "query.mark_variant<=8"
-            },
-            {
-              "storm_idle": "query.mark_variant>=10&&query.mark_variant<34"
-            },
-            {
-              "charging": "q.is_charged"
-            }
-          ],
-          "blend_transition": 1.0382
         },
         "charging": {
           "animations": [
@@ -350,13 +321,10 @@
           "blend_transition": 0.8,
           "transitions": [
             {
-              "wither_idle": "q.any_animation_finished&&query.mark_variant<=9"
+              "wither_idle": "q.any_animation_finished&&(!q.property('decayed:separate_center') && q.mark_variant != 39)"
             },
             {
-              "storm_idle": "q.any_animation_finished&&query.mark_variant>=10&&query.mark_variant<34"
-            },
-            {
-              "destroyer_storm_idle": "q.any_animation_finished&&query.mark_variant>=34"
+              "storm_idle": "q.any_animation_finished&&(q.property('decayed:separate_center') || q.mark_variant == 39)"
             }
           ]
         }

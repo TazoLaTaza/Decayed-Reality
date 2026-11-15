@@ -11,6 +11,7 @@ import { Config } from "../customComponents/config.js";
 import { DECADENCE_CORRUPTED_IDS } from "../decadence/palette.js";
 import {emitDecadenceParticle} from "../decadence/surfaceHazards.js";
 import { sicknessExposure } from "./exposure.js";
+import {inSporeMist} from "./sporeMist.js";
 import {SICKNESS_OWNER,stormEncounterId,encounterDefeated,isPermanentStormDefeat,recordEncounterDefeat} from "../core/stormEncounterIdentity.js";
 import {maintainSicknessInventory} from "./sicknessInventory.js";
 import {resetSicknessEpisodes,tickSicknessEpisode} from "./sicknessEpisodes.js";
@@ -98,7 +99,8 @@ export const sampleSicknessExposure=(entity:Entity,elapsed:number):number|undefi
   if(responsible&&number(entity,DOSE)>0&&read(entity,SICKNESS_OWNER)===undefined){const id=stormEncounterId(responsible);if(id&&read(entity,AGE)!==undefined)entity.setDynamicProperty(SICKNESS_OWNER,id)}
   exposureOwners.set(entity,responsible);
   if(entity.typeId==="minecraft:player"&&(groundDose>0||stormDose>0))recordSicknessRadiation(entity,Math.ceil((cache.players?.length??0)/4)*5+10,Math.min(1,groundDose/.25*setting("sickness_corruption_exposure")+stormDose/.025*setting("sickness_storm_exposure")));
-  return Math.max(0,elapsed)*(groundDose*setting("sickness_corruption_exposure")+stormDose*setting("sickness_storm_exposure"));
+  const dose=groundDose*setting("sickness_corruption_exposure")+stormDose*setting("sickness_storm_exposure");
+  return Math.max(0,elapsed)*(inSporeMist(entity.dimension.id,location,system.currentTick)?Math.max(dose,.25*setting("sickness_corruption_exposure"))*3:dose);
 };
 export const updateSickness=(entity:Entity,elapsed:number):number=>{
   if(!sicknessEnabled()||!eligible(entity))return 0;

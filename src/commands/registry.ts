@@ -15,7 +15,6 @@ import musicCommands from "./musicCommands.js";
 import debugCommands from "./debugCommands.js";
 import configCommands from "./configCommands.js";
 import decadenceCommands from "./decadenceCommands.js";
-import atmosphereCommands from "./atmosphereCommands.js";
 import "./decadenceDiagnostics.js";
 
 const GROUPS = [
@@ -28,14 +27,13 @@ const GROUPS = [
   debugCommands,
   configCommands,
   decadenceCommands,
-  atmosphereCommands,
 ].flatMap((g) => Array.isArray(g) ? g : [g]).filter(Boolean);
 
 const GROUP_LOOKUP = new Map();
 const ENUM_VALUES = new Map();
 const NORMALIZED_GROUPS = GROUPS.flatMap(def=>{
  const group=normalizeGroup(def);if(!group)return[];const actions=Object.keys(group.commands),variants=actions.length===1?[]:nativeVariants(group);
- return[{...group,...(actions.length===1?{fixedAction:actions[0]}:{}),parameters:variants.length?group.parameters.map(p=>p.type===CustomCommandParamType.Enum?{...p,name:p.argName??p.name,type:CustomCommandParamType.String}:p):group.parameters},...variants.map(v=>({...group,name:group.name+"_"+v.suffix,group:group.group+"_"+v.suffix,defaultAction:"",nativeParent:group.group,fixedAction:v.actions?undefined:v.action,category:v.category,parameters:v.parameters,commands:Object.fromEntries((v.actions??[v.action]).map(action=>[action,group.commands[action]]))}))];
+ return[{...group,...(actions.length===1?{fixedAction:actions[0]}:{}),parameters:actions.length>1?group.parameters.map(p=>p.type===CustomCommandParamType.Enum?{...p,name:p.argName??p.name,type:CustomCommandParamType.String}:p):group.parameters},...variants.map(v=>({...group,name:group.name+"_"+v.suffix,group:group.group+"_"+v.suffix,defaultAction:"",nativeParent:group.group,fixedAction:v.action,parameters:v.parameters,commands:{[v.action]:group.commands[v.action]}}))];
 });
 const TRACE_COMMAND_ARGS = false;
 const names=new Set<string>();
@@ -190,8 +188,9 @@ function traceCommandArgs(group, actionName, rawArgs, args, ctxArgs) {
 
 function groupHelp(group) {
   const lines = [`\u00A76${group.group}\u00A7r - ${group.description}`];
+  if(!group.fixedAction&&group.parameters.length)lines.push("\u00A77Arguments after the action: "+group.parameters.map(p=>p.optional?"["+p.name+"]":"<"+p.name+">").join(" "));
   for (const [actionName, action] of Object.entries(group.commands)) lines.push(`\u00A7e/${NS}:${group.name} ${group.fixedAction?group.parameters.map(p=>p.optional?"["+p.name+"]":"<"+p.name+">").join(" "):actionName}\u00A77 - ${action.description ?? "No description"}`);
-  for(const variant of nativeVariants(group))lines.push(`\u00A7e/${NS}:${group.name}_${variant.suffix} ${variant.actions?"<"+variant.actions.join("|")+"> ":""}${variant.parameters.map(p=>p.optional?"["+(p.argName??p.name)+"]":"<"+(p.argName??p.name)+">").join(" ")}\u00A77 - typed ${variant.action}`);
+  for(const variant of nativeVariants(group))lines.push(`\u00A7e/${NS}:${group.name}_${variant.suffix} ${variant.parameters.map(p=>p.optional?"["+(p.argName??p.name)+"]":"<"+(p.argName??p.name)+">").join(" ")}\u00A77 - typed ${variant.action}`);
   return lines;
 }
 
@@ -266,7 +265,6 @@ function registerGroup(registry, group) {
             return;
           }
           const values=fixed?args:args.slice(1),ctxArgs = buildArgsMap(group.parameters, values);
-          if(group.category&&ctxArgs.owner==="nearest"){ctxArgs.z=ctxArgs.y;ctxArgs.y=ctxArgs.x??"status";ctxArgs.x=group.category;}
           const ctx = {
             origin,
             group,

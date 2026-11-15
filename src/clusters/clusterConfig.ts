@@ -365,3 +365,13 @@ export const getClusterPullConfig=():ClusterPullConfig=>{
   if(cached.minimumPullRadius>cached.maxDistance)cached.minimumPullRadius=cached.maxDistance;
   return cached;
 };
+let finalCatalystBase:ClusterPullConfig|undefined,finalCatalystConfig:ClusterPullConfig;
+export const sourceClusterPullConfig=(source:Entity):ClusterPullConfig=>{
+  const base=getClusterPullConfig();
+  if(!isCatalystState(source)||(source.getComponent("minecraft:mark_variant")?.value??0)!==39)return base;
+  if(finalCatalystBase!==base){
+    finalCatalystBase=base;finalCatalystConfig={...base};
+    for(const key of ["basePull","maxPull","directPullSpeed","fastPullSpeed","pullAcceleration","fastPullAcceleration","vortexImpulseLimit","verticalGain","verticalMaxUp","verticalMaxDown","verticalMaxAcceleration"] as const)finalCatalystConfig[key]*=1.5;
+  }
+  return finalCatalystConfig;
+};

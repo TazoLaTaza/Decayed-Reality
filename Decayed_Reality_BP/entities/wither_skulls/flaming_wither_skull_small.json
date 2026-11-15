@@ -58,7 +58,7 @@
 					0
 				],
 				"is_dangerous": true,
-				"inertia": 1,
+				"inertia": 0.4,
 				"liquid_inertia": 1,
 				"shoot_target": true,
 				"reflect_on_hurt": true,

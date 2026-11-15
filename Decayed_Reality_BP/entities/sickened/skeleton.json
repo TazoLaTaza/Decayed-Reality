@@ -67,43 +67,6 @@
       "minecraft:behavior.look_at_player": {
         "priority": 7
       },
-      "minecraft:behavior.nearest_attackable_target": {
-        "reselect_targets": true,
-        "must_see": true,
-        "entity_types": [
-          {
-            "filters": {
-              "test": "is_family",
-              "subject": "other",
-              "value": "player"
-            }
-          },
-          {
-            "filters": {
-              "test": "is_family",
-              "subject": "other",
-              "value": "irongolem"
-            }
-          },
-          {
-            "filters": {
-              "all_of": [
-                {
-                  "test": "is_family",
-                  "subject": "other",
-                  "value": "baby_turtle"
-                },
-                {
-                  "test": "in_water",
-                  "subject": "other",
-                  "value": false
-                }
-              ]
-            }
-          }
-        ],
-        "priority": 2
-      },
       "minecraft:behavior.pickup_items": {
         "can_pickup_any_item": true,
         "excluded_items": [
@@ -471,6 +434,39 @@
           "undead",
           "monster",
           "mob"
+        ]
+      },
+      "minecraft:follow_range": {
+        "value": 32
+      },
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 2,
+        "must_see": false,
+        "reselect_targets": false,
+        "within_radius": 32,
+        "entity_types": [
+          {
+            "max_dist": 32,
+            "filters": {
+              "any_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "villager"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "irongolem"
+                }
+              ]
+            }
+          }
         ]
       }
     },

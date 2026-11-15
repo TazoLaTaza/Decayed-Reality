@@ -1,0 +1,129 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:block": {
+    "description": {
+      "identifier": "decayed:fleshy_spore_spreader",
+      "menu_category": {
+        "category": "nature"
+      },
+      "states": {
+        "decayed:pulse": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "decayed:active": [
+          false,
+          true
+        ],
+        "decayed:cooldown": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.decayed.fleshy_spore_spreader.0"
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "fleshy_spore_spreader",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          16,
+          16
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          16,
+          16
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:map_color": "#211727",
+      "minecraft:loot": "loot_tables/blocks/fleshy_spore_spreader.json",
+      "minecraft:tick": {
+        "interval_range": [
+          20,
+          20
+        ],
+        "looping": true
+      },
+      "decayed:spore_spreader": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('decayed:pulse') == 1",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.decayed.fleshy_spore_spreader.1"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:pulse') == 2",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.decayed.fleshy_spore_spreader.2"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:pulse') == 3",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.decayed.fleshy_spore_spreader.3"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:active')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "fleshy_spore_spreader_active",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

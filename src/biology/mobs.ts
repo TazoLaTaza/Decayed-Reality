@@ -73,7 +73,7 @@ const replaceNatural=(entity:Entity):void=>{
  try{
   let phase=0,owner:Entity|undefined;
   for(const storm of (cache.mainStormDragons??[]).slice(0,16)){
-   if(!storm.isValid||storm.dimension.id!==entity.dimension.id||(storm.getComponent("minecraft:health")?.currentValue??0)<=0)continue;
+   if(!storm.isValid||storm.dimension.id!==entity.dimension.id||(storm.getComponent("minecraft:health")?.currentValue??0)<=0||distanceSquared(storm.location,entity.location)>128*128)continue;
    const cycle=storm.getProperty("decayed:storm_cycles"),stage=storm.getProperty("decayed:storm_phases");
    if(cycle!=="destroyer"&&cycle!=="charged"&&cycle!=="devour")continue;
    const variant=storm.getComponent("minecraft:variant")?.value??0,value=stage==="phase_devour"||stage==="phase5_5"?5.5:variant>=3&&variant<=6?4+(variant-1)/10:variant>=7&&variant<=12?5+(variant-7)/10:0;

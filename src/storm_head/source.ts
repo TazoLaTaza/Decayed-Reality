@@ -56,7 +56,7 @@ export const beamAimRotation=(entity:Entity,position:Vector3,point:Vector3):Vect
   return{x:raw.x-aim.pitch,y:wrap180(raw.y-aim.yaw)};
 };
 
-export const isHeadActive=(entity:Entity):boolean=>valid(entity)&&!entity.getComponent("minecraft:is_chested")&&(entity.getComponent("minecraft:health")?.currentValue??1)>0;
+export const isHeadActive=(entity:Entity):boolean=>valid(entity)&&entity.getProperty("decayed:storm_birth_complete")!==false&&!entity.getComponent("minecraft:is_chested")&&(entity.getComponent("minecraft:health")?.currentValue??1)>0;
 
 export const isBeamSource=(entity:Entity):boolean=>{
   if(!isHeadActive(entity)||hasTag(entity,"disabled_beam"))return false;

@@ -116,7 +116,7 @@
 	          },
 	          {
 	            "binding_type": "view",
-	            "source_property_name": "(not (#hud_subtitle_text_string = ('!sf.' + #hud_title_text_string)))",
+	            "source_property_name": "(not ((#hud_title_text_string = '§r§r§r') or ((#hud_subtitle_text_string = ('!sf.' + #hud_title_text_string)) or ((('%.4s' * #hud_subtitle_text_string) = '!sp.') and ((#hud_subtitle_text_string - ('%.8s' * #hud_subtitle_text_string)) = #hud_title_text_string)))))",
 	            "target_property_name": "#visible"
 	          }
 	        ]
@@ -209,7 +209,7 @@
 	          },
 	          {
 	            "binding_type": "view",
-	            "source_property_name": "(not (('%.4s' * #hud_subtitle_text_string) = '!sf.'))",
+	            "source_property_name": "(not ((#hud_title_text_string = '§r§r§r') or (('%.4s' * #hud_subtitle_text_string) = '!sf.') or (('%.4s' * #hud_subtitle_text_string) = '!sp.')))",
 	            "target_property_name": "#visible"
 	          }
 	        ]

@@ -111,13 +111,14 @@ const radialRadius=(source:Entity):number=>isCatalystState(source)?commandedRadi
 const minimumRadialRadius=(source:Entity):number=>isCatalystState(source)?Math.min(CATALYST_CLUSTER_CONFIG.minimumRadius,Math.max(0,radialRadius(source)-1)):Math.min(SPAWN_CONFIG.minimumRadius,Math.max(0,radialRadius(source)-1));
 const nearSurface=(source:Entity):boolean=>{
   const radius=radialRadius(source);if(radius<=0)return false;
+  if(isCatalystState(source))return true;
   const cached=surfaceStates.get(source.id);if(cached&&cached.radius===radius&&system.currentTick<cached.nextTick)return cached.near;
   const near=hasAxisSurfaceWithin(source,radius);
   surfaceStates.set(source.id,{near,radius,nextTick:system.currentTick+SPAWN_CONFIG.surfaceCheckInterval});
   return near;
 };
 const validSource=(source:Entity,mode:ClusterPullMode):boolean=>mode==="beam"?validEntity(source)&&isBeamSource(source):activeBodySource(source)&&nearSurface(source);
-const withinBodyRadius=(source:Entity,point:Vector3):boolean=>pointWithinRadius(source.location,point,radialRadius(source));
+const withinBodyRadius=(source:Entity,point:Vector3):boolean=>pointWithinRadius(source.location,isCatalystState(source)?{...point,y:source.location.y}:point,radialRadius(source));
 const withinBodyBlock=(source:Entity,block:Block):boolean=>withinBodyRadius(source,{x:block.x+0.5,y:block.y+0.5,z:block.z+0.5});
 const randomInt=(min:number,max:number):number=>min+Math.floor(Math.random()*(Math.max(min,max)-min+1));
 const randomWaveInterval=(spec:WaveSpec):number=>Math.max(20,spec.interval+randomInt(-spec.intervalVariance,spec.intervalVariance));
@@ -197,12 +198,17 @@ const diskOffset=(radius:number,minimumRadius=0,bias=0.5):{x:number;z:number}=>{
   return{x:Math.cos(angle)*distance,z:Math.sin(angle)*distance};
 };
 
-const pickTerrainBlockNear=(dimension:Dimension,origin:Vector3,radius:number,preferCenter=false,minimumRadius=0,accept?:(block:Block)=>boolean,pickAttempts=3,deadline=Infinity):Block|undefined=>{
+const pickTerrainBlockNear=(dimension:Dimension,origin:Vector3,radius:number,preferCenter=false,minimumRadius=0,accept?:(block:Block)=>boolean,pickAttempts=3,deadline=Infinity,groundColumn=false):Block|undefined=>{
   let best:Block|undefined;const bounded=Number.isFinite(deadline);
   for(let attempt=0;attempt<Math.min(pickAttempts,SPAWN_CONFIG.pickAttempts);attempt++){
     if(bounded&&workNow()>=deadline)break;
     const offset=diskOffset(radius,minimumRadius,preferCenter?SPAWN_CONFIG.bodyCenterBias:0.5);
     const x=Math.floor(origin.x+offset.x),z=Math.floor(origin.z+offset.z),top=Math.min(dimension.heightRange.max-1,Math.floor(origin.y+SPAWN_CONFIG.verticalScan));
+    if(groundColumn){
+      if(!dimension.isChunkLoaded({x,y:Math.max(dimension.heightRange.min,Math.min(dimension.heightRange.max-1,origin.y)),z}))continue;
+      try{countRuntimeOperation("blockQueries");const block=dimension.getTopmostBlock({x,z});if(block&&isValidTerrainBlock(block)&&!reservedBlocks.has(reservationKey(dimension,x,block.y,z))&&(!accept||accept(block))&&(!best||block.y>best.y))best=block}catch(error){reportCaughtError("clusters/floatingChunks","Catalyst ground column",error,{cooldownTicks:100})}
+      continue;
+    }
     for(let y=top;y>=Math.max(dimension.heightRange.min,Math.floor(origin.y-SPAWN_CONFIG.verticalScan));y--){
       if(bounded&&workNow()>=deadline)break;
       const block=terrainAt(dimension,x,y,z);
@@ -216,7 +222,7 @@ const pickTerrainBlockNear=(dimension:Dimension,origin:Vector3,radius:number,pre
 };
 
 const pickBodyTerrainBlock=(source:Entity,origin:Vector3=source.location,radius:number=radialRadius(source),preferCenter:boolean=true,minimumRadius:number=minimumRadialRadius(source)):Block|undefined=>
-  pickTerrainBlockNear(source.dimension,origin,radius,isCatalystState(source)?false:preferCenter,minimumRadius,block=>withinBodyBlock(source,block));
+  pickTerrainBlockNear(source.dimension,origin,radius,isCatalystState(source)?false:preferCenter,minimumRadius,block=>withinBodyBlock(source,block),3,Infinity,isCatalystState(source));
 
 const pickBeamTerrainBlock=(source:Entity):Block|undefined=>{
   const dimension=source.dimension,origin=getBeamLoc(source),direction=getBeamDir(source);
@@ -336,7 +342,7 @@ export const summonBeamCluster=(beamSource:Entity,glued=true,options:ClusterSumm
 const pickSpacedBlock=(source:Entity,selected:Vector3[],spacingSq:number):Block|undefined=>{
   let fallback:Block|undefined;
   for(let attempt=0;attempt<6;attempt++){
-    const candidate=pickTerrainBlockNear(source.dimension,source.location,radialRadius(source),!isCatalystState(source),minimumRadialRadius(source),block=>withinBodyBlock(source,block)&&isTerrainClusterSourceBlock(block.typeId));
+    const candidate=pickTerrainBlockNear(source.dimension,source.location,radialRadius(source),!isCatalystState(source),minimumRadialRadius(source),block=>withinBodyBlock(source,block)&&isTerrainClusterSourceBlock(block.typeId),3,Infinity,isCatalystState(source));
     if(!candidate)continue;
     fallback??=candidate;
     if(selected.every(other=>(other.x-candidate.x)**2+(other.z-candidate.z)**2>=spacingSq))return candidate;
@@ -460,7 +466,7 @@ export const processSmallIndividualClusters=():number=>{
   for(let attempt=0;attempt<attempts&&smallJobs.length<SMALL_INDIVIDUAL_CLUSTER_CONFIG.queueLimit&&workNow()<deadline;attempt++){
     const source=sources[smallSourceCursor%sources.length];smallSourceCursor=(smallSourceCursor+1)%sources.length;
     if(!nearSurface(source)||!claimCatalystAttempt(source))continue;
-    const block=pickTerrainBlockNear(source.dimension,source.location,radialRadius(source),!isCatalystState(source),minimumRadialRadius(source),candidate=>withinBodyBlock(source,candidate)&&isTerrainClusterSourceBlock(candidate.typeId),SMALL_INDIVIDUAL_CLUSTER_CONFIG.pickAttempts,deadline);
+    const block=pickTerrainBlockNear(source.dimension,source.location,radialRadius(source),!isCatalystState(source),minimumRadialRadius(source),candidate=>withinBodyBlock(source,candidate)&&isTerrainClusterSourceBlock(candidate.typeId),SMALL_INDIVIDUAL_CLUSTER_CONFIG.pickAttempts,deadline,isCatalystState(source));
     if(block)enqueueSmallAtBlock(source,block);
   }
   drain();

@@ -188,7 +188,7 @@ export const startCommandedWitherTick=():void=>{
       active.add(wither.id);
       syncFromVariant(wither);correctOneBehind(wither);if(!isCatalystState(wither))continue;
       if(getTickingConfig().stormAIEnabled)try{StormAI.update(wither)}catch(error){runtimeLog("CommandedTick","warn","StormAI update failed",{storm:wither.id,error:String(error)})}
-      const value=markOnly(wither);if(stormCatalystDestination(wither)||value>1&&value<=38)moveV1(wither);else if(value>38)targetCache.delete(wither.id);
+      const value=markOnly(wither);if(stormCatalystDestination(wither)||value>1&&value<=39)moveV1(wither);else if(value>39)targetCache.delete(wither.id);
       absorbClusters(wither);queueFromPoints(wither);pumpStage(wither);reconcileCommandedHeads(wither);
     }
     cleanup(active);

@@ -50,7 +50,7 @@
 					}
 				},
 				"power": 2.5,
-				"gravity": 0.0,
+				"gravity": 0.6,
 				"anchor": "origin",
 				"offset": [
 					0,
@@ -58,7 +58,7 @@
 					0
 				],
 				"is_dangerous": true,
-				"inertia": 1,
+				"inertia": 0.3,
 				"should_bounce": true,
 				"liquid_inertia": 1,
 				"reflect_on_hurt": true,

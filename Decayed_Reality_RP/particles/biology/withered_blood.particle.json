@@ -30,7 +30,7 @@
 			},
 			"minecraft:particle_appearance_billboard": {
 				"size": [0.15, 0.15],
-				"facing_camera_mode": "lookat_y",
+				"facing_camera_mode": "lookat_xyz",
 				"uv": {
 					"texture_width": 8,
 					"texture_height": 8,
@@ -40,9 +40,9 @@
 			},
 			"minecraft:particle_motion_collision": {
 				"enabled": 1,
-				"collision_drag": 1,
-				"coefficient_of_restitution": 0.5,
-				"collision_radius": 0.015
+				"collision_drag": 2,
+				"coefficient_of_restitution": 0.2,
+				"collision_radius": 0.025
 			},
 			"minecraft:particle_appearance_lighting": {},
 			"minecraft:particle_appearance_tinting": {

@@ -4282,6 +4282,18 @@
 		},
 		"withering_grass_bottom": {
 			"textures": "textures/blocks/variation/withering_grass_block/grass_bottom"
+		},
+		"fleshy_spore_spreader": {
+			"textures": "textures/blocks/fleshy_spore_spreader"
+		},
+		"fleshy_spore_spreader_active": {
+			"textures": "textures/blocks/fleshy_spore_spreader_active"
+		},
+		"decadence_eye_flesh": {
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/non_eyepng"
+		},
+		"decayed_unknown_block": {
+			"textures": "textures/blocks/unknown_block"
 		}
 	}
 }

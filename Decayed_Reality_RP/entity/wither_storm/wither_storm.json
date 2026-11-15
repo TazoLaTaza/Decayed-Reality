@@ -811,55 +811,55 @@
             "c_wither_storm_damage_states": "((q.skin_id >= 1 && q.skin_id <= 3) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id>=1))) && !(!q.property('decayed:catalyst') && (q.skin_id == 1 || (q.skin_id == 3 && q.variant >= 16)))"
           },
           {
-            "activate_c": "(q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==10))"
+            "activate_c": "((q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==10))) && q.property('decayed:storm_birth_complete')"
           },
           {
-            "c_tractor_beam_enable_n_disable": "(q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==10))"
+            "c_tractor_beam_enable_n_disable": "((q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==10))) && q.property('decayed:storm_birth_complete')"
           },
           {
-            "c_tractor_beam_sfx": "(q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==10))"
+            "c_tractor_beam_sfx": "((q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==10))) && q.property('decayed:storm_birth_complete')"
           },
           {
-            "glow": "(q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10)) && !q.property('decayed:commanded_head')"
+            "glow": "((q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10)) && !q.property('decayed:commanded_head')) && q.property('decayed:storm_birth_complete')"
           },
           {
-            "look_at_target": "(q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10))"
+            "look_at_target": "((q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10))) && q.property('decayed:storm_birth_complete')"
           },
           {
-            "lookdown_c": "(q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10))"
+            "lookdown_c": "((q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10))) && q.property('decayed:storm_birth_complete')"
           },
           {
-            "hurt_c": "(q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10))"
+            "hurt_c": "((q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10))) && q.property('decayed:storm_birth_complete')"
           },
           {
-            "shoot_c": "(q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10))"
+            "shoot_c": "((q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10))) && q.property('decayed:storm_birth_complete')"
           },
           {
-            "roar_c": "(q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10))"
+            "roar_c": "((q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10))) && q.property('decayed:storm_birth_complete')"
           },
           {
-            "growl_c": "(q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10))"
+            "growl_c": "((q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10))) && q.property('decayed:storm_birth_complete')"
           },
           {
-            "bob_c": "(q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10))"
+            "bob_c": "((q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10))) && q.property('decayed:storm_birth_complete')"
           },
           {
-            "bite_c": "(q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10))"
+            "bite_c": "((q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10))) && q.property('decayed:storm_birth_complete')"
           },
           {
-            "spawn_c": "(q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10))"
+            "spawn_c": "q.skin_id == 10 && q.property('decayed:storm_birth_complete') && !q.property('decayed:separate_center') && !q.property('decayed:separate_left') && !q.property('decayed:separate_right')"
           },
           {
-            "head_scale": "(q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==10))"
+            "head_scale": "q.skin_id == 10"
           },
           {
-            "beam_length": "(q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==10))"
+            "beam_length": "q.skin_id == 10"
           },
           {
-            "left_head": "(q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==10 && query.is_baby))"
+            "left_head": "((q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==10 && query.is_baby))) && q.property('decayed:storm_birth_complete')"
           },
           {
-            "right_head": "(q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==10 && query.is_saddled))"
+            "right_head": "((q.skin_id == 10) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==10 && query.is_saddled))) && q.property('decayed:storm_birth_complete')"
           },
           {
             "catalyst_death": "(q.property('decayed:catalyst') && q.skin_id == 4) && (q.health<=1)"
@@ -901,7 +901,7 @@
             "catalyst_c_wither_stages": "(q.property('decayed:catalyst') && q.skin_id == 4) && (1)"
           },
           {
-            "catalyst_tentacles_idle": "(q.property('decayed:catalyst') && q.skin_id == 4) && (1)"
+            "catalyst_tentacles_idle": "q.property('decayed:catalyst') && q.skin_id == 4 && q.mark_variant < 39"
           },
           {
             "catalyst_particle": "(q.property('decayed:catalyst') && q.skin_id == 4) && (1)"
@@ -1000,16 +1000,16 @@
             "t_phase_layout_c": "q.skin_id == 1 && !q.property('decayed:catalyst')"
           },
           {
-            "catalyst_riding_head_glow": "q.skin_id == 10 && q.property('decayed:commanded_head') && !q.is_chested && q.is_alive"
+            "catalyst_riding_head_glow": "(q.skin_id == 10 && q.property('decayed:commanded_head') && !q.is_chested && q.is_alive) && q.property('decayed:storm_birth_complete')"
           },
           {
-            "catalyst_embedded_center_glow": "q.property('decayed:catalyst') && q.skin_id == 4 && q.is_alive && !q.property('decayed:separate_center')"
+            "catalyst_embedded_center_glow": "q.property('decayed:catalyst') && q.skin_id == 4 && q.mark_variant >= 10 && q.mark_variant < 39 && q.is_alive && !q.property('decayed:separate_center')"
           },
           {
-            "catalyst_embedded_left_glow": "q.property('decayed:catalyst') && q.skin_id == 4 && q.is_alive && !q.property('decayed:separate_left')"
+            "catalyst_embedded_left_glow": "q.property('decayed:catalyst') && q.skin_id == 4 && q.mark_variant >= 10 && q.mark_variant < 39 && q.is_alive && !q.property('decayed:separate_left')"
           },
           {
-            "catalyst_embedded_right_glow": "q.property('decayed:catalyst') && q.skin_id == 4 && q.is_alive && !q.property('decayed:separate_right')"
+            "catalyst_embedded_right_glow": "q.property('decayed:catalyst') && q.skin_id == 4 && q.mark_variant >= 10 && q.mark_variant < 39 && q.is_alive && !q.property('decayed:separate_right')"
           },
           {
             "devour_large_visibility": "q.skin_id == 3 && q.variant >= 16 && !q.property('decayed:catalyst')"
@@ -1070,6 +1070,27 @@
           },
           {
             "head_tilt": "q.skin_id == 10"
+          },
+          {
+            "catalyst_tentacles_destroyer": "q.property('decayed:catalyst') && q.skin_id == 4 && q.mark_variant == 39"
+          },
+          {
+            "catalyst_final_heads": "q.property('decayed:catalyst') && q.skin_id == 4 && q.mark_variant == 39"
+          },
+          {
+            "head_birth_center": "q.skin_id == 10 && !q.property('decayed:storm_birth_complete') && q.property('decayed:separate_center')"
+          },
+          {
+            "head_birth_left": "q.skin_id == 10 && !q.property('decayed:storm_birth_complete') && q.property('decayed:separate_left')"
+          },
+          {
+            "head_birth_right": "q.skin_id == 10 && !q.property('decayed:storm_birth_complete') && q.property('decayed:separate_right')"
+          },
+          {
+            "severed_left_death_panic": "!q.property('decayed:catalyst') && q.skin_id == 3 && q.variant == 14 && (!q.is_alive || q.property('decayed:death') > 0.0)"
+          },
+          {
+            "severed_right_death_panic": "!q.property('decayed:catalyst') && q.skin_id == 3 && q.variant == 15 && (!q.is_alive || q.property('decayed:death') > 0.0)"
           }
         ],
         "should_update_bones_and_effects_offscreen": true,
@@ -1247,8 +1268,8 @@
         "catalyst_death": "animation.catalyst.wither_admin.death",
         "catalyst_wither_spawn": "animation.catalyst.commanded_wither_spawn",
         "catalyst_wither_idle_normal": "animation.commanded_wither_idle_normal",
-        "catalyst_wither_idle_storm": "animation.catalyst.commanded_wither_idle_storm",
-        "catalyst_wither_idle_destroyer_storm": "animation.catalyst.commanded_wither_idle_destroyer_storm",
+        "catalyst_wither_idle_storm": "animation.commanded_wither_idle_storm",
+        "catalyst_wither_idle_destroyer_storm": "animation.commanded_wither_idle_storm",
         "catalyst_wither_debris": "animation.commanded_wither_debris",
         "catalyst_bite": "animation.catalyst.commanded_wither.bite",
         "catalyst_charge_shoot": "animation.commanded_wither.charge_shoot",
@@ -2047,7 +2068,14 @@
         "native_shell_gate_off": "animation.decayed.native_shell.gate_off",
         "catalyst_embedded_center_glow": "animation.catalyst.embedded_center_glow",
         "catalyst_embedded_left_glow": "animation.catalyst.embedded_left_glow",
-        "catalyst_embedded_right_glow": "animation.catalyst.embedded_right_glow"
+        "catalyst_embedded_right_glow": "animation.catalyst.embedded_right_glow",
+        "catalyst_tentacles_destroyer": "animation.wither_admin.tentacles_turning_destroyer",
+        "catalyst_final_heads": "animation.catalyst.final_heads_hidden",
+        "head_birth_center": "animation.wither_storm_head.birth_center",
+        "head_birth_left": "animation.wither_storm_head.birth_left",
+        "head_birth_right": "animation.wither_storm_head.birth_right",
+        "severed_left_death_panic": "animation.wither_storm.severed_left.death_panic",
+        "severed_right_death_panic": "animation.wither_storm.severed_right.death_panic"
       },
       "render_controllers": [
         {
@@ -2171,19 +2199,19 @@
           "controller.render.wither_storm_devour_phase_body_pulsate": "(!q.property('decayed:catalyst') && q.skin_id != 0) && (query.variant>=16&&query.skin_id==3&&query.health<950)"
         },
         {
-          "controller.render.wither_storm.beam": "(!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10)"
+          "controller.render.wither_storm.birth_beam": "(!q.property('decayed:catalyst') && q.skin_id != 0) && (!query.is_chested && query.skin_id==10)"
         },
         {
-          "controller.render.wither_storm.head_dragon_skin": "(!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==10)"
+          "controller.render.wither_storm.birth_head_dragon_skin": "(!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==10)"
         },
         {
-          "controller.render.wither_storm.head_dragon_emissive": "(!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==10 && query.mark_variant==0)"
+          "controller.render.wither_storm.birth_head_dragon_emissive": "(!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==10 && query.mark_variant==0)"
         },
         {
-          "controller.render.wither_storm.head_dragon_emissive_devour": "(!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==10 && query.mark_variant==1)"
+          "controller.render.wither_storm.birth_head_dragon_emissive_devour": "(!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==10 && query.mark_variant==1)"
         },
         {
-          "controller.render.wither_storm.hurt_dragon": "(!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==10)"
+          "controller.render.wither_storm.birth_hurt_dragon": "(!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==10)"
         },
         {
           "controller.render.catalyst.wither_admin_glow": "(q.property('decayed:catalyst') && q.skin_id == 4) && (1)"

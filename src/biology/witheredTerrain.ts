@@ -11,7 +11,6 @@ import {sickenedMobType} from "./infection.js";
 
 const types=new Set([...sicknessMobTypes.values(),"decayed:withered_human"]),tracked=new Map<string,Entity>(),next=new WeakMap<Entity,number>(),hurtAt=new WeakMap<Entity,number>();
 const positions=new Map<string,{dimension:Dimension;location:Vector3}>();
-const lastTrail=new WeakMap<Entity,string>();
 const fatalHits=new WeakMap<Entity,{dimension:Dimension;location:Vector3}>();
 let cursor=0;
 export const enrollWitheredTerrain=(entity:Entity):void=>{if(entity.isValid&&types.has(entity.typeId)&&(tracked.has(entity.id)||tracked.size<256)){tracked.set(entity.id,entity);positions.set(entity.id,{dimension:entity.dimension,location:entity.location});}};
@@ -40,9 +39,8 @@ scheduleInterval("biology/witheredTerrain","background",()=>{
    if(!entity.isValid){tracked.delete(entity.id);positions.delete(entity.id);continue;}
    if((next.get(entity)??0)>system.currentTick||!(cache.players??[]).some(player=>player.isValid&&player.dimension.id===entity.dimension.id&&distanceSquared(player.location,entity.location)<=48*48))continue;
    const velocity=entity.getVelocity(),running=entity.isSprinting||Math.hypot(velocity.x,velocity.z)>.12,moving=Math.hypot(velocity.x,velocity.z)>.02;
-   if(!moving)continue;
-   enrollWitheredTerrain(entity);const p=entity.location,key=entity.dimension.id+":"+Math.floor(p.x)+","+Math.floor(p.y)+","+Math.floor(p.z);if(lastTrail.get(entity)===key)continue;
-   if(queue(entity.dimension,p,running?1:0,"trail")){lastTrail.set(entity,key);next.set(entity,system.currentTick+(running?10:moving?40:100))}
+   enrollWitheredTerrain(entity);
+   if(queue(entity.dimension,entity.location,1,"footstep"))next.set(entity,system.currentTick+(running?10:moving?40:100));
   }catch(error){reportCaughtError("biology/witheredTerrain","queue movement trail",error,{cooldownTicks:100});}
  }
 },10);

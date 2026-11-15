@@ -13,6 +13,7 @@ export const decadenceVegetationFor=(support:string,face:string,waterlogged:bool
  if("minecraft:block_face" in entry.states)placementStates["minecraft:block_face"]=face;
  if(isSurfaceLayer(entry.id))Object.assign(placementStates,veinStates(1<<(VEIN_FACES.indexOf(face as typeof VEIN_FACES[number])^1)),{"decayed:variant":(seed??0)%4});
  if("minecraft:cardinal_direction" in entry.states)placementStates["minecraft:cardinal_direction"]=["north","east","south","west"][((seed??0)>>>0)%4];
+ if(entry.id==="decayed:decayed_eye")placementStates["minecraft:block_face"]=placementStates["minecraft:cardinal_direction"]??"north";
  return {...entry,placementStates};
 };
 

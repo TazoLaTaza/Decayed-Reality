@@ -4,6 +4,7 @@ import { Player } from "@minecraft/server";
 import type { Dimension, Entity, Vector3 } from "@minecraft/server";
 import { ADMIN,commandGroup,entityParam,enumParam,stringParam,locParam,playerParam } from "./common.js";
 import type { CommandContext,CommandGroupSpec } from "./common.js";
+import {atmosphereCommands} from "./atmosphereCommands.js";
 import { cache } from "../clusters/cache.js";
 import { dist2,getEntityInfo,isMainStorm,normalizeMany,resolveCommandOrigin } from "../systems/commandHelpers.js";
 import { addProceduralGrowth,resetProceduralGrowth,setProceduralGrowth,getProceduralState,forceProceduralEvent,isProceduralMilestone,proceduralMilestoneStatus,proceduralMilestoneThreshold } from "../procedural/index.js";
@@ -91,7 +92,7 @@ const phaseCommand=(ctx:CommandContext):string=>{
   }
   tickHeadController();return "Updated "+owners.length+" storm(s) using Decayed's phase and growth state.";
 };
-const help="Usage: /decayed:witherstorm phase <get|next|destroyer|catalyst|devour> [phase number]; procedural <on|off|status|set|add|milestone|event> [points|name]; growth <add|remove|set> <amount>; spawn <catalyst|destroyer|devour>; bowels <enter|exit>; remove; info; health set <amount>; head <repair|idle|auto|attack|tracking>; beam <on|off|auto>; target <set|clear>; vortex set <level>; tp; debug <on|off>. Optional tail: [operation] [value] [nearest|all|selected] [entities] [players] [location].";
+const help="Usage: /decayed:witherstorm phase <get|next|destroyer|catalyst|devour> [phase number]; procedural <on|off|status|set|add|milestone|event> [points|name]; growth <add|remove|set> <amount>; spawn <catalyst|destroyer|devour>; bowels <enter|exit>; remove; info; health set <amount>; head <repair|idle|auto|attack|tracking>; beam <on|off|auto>; target <set|clear>; vortex set <level>; tp; debug <on|off>; rumble [intensity 1..4] [radius 4..32]; pursuit. Typed shortcuts: /decayed:witherstorm_phase, /decayed:witherstorm_spawn, /decayed:witherstorm_tp. Optional tail: [operation] [value] [nearest|all|selected] [entities] [players] [location].";
 const run=(ctx:CommandContext):string|void=>{
   const action=ctx.action,op=token(ctx.args.operation),value=ctx.args.value,origin=resolveCommandOrigin(ctx.origin);
   if(action==="help")return help;
@@ -160,7 +161,6 @@ const runCompact=(ctx:CommandContext):string|void=>{
 const actions=["help","phase","procedural","growth","spawn","remove","info","health","tp","target","head","beam","vortex","debug","bowels"];
 const operations=["get","next","set","on","off","auto","add","remove","catalyst","destroyer","devour","clear","repair","idle","attack","tracking","enter","exit","status","milestone","event"];
 
-const witherStorm=commandGroup({group:"witherstorm",defaultAction:"info",description:"Decayed storm phases, devour, heads, beams and administration",permissionLevel:ADMIN,parameters:[enumParam("operation","decayed:storm_operation",operations,true),stringParam("value",true),enumParam("scope","decayed:storm_scope",["nearest","all","selected"],true),entityParam("entity",true),playerParam("player",true),locParam("location",true)],commands:Object.fromEntries(actions.map(action=>[action,{run:runCompact}]))});
-const headGroup:CommandGroupSpec={...witherStorm,group:"witherstormhead",defaultAction:"repair",description:"Owned storm head controls",parameters:[enumParam("scope","decayed:storm_scope",["nearest","all","selected"],true),entityParam("entity",true)],commands:Object.fromEntries(["repair","spawn","idle","auto","attack","tracking"].map(action=>[action,{run:(ctx:CommandContext)=>run({...ctx,action:"head",args:{...ctx.args,operation:action==="spawn"?"repair":action}})}]))};
+const witherStorm=commandGroup({group:"witherstorm",defaultAction:"info",description:"Decayed storm phases, devour, heads, beams and administration",permissionLevel:ADMIN,parameters:[enumParam("operation","decayed:storm_operation",operations,true),stringParam("value",true),enumParam("scope","decayed:storm_scope",["nearest","all","selected"],true),entityParam("entity",true),playerParam("player",true),locParam("location",true)],commands:{...Object.fromEntries(actions.map(action=>[action,{run:runCompact}])),...atmosphereCommands}});
 const bowelsGroup:CommandGroupSpec=commandGroup({group:"bowels",defaultAction:"enter",description:"Transport into or out of the Wither Storm Bowels",permissionLevel:ADMIN,parameters:[enumParam("scope","decayed:storm_scope",["nearest","all","selected"],true),entityParam("entity",true)],commands:{enter:{description:"Enter the nearest or selected Wither Storm Bowels",run:(ctx:CommandContext)=>run({...ctx,action:"bowels",args:{...ctx.args,operation:"enter"}})},exit:{description:"Exit the Wither Storm Bowels",run:(ctx:CommandContext)=>run({...ctx,action:"bowels",args:{...ctx.args,operation:"exit"}})}}});
-export default [witherStorm,headGroup,bowelsGroup];
+export default [witherStorm,bowelsGroup];

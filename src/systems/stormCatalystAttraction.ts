@@ -140,8 +140,8 @@ export const steerStormToward=(entity:Entity,target:Vector3,speed=.24,stop=STOP_
     return true;
   }catch(error){reportCaughtError("stormCatalyst","steer reserved body",error,{cooldownTicks:40,details:{bodyId:entity.id}});return true}
 };
-export const steerStormCatalyst=(entity:Entity):boolean=>{
+export const steerStormCatalyst=(entity:Entity,hoverGain=0):boolean=>{
   const target=stormCatalystDestination(entity);if(!target)return false;
-  const range=entity.dimension.heightRange,hover=isCatalystState(entity)?8:28;
+  const range=entity.dimension.heightRange,hover=isCatalystState(entity)?8+hoverGain:28;
   return steerStormToward(entity,{...target.position,y:clamp(target.position.y+hover,range.min+8,range.max-12)},isCatalystState(entity)?.16:.24);
 };

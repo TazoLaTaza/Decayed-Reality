@@ -257,5 +257,11 @@
       2,
       3
     ]
+  },
+  {
+    "flipbook_texture": "textures/blocks/unknown_block",
+    "atlas_tile": "decayed_unknown_block",
+    "ticks_per_frame": 4,
+    "blend_frames": false
   }
 ]

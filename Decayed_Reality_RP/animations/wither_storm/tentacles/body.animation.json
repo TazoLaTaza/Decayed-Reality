@@ -556,17 +556,9 @@
 				"Procedural_Growth_Right5": {
 					"position": [-8, 0, 0]
 				},
-				"devour_phase5": {
-					"position": [0, "1+(0.3*v.sy)", 0],
-					"scale": ["1+(0.001*v.sx)", "1+(0.001*v.sy)", "1+(0.001*v.sz)"]
-				},
-				"devour_phase6": {
-					"position": [0, "1+(0.3*v.sy)", 0],
-					"scale": ["1+(0.001*v.sx)", "1+(0.001*v.sy)", "1+(0.001*v.sz)"]
-				},
 				"devour_phase7": {
-					"position": [0, "1+(0.3*v.sy)", 0],
-					"scale": ["1+(0.001*v.sx)", "1+(0.001*v.sy)", "1+(0.001*v.sz)"]
+					"position": ["-1.7*v.sx", "-0.03*v.sx", 0],
+					"scale": ["1+(0.0011*v.sx)", "1+(0.0005*v.sy)", "1+(0.0006*v.sz)"]
 				}
 			}
 		},

@@ -7,8 +7,8 @@ export type { TiltConfig } from "./orientationConfig.js";
 
 export type OrientationBasis={left:Vector3;up:Vector3;forward:Vector3};
 export type AttachmentFrame={basis:OrientationBasis;pivot:Vector3;localPivot:readonly [number,number,number];active:boolean};
-export type TiltInput={pitch:number;roll:number;balance:number;pitchMultiplier?:number};
-export type TiltMotion={yaw:number;pitch:number;roll:number;targetPitch:number;targetRoll:number;pitchVelocity:number;rollVelocity:number;speed:number;filteredSpeed:number;normalizedSpeed:number;moving:boolean;speedPitch:number;desiredSpeedPitch:number;targetLeanPitch:number;targetLeanRoll:number;directionalBank:number;phaseBalance:number;discontinuous:boolean;pitchMultiplier:number;heading:number;lastTick:number;lastPosition:Vector3;previous:{yaw:number;pitch:number;roll:number}};
+export type TiltInput={pitch:number;roll:number;balance:number;pitchMultiplier?:number;intensity?:number};
+export type TiltMotion={yaw:number;pitch:number;roll:number;targetPitch:number;targetRoll:number;pitchVelocity:number;rollVelocity:number;speed:number;filteredSpeed:number;normalizedSpeed:number;moving:boolean;speedPitch:number;desiredSpeedPitch:number;targetLeanPitch:number;targetLeanRoll:number;directionalBank:number;phaseBalance:number;discontinuous:boolean;pitchMultiplier:number;intensity:number;heading:number;lastTick:number;lastPosition:Vector3;previous:{yaw:number;pitch:number;roll:number}};
 const radians=Math.PI/180;
 
 // World axes are X east, Y up, Z south. R = Ry(-yaw) Rx(pitch) Rz(roll).
@@ -40,7 +40,7 @@ export const inheritedHeadRoll=(parent:OrientationBasis,aim:Vector2):number=>{
 };
 export const encodeHeadRoll=(roll:number):number=>((Math.round(clamp(roll,-180,180)*100)%65536)+65536)%65536;
 export const decodeHeadRoll=(code:number):number=>(code>=32768?code-65536:code)/100;
-export const makeTiltMotion=(rotation:Vector2,position:Vector3,tick:number):TiltMotion=>({yaw:rotation.y,pitch:0,roll:0,targetPitch:0,targetRoll:0,pitchVelocity:0,rollVelocity:0,speed:0,filteredSpeed:0,normalizedSpeed:0,moving:false,speedPitch:0,desiredSpeedPitch:0,targetLeanPitch:0,targetLeanRoll:0,directionalBank:0,phaseBalance:0,discontinuous:false,pitchMultiplier:1,heading:rotation.y,lastTick:tick,lastPosition:{...position},previous:{yaw:rotation.y,pitch:0,roll:0}});
+export const makeTiltMotion=(rotation:Vector2,position:Vector3,tick:number):TiltMotion=>({yaw:rotation.y,pitch:0,roll:0,targetPitch:0,targetRoll:0,pitchVelocity:0,rollVelocity:0,speed:0,filteredSpeed:0,normalizedSpeed:0,moving:false,speedPitch:0,desiredSpeedPitch:0,targetLeanPitch:0,targetLeanRoll:0,directionalBank:0,phaseBalance:0,discontinuous:false,pitchMultiplier:1,intensity:1,heading:rotation.y,lastTick:tick,lastPosition:{...position},previous:{yaw:rotation.y,pitch:0,roll:0}});
 export const targetLeanAngles=(origin:Vector3,rotation:Vector2,point:Vector3)=>{
  const b=orientationBasis(rotation),delta={x:point.x-origin.x,y:point.y-origin.y,z:point.z-origin.z},left=dot(delta,b.left),up=dot(delta,b.up),forward=dot(delta,b.forward);
  return{horizontal:Math.atan2(left,forward)/radians,vertical:Math.atan2(-up,Math.hypot(left,forward))/radians};
@@ -62,7 +62,8 @@ export const advanceTiltMotion=(state:TiltMotion,rotation:Vector2,position:Vecto
  state.directionalBank=lerp(state.directionalBank,config.enabled?clamp(turn*config.turnGain*weight,-config.maxRoll,config.maxRoll)*config.bankWeight:0,alpha);
  state.phaseBalance=lerp(state.phaseBalance,config.enabled?input.balance*config.balanceWeight:0,alpha);
  state.pitchMultiplier=lerp(state.pitchMultiplier,input.pitchMultiplier??1,alpha);
- const targetRoll=config.manual?.roll??clamp(state.directionalBank+state.targetLeanRoll+state.phaseBalance,-config.maxRoll,config.maxRoll),targetPitch=config.manual?.pitch??clamp(state.speedPitch+state.targetLeanPitch+(config.enabled?clamp(acceleration*config.accelerationGain,-2,2):0),-config.maxPitch,config.maxPitch)*state.pitchMultiplier;
+ state.intensity=lerp(state.intensity,input.intensity??1,alpha);
+ const targetRoll=config.manual?.roll??clamp(clamp(state.directionalBank+state.targetLeanRoll+state.phaseBalance,-config.maxRoll,config.maxRoll)*state.intensity,-60,60),targetPitch=config.manual?.pitch??clamp(state.speedPitch+state.targetLeanPitch+(config.enabled?clamp(acceleration*config.accelerationGain,-2,2):0),-config.maxPitch,config.maxPitch)*state.pitchMultiplier*state.intensity;
  state.targetRoll=config.manual?wrap180(state.targetRoll+wrap180(targetRoll-state.targetRoll)*alpha):targetRoll;state.targetPitch=config.manual?wrap180(state.targetPitch+wrap180(targetPitch-state.targetPitch)*alpha):clamp(targetPitch,-60,60);
  const response=halfLifeAlpha(config.responseHalfLife);
  for(const axis of ["pitch","roll"] as const){

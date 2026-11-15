@@ -80,24 +80,6 @@
         "speed_multiplier": 1.25,
         "priority": 4
       },
-      "minecraft:behavior.nearest_attackable_target": {
-        "must_see": true,
-        "entity_types": [
-          {
-            "filters": {
-              "AND": [
-                {
-                  "test": "is_family",
-                  "subject": 1,
-                  "operator": 0,
-                  "value": "player"
-                }
-              ]
-            }
-          }
-        ],
-        "priority": 1
-      },
       "minecraft:behavior.random_look_around": {
         "priority": 6
       },
@@ -234,6 +216,39 @@
           "creeper",
           "monster",
           "mob"
+        ]
+      },
+      "minecraft:follow_range": {
+        "value": 32
+      },
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 2,
+        "must_see": false,
+        "reselect_targets": false,
+        "within_radius": 32,
+        "entity_types": [
+          {
+            "max_dist": 32,
+            "filters": {
+              "any_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "villager"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "irongolem"
+                }
+              ]
+            }
+          }
         ]
       }
     },

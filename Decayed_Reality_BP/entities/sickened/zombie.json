@@ -61,72 +61,6 @@
         "can_spread_on_fire": true,
         "priority": 4
       },
-      "minecraft:behavior.nearest_attackable_target": {
-        "reselect_targets": true,
-        "must_see": true,
-        "within_radius": 25,
-        "must_see_forget_duration": 17,
-        "entity_types": [
-          {
-            "filters": {
-              "any_of": [
-                {
-                  "test": "is_family",
-                  "subject": "other",
-                  "value": "player"
-                },
-                {
-                  "test": "is_family",
-                  "subject": "other",
-                  "value": "snowgolem"
-                },
-                {
-                  "test": "is_family",
-                  "subject": "other",
-                  "value": "irongolem"
-                }
-              ]
-            },
-            "max_dist": 35
-          },
-          {
-            "filters": {
-              "any_of": [
-                {
-                  "test": "is_family",
-                  "subject": "other",
-                  "value": "villager"
-                },
-                {
-                  "test": "is_family",
-                  "subject": "other",
-                  "value": "wandering_trader"
-                }
-              ]
-            },
-            "max_dist": 35,
-            "must_see": false
-          },
-          {
-            "filters": {
-              "all_of": [
-                {
-                  "test": "is_family",
-                  "subject": "other",
-                  "value": "baby_turtle"
-                },
-                {
-                  "test": "in_water",
-                  "subject": "other",
-                  "value": false
-                }
-              ]
-            },
-            "max_dist": 35
-          }
-        ],
-        "priority": 2
-      },
       "minecraft:behavior.pickup_items": {
         "can_pickup_any_item": true,
         "excluded_items": [
@@ -540,6 +474,39 @@
           "undead",
           "monster",
           "mob"
+        ]
+      },
+      "minecraft:follow_range": {
+        "value": 32
+      },
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 2,
+        "must_see": false,
+        "reselect_targets": false,
+        "within_radius": 32,
+        "entity_types": [
+          {
+            "max_dist": 32,
+            "filters": {
+              "any_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "villager"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "irongolem"
+                }
+              ]
+            }
+          }
         ]
       }
     },

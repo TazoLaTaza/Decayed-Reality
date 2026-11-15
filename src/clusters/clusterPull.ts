@@ -19,6 +19,7 @@ import {
   clusterAbsorptionConfig,clusterAbsorptionTarget,CATALYST_CLUSTER_CONFIG,
   LIFECYCLE_CONFIG,
   getClusterPullConfig,
+  sourceClusterPullConfig,
 } from "./clusterConfig.js";
 import {
   clamp,
@@ -648,7 +649,7 @@ const applyPull = (
   separation: Vector3,
   groupSize = 1,
 ): number | undefined => {
-  const config = getClusterPullConfig(),
+  const config = sourceClusterPullConfig(source.entity),
     position = entity.location;
   const dx = source.location.x - position.x,
     dy = source.vortexY - position.y,
@@ -658,7 +659,7 @@ const applyPull = (
     config.minimumPullRadius +
     (config.maxDistance - config.minimumPullRadius) *
       Math.pow(source.progress, 0.72);
-  if (distance > activeRadius) return undefined;
+  if ((isCatalystState(source.entity)?Math.hypot(dx,dz):distance) > activeRadius) return undefined;
   if (
     (entity.typeId!==CLUSTER_ENTITY_TYPE||isCatalystState(source.entity))&&distance <= eventHorizonFor(source,config)
   ) {

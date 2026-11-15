@@ -243,7 +243,7 @@
         "decayed:storm_birth_complete": {
           "type": "bool",
           "default": true,
-          "client_sync": false
+          "client_sync": true
         },
         "decayed:storm_birth_time": {
           "type": "float",
@@ -251,7 +251,8 @@
             0.0,
             2147483647.0
           ],
-          "default": 0.0
+          "default": "0.0",
+          "client_sync": true
         },
         "decayed:beam_radius_scale": {
           "type": "float",
@@ -5182,7 +5183,8 @@
             "decayed:wither_storm_entity",
             "decayed:storm_birth",
             "decayed:phase4",
-            "decayed:storm_gravity_off"
+            "decayed:storm_gravity_off",
+            "devour:vortex_ring_level0"
           ]
         },
         "remove": {
@@ -5248,7 +5250,13 @@
             "decayed:catalyst_stage3.7_cg",
             "decayed:catalyst_stage3.8_cg",
             "decayed:catalyst_stage3.9_cg",
-            "decayed:catalyst_stage4.0_cg"
+            "decayed:catalyst_stage4.0_cg",
+            "devour:vortex_ring_level0",
+            "devour:vortex_ring_level1",
+            "devour:vortex_ring_level2",
+            "devour:vortex_ring_level3",
+            "devour:vortex_ring_level4",
+            "devour:vortex_ring_level5"
           ]
         },
         "queue_command": {
@@ -5270,7 +5278,8 @@
           "decayed:separate_center": false,
           "decayed:separate_left": false,
           "decayed:separate_right": false,
-          "decayed:storm_birth_time": 0
+          "decayed:storm_birth_time": 0,
+          "decayed:vortex_dissolve": 0
         }
       },
       "decayed:the_start_of_the_storm": {
@@ -7680,6 +7689,87 @@
           "component_groups": [
             "small_head"
           ]
+        }
+      },
+      "decayed:storm_head_entity_birth_center": {
+        "add": {
+          "component_groups": [
+            "head_active",
+            "storm_head_entity"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "head_inactive"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add dragon_head"
+          ]
+        },
+        "set_property": {
+          "decayed:head_scale": 0.9,
+          "decayed:has_beam": false,
+          "decayed:storm_birth_complete": false,
+          "decayed:storm_birth_time": 0,
+          "decayed:separate_center": true,
+          "decayed:separate_left": false,
+          "decayed:separate_right": false
+        }
+      },
+      "decayed:storm_head_entity_birth_left": {
+        "add": {
+          "component_groups": [
+            "head_active",
+            "storm_head_entity"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "head_inactive"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add dragon_head"
+          ]
+        },
+        "set_property": {
+          "decayed:head_scale": 0.9,
+          "decayed:has_beam": false,
+          "decayed:storm_birth_complete": false,
+          "decayed:storm_birth_time": 0,
+          "decayed:separate_center": false,
+          "decayed:separate_left": true,
+          "decayed:separate_right": false
+        }
+      },
+      "decayed:storm_head_entity_birth_right": {
+        "add": {
+          "component_groups": [
+            "head_active",
+            "storm_head_entity"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "head_inactive"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add dragon_head"
+          ]
+        },
+        "set_property": {
+          "decayed:head_scale": 0.9,
+          "decayed:has_beam": false,
+          "decayed:storm_birth_complete": false,
+          "decayed:storm_birth_time": 0,
+          "decayed:separate_center": false,
+          "decayed:separate_left": false,
+          "decayed:separate_right": true
         }
       }
     }

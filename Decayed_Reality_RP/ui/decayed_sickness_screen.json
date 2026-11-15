@@ -28,7 +28,7 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "(not (#hud_title_text_string = #preserved_text) and (#hud_subtitle_text_string = ('!sf.' + #hud_title_text_string)))",
+              "source_property_name": "(not (#hud_title_text_string = #preserved_text) and (((#hud_subtitle_text_string = ('!sf.' + #hud_title_text_string)) or ((('%.4s' * #hud_subtitle_text_string) = '!sp.') and ((#hud_subtitle_text_string - ('%.8s' * #hud_subtitle_text_string)) = #hud_title_text_string))) and not (#hud_title_text_string = '§r§r§r')))",
               "target_property_name": "#visible"
             }
           ]
@@ -45,6 +45,17 @@
               "source_control_name": "data_control",
               "source_property_name": "#preserved_text",
               "target_property_name": "#entity_id"
+            },
+            {
+              "binding_name": "#hud_title_text_string"
+            },
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(((#hud_subtitle_text_string = ('!sf.' + #hud_title_text_string)) or ((('%.4s' * #hud_subtitle_text_string) = '!sp.') and ((#hud_subtitle_text_string - ('%.8s' * #hud_subtitle_text_string)) = #hud_title_text_string))) and not (#hud_title_text_string = '§r§r§r'))",
+              "target_property_name": "#visible"
             }
           ],
           "size": [
@@ -54,6 +65,231 @@
           "offset": [
             "100%",
             "-100%"
+          ]
+        }
+      },
+      {
+        "spore_overlay": {
+          "type": "panel",
+          "layer": 1,
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_title_text_string"
+            },
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(((#hud_subtitle_text_string = ('!sf.' + #hud_title_text_string)) or ((('%.4s' * #hud_subtitle_text_string) = '!sp.') and ((#hud_subtitle_text_string - ('%.8s' * #hud_subtitle_text_string)) = #hud_title_text_string))) and (('%.4s' * #hud_subtitle_text_string) = '!sp.'))",
+              "target_property_name": "#visible"
+            }
+          ],
+          "controls": [
+            {
+              "opacity_10": {
+                "type": "image",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "keep_ratio": false,
+                "alpha": 0.1,
+                "texture": "textures/ui/beam_overlay",
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "spore_overlay",
+                    "source_property_name": "(('%.7s' * #hud_subtitle_text_string) = '!sp.010')",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            },
+            {
+              "opacity_20": {
+                "type": "image",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "keep_ratio": false,
+                "alpha": 0.2,
+                "texture": "textures/ui/beam_overlay",
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "spore_overlay",
+                    "source_property_name": "(('%.7s' * #hud_subtitle_text_string) = '!sp.020')",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            },
+            {
+              "opacity_30": {
+                "type": "image",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "keep_ratio": false,
+                "alpha": 0.3,
+                "texture": "textures/ui/beam_overlay",
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "spore_overlay",
+                    "source_property_name": "(('%.7s' * #hud_subtitle_text_string) = '!sp.030')",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            },
+            {
+              "opacity_40": {
+                "type": "image",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "keep_ratio": false,
+                "alpha": 0.4,
+                "texture": "textures/ui/beam_overlay",
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "spore_overlay",
+                    "source_property_name": "(('%.7s' * #hud_subtitle_text_string) = '!sp.040')",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            },
+            {
+              "opacity_50": {
+                "type": "image",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "keep_ratio": false,
+                "alpha": 0.5,
+                "texture": "textures/ui/beam_overlay",
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "spore_overlay",
+                    "source_property_name": "(('%.7s' * #hud_subtitle_text_string) = '!sp.050')",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            },
+            {
+              "opacity_60": {
+                "type": "image",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "keep_ratio": false,
+                "alpha": 0.6,
+                "texture": "textures/ui/beam_overlay",
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "spore_overlay",
+                    "source_property_name": "(('%.7s' * #hud_subtitle_text_string) = '!sp.060')",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            },
+            {
+              "opacity_70": {
+                "type": "image",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "keep_ratio": false,
+                "alpha": 0.7,
+                "texture": "textures/ui/beam_overlay",
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "spore_overlay",
+                    "source_property_name": "(('%.7s' * #hud_subtitle_text_string) = '!sp.070')",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            },
+            {
+              "opacity_80": {
+                "type": "image",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "keep_ratio": false,
+                "alpha": 0.8,
+                "texture": "textures/ui/beam_overlay",
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "spore_overlay",
+                    "source_property_name": "(('%.7s' * #hud_subtitle_text_string) = '!sp.080')",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            },
+            {
+              "opacity_90": {
+                "type": "image",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "keep_ratio": false,
+                "alpha": 0.9,
+                "texture": "textures/ui/beam_overlay",
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "spore_overlay",
+                    "source_property_name": "(('%.7s' * #hud_subtitle_text_string) = '!sp.090')",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            },
+            {
+              "opacity_100": {
+                "type": "image",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "keep_ratio": false,
+                "alpha": 1,
+                "texture": "textures/ui/beam_overlay",
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "spore_overlay",
+                    "source_property_name": "(('%.7s' * #hud_subtitle_text_string) = '!sp.100')",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            }
           ]
         }
       }

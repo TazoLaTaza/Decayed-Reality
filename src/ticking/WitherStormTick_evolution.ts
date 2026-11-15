@@ -187,7 +187,7 @@ export const passiveEvolutionTick=(storm:Entity,tick=system.currentTick):void=>{
 };
 
 export const tickDevourDamageVortex=(storm:Entity):void=>{
-  if(!isActiveMainStorm(storm))return;
+  if(!isActiveMainStorm(storm)||storm.getComponent("minecraft:is_chested"))return;
   const currentSkin=skin(storm),previousSkin=sbGet(storm,O_PS);
   if(previousSkin!==currentSkin){sbSet(storm,O_PS,currentSkin);sbSet(storm,O_DL,0)}
   let health;

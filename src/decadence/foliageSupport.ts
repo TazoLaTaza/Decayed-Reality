@@ -2,7 +2,7 @@ import type {CorruptionOwnership,OwnedCell,OwnershipPage} from "./ownership.js";
 import type {Position} from "./network.js";
 import {DECADENCE_VEGETATION_SUPPORT} from "./vegetation.js";
 import {FLESH_VEINS,isSurfaceLayer} from "./fleshVeins.js";
-export const groundFoliage:ReadonlySet<string>=new Set(["decayed:decayed_eye","decayed:tentacle_foliage","decayed:flesh_sprout","decayed:decayed_root_grass","decayed:watcher_flower","decayed:withered_roots","decayed:withered_short_grass"]);
+export const groundFoliage:ReadonlySet<string>=new Set(["decayed:tentacle_foliage","decayed:flesh_sprout","decayed:decayed_root_grass","decayed:watcher_flower","decayed:withered_roots","decayed:withered_short_grass"]);
 export class FoliageSupportRepair{
  private pages:Iterator<[string,OwnershipPage]>|undefined;
  private page:{key:string;index:number}|undefined;

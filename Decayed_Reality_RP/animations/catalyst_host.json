@@ -20609,127 +20609,127 @@
         "0.0": [
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth1",
+            "locator": "c_teeth1",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth2",
+            "locator": "c_teeth2",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth3",
+            "locator": "c_teeth3",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth4",
+            "locator": "c_teeth4",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth5",
+            "locator": "c_teeth5",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth6",
+            "locator": "c_teeth6",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth7",
+            "locator": "c_teeth7",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth8",
+            "locator": "c_teeth8",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth9",
+            "locator": "c_teeth9",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth10",
+            "locator": "c_teeth10",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth11",
+            "locator": "c_teeth11",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth12",
+            "locator": "c_teeth12",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth13",
+            "locator": "c_teeth13",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth14",
+            "locator": "c_teeth14",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth15",
+            "locator": "c_teeth15",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth16",
+            "locator": "c_teeth16",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth17",
+            "locator": "c_teeth17",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth18",
+            "locator": "c_teeth18",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth19",
+            "locator": "c_teeth19",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth20",
+            "locator": "c_teeth20",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth21",
+            "locator": "c_teeth21",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth22",
+            "locator": "c_teeth22",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth23",
+            "locator": "c_teeth23",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth24",
+            "locator": "c_teeth24",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_eye_glow",
-            "locator": "eye_glow",
+            "locator": "c_eye_glow",
             "pre_effect_script": "!query.is_sheared;"
           }
         ]
@@ -20742,127 +20742,127 @@
         "0.0": [
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth25",
+            "locator": "c_teeth25",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth26",
+            "locator": "c_teeth26",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth27",
+            "locator": "c_teeth27",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth28",
+            "locator": "c_teeth28",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth29",
+            "locator": "c_teeth29",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth30",
+            "locator": "c_teeth30",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth31",
+            "locator": "c_teeth31",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth32",
+            "locator": "c_teeth32",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth33",
+            "locator": "c_teeth33",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth34",
+            "locator": "c_teeth34",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth35",
+            "locator": "c_teeth35",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth36",
+            "locator": "c_teeth36",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth37",
+            "locator": "c_teeth37",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth38",
+            "locator": "c_teeth38",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth39",
+            "locator": "c_teeth39",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth40",
+            "locator": "c_teeth40",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth41",
+            "locator": "c_teeth41",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth42",
+            "locator": "c_teeth42",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth43",
+            "locator": "c_teeth43",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth44",
+            "locator": "c_teeth44",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth45",
+            "locator": "c_teeth45",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth46",
+            "locator": "c_teeth46",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth47",
+            "locator": "c_teeth47",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth48",
+            "locator": "c_teeth48",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_eye_glow",
-            "locator": "eye_glow2",
+            "locator": "c_eye_glow2",
             "pre_effect_script": "!query.is_sheared;"
           }
         ]
@@ -20875,127 +20875,127 @@
         "0.0": [
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth49",
+            "locator": "c_teeth49",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth50",
+            "locator": "c_teeth50",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth51",
+            "locator": "c_teeth51",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth52",
+            "locator": "c_teeth52",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth53",
+            "locator": "c_teeth53",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth54",
+            "locator": "c_teeth54",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth55",
+            "locator": "c_teeth55",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth56",
+            "locator": "c_teeth56",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth57",
+            "locator": "c_teeth57",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth58",
+            "locator": "c_teeth58",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth59",
+            "locator": "c_teeth59",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth60",
+            "locator": "c_teeth60",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth61",
+            "locator": "c_teeth61",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth62",
+            "locator": "c_teeth62",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth63",
+            "locator": "c_teeth63",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth64",
+            "locator": "c_teeth64",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth65",
+            "locator": "c_teeth65",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth66",
+            "locator": "c_teeth66",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth67",
+            "locator": "c_teeth67",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth68",
+            "locator": "c_teeth68",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth69",
+            "locator": "c_teeth69",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth70",
+            "locator": "c_teeth70",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth71",
+            "locator": "c_teeth71",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_teeth_glow",
-            "locator": "teeth72",
+            "locator": "c_teeth72",
             "pre_effect_script": "!query.is_sheared;"
           },
           {
             "effect": "catalyst_small_storm_eye_glow",
-            "locator": "eye_glow3",
+            "locator": "c_eye_glow3",
             "pre_effect_script": "!query.is_sheared;"
           }
         ]

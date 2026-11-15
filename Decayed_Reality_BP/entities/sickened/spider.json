@@ -160,6 +160,39 @@
           "mob",
           "arthropod"
         ]
+      },
+      "minecraft:follow_range": {
+        "value": 32
+      },
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 2,
+        "must_see": false,
+        "reselect_targets": false,
+        "within_radius": 32,
+        "entity_types": [
+          {
+            "max_dist": 32,
+            "filters": {
+              "any_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "villager"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "irongolem"
+                }
+              ]
+            }
+          }
+        ]
       }
     },
     "component_groups": {
@@ -183,37 +216,6 @@
         }
       },
       "minecraft:spider_hostile": {
-        "minecraft:behavior.nearest_attackable_target": {
-          "attack_interval": {
-            "min": 5,
-            "max": 5
-          },
-          "must_see": true,
-          "entity_types": [
-            {
-              "filters": {
-                "any_of": [
-                  {
-                    "test": "is_family",
-                    "subject": "other",
-                    "value": "player"
-                  },
-                  {
-                    "test": "is_family",
-                    "subject": "other",
-                    "value": "snowgolem"
-                  },
-                  {
-                    "test": "is_family",
-                    "subject": "other",
-                    "value": "irongolem"
-                  }
-                ]
-              }
-            }
-          ],
-          "priority": 2
-        },
         "minecraft:environment_sensor": {
           "triggers": {
             "event": "minecraft:become_neutral",

@@ -1201,18 +1201,6 @@
 				"scale16": {
 					"position": [-84, -51, 0],
 					"scale": 0.05
-				},
-				"devour_phase5": {
-					"position": [0, "1+(0.3*v.sy)", 0],
-					"scale": ["1+(0.001*v.sx)", "1+(0.001*v.sy)", "1+(0.001*v.sz)"]
-				},
-				"devour_phase6": {
-					"position": [0, "1+(0.3*v.sy)", 0],
-					"scale": ["1+(0.001*v.sx)", "1+(0.001*v.sy)", "1+(0.001*v.sz)"]
-				},
-				"devour_phase7": {
-					"position": [0, "1+(0.3*v.sy)", 0],
-					"scale": ["1+(0.001*v.sx)", "1+(0.001*v.sy)", "1+(0.001*v.sz)"]
 				}
 			}
 		},

@@ -18,11 +18,12 @@
       },
       "scripts": {
         "initialize": [
-          "v.sickness = 0.0; v.radiation = 0.0; v.phase = 0.0;"
+          "v.sickness = 0.0; v.radiation = 0.0; v.phase = 0.0; v.flash = 0.0;"
         ],
         "pre_animation": [
           "v.sickness = math.lerp(v.sickness, q.property('decayed:screen_sickness'), math.min(1.0, q.delta_time * 1.5));",
           "v.radiation = math.lerp(v.radiation, q.property('decayed:screen_radiation'), math.min(1.0, q.delta_time * 1.2));",
+          "v.flash = math.lerp(v.flash, q.property('decayed:screen_flash'), math.min(1.0, q.delta_time * 3.0));",
           "v.phase = math.mod(v.phase + q.delta_time * (0.125 + 0.375 * v.radiation), 1.0);"
         ]
       },
@@ -34,7 +35,7 @@
           "controller.render.decayed.screen_radiation": "q.is_in_ui && (v.sickness > 0.001 || v.radiation > 0.001)"
         },
         {
-          "controller.render.decayed.screen_flash": "q.is_in_ui && q.property('decayed:screen_flash') > 0.0"
+          "controller.render.decayed.screen_flash": "q.is_in_ui && v.flash > 0.001"
         },
         {
           "controller.render.decayed.screen_invert": "q.is_in_ui && q.property('decayed:screen_invert') > 0.5"

@@ -35,7 +35,7 @@
 						}
 					},
 					"power": 1.6,
-					"gravity": 0.2,
+					"gravity": 0.1,
 					"uncertainty_base": 7.5,
 					"uncertainty_multiplier": 1,
 					"anchor": 1,
@@ -45,7 +45,7 @@
 						0
 					],
 					"is_dangerous": true,
-					"inertia": 1,
+					"inertia": 0.3,
 					"liquid_inertia": 1,
 					"shoot_target": false,
 					"reflect_on_hurt": true

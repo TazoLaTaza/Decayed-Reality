@@ -15,9 +15,7 @@
               "decayed:decayed_dirt",
               "decayed:decayed_sand",
               "decayed:decayed_leaves",
-              "decayed:decayed_mushroom",
               "decayed:rotted_vine",
-              "decayed:decayed_eye",
               "decayed:tentacle_foliage",
               "decayed:flesh_sprout",
               "decayed:decayed_root_grass",
@@ -51,6 +49,8 @@
             },
             "items": [
               "decayed:twisted_withered_mushroom",
+              "decayed:decayed_mushroom",
+              "decayed:decayed_eye",
               "decayed:withered_bush_bottom",
               "decayed:withered_bush_middle",
               "decayed:withered_bush_top",
@@ -483,7 +483,8 @@
             "items": [
               "decayed:tp_storm",
               "decayed:resolve_lag",
-              "decayed:config_book"
+              "decayed:config_book",
+              "decayed:unknown_block"
             ]
           },
           {
