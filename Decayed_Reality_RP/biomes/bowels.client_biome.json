@@ -1,0 +1,13 @@
+{
+    "format_version": "1.21.120",
+    "minecraft:client_biome": {
+        "description": {
+            "identifier": "decayed:bowels"
+        },
+        "components": {
+            "minecraft:sky_color": {
+                "sky_color": "#321842"
+            }
+        }
+    }
+}
