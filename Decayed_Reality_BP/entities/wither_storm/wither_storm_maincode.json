@@ -71,35 +71,26 @@
       "properties": {
         "decayed:head_aim_pitch": {
           "type": "float",
-          "range": [-180.0,180.0],
+          "range": [-180.0, 180.0],
           "default": 0.0,
           "client_sync": true
         },
         "decayed:head_aim_yaw": {
           "type": "float",
-          "range": [
-            -180.0,
-            180.0
-          ],
+          "range": [-180.0, 180.0],
           "default": 0.0,
           "client_sync": true
         },
         "decayed:head_skull_shot": {
           "type": "int",
-          "range": [
-            0,
-            16777215
-          ],
+          "range": [0, 16777215],
           "default": 0,
           "client_sync": true
         },
         "decayed:vortex_dissolve": {
           "type": "int",
           "default": 1,
-          "range": [
-            1,
-            9
-          ],
+          "range": [1, 9],
           "client_sync": true
         },
         "decayed:storm_phases": {
@@ -135,37 +126,25 @@
           "type": "int",
           "client_sync": true,
           "default": "0",
-          "range": [
-            0,
-            63
-          ]
+          "range": [0, 63]
         },
         "decayed:proc_scale_x": {
           "type": "int",
           "client_sync": true,
           "default": "0",
-          "range": [
-            0,
-            1073741823
-          ]
+          "range": [0, 1073741823]
         },
         "decayed:proc_scale_y": {
           "type": "int",
           "client_sync": true,
           "default": "0",
-          "range": [
-            0,
-            1073741823
-          ]
+          "range": [0, 1073741823]
         },
         "decayed:proc_scale_z": {
           "type": "int",
           "client_sync": true,
           "default": "0",
-          "range": [
-            0,
-            1073741823
-          ]
+          "range": [0, 1073741823]
         },
         "decayed:proc_active": {
           "type": "bool",
@@ -180,10 +159,7 @@
         "decayed:beam_distance": {
           "type": "float",
           "default": 196.0,
-          "range": [
-            0.0,
-            196.0
-          ],
+          "range": [0.0, 196.0],
           "client_sync": true
         },
         "decayed:commanded_head": {
@@ -194,31 +170,20 @@
         "decayed:head_scale": {
           "type": "float",
           "default": 1.0,
-          "range": [
-            0.1,
-            4.0
-          ],
+          "range": [0.1, 4.0],
           "client_sync": true
         },
         "decayed:death": {
           "client_sync": true,
           "type": "int",
           "default": 0,
-          "range": [
-            0,
-            230
-          ]
+          "range": [0, 230]
         },
         "decayed:dash": {
           "type": "enum",
           "client_sync": true,
           "default": "none",
-          "values": [
-            "none",
-            "front",
-            "left",
-            "right"
-          ]
+          "values": ["none", "front", "left", "right"]
         },
         "decayed:separate_center": {
           "type": "bool",
@@ -247,30 +212,64 @@
         },
         "decayed:storm_birth_time": {
           "type": "float",
-          "range": [
-            0.0,
-            2147483647.0
-          ],
+          "range": [0.0, 2147483647.0],
           "default": "0.0",
           "client_sync": true
         },
         "decayed:beam_radius_scale": {
           "type": "float",
-          "range": [
-            0.1,
-            4.0
-          ],
+          "range": [0.1, 4.0],
           "default": 1.35,
           "client_sync": true
         },
-        "decayed:tentacles_0": {"type":"int","client_sync":true,"default":0,"range":[0, 16777215]},
-        "decayed:tentacles_1": {"type":"int","client_sync":true,"default":0,"range":[0, 16777215]},
-        "decayed:tentacles_2": {"type":"int","client_sync":true,"default":0,"range":[0, 16777215]},
-        "decayed:tentacles_3": {"type":"int","client_sync":true,"default":0,"range":[0, 16777215]},
-        "decayed:tentacles_4": {"type":"int","client_sync":true,"default":0,"range":[0, 16777215]},
-        "decayed:tentacle_pose_0": { "type": "int", "range": [0, 16777215], "default": 0, "client_sync": true },
-        "decayed:tentacle_pose_1": { "type": "int", "range": [0, 16777215], "default": 0, "client_sync": true },
-        "decayed:tentacle_pose_2": { "type": "int", "range": [0, 16777215], "default": 0, "client_sync": true }
+        "decayed:tentacles_0": {
+          "type": "int",
+          "client_sync": true,
+          "default": 0,
+          "range": [0, 16777215]
+        },
+        "decayed:tentacles_1": {
+          "type": "int",
+          "client_sync": true,
+          "default": 0,
+          "range": [0, 16777215]
+        },
+        "decayed:tentacles_2": {
+          "type": "int",
+          "client_sync": true,
+          "default": 0,
+          "range": [0, 16777215]
+        },
+        "decayed:tentacles_3": {
+          "type": "int",
+          "client_sync": true,
+          "default": 0,
+          "range": [0, 16777215]
+        },
+        "decayed:tentacles_4": {
+          "type": "int",
+          "client_sync": true,
+          "default": 0,
+          "range": [0, 16777215]
+        },
+        "decayed:tentacle_pose_0": {
+          "type": "int",
+          "range": [0, 16777215],
+          "default": 0,
+          "client_sync": true
+        },
+        "decayed:tentacle_pose_1": {
+          "type": "int",
+          "range": [0, 16777215],
+          "default": 0,
+          "client_sync": true
+        },
+        "decayed:tentacle_pose_2": {
+          "type": "int",
+          "range": [0, 16777215],
+          "default": 0,
+          "client_sync": true
+        }
       }
     },
     "components": {
@@ -295,7 +294,15 @@
       "minecraft:conditional_bandwidth_optimization": {}
     },
     "component_groups": {
-      "decayed:severed_death_visual": {"minecraft:type_family": {"family": ["wither_storm", "wither_storm_body", "severed_death_visual"]}},
+      "decayed:severed_death_visual": {
+        "minecraft:type_family": {
+          "family": [
+            "wither_storm",
+            "wither_storm_body",
+            "severed_death_visual"
+          ]
+        }
+      },
       "storm_head_entity": {
         "minecraft:skin_id": {
           "value": 10
@@ -312,11 +319,7 @@
             {
               "width": 9.25,
               "height": 9.25,
-              "pivot": [
-                0,
-                0,
-                0
-              ]
+              "pivot": [0, 0, 0]
             }
           ]
         },
@@ -333,11 +336,7 @@
         },
         "minecraft:navigation.float": {},
         "minecraft:type_family": {
-          "family": [
-            "wither_storm",
-            "wither_storm_head",
-            "wither"
-          ]
+          "family": ["wither_storm", "wither_storm_head", "wither"]
         },
         "minecraft:persistent": {},
         "minecraft:physics": {
@@ -392,22 +391,14 @@
               "duration": 9999
             }
           ],
-          "remove_effects": [
-            "fatal_poison",
-            "levitation",
-            "poison",
-            "wither"
-          ]
+          "remove_effects": ["fatal_poison", "levitation", "poison", "wither"]
         }
       },
       "shot": {
         "minecraft:is_sheared": {},
         "minecraft:timer": {
           "looping": false,
-          "time": [
-            160,
-            260
-          ],
+          "time": [160, 260],
           "time_down_event": {
             "event": "regenerate_beam"
           }
@@ -831,10 +822,7 @@
           "target": "self"
         },
         "minecraft:type_family": {
-          "family": [
-            "dragon",
-            "mob"
-          ]
+          "family": ["dragon", "mob"]
         },
         "minecraft:tick_world": {
           "never_despawn": true,
@@ -972,11 +960,7 @@
       "decayed:wither_storm_entity": {
         "minecraft:jump.static": {},
         "minecraft:type_family": {
-          "family": [
-            "wither_storm",
-            "wither_storm_body",
-            "main_wither_storm"
-          ]
+          "family": ["wither_storm", "wither_storm_body", "main_wither_storm"]
         },
         "minecraft:health": {
           "value": 1048,
@@ -988,11 +972,7 @@
             {
               "width": 5,
               "height": 10,
-              "pivot": [
-                0,
-                1,
-                0
-              ]
+              "pivot": [0, 1, 0]
             }
           ]
         },
@@ -1029,11 +1009,7 @@
           "hud_range": 125
         },
         "minecraft:type_family": {
-          "family": [
-            "wither_storm",
-            "wither_storm_body",
-            "main_wither_storm"
-          ]
+          "family": ["wither_storm", "wither_storm_body", "main_wither_storm"]
         },
         "minecraft:variant": {
           "value": 1
@@ -1048,11 +1024,7 @@
           "hud_range": 125
         },
         "minecraft:type_family": {
-          "family": [
-            "wither_storm",
-            "wither_storm_body",
-            "main_wither_storm"
-          ]
+          "family": ["wither_storm", "wither_storm_body", "main_wither_storm"]
         },
         "minecraft:variant": {
           "value": 2
@@ -1067,11 +1039,7 @@
           "hud_range": 125
         },
         "minecraft:type_family": {
-          "family": [
-            "wither_storm",
-            "wither_storm_body",
-            "main_wither_storm"
-          ]
+          "family": ["wither_storm", "wither_storm_body", "main_wither_storm"]
         },
         "minecraft:variant": {
           "value": 3
@@ -1086,11 +1054,7 @@
           "hud_range": 125
         },
         "minecraft:type_family": {
-          "family": [
-            "wither_storm",
-            "wither_storm_body",
-            "main_wither_storm"
-          ]
+          "family": ["wither_storm", "wither_storm_body", "main_wither_storm"]
         },
         "minecraft:variant": {
           "value": 4
@@ -1105,11 +1069,7 @@
           "hud_range": 125
         },
         "minecraft:type_family": {
-          "family": [
-            "wither_storm",
-            "wither_storm_body",
-            "main_wither_storm"
-          ]
+          "family": ["wither_storm", "wither_storm_body", "main_wither_storm"]
         },
         "minecraft:variant": {
           "value": 5
@@ -1124,11 +1084,7 @@
           "hud_range": 125
         },
         "minecraft:type_family": {
-          "family": [
-            "wither_storm",
-            "wither_storm_body",
-            "main_wither_storm"
-          ]
+          "family": ["wither_storm", "wither_storm_body", "main_wither_storm"]
         },
         "minecraft:variant": {
           "value": 6
@@ -1280,11 +1236,7 @@
         },
         "minecraft:jump.static": {},
         "minecraft:type_family": {
-          "family": [
-            "wither_storm",
-            "main_wither_storm",
-            "wither_storm_body"
-          ]
+          "family": ["wither_storm", "main_wither_storm", "wither_storm_body"]
         },
         "minecraft:health": {
           "value": 1048,
@@ -1320,10 +1272,7 @@
           ]
         },
         "minecraft:break_blocks": {
-          "breakable_blocks": [
-            "tall_grass",
-            "short_grass"
-          ]
+          "breakable_blocks": ["tall_grass", "short_grass"]
         },
         "minecraft:variant": {
           "value": 13
@@ -1332,10 +1281,7 @@
           "value": 2
         },
         "minecraft:timer": {
-          "time": [
-            4,
-            5
-          ],
+          "time": [4, 5],
           "time_down_event": {
             "event": "decayed:play_dead_stump",
             "target": "self"
@@ -1344,10 +1290,7 @@
       },
       "decayed:play_dead_revive": {
         "minecraft:timer": {
-          "time": [
-            2.4,
-            2.5
-          ],
+          "time": [2.4, 2.5],
           "time_down_event": {
             "event": "decayed:play_dead_revive_awaken",
             "target": "self"
@@ -1358,10 +1301,7 @@
       "decayed:play_dead_revive_awaken": {
         "minecraft:angry": {},
         "minecraft:timer": {
-          "time": [
-            45,
-            46
-          ],
+          "time": [45, 46],
           "time_down_event": {
             "event": "decayed:play_dead_revive_to_phase",
             "target": "self"
@@ -1380,10 +1320,7 @@
         },
         "minecraft:jump.static": {},
         "minecraft:type_family": {
-          "family": [
-            "wither_storm",
-            "wither_storm_body"
-          ]
+          "family": ["wither_storm", "wither_storm_body"]
         },
         "minecraft:nameable": {
           "allow_name_tag_renaming": true,
@@ -1411,19 +1348,13 @@
           ]
         },
         "minecraft:break_blocks": {
-          "breakable_blocks": [
-            "tall_grass",
-            "short_grass"
-          ]
+          "breakable_blocks": ["tall_grass", "short_grass"]
         },
         "minecraft:variant": {
           "value": 14
         },
         "minecraft:timer": {
-          "time": [
-            4,
-            5
-          ],
+          "time": [4, 5],
           "time_down_event": {
             "event": "decayed:play_dead_stump",
             "target": "self"
@@ -1445,10 +1376,7 @@
         },
         "minecraft:jump.static": {},
         "minecraft:type_family": {
-          "family": [
-            "wither_storm",
-            "wither_storm_body"
-          ]
+          "family": ["wither_storm", "wither_storm_body"]
         },
         "minecraft:nameable": {
           "allow_name_tag_renaming": true,
@@ -1476,19 +1404,13 @@
           ]
         },
         "minecraft:break_blocks": {
-          "breakable_blocks": [
-            "tall_grass",
-            "short_grass"
-          ]
+          "breakable_blocks": ["tall_grass", "short_grass"]
         },
         "minecraft:variant": {
           "value": 15
         },
         "minecraft:timer": {
-          "time": [
-            4,
-            5
-          ],
+          "time": [4, 5],
           "time_down_event": {
             "event": "decayed:play_dead_stump",
             "target": "self"
@@ -1511,10 +1433,7 @@
         },
         "minecraft:jump.static": {},
         "minecraft:type_family": {
-          "family": [
-            "wither_storm",
-            "wither_storm_body"
-          ]
+          "family": ["wither_storm", "wither_storm_body"]
         },
         "minecraft:health": {
           "value": 1048,
@@ -1538,10 +1457,7 @@
           ]
         },
         "minecraft:break_blocks": {
-          "breakable_blocks": [
-            "tall_grass",
-            "short_grass"
-          ]
+          "breakable_blocks": ["tall_grass", "short_grass"]
         },
         "minecraft:variant": {
           "value": 14
@@ -1563,10 +1479,7 @@
         },
         "minecraft:jump.static": {},
         "minecraft:type_family": {
-          "family": [
-            "wither_storm",
-            "wither_storm_body"
-          ]
+          "family": ["wither_storm", "wither_storm_body"]
         },
         "minecraft:health": {
           "value": 1048,
@@ -1590,10 +1503,7 @@
           ]
         },
         "minecraft:break_blocks": {
-          "breakable_blocks": [
-            "tall_grass",
-            "short_grass"
-          ]
+          "breakable_blocks": ["tall_grass", "short_grass"]
         },
         "minecraft:variant": {
           "value": 15
@@ -1810,11 +1720,7 @@
             {
               "height": 1,
               "width": 1,
-              "pivot": [
-                0,
-                2,
-                0
-              ]
+              "pivot": [0, 2, 0]
             }
           ]
         },
@@ -1822,11 +1728,7 @@
           "priority": 1
         },
         "minecraft:type_family": {
-          "family": [
-            "command_block",
-            "wither_storm",
-            "main_wither_storm"
-          ]
+          "family": ["command_block", "wither_storm", "main_wither_storm"]
         },
         "minecraft:behavior.nearest_attackable_target": {
           "priority": 3,
@@ -1990,7 +1892,11 @@
         "minecraft:variant": {
           "value": 0
         },
-        "minecraft:persistent": {}
+        "minecraft:persistent": {},
+        "minecraft:boss": {
+          "name": "commanded_wither",
+          "hud_range": 125
+        }
       },
       "decayed:catalyst_explosion_death": {
         "minecraft:is_sheared": {},
@@ -2028,10 +1934,7 @@
           "xz_dist": 6,
           "y_dist": 2,
           "must_reach": false,
-          "float_duration": [
-            50,
-            100
-          ]
+          "float_duration": [50, 100]
         },
         "minecraft:timer": {
           "looping": false,
@@ -2100,10 +2003,7 @@
         "minecraft:behavior.look_at_entity": {
           "priority": 6,
           "look_distance": 10,
-          "look_time": [
-            4,
-            5
-          ],
+          "look_time": [4, 5],
           "angle_of_view_horizontal": 20,
           "angle_of_view_vertical": 20
         },
@@ -2576,8 +2476,34 @@
       }
     },
     "events": {
-      "decayed:severed_death_left_visual": {"add":{"component_groups":["decayed:phase.severed_left","dragon_death","decayed:severed_death_visual"]},"set_property":{"decayed:death":1,"decayed:storm_cycles":"severed","decayed:storm_phases":"severed_left"}},
-      "decayed:severed_death_right_visual": {"add":{"component_groups":["decayed:phase.severed_right","dragon_death","decayed:severed_death_visual"]},"set_property":{"decayed:death":1,"decayed:storm_cycles":"severed","decayed:storm_phases":"severed_right"}},
+      "decayed:severed_death_left_visual": {
+        "add": {
+          "component_groups": [
+            "decayed:phase.severed_left",
+            "dragon_death",
+            "decayed:severed_death_visual"
+          ]
+        },
+        "set_property": {
+          "decayed:death": 1,
+          "decayed:storm_cycles": "severed",
+          "decayed:storm_phases": "severed_left"
+        }
+      },
+      "decayed:severed_death_right_visual": {
+        "add": {
+          "component_groups": [
+            "decayed:phase.severed_right",
+            "dragon_death",
+            "decayed:severed_death_visual"
+          ]
+        },
+        "set_property": {
+          "decayed:death": 1,
+          "decayed:storm_cycles": "severed",
+          "decayed:storm_phases": "severed_right"
+        }
+      },
       "decayed:storm_head_death": {
         "queue_command": {
           "command": [
@@ -2588,20 +2514,13 @@
       },
       "decayed:storm_head_entity": {
         "add": {
-          "component_groups": [
-            "head_active",
-            "storm_head_entity"
-          ]
+          "component_groups": ["head_active", "storm_head_entity"]
         },
         "remove": {
-          "component_groups": [
-            "head_inactive"
-          ]
+          "component_groups": ["head_inactive"]
         },
         "queue_command": {
-          "command": [
-            "tag @s add dragon_head"
-          ]
+          "command": ["tag @s add dragon_head"]
         },
         "set_property": {
           "decayed:head_scale": 0.9,
@@ -2617,14 +2536,10 @@
           ]
         },
         "remove": {
-          "component_groups": [
-            "head_inactive"
-          ]
+          "component_groups": ["head_inactive"]
         },
         "queue_command": {
-          "command": [
-            "tag @s add dragon_head"
-          ]
+          "command": ["tag @s add dragon_head"]
         },
         "set_property": {
           "decayed:commanded_head": true,
@@ -2634,21 +2549,13 @@
       },
       "decayed:storm_head_entity_s_l": {
         "add": {
-          "component_groups": [
-            "head_active",
-            "small_head",
-            "storm_head_entity"
-          ]
+          "component_groups": ["head_active", "small_head", "storm_head_entity"]
         },
         "remove": {
-          "component_groups": [
-            "head_inactive"
-          ]
+          "component_groups": ["head_inactive"]
         },
         "queue_command": {
-          "command": [
-            "tag @s add dragon_head_s_l"
-          ]
+          "command": ["tag @s add dragon_head_s_l"]
         },
         "set_property": {
           "decayed:head_scale": 0.8
@@ -2656,21 +2563,13 @@
       },
       "decayed:storm_head_entity_s_r": {
         "add": {
-          "component_groups": [
-            "head_active",
-            "small_head",
-            "storm_head_entity"
-          ]
+          "component_groups": ["head_active", "small_head", "storm_head_entity"]
         },
         "remove": {
-          "component_groups": [
-            "head_inactive"
-          ]
+          "component_groups": ["head_inactive"]
         },
         "queue_command": {
-          "command": [
-            "tag @s add dragon_head_s_r"
-          ]
+          "command": ["tag @s add dragon_head_s_r"]
         },
         "set_property": {
           "decayed:head_scale": 0.8
@@ -2678,65 +2577,42 @@
       },
       "small_head": {
         "add": {
-          "component_groups": [
-            "small_head",
-            "head_active",
-            "storm_head_entity"
-          ]
+          "component_groups": ["small_head", "head_active", "storm_head_entity"]
         },
         "remove": {
-          "component_groups": [
-            "head_inactive"
-          ]
+          "component_groups": ["head_inactive"]
         }
       },
       "shoot": {
         "remove": {
-          "component_groups": [
-            "biting"
-          ]
+          "component_groups": ["biting"]
         },
         "add": {
-          "component_groups": [
-            "shoot"
-          ]
+          "component_groups": ["shoot"]
         }
       },
       "biting": {
         "remove": {
-          "component_groups": [
-            "shoot"
-          ]
+          "component_groups": ["shoot"]
         },
         "add": {
-          "component_groups": [
-            "biting"
-          ]
+          "component_groups": ["biting"]
         }
       },
       "biting_stop": {
         "remove": {
-          "component_groups": [
-            "biting"
-          ]
+          "component_groups": ["biting"]
         }
       },
       "head_active": {
         "remove": {
-          "component_groups": [
-            "head_inactive"
-          ]
+          "component_groups": ["head_inactive"]
         },
         "add": {
-          "component_groups": [
-            "head_active",
-            "storm_head_entity"
-          ]
+          "component_groups": ["head_active", "storm_head_entity"]
         },
         "queue_command": {
-          "command": [
-            "tag @s add active"
-          ]
+          "command": ["tag @s add active"]
         }
       },
       "head_inactive": {
@@ -2744,39 +2620,26 @@
           "decayed:has_beam": false
         },
         "remove": {
-          "component_groups": [
-            "head_active"
-          ]
+          "component_groups": ["head_active"]
         },
         "add": {
-          "component_groups": [
-            "head_inactive",
-            "storm_head_entity"
-          ]
+          "component_groups": ["head_inactive", "storm_head_entity"]
         },
         "queue_command": {
-          "command": [
-            "tag @s remove active"
-          ]
+          "command": ["tag @s remove active"]
         }
       },
       "minecraft:effect": {
         "add": {
-          "component_groups": [
-            "regenerate"
-          ]
+          "component_groups": ["regenerate"]
         }
       },
       "shot": {
         "add": {
-          "component_groups": [
-            "shot"
-          ]
+          "component_groups": ["shot"]
         },
         "queue_command": {
-          "command": [
-            "scriptevent decayed:wither_hurt_shoot_skull"
-          ]
+          "command": ["scriptevent decayed:wither_hurt_shoot_skull"]
         }
       },
       "attacked": {
@@ -2786,9 +2649,7 @@
           "value": "minecraft:is_sheared"
         },
         "add": {
-          "component_groups": [
-            "shot"
-          ]
+          "component_groups": ["shot"]
         },
         "queue_command": {
           "command": [
@@ -2802,9 +2663,7 @@
         "sequence": [
           {
             "remove": {
-              "component_groups": [
-                "shot"
-              ]
+              "component_groups": ["shot"]
             },
             "queue_command": {
               "command": "playsound wither.head.beam_regen @a[r=40]"
@@ -2814,45 +2673,31 @@
       },
       "death": {
         "add": {
-          "component_groups": [
-            "decayed:vanish"
-          ]
+          "component_groups": ["decayed:vanish"]
         }
       },
       "distracted": {
         "add": {
-          "component_groups": [
-            "distracted"
-          ]
+          "component_groups": ["distracted"]
         },
         "queue_command": {
-          "command": [
-            "tag @s add distracted"
-          ]
+          "command": ["tag @s add distracted"]
         }
       },
       "not_distracted": {
         "remove": {
-          "component_groups": [
-            "distracted"
-          ]
+          "component_groups": ["distracted"]
         },
         "add": {
-          "component_groups": [
-            "head_active"
-          ]
+          "component_groups": ["head_active"]
         },
         "queue_command": {
-          "command": [
-            "tag @s remove distracted"
-          ]
+          "command": ["tag @s remove distracted"]
         }
       },
       "decayed:vanish": {
         "add": {
-          "component_groups": [
-            "decayed:vanish"
-          ]
+          "component_groups": ["decayed:vanish"]
         }
       },
       "decayed:wither_storm_entity_no_commands": {
@@ -2936,9 +2781,7 @@
       },
       "decayed:storm_birth_finalize": {
         "remove": {
-          "component_groups": [
-            "decayed:storm_birth"
-          ]
+          "component_groups": ["decayed:storm_birth"]
         },
         "set_property": {
           "decayed:storm_birth_complete": true
@@ -2946,9 +2789,7 @@
       },
       "decayed:storm_birth_complete": {
         "remove": {
-          "component_groups": [
-            "decayed:storm_birth"
-          ]
+          "component_groups": ["decayed:storm_birth"]
         },
         "set_property": {
           "decayed:storm_birth_complete": true,
@@ -2977,14 +2818,10 @@
               ]
             },
             "add": {
-              "component_groups": [
-                "decayed:phase4"
-              ]
+              "component_groups": ["decayed:phase4"]
             },
             "remove": {
-              "component_groups": [
-                "decayed:play_dead"
-              ]
+              "component_groups": ["decayed:play_dead"]
             },
             "queue_command": {
               "command": [
@@ -3023,9 +2860,7 @@
               ]
             },
             "add": {
-              "component_groups": [
-                "decayed:phase4.1"
-              ]
+              "component_groups": ["decayed:phase4.1"]
             },
             "queue_command": {
               "command": [
@@ -3069,15 +2904,10 @@
               ]
             },
             "add": {
-              "component_groups": [
-                "decayed:phase4.2"
-              ]
+              "component_groups": ["decayed:phase4.2"]
             },
             "remove": {
-              "component_groups": [
-                "decayed:play_dead",
-                "decayed:storm_birth"
-              ]
+              "component_groups": ["decayed:play_dead", "decayed:storm_birth"]
             },
             "queue_command": {
               "command": [
@@ -3117,15 +2947,10 @@
               ]
             },
             "add": {
-              "component_groups": [
-                "decayed:phase4.3"
-              ]
+              "component_groups": ["decayed:phase4.3"]
             },
             "remove": {
-              "component_groups": [
-                "decayed:play_dead",
-                "decayed:storm_birth"
-              ]
+              "component_groups": ["decayed:play_dead", "decayed:storm_birth"]
             },
             "queue_command": {
               "command": [
@@ -3165,15 +2990,10 @@
               ]
             },
             "add": {
-              "component_groups": [
-                "decayed:phase4.4"
-              ]
+              "component_groups": ["decayed:phase4.4"]
             },
             "remove": {
-              "component_groups": [
-                "decayed:play_dead",
-                "decayed:storm_birth"
-              ]
+              "component_groups": ["decayed:play_dead", "decayed:storm_birth"]
             },
             "queue_command": {
               "command": [
@@ -3212,15 +3032,10 @@
               ]
             },
             "add": {
-              "component_groups": [
-                "decayed:phase4.5"
-              ]
+              "component_groups": ["decayed:phase4.5"]
             },
             "remove": {
-              "component_groups": [
-                "decayed:play_dead",
-                "decayed:storm_birth"
-              ]
+              "component_groups": ["decayed:play_dead", "decayed:storm_birth"]
             },
             "queue_command": {
               "command": [
@@ -3260,15 +3075,10 @@
               ]
             },
             "add": {
-              "component_groups": [
-                "decayed:phase5"
-              ]
+              "component_groups": ["decayed:phase5"]
             },
             "remove": {
-              "component_groups": [
-                "decayed:play_dead",
-                "decayed:storm_birth"
-              ]
+              "component_groups": ["decayed:play_dead", "decayed:storm_birth"]
             },
             "queue_command": {
               "command": [
@@ -3309,15 +3119,10 @@
               ]
             },
             "add": {
-              "component_groups": [
-                "decayed:phase5.1"
-              ]
+              "component_groups": ["decayed:phase5.1"]
             },
             "remove": {
-              "component_groups": [
-                "decayed:play_dead",
-                "decayed:storm_birth"
-              ]
+              "component_groups": ["decayed:play_dead", "decayed:storm_birth"]
             },
             "queue_command": {
               "command": [
@@ -3358,15 +3163,10 @@
               ]
             },
             "add": {
-              "component_groups": [
-                "decayed:phase5.2"
-              ]
+              "component_groups": ["decayed:phase5.2"]
             },
             "remove": {
-              "component_groups": [
-                "decayed:play_dead",
-                "decayed:storm_birth"
-              ]
+              "component_groups": ["decayed:play_dead", "decayed:storm_birth"]
             },
             "queue_command": {
               "command": [
@@ -3407,15 +3207,10 @@
               ]
             },
             "add": {
-              "component_groups": [
-                "decayed:phase5.3"
-              ]
+              "component_groups": ["decayed:phase5.3"]
             },
             "remove": {
-              "component_groups": [
-                "decayed:play_dead",
-                "decayed:storm_birth"
-              ]
+              "component_groups": ["decayed:play_dead", "decayed:storm_birth"]
             },
             "queue_command": {
               "command": [
@@ -3456,15 +3251,10 @@
               ]
             },
             "add": {
-              "component_groups": [
-                "decayed:phase5.4"
-              ]
+              "component_groups": ["decayed:phase5.4"]
             },
             "remove": {
-              "component_groups": [
-                "decayed:play_dead",
-                "decayed:storm_birth"
-              ]
+              "component_groups": ["decayed:play_dead", "decayed:storm_birth"]
             },
             "queue_command": {
               "command": [
@@ -3505,15 +3295,10 @@
               ]
             },
             "add": {
-              "component_groups": [
-                "decayed:phase5.5"
-              ]
+              "component_groups": ["decayed:phase5.5"]
             },
             "remove": {
-              "component_groups": [
-                "decayed:play_dead",
-                "decayed:storm_birth"
-              ]
+              "component_groups": ["decayed:play_dead", "decayed:storm_birth"]
             },
             "queue_command": {
               "command": [
@@ -3554,9 +3339,7 @@
               ]
             },
             "add": {
-              "component_groups": [
-                "decayed:procedural_evolve_on"
-              ]
+              "component_groups": ["decayed:procedural_evolve_on"]
             },
             "queue_command": {
               "command": [
@@ -3592,9 +3375,7 @@
               ]
             },
             "remove": {
-              "component_groups": [
-                "decayed:procedural_evolve_on"
-              ]
+              "component_groups": ["decayed:procedural_evolve_on"]
             },
             "queue_command": {
               "command": [
@@ -3610,9 +3391,7 @@
       },
       "decayed:close_to_command_block": {
         "add": {
-          "component_groups": [
-            "decayed:command_block_detection"
-          ]
+          "component_groups": ["decayed:command_block_detection"]
         }
       },
       "decayed:play_dead": {
@@ -3661,9 +3440,7 @@
               "decayed:storm_birth_complete": false
             },
             "queue_command": {
-              "command": [
-                "scriptevent decayed:storm_heads_clear"
-              ]
+              "command": ["scriptevent decayed:storm_heads_clear"]
             }
           }
         ]
@@ -3698,14 +3475,10 @@
               ]
             },
             "add": {
-              "component_groups": [
-                "decayed:storm_gravity_off"
-              ]
+              "component_groups": ["decayed:storm_gravity_off"]
             },
             "remove": {
-              "component_groups": [
-                "decayed:storm_gravity_on"
-              ]
+              "component_groups": ["decayed:storm_gravity_on"]
             }
           }
         ]
@@ -3740,9 +3513,7 @@
               ]
             },
             "add": {
-              "component_groups": [
-                "decayed:play_dead_revive"
-              ]
+              "component_groups": ["decayed:play_dead_revive"]
             },
             "set_property": {
               "decayed:storm_birth_complete": false
@@ -3780,9 +3551,7 @@
               ]
             },
             "add": {
-              "component_groups": [
-                "decayed:play_dead_revive_awaken"
-              ]
+              "component_groups": ["decayed:play_dead_revive_awaken"]
             }
           }
         ]
@@ -3808,9 +3577,7 @@
           "decayed:storm_birth_complete": false
         },
         "queue_command": {
-          "command": [
-            "scriptevent decayed:storm_heads_clear"
-          ]
+          "command": ["scriptevent decayed:storm_heads_clear"]
         }
       },
       "decayed:play_dead_severed_right": {
@@ -3834,9 +3601,7 @@
           "decayed:storm_birth_complete": false
         },
         "queue_command": {
-          "command": [
-            "scriptevent decayed:storm_heads_clear"
-          ]
+          "command": ["scriptevent decayed:storm_heads_clear"]
         }
       },
       "decayed:play_dead_revive_to_phase": {
@@ -4054,14 +3819,10 @@
               "value": 0
             },
             "remove": {
-              "component_groups": [
-                "dragon_flying"
-              ]
+              "component_groups": ["dragon_flying"]
             },
             "add": {
-              "component_groups": [
-                "dragon_sitting"
-              ]
+              "component_groups": ["dragon_sitting"]
             }
           },
           {
@@ -4084,14 +3845,10 @@
               "value": 0
             },
             "remove": {
-              "component_groups": [
-                "dragon_sitting"
-              ]
+              "component_groups": ["dragon_sitting"]
             },
             "add": {
-              "component_groups": [
-                "dragon_flying"
-              ]
+              "component_groups": ["dragon_flying"]
             }
           },
           {
@@ -4106,10 +3863,7 @@
       },
       "minecraft:ender_dragon": {
         "add": {
-          "component_groups": [
-            "dragon_flying",
-            "ender_dragon"
-          ]
+          "component_groups": ["dragon_flying", "ender_dragon"]
         }
       },
       "minecraft:entity_spawned": {
@@ -4121,9 +3875,7 @@
               "value": 1
             },
             "add": {
-              "component_groups": [
-                "decayed:storm_birth"
-              ]
+              "component_groups": ["decayed:storm_birth"]
             }
           },
           {
@@ -4133,10 +3885,7 @@
               "value": 0
             },
             "add": {
-              "component_groups": [
-                "dragon_flying",
-                "ender_dragon"
-              ]
+              "component_groups": ["dragon_flying", "ender_dragon"]
             }
           }
         ]
@@ -4163,9 +3912,7 @@
               ]
             },
             "remove": {
-              "component_groups": [
-                "decayed:storm_birth"
-              ]
+              "component_groups": ["decayed:storm_birth"]
             },
             "set_property": {
               "decayed:storm_phases": "phase4"
@@ -4219,8 +3966,7 @@
                 "give @p decayed:wither_star",
                 "kill @e[type=decayed:direction_helper]",
                 "event entity @a decayed:sick_cure",
-                "execute positioned ~~~ run music stop 4",
-                "stopsound @a"
+                "execute positioned ~~~ run music stop 4"
               ]
             }
           }
@@ -4228,16 +3974,12 @@
       },
       "decayed:pulse_heartbeat": {
         "add": {
-          "component_groups": [
-            "decayed:pulse_heartbeat"
-          ]
+          "component_groups": ["decayed:pulse_heartbeat"]
         }
       },
       "decayed:pulse_heartbeat_calm": {
         "remove": {
-          "component_groups": [
-            "decayed:pulse_heartbeat"
-          ]
+          "component_groups": ["decayed:pulse_heartbeat"]
         }
       },
       "decayed:devour_phase1_no_commands": {
@@ -4851,44 +4593,32 @@
           ]
         },
         "add": {
-          "component_groups": [
-            "devour:vortex_ring_level0"
-          ]
+          "component_groups": ["devour:vortex_ring_level0"]
         }
       },
       "devour:debris_vortex_level1": {
         "add": {
-          "component_groups": [
-            "devour:vortex_ring_level1"
-          ]
+          "component_groups": ["devour:vortex_ring_level1"]
         }
       },
       "devour:debris_vortex_level2": {
         "add": {
-          "component_groups": [
-            "devour:vortex_ring_level2"
-          ]
+          "component_groups": ["devour:vortex_ring_level2"]
         }
       },
       "devour:debris_vortex_level3": {
         "add": {
-          "component_groups": [
-            "devour:vortex_ring_level3"
-          ]
+          "component_groups": ["devour:vortex_ring_level3"]
         }
       },
       "devour:debris_vortex_level4": {
         "add": {
-          "component_groups": [
-            "devour:vortex_ring_level4"
-          ]
+          "component_groups": ["devour:vortex_ring_level4"]
         }
       },
       "devour:debris_vortex_level5": {
         "add": {
-          "component_groups": [
-            "devour:vortex_ring_level5"
-          ]
+          "component_groups": ["devour:vortex_ring_level5"]
         }
       },
       "decayed:tentacle_attack_disable": {
@@ -4973,34 +4703,23 @@
       },
       "left_head": {
         "add": {
-          "component_groups": [
-            "left_head"
-          ]
+          "component_groups": ["left_head"]
         },
         "remove": {
-          "component_groups": [
-            "right_head"
-          ]
+          "component_groups": ["right_head"]
         }
       },
       "right_head": {
         "add": {
-          "component_groups": [
-            "right_head"
-          ]
+          "component_groups": ["right_head"]
         },
         "remove": {
-          "component_groups": [
-            "left_head"
-          ]
+          "component_groups": ["left_head"]
         }
       },
       "reset_head_rotation": {
         "remove": {
-          "component_groups": [
-            "right_head",
-            "left_head"
-          ]
+          "component_groups": ["right_head", "left_head"]
         }
       },
       "decayed:storm_head_entity_devour": {
@@ -5012,14 +4731,10 @@
           ]
         },
         "remove": {
-          "component_groups": [
-            "head_inactive"
-          ]
+          "component_groups": ["head_inactive"]
         },
         "queue_command": {
-          "command": [
-            "tag @s add dragon_head"
-          ]
+          "command": ["tag @s add dragon_head"]
         },
         "set_property": {
           "decayed:head_scale": 1
@@ -5035,14 +4750,10 @@
           ]
         },
         "remove": {
-          "component_groups": [
-            "head_inactive"
-          ]
+          "component_groups": ["head_inactive"]
         },
         "queue_command": {
-          "command": [
-            "tag @s add dragon_head_s_l"
-          ]
+          "command": ["tag @s add dragon_head_s_l"]
         },
         "set_property": {
           "decayed:head_scale": 0.8
@@ -5058,14 +4769,10 @@
           ]
         },
         "remove": {
-          "component_groups": [
-            "head_inactive"
-          ]
+          "component_groups": ["head_inactive"]
         },
         "queue_command": {
-          "command": [
-            "tag @s add dragon_head_s_r"
-          ]
+          "command": ["tag @s add dragon_head_s_r"]
         },
         "set_property": {
           "decayed:head_scale": 0.8
@@ -5073,44 +4780,32 @@
       },
       "devour_head_skin": {
         "add": {
-          "component_groups": [
-            "devour_head_skin"
-          ]
+          "component_groups": ["devour_head_skin"]
         }
       },
       "commanded_head_scaleA": {
         "add": {
-          "component_groups": [
-            "commanded_head_scaleA"
-          ]
+          "component_groups": ["commanded_head_scaleA"]
         }
       },
       "commanded_head_scaleB": {
         "add": {
-          "component_groups": [
-            "commanded_head_scaleB"
-          ]
+          "component_groups": ["commanded_head_scaleB"]
         }
       },
       "commanded_head_scaleC": {
         "add": {
-          "component_groups": [
-            "commanded_head_scaleC"
-          ]
+          "component_groups": ["commanded_head_scaleC"]
         }
       },
       "reset_head_skin": {
         "remove": {
-          "component_groups": [
-            "devour_head_skin"
-          ]
+          "component_groups": ["devour_head_skin"]
         }
       },
       "hivemind_hurt": {
         "queue_command": {
-          "command": [
-            "damage @e[family=wither_storm] 2 anvil @p"
-          ]
+          "command": ["damage @e[family=wither_storm] 2 anvil @p"]
         }
       },
       "decayed:admin_phase_reset": {
@@ -5297,9 +4992,7 @@
               ]
             },
             "remove": {
-              "component_groups": [
-                "decayed:catalyst_storm_birth"
-              ]
+              "component_groups": ["decayed:catalyst_storm_birth"]
             }
           }
         ]
@@ -5313,9 +5006,7 @@
               "value": true
             },
             "add": {
-              "component_groups": [
-                "decayed:catalyst_wither_roar_start"
-              ]
+              "component_groups": ["decayed:catalyst_wither_roar_start"]
             }
           }
         ]
@@ -5329,9 +5020,7 @@
               "value": true
             },
             "remove": {
-              "component_groups": [
-                "decayed:catalyst_wither_roar_start"
-              ]
+              "component_groups": ["decayed:catalyst_wither_roar_start"]
             }
           }
         ]
@@ -5345,9 +5034,7 @@
               "value": true
             },
             "add": {
-              "component_groups": [
-                "decayed:catalyst_agressive_wither_mode"
-              ]
+              "component_groups": ["decayed:catalyst_agressive_wither_mode"]
             }
           }
         ]
@@ -5368,9 +5055,7 @@
                   "value": "minecraft:explode"
                 },
                 "add": {
-                  "component_groups": [
-                    "decayed:catalyst_explosion_death"
-                  ]
+                  "component_groups": ["decayed:catalyst_explosion_death"]
                 },
                 "queue_command": {
                   "command": [
@@ -5413,9 +5098,7 @@
               "value": true
             },
             "add": {
-              "component_groups": [
-                "decayed:catalyst_stage0_cg"
-              ]
+              "component_groups": ["decayed:catalyst_stage0_cg"]
             },
             "queue_command": {
               "command": "tag @s add command_block_exposed"
@@ -6285,9 +5968,7 @@
               "value": true
             },
             "add": {
-              "component_groups": [
-                "decayed:catalyst_stage2.9_cg"
-              ]
+              "component_groups": ["decayed:catalyst_stage2.9_cg"]
             },
             "remove": {
               "component_groups": [
@@ -6314,9 +5995,7 @@
               "value": true
             },
             "add": {
-              "component_groups": [
-                "decayed:catalyst_stage3.0_cg"
-              ]
+              "component_groups": ["decayed:catalyst_stage3.0_cg"]
             },
             "remove": {
               "component_groups": [
@@ -6343,9 +6022,7 @@
               "value": true
             },
             "add": {
-              "component_groups": [
-                "decayed:catalyst_stage3.1_cg"
-              ]
+              "component_groups": ["decayed:catalyst_stage3.1_cg"]
             },
             "remove": {
               "component_groups": [
@@ -6372,9 +6049,7 @@
               "value": true
             },
             "add": {
-              "component_groups": [
-                "decayed:catalyst_stage3.2_cg"
-              ]
+              "component_groups": ["decayed:catalyst_stage3.2_cg"]
             },
             "remove": {
               "component_groups": [
@@ -6401,9 +6076,7 @@
               "value": true
             },
             "add": {
-              "component_groups": [
-                "decayed:catalyst_stage3.3_cg"
-              ]
+              "component_groups": ["decayed:catalyst_stage3.3_cg"]
             },
             "remove": {
               "component_groups": [
@@ -6430,9 +6103,7 @@
               "value": true
             },
             "add": {
-              "component_groups": [
-                "decayed:catalyst_stage3.4_cg"
-              ]
+              "component_groups": ["decayed:catalyst_stage3.4_cg"]
             },
             "remove": {
               "component_groups": [
@@ -6459,9 +6130,7 @@
               "value": true
             },
             "add": {
-              "component_groups": [
-                "decayed:catalyst_stage3.5_cg"
-              ]
+              "component_groups": ["decayed:catalyst_stage3.5_cg"]
             },
             "remove": {
               "component_groups": [
@@ -6488,9 +6157,7 @@
               "value": true
             },
             "add": {
-              "component_groups": [
-                "decayed:catalyst_stage3.6_cg"
-              ]
+              "component_groups": ["decayed:catalyst_stage3.6_cg"]
             },
             "remove": {
               "component_groups": [
@@ -6517,9 +6184,7 @@
               "value": true
             },
             "add": {
-              "component_groups": [
-                "decayed:catalyst_stage3.7_cg"
-              ]
+              "component_groups": ["decayed:catalyst_stage3.7_cg"]
             },
             "remove": {
               "component_groups": [
@@ -6546,9 +6211,7 @@
               "value": true
             },
             "add": {
-              "component_groups": [
-                "decayed:catalyst_stage3.8_cg"
-              ]
+              "component_groups": ["decayed:catalyst_stage3.8_cg"]
             },
             "remove": {
               "component_groups": [
@@ -6575,9 +6238,7 @@
               "value": true
             },
             "add": {
-              "component_groups": [
-                "decayed:catalyst_stage3.9_cg"
-              ]
+              "component_groups": ["decayed:catalyst_stage3.9_cg"]
             },
             "remove": {
               "component_groups": [
@@ -6660,9 +6321,7 @@
               "value": true
             },
             "add": {
-              "component_groups": [
-                "decayed:catalyst_biting"
-              ]
+              "component_groups": ["decayed:catalyst_biting"]
             }
           }
         ]
@@ -6676,9 +6335,7 @@
               "value": true
             },
             "remove": {
-              "component_groups": [
-                "decayed:catalyst_biting"
-              ]
+              "component_groups": ["decayed:catalyst_biting"]
             }
           }
         ]
@@ -6965,10 +6622,7 @@
       },
       "decayed:reload_body_2_13": {
         "add": {
-          "component_groups": [
-            "decayed:play_dead",
-            "decayed:storm_gravity_on"
-          ]
+          "component_groups": ["decayed:play_dead", "decayed:storm_gravity_on"]
         }
       },
       "decayed:reload_body_2_14": {
@@ -7507,10 +7161,7 @@
       },
       "decayed:reload_head": {
         "add": {
-          "component_groups": [
-            "storm_head_entity",
-            "head_active"
-          ]
+          "component_groups": ["storm_head_entity", "head_active"]
         }
       },
       "decayed:reload_commanded_head": {
@@ -7524,9 +7175,7 @@
       },
       "decayed:reload_procedural": {
         "add": {
-          "component_groups": [
-            "decayed:procedural_evolve_on"
-          ]
+          "component_groups": ["decayed:procedural_evolve_on"]
         },
         "set_property": {
           "decayed:proc_active": true
@@ -7534,179 +7183,126 @@
       },
       "decayed:reload_birth": {
         "add": {
-          "component_groups": [
-            "decayed:storm_birth"
-          ]
+          "component_groups": ["decayed:storm_birth"]
         }
       },
       "decayed:reload_catalyst_birth": {
         "add": {
-          "component_groups": [
-            "decayed:catalyst_storm_birth"
-          ]
+          "component_groups": ["decayed:catalyst_storm_birth"]
         }
       },
       "decayed:reload_catalyst_started": {
         "add": {
-          "component_groups": [
-            "decayed:catalyst_the_start_of_the_storm"
-          ]
+          "component_groups": ["decayed:catalyst_the_start_of_the_storm"]
         }
       },
       "decayed:reload_aggressive": {
         "add": {
-          "component_groups": [
-            "decayed:catalyst_agressive_wither_mode"
-          ]
+          "component_groups": ["decayed:catalyst_agressive_wither_mode"]
         }
       },
       "decayed:reload_reviving": {
         "add": {
-          "component_groups": [
-            "decayed:play_dead_revive"
-          ]
+          "component_groups": ["decayed:play_dead_revive"]
         }
       },
       "decayed:reload_awaken": {
         "add": {
-          "component_groups": [
-            "decayed:play_dead_revive_awaken"
-          ]
+          "component_groups": ["decayed:play_dead_revive_awaken"]
         }
       },
       "decayed:reload_head_devour": {
         "add": {
-          "component_groups": [
-            "devour_head_skin"
-          ]
+          "component_groups": ["devour_head_skin"]
         }
       },
       "decayed:reload_head_left": {
         "add": {
-          "component_groups": [
-            "left_head"
-          ]
+          "component_groups": ["left_head"]
         }
       },
       "decayed:reload_head_right": {
         "add": {
-          "component_groups": [
-            "right_head"
-          ]
+          "component_groups": ["right_head"]
         }
       },
       "decayed:reload_head_inactive": {
         "add": {
-          "component_groups": [
-            "head_inactive"
-          ]
+          "component_groups": ["head_inactive"]
         },
         "remove": {
-          "component_groups": [
-            "head_active"
-          ]
+          "component_groups": ["head_active"]
         }
       },
       "decayed:reload_pulse": {
         "add": {
-          "component_groups": [
-            "decayed:pulse_heartbeat"
-          ]
+          "component_groups": ["decayed:pulse_heartbeat"]
         }
       },
       "decayed:reload_gravity_off": {
         "add": {
-          "component_groups": [
-            "decayed:storm_gravity_off"
-          ]
+          "component_groups": ["decayed:storm_gravity_off"]
         }
       },
       "decayed:reload_debris_0": {
         "add": {
-          "component_groups": [
-            "devour:vortex_ring_level0"
-          ]
+          "component_groups": ["devour:vortex_ring_level0"]
         }
       },
       "decayed:reload_debris_1": {
         "add": {
-          "component_groups": [
-            "devour:vortex_ring_level1"
-          ]
+          "component_groups": ["devour:vortex_ring_level1"]
         }
       },
       "decayed:reload_debris_2": {
         "add": {
-          "component_groups": [
-            "devour:vortex_ring_level2"
-          ]
+          "component_groups": ["devour:vortex_ring_level2"]
         }
       },
       "decayed:reload_debris_3": {
         "add": {
-          "component_groups": [
-            "devour:vortex_ring_level3"
-          ]
+          "component_groups": ["devour:vortex_ring_level3"]
         }
       },
       "decayed:reload_debris_4": {
         "add": {
-          "component_groups": [
-            "devour:vortex_ring_level4"
-          ]
+          "component_groups": ["devour:vortex_ring_level4"]
         }
       },
       "decayed:reload_debris_5": {
         "add": {
-          "component_groups": [
-            "devour:vortex_ring_level5"
-          ]
+          "component_groups": ["devour:vortex_ring_level5"]
         }
       },
       "decayed:reload_staging": {
         "add": {
-          "component_groups": [
-            "decayed:reload_hold"
-          ]
+          "component_groups": ["decayed:reload_hold"]
         }
       },
       "decayed:reload_hold": {
         "add": {
-          "component_groups": [
-            "decayed:reload_hold"
-          ]
+          "component_groups": ["decayed:reload_hold"]
         }
       },
       "decayed:reload_release": {
         "remove": {
-          "component_groups": [
-            "decayed:reload_hold"
-          ]
+          "component_groups": ["decayed:reload_hold"]
         }
       },
       "decayed:reload_head_small": {
         "add": {
-          "component_groups": [
-            "small_head"
-          ]
+          "component_groups": ["small_head"]
         }
       },
       "decayed:storm_head_entity_birth_center": {
         "add": {
-          "component_groups": [
-            "head_active",
-            "storm_head_entity"
-          ]
+          "component_groups": ["head_active", "storm_head_entity"]
         },
         "remove": {
-          "component_groups": [
-            "head_inactive"
-          ]
+          "component_groups": ["head_inactive"]
         },
         "queue_command": {
-          "command": [
-            "tag @s add dragon_head"
-          ]
+          "command": ["tag @s add dragon_head"]
         },
         "set_property": {
           "decayed:head_scale": 0.9,
@@ -7720,20 +7316,13 @@
       },
       "decayed:storm_head_entity_birth_left": {
         "add": {
-          "component_groups": [
-            "head_active",
-            "storm_head_entity"
-          ]
+          "component_groups": ["head_active", "storm_head_entity"]
         },
         "remove": {
-          "component_groups": [
-            "head_inactive"
-          ]
+          "component_groups": ["head_inactive"]
         },
         "queue_command": {
-          "command": [
-            "tag @s add dragon_head"
-          ]
+          "command": ["tag @s add dragon_head"]
         },
         "set_property": {
           "decayed:head_scale": 0.9,
@@ -7747,20 +7336,13 @@
       },
       "decayed:storm_head_entity_birth_right": {
         "add": {
-          "component_groups": [
-            "head_active",
-            "storm_head_entity"
-          ]
+          "component_groups": ["head_active", "storm_head_entity"]
         },
         "remove": {
-          "component_groups": [
-            "head_inactive"
-          ]
+          "component_groups": ["head_inactive"]
         },
         "queue_command": {
-          "command": [
-            "tag @s add dragon_head"
-          ]
+          "command": ["tag @s add dragon_head"]
         },
         "set_property": {
           "decayed:head_scale": 0.9,

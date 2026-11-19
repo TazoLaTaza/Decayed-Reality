@@ -4,54 +4,67 @@
     "description": {
       "identifier": "decayed:storm_purple_lightning",
       "basic_render_parameters": {
-        "material": "particles_alpha",
+        "material": "particles_add",
         "texture": "textures/particle/particles"
       }
     },
     "components": {
-      "minecraft:emitter_rate_instant": {
-        "num_particles": 48
+      "minecraft:emitter_initialization": {
+        "creation_expression": "v.s1 = v.emitter_random_1 * 360; v.s2 = v.emitter_random_2 * 360; v.s3 = v.emitter_random_3 * 360; v.s4 = v.emitter_random_4 * 360; v.bend = v.emitter_random_2 * 360; v.dx = v.bolt_x ?? 0; v.dy = v.bolt_y ?? -48; v.dz = v.bolt_z ?? 0; v.sway = math.clamp(math.abs(v.dy) / 18, 1, 4); v.seg_half = math.max(0.24, math.abs(v.dy) / 34 * 0.75 + 0.16 * v.sway);",
+        "per_update_expression": "v.next = 0; v.next_render = 0;"
       },
-      "minecraft:emitter_lifetime_once": {
-        "active_time": 0.01
+      "minecraft:emitter_rate_instant": {
+        "num_particles": 97
       },
       "minecraft:emitter_shape_point": {},
       "minecraft:particle_lifetime_expression": {
-        "max_lifetime": 0.22
+        "max_lifetime": 0.42
       },
-      "minecraft:particle_appearance_tinting": {
-        "color": [
-          0.48,
-          0.025,
-          1,
-          "1.0 - v.particle_age / v.particle_lifetime"
-        ]
+      "minecraft:particle_initialization": {
+        "per_update_expression": "v.k = v.next; v.next = v.next + 1; v.branch = v.k >= 68 && v.k < 96; v.i = v.branch ? (v.k >= 82 ? v.k - 82 : v.k - 68) : (v.k >= 34 ? v.k - 34 : v.k); v.i = v.k == 96 ? 34 : v.i; v.j = v.branch ? 14 : v.i; v.x0 = math.sin(v.j * 97 + v.s4) * 0.09 + math.sin(v.j * 37 + v.s1) * 0.2 + math.sin(v.j * 9 + v.s2) * 0.32 + math.sin(v.j * 2.7 + v.s3) * 0.5; v.z0 = math.sin(v.j * 89 + v.s3) * 0.09 + math.sin(v.j * 31 + v.s4) * 0.2 + math.sin(v.j * 7.3 + v.s1) * 0.28 + math.sin(v.j * 3.3 + v.s2) * 0.45; v.y0 = 6.2 - v.j * 0.18; v.j = v.j + 1; v.x1 = math.sin(v.j * 97 + v.s4) * 0.09 + math.sin(v.j * 37 + v.s1) * 0.2 + math.sin(v.j * 9 + v.s2) * 0.32 + math.sin(v.j * 2.7 + v.s3) * 0.5; v.z1 = math.sin(v.j * 89 + v.s3) * 0.09 + math.sin(v.j * 31 + v.s4) * 0.2 + math.sin(v.j * 7.3 + v.s1) * 0.28 + math.sin(v.j * 3.3 + v.s2) * 0.45; v.y1 = 6.2 - v.j * 0.18; v.x0 = v.branch ? v.x0 + v.i * 0.15 * math.cos(v.bend) + math.sin(v.i * 41 + v.s3) * 0.1 : v.x0; v.z0 = v.branch ? v.z0 + v.i * 0.15 * math.sin(v.bend) + math.sin(v.i * 29 + v.s4) * 0.1 : v.z0; v.y0 = v.branch ? 6.2 - 14 * 0.18 - v.i * 0.13 : v.y0; v.x1 = v.branch ? v.x0 + 0.15 * math.cos(v.bend) + (math.sin((v.i + 1) * 41 + v.s3) - math.sin(v.i * 41 + v.s3)) * 0.1 : v.x1; v.z1 = v.branch ? v.z0 + 0.15 * math.sin(v.bend) + (math.sin((v.i + 1) * 29 + v.s4) - math.sin(v.i * 29 + v.s4)) * 0.1 : v.z1; v.y1 = v.branch ? v.y0 - 0.13 : v.y1; v.y0 = v.k == 96 ? 0.05 : v.y0; v.y1 = v.k == 96 ? 1.05 : v.y1; v.t = math.clamp((6.2 - v.y0) / 6.12, 0, 1); v.t = v.k == 96 ? 1 : v.t; v.x0 = v.dx * v.t + v.x0 * math.sin(v.t * 180) * v.sway; v.z0 = v.dz * v.t + v.z0 * math.sin(v.t * 180) * v.sway; v.y0 = v.dy * v.t + (v.k == 96 ? 0.1 : 0); v.t = math.clamp((6.2 - v.y1) / 6.12, 0, 1); v.t = v.k == 96 ? 1 : v.t; v.x1 = v.dx * v.t + v.x1 * math.sin(v.t * 180) * v.sway; v.z1 = v.dz * v.t + v.z1 * math.sin(v.t * 180) * v.sway; v.y1 = v.dy * v.t + (v.k == 96 ? 1.1 : 0);",
+        "per_render_expression": "v.r = v.next_render; v.next_render = v.next_render + 1; v.glow = (v.r >= 34 && v.r < 68) || (v.r >= 82 && v.r < 96); v.flash = v.r == 96; v.life = 1 - v.particle_age / v.particle_lifetime;"
       },
       "minecraft:particle_motion_parametric": {
         "relative_position": [
-          "v.bolt.x * v.particle_random_1 + math.sin(v.particle_random_1 * 720.0) * math.sin(v.particle_random_1 * 180.0) * 0.35",
-          "v.bolt.y * v.particle_random_1",
-          "v.bolt.z * v.particle_random_1 + math.cos(v.particle_random_1 * 720.0) * math.sin(v.particle_random_1 * 180.0) * 0.35"
+          "(v.x0 + v.x1) / 2",
+          "(v.y0 + v.y1) / 2",
+          "(v.z0 + v.z1) / 2"
+        ],
+        "direction": [
+          "v.x1 - v.x0",
+          "v.y1 - v.y0",
+          "v.z1 - v.z0"
         ]
       },
       "minecraft:particle_appearance_billboard": {
         "size": [
-          0.28,
-          "math.max(0.5,math.abs(v.bolt.y) / 48.0 * 3.0)"
+          "v.flash ? 2.3 : math.max(0.2, v.seg_half)",
+          "v.flash ? 2.6 : (v.glow ? 0.56 : 0.13)"
         ],
-        "facing_camera_mode": "lookat_xyz",
+        "facing_camera_mode": "lookat_direction",
         "uv": {
           "texture_width": 128,
           "texture_height": 128,
           "uv": [
-            48,
-            32
+            32,
+            16
           ],
           "uv_size": [
-            1,
-            1
+            32,
+            32
           ]
         }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          "v.flash ? 0.74 : (v.glow ? 0.56 : 0.93)",
+          "v.flash ? 0.19 : (v.glow ? 0.10 : 0.68)",
+          "1",
+          "v.life * v.life * math.random(0.55, 1) * (v.flash ? 0.8 : (v.glow ? 0.75 : 1))"
+        ]
+      },
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.05
       }
     }
   }

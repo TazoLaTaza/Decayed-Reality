@@ -28,6 +28,7 @@ import {
 } from "../core/Scheduler.js";
 import { registerKnownDimension } from "../core/world.js";
 import { isPermanentMainStormDeath } from "./stormDeathSky.js";
+import { playStormDeathSound, STORM_DEATH_SOUND } from "./stormDeathAudio.js";
 import { isStormRenderVisit } from "./stormRenderVisit.js";
 import {
   COMMANDED_HEAD_OWNER,
@@ -836,6 +837,7 @@ const cleanupLoadedParentStorm = (parent: Entity, withDeathEffects: boolean): vo
 
   if (withDeathEffects) {
     try {
+      playStormDeathSound(parent);
       if (parent.dimension.isChunkLoaded(parent.location)) {
         parent.dimension.playSound("random.explode", parent.location, { volume: 3.0, pitch: 0.7 });
         parent.dimension.playSound("mob.wither.death", parent.location, { volume: 3.0, pitch: 0.75 });
@@ -2665,9 +2667,13 @@ world.afterEvents.entityDie.subscribe(
           const pInst = recordFor(p)?.instance ?? instanceAt(p.location)?.id;
           if (pInst !== owned.id) continue;
           try {
+            p.playSound(STORM_DEATH_SOUND, { volume: 1, pitch: 1 });
+          } catch (error) {
+            reportCaughtError(SCOPE, "play core death sound for interior player", error, { cooldownTicks: 20 });
+          }
+          try {
             p.runCommand("camerashake add @s 0.450 3.0 positional");
             p.playSound("decayed:bowels.tremble", { volume: 1.0, pitch: 0.7 });
-            p.playSound("mob.wither.death", { volume: 0.85, pitch: 0.65 });
           } catch {}
         }
 

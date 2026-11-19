@@ -117,11 +117,11 @@ const processCorruptionJobs=(budget:number):number=>{
           const layer=(countRuntimeOperation("blockQueries"),job.dimension.getBlock(above));
           const exposed=!!layer&&(layer.isAir||layer.typeId===FLESH_VEINS||job.cue==="footstep"&&layer.typeId==="decayed:withering_root_patch"||["minecraft:short_grass","minecraft:tallgrass","minecraft:fern"].includes(layer.typeId));
           if(layer&&(exposed||job.cue==="spore")){
-            const roots=job.cue==="footstep"&&(x!==0||z!==0),decoration=roots?"decayed:withering_root_patch":FLESH_VEINS;
-            const convert=!!target&&(job.cue==="spore"||(job.cue==="footstep"||job.cue==="death"?x*x+z*z<=1:job.cue==="trail"&&Math.abs(Math.imul(pos.x,73856093)^Math.imul(pos.z,19349663))%5===0)),decorate=exposed&&(job.cue!=="spore"||x*x+(y+1)**2+z*z<=job.radius*job.radius)&&layer.typeId!==decoration&&(!roots||!!target||block.typeId.startsWith("decayed:decayed_"));
+            const decoration=FLESH_VEINS;
+            const convert=!!target&&(job.cue==="spore"||(job.cue==="footstep"||job.cue==="death"?x*x+z*z<=1:job.cue==="trail"&&Math.abs(Math.imul(pos.x,73856093)^Math.imul(pos.z,19349663))%5===0)),decorate=exposed&&(job.cue!=="footstep"||x===0&&z===0)&&(job.cue!=="spore"||x*x+(y+1)**2+z*z<=job.radius*job.radius)&&layer.typeId!==decoration;
             if(convert&&decorate&&budget===0){job.cursor--;corruptionJobs.push(job);return budget;}
             if(convert)block.setType(target);
-            if(decorate){if(convert)budget--;layer.setPermutation(BlockPermutation.resolve(decoration,roots?{"minecraft:block_face":"up"}:veinStates(1)));}
+            if(decorate){if(convert)budget--;layer.setPermutation(BlockPermutation.resolve(decoration,veinStates(1)));}
           }
         }
       }

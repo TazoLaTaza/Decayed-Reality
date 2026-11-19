@@ -13,16 +13,12 @@
 				"spawn_rate": 15,
 				"max_particles": 200
 			},
-			"minecraft:emitter_lifetime_looping": {
+			"minecraft:emitter_lifetime_once": {
 				"active_time": 4
 			},
 			"minecraft:emitter_shape_sphere": {
-				"offset": [
-					0,
-					0.5,
-					0
-				],
-				"radius": 2,
+				"offset": [0, 0.5, 0],
+				"radius": 3,
 				"direction": "inwards"
 			},
 			"minecraft:particle_lifetime_expression": {
@@ -31,22 +27,13 @@
 			"minecraft:particle_initial_speed": 1,
 			"minecraft:particle_motion_dynamic": {},
 			"minecraft:particle_appearance_billboard": {
-				"size": [
-					0.1,
-					0.1
-				],
+				"size": [0.04, 0.04],
 				"facing_camera_mode": "rotate_xyz",
 				"uv": {
 					"texture_width": 1,
 					"texture_height": 4,
-					"uv": [
-						"0",
-						"math.min(3, math.floor(variable.particle_random_2 * 4))"
-					],
-					"uv_size": [
-						1,
-						1
-					]
+					"uv": [0, "math.min(3, math.floor(variable.particle_random_2 * 4))"],
+					"uv_size": [1, 1]
 				}
 			},
 			"minecraft:particle_appearance_tinting": {

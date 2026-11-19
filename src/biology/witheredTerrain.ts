@@ -9,7 +9,7 @@ import type {MobTerrainCue} from "../content/tainted.js";
 import {distanceSquared,sicknessMobTypes} from "./rules.js";
 import {sickenedMobType} from "./infection.js";
 
-const types=new Set([...sicknessMobTypes.values(),"decayed:withered_human"]),tracked=new Map<string,Entity>(),next=new WeakMap<Entity,number>(),hurtAt=new WeakMap<Entity,number>();
+const types=new Set([...sicknessMobTypes.values(),"decayed:withered_human","decayed:withered_villager"]),tracked=new Map<string,Entity>(),next=new WeakMap<Entity,number>(),hurtAt=new WeakMap<Entity,number>();
 const positions=new Map<string,{dimension:Dimension;location:Vector3}>();
 const fatalHits=new WeakMap<Entity,{dimension:Dimension;location:Vector3}>();
 let cursor=0;

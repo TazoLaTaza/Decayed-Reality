@@ -32,7 +32,7 @@ import { reportCaughtError } from "../core/diagnostics.js";
 import { scheduleNextTick } from "../core/Scheduler.js";
 import { registerTickTask } from "../ticking/TickBus.js";
 import { clamp, closestTentacleDistalContact, smoothTentaclePose, tentacleDistance } from "./proceduralTentacleMath.js";
-import { beginTentacleTerrain, createTentacleTerrain, probeTentacle } from "./proceduralTentacleTerrain.js";
+import { beginTentacleTerrain, createTentacleTerrain, probeTentacle,TENTACLE_TERRAIN_AVOIDANCE_ENABLED } from "./proceduralTentacleTerrain.js";
 import { setTentacleFrameBanks, getTentacleActionValues, isTentacleDebugActive, isTentacleManaged, manageTentacle, setTentacleActions } from "./tentacleControl.js";
 import { clearTentaclePoseContact, queueTentaclePoseContact } from "./tentacleContact.js";
 import { encodeStormA1Effects, decodeStormA1Effects, STORM_POSE_PROPERTIES, STORM_POSE_REST } from "./stormTentaclePose.js";
@@ -188,6 +188,7 @@ const motionBlocked=(state:State,from:Vector3,to:Vector3,kind:string,distal:bool
 const clearPose=(state:State,pose:StormTentaclePose)=>{
  const chain=fk(state,pose),old=state.chain??fk(state);state.bodyBlocked=false;state.bodyClearance=stormBodyClearance(chain);
  if(bodyPenalty(state,chain)>bodyPenalty(state,old)+0.01){state.bodyBlocked=true;state.reason="storm body keep-out";return false;}
+ if(!TENTACLE_TERRAIN_AVOIDANCE_ENABLED)return true;
  for(const index of [chain.points.length-1,8])if(motionBlocked(state,old.points[index],chain.points[index],"a1/motion",index===chain.points.length-1))return false;
  const samples=[0,3,6,8,10,12,chain.points.length-1];
  for(let i=1;i<samples.length;i++)if(motionBlocked(state,chain.points[samples[i-1]],chain.points[samples[i]],"a1/chain",i===samples.length-1))return false;
@@ -244,6 +245,7 @@ const sampleBreach=(state:State)=>{
  queueTentaclePoseContact(state.storm,state.channel,sweeps,()=>{state.impact=true;state.reason="native breach impact";},impact,breach.block);state.previous=chain.points;
 };
 const idleTerrain=(state:State)=>{
+ if(!TENTACLE_TERRAIN_AVOIDANCE_ENABLED){state.terrainContact=undefined;state.terrainReason="terrain avoidance disabled";return}
  if(system.currentTick<state.nextIdleTerrain)return;state.nextIdleTerrain=system.currentTick+20;
  const chain=state.passiveChain??fk(state,STORM_POSE_REST),previous=state.passivePrevious;state.passivePrevious=chain.points;
  if(!previous||tentacleDistance(previous[previous.length-1],chain.tip)<0.1*state.scale){state.terrainContact=undefined;state.terrainReason="no swept tip contact";return;}

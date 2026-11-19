@@ -82,9 +82,9 @@ export const COMMANDED_CLUSTER_RADII=[
 ] as const;
 
 export const CATALYST_CLUSTER_CONFIG={
-  maxLiveClusters:15,maxActivePulls:24,attemptsPerInterval:2,interval:3,
+  maxLiveClusters:15,finalMaxLiveClusters:64,maxActivePulls:24,attemptsPerInterval:2,interval:3,
   maxGeneratedPerInterval:2,minimumRadius:4,spawnRadius:16,phaseRadius:true,
-  outputScaleByPhase:[[0,1],[10,1.5]] as readonly (readonly [number,number])[],
+  outputScaleByPhase:[[0,1],[10,1.5],[39,4]] as readonly (readonly [number,number])[],
   absorption:{offset:{x:0,y:3,z:0},radius:1.5}
 };
 export const SEVERED_CLUSTER_ABSORPTION={radius:2};

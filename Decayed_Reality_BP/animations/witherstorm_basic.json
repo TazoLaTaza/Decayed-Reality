@@ -30,7 +30,7 @@
       }
     },
     "animation.wither_storm.storm_birth": {
-      "animation_length": 16.75,
+      "animation_length": 29.3416,
       "loop": false,
       "timeline": {
         "0.0": [
@@ -38,17 +38,17 @@
           "/event entity @s decayed:record_storm_birth_time",
           "/scriptevent decayed:storm_head_birth_start"
         ],
-        "2.2": [
+        "7.2": [
           "/camerashake add @a 0.3 3 positional",
-          "/camera @a fade time 0.1 0.3 0.4 color 160 60 165"
+          "/camera @a fade time 0.1 0.3 0.4 color 255 255 255"
         ],
-        "15.8": [
+        "20.8": [
           "/camera @a[rm=70] set minecraft:free ease 0.1 in_expo pos ~ ~10 ~70 facing @e[family=main_wither_storm,c=1]"
         ],
-        "16.1": [
+        "21.1": [
           "/camera @a[rm=70] clear"
         ],
-        "16.7": [
+        "29.2916": [
           "/scriptevent decayed:storm_birth_complete"
         ]
       }

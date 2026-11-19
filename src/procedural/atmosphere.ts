@@ -13,12 +13,13 @@ import { runtimeLog } from "../ticking/TickBus.js";
 export const PROCEDURAL_MILESTONES={sickening_wind:1000,gravity_scars:2500,miasma:5000,acid_rain:10000,corruption_surge:20000} as const;
 export type ProceduralMilestone=keyof typeof PROCEDURAL_MILESTONES;
 type AtmosphereEvent=ProceduralMilestone|"heartbeat"|"shadow_front"|"predatory_silence";
-type AtmosphereState={storm:Entity;level:number;mask:number;next:number[];eventCursor:number;playerCursor:number;quietUntil:number;releaseAt:number;};
+type AtmosphereState={storm:Entity;level:number;mask:number;next:number[];eventCursor:number;playerCursor:number;rainCursor:number;quietUntil:number;releaseAt:number;};
 const SCOPE="procedural/atmosphere",MILESTONE_DP="decayed:procedural_milestones_v1",RADIUS=512,MAX_EMITTERS=8;
 const states=new Map<string,AtmosphereState>(),milestones=Object.keys(PROCEDURAL_MILESTONES) as ProceduralMilestone[];
 const events:AtmosphereEvent[]=[...milestones,"heartbeat","shadow_front","predatory_silence"];
 const intervals=[200,240,320,100,1200,1000,1000,2400];
-const rainNext=new Map<string,number>();
+const rainByPlayer=new Map<string,{visualAt:number;doseAt:number;soundAt:number}>();
+const RAIN_HEIGHT=24,RAIN_REFRESH_TICKS=60,RAIN_DOSE_TICKS=100,RAIN_SOUND_TICKS=120;
 let stormCursor=0,budgetTick=-1,remaining=MAX_EMITTERS;
 const playerEmitters=new Map<string,number>();
 const enabled=(key:string):boolean=>Config.get<boolean>(key,true)!==false;
@@ -32,7 +33,7 @@ const stateFor=(storm:Entity,level:number):AtmosphereState=>{
   let state=states.get(storm.id);
   if(!state){
     const raw=(countRuntimeOperation("dynamicReads"),storm.getDynamicProperty(MILESTONE_DP));
-    state={storm,level,mask:typeof raw==="number"&&Number.isInteger(raw)&&raw>=0?raw&31:0,next:events.map(()=>0),eventCursor:0,playerCursor:0,quietUntil:0,releaseAt:0};
+    state={storm,level,mask:typeof raw==="number"&&Number.isInteger(raw)&&raw>=0?raw&31:0,next:events.map(()=>0),eventCursor:0,playerCursor:0,rainCursor:0,quietUntil:0,releaseAt:0};
     states.set(storm.id,state);
   }
   state.storm=storm;state.level=level;return state;
@@ -59,6 +60,7 @@ const allowed=(name:AtmosphereEvent,level:number):boolean=>{
   const gate=name==="shadow_front"?"miasma":"corruption_surge";
   return enabled("procedural.milestones.atmosphere")&&enabled(`procedural.atmosphere.${name}`)&&level>=proceduralMilestoneThreshold(gate);
 };
+export const isProceduralMilestoneActive=(storm:Entity,name:ProceduralMilestone):boolean=>allowed(name,states.get(storm.id)?.level??0);
 const refreshBudget=(tick:number):void=>{if(tick!==budgetTick){budgetTick=tick;remaining=MAX_EMITTERS;playerEmitters.clear()}};
 const emit=(player:Player,name:string,location:Vector3,variables:MolangVariableMap):boolean=>{
   if(remaining<=0||(playerEmitters.get(player.id)??0)>=3||location.y<player.dimension.heightRange.min||location.y>=player.dimension.heightRange.max||distanceSquared(location,player.location)>128*128)return false;
@@ -76,10 +78,20 @@ const eventForPlayer=(state:AtmosphereState,player:Player,name:AtmosphereEvent):
   else if(name==="miasma"){
     emit(player,"miasma_cloud",{...near,y:near.y+5},variables);
   }else if(name==="acid_rain"){
-    const key=player.id+":"+player.dimension.id;if((rainNext.get(key)??0)>budgetTick)return;
-    if(emit(player,"acid_rain",{...origin,y:Math.min(player.dimension.heightRange.max-2,origin.y+24)},variables)){
-      rainNext.set(key,budgetTick+100);
+    const key=player.id+":"+player.dimension.id;
+    let rain=rainByPlayer.get(key);
+    if(!rain||budgetTick>=rain.visualAt){
+      if(!emit(player,"acid_rain",{...origin,y:Math.min(player.dimension.heightRange.max-RAIN_HEIGHT-2,origin.y)},variables))return;
+      if(!rain){rain={visualAt:0,doseAt:0,soundAt:0};rainByPlayer.set(key,rain)}
+      rain.visualAt=budgetTick+RAIN_REFRESH_TICKS;
+    }
+    if(budgetTick>=rain.doseAt){
+      rain.doseAt=budgetTick+RAIN_DOSE_TICKS;
       addSicknessExposure(player,0.6,"acid_rain",storm);emit(player,"acid_splash",near,variables);
+    }
+    if(budgetTick>=rain.soundAt){
+      rain.soundAt=budgetTick+RAIN_SOUND_TICKS;
+      player.playSound("ambience.procedural_acid_rain",{volume:0.42});
     }
   }else if(name==="corruption_surge"||name==="heartbeat"){
     emit(player,"pressure_wave",near,variables);sound(player,storm);
@@ -89,7 +101,8 @@ const eventForPlayer=(state:AtmosphereState,player:Player,name:AtmosphereEvent):
 const runEvent=(state:AtmosphereState,name:AtmosphereEvent,tick:number):boolean=>{
   const storm=state.storm,players=cache.players;let delivered=false;
   for(let visited=0;visited<Math.min(players.length,4)&&remaining>0;visited++){
-    const player=players[state.playerCursor++%players.length];
+    const cursor=name==="acid_rain"?state.rainCursor++:state.playerCursor++;
+    const player=players[cursor%players.length];
     try{
       if(!player?.isValid||player.dimension.id!==storm.dimension.id||distanceSquared(player.location,storm.location)>RADIUS*RADIUS)continue;
       delivered=true;
@@ -110,7 +123,7 @@ export const forceProceduralEvent=(storm:Entity,name:ProceduralMilestone,tick=sy
 export const tickProceduralAtmosphere=(tick=system.currentTick):void=>{
   refreshBudget(tick);setRuntimeGauge(SCOPE,"retainedEntries",states.size);
   if(!enabled("procedural.enabled")||!enabled("procedural.milestones.enabled"))return;
-  if(tick%200===0){const present=new Set(cache.players.filter(player=>player.isValid).map(player=>player.id+":"+player.dimension.id));for(const key of rainNext.keys())if(!present.has(key))rainNext.delete(key)}
+  if(tick%200===0){const present=new Set(cache.players.filter(player=>player.isValid).map(player=>player.id+":"+player.dimension.id));for(const key of rainByPlayer.keys())if(!present.has(key))rainByPlayer.delete(key)}
   const current=[...states.values()];
   for(let visited=0;visited<Math.min(2,current.length)&&remaining>0;visited++){
     const state=current[stormCursor++%current.length];

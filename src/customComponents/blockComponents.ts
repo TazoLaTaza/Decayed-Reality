@@ -154,7 +154,7 @@ const blockComponents:Array<{id:string;data:BlockCustomComponent}> = [
                     const z = block.location.z + 0.5;
 
                     // --- PARTICLES ---
-                    dim.spawnParticle("decayed:fbomb_smoke_spawn_small", { x, y, z });
+                    dim.spawnParticle("decayed:fbomb_smoke_spawn_", { x, y, z });
                     dim.spawnParticle("decayed:command_block_shockwave", { x, y, z });
 
                     // --- CAMERA SHAKE ---

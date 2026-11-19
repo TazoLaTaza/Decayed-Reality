@@ -4,6 +4,7 @@ import { onStormReloadCleanup } from "../core/stormReloadGuard.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
 import { launchStormSkull, tickStormSkullFlights } from "./stormSkullLaunch.js";
+import {STORM_SKULL_CYCLE,stormSkullSlowMode} from "./stormSkullCadence.js";
 import { isCatalystState } from "../core/stormIdentity.js";
 import { igniteTormentedCreeperBlast } from "./tormentedCreeperFire.js";
 
@@ -18,7 +19,7 @@ import { cache } from "../clusters/cache.js";
 import { StormAI } from "./stormAI.js";
 import { Config } from "../customComponents/config.js";
 import { commandedDashes } from "../ticking/commandedDash.js";
-import {commandedSlotsForStage,commandedStage} from "../storm_head/commandedHeads.js";
+import {commandedSlotsForStage,commandedStage,commandedHeadOwner} from "../storm_head/commandedHeads.js";
 import { stormCatalystDestination } from "./stormCatalystAttraction.js";
 
 // ---- tiny utils ----
@@ -76,7 +77,7 @@ const DEF={
     eventId:"decayed:wither_hurt_shoot_skull",
     onlyFrom:"decayed:storm_head",
     projectile:"decayed:flaming_wither_skull",
-    speed:0.3,
+    speed:1.2,
     pitchMin:45,
     pitchMax:90,
     variantChance:0.08,
@@ -281,6 +282,10 @@ function startDash(w,type,c,force=false){
 }
 
 const lastHeadShot=new Map<string,number>();
+const headSkullCooldown=(head:Entity):number=>{
+  const owner=commandedHeadOwner(head);
+  return Math.max(owner&&commandedStage(owner)>=16?160:0,stormSkullSlowMode(head)?STORM_SKULL_CYCLE.slowCooldown:0);
+};
 onStormReloadCleanup(ids=>{for(const id of ids){active.delete(id);senseCache.delete(id);nextDash.delete(id);lastHeadShot.delete(id);commandedDashes.delete(id)}});
 export const fireStormHeadSkull=(s:Entity,aim?:Vector3,terrain=false):boolean=>{
   const c=CC();if(!s?.isValid||!c.enabled||!c.skull.enabled)return false;
@@ -288,6 +293,8 @@ export const fireStormHeadSkull=(s:Entity,aim?:Vector3,terrain=false):boolean=>{
   const isStormHead=s.typeId===c.skull.onlyFrom;
   const isHeadDragon=s.typeId==="minecraft:ender_dragon"&&StormAI.getSkinId(s)===10;
   if((!isStormHead&&!isHeadDragon)||!isHeadActive(s)) return false;
+  const cooldown=isHeadDragon?headSkullCooldown(s):0;
+  if(cooldown&&system.currentTick-(lastHeadShot.get(s.id)??-cooldown)<cooldown)return false;
   if(pursuitOwner&&pursuitActive(pursuitOwner)&&!pursuitShotDue(pursuitOwner,s.id))return false;
 
   const dim=s.dimension; if(!dim) return false;
@@ -311,9 +318,9 @@ export const tickHeadSkulls=():void=>{
   for(const id of lastHeadShot.keys())if(!alive.has(id))lastHeadShot.delete(id);
   for(let checked=0;checked<Math.min(4,heads.length);checked++){
     const head=heads[headShotCursor++%heads.length];if(!head?.isValid||!isHeadActive(head)||pursuitActive(headBindings.get(head.id)??""))continue;
-    const beam=isBeamSource(head),cooldown=beam?400:100;
+    const beam=isBeamSource(head),slow=stormSkullSlowMode(head),cooldown=Math.max(headSkullCooldown(head),beam?80:40);
     if(tick-(lastHeadShot.get(head.id)??-cooldown)<cooldown)continue;
-    if(beam&&Math.random()>=.2)continue;
+    if(beam&&!slow&&Math.random()>=.6)continue;
     const candidates=[attackTargets.get(head.id),headAimTargets.get(head.id),...(cache.players??[]).slice(0,8)];
     const target=candidates.find((e:Entity|undefined)=>e?.isValid&&e.typeId!=="decayed:cluster"&&e.dimension.id===head.dimension.id&&d2(e.location,head.location)<=96*96&&canBeamTarget(head,e));if(!target)continue;
     try{if(fireStormHeadSkull(head,target.getHeadLocation()))break}catch(error){reportCaughtError("systems/WitherCombat","request head skull attack",error,{cooldownTicks:100})}

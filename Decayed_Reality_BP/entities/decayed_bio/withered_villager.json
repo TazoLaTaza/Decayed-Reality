@@ -388,46 +388,37 @@
                   {
                     "all_of": [
                       {
-                        "all_of": [
-                          {
-                            "test": "has_component",
-                            "subject": "other",
-                            "value": "minecraft:health"
-                          },
-                          {
-                            "test": "actor_health",
-                            "subject": "other",
-                            "operator": ">",
-                            "value": 0
-                          },
-                          {
-                            "any_of": [
-                              {
-                                "test": "is_family",
-                                "subject": "other",
-                                "value": "mob"
-                              },
-                              {
-                                "test": "is_family",
-                                "subject": "other",
-                                "value": "player"
-                              }
-                            ]
-                          }
-                        ]
+                        "test": "has_component",
+                        "subject": "other",
+                        "value": "minecraft:health"
                       },
                       {
-                        "test": "is_family",
+                        "test": "actor_health",
                         "subject": "other",
-                        "operator": "!=",
-                        "value": "withered"
+                        "operator": ">",
+                        "value": 0
+                      },
+                      {
+                        "any_of": [
+                          {
+                            "test": "is_family",
+                            "subject": "other",
+                            "value": "mob"
+                          },
+                          {
+                            "test": "is_family",
+                            "subject": "other",
+                            "value": "player"
+                          }
+                        ]
                       }
                     ]
                   },
                   {
                     "test": "is_family",
                     "subject": "other",
-                    "value": "player"
+                    "operator": "!=",
+                    "value": "withered"
                   }
                 ]
               },
@@ -1619,9 +1610,6 @@
       "minecraft:despawn": {
         "despawn_from_distance": {}
       },
-      "minecraft:behavior.melee_attack": {
-        "priority": 6
-      },
       "minecraft:behavior.equip_item": {
         "priority": 3
       },
@@ -1712,46 +1700,37 @@
                 {
                   "all_of": [
                     {
-                      "all_of": [
-                        {
-                          "test": "has_component",
-                          "subject": "other",
-                          "value": "minecraft:health"
-                        },
-                        {
-                          "test": "actor_health",
-                          "subject": "other",
-                          "operator": ">",
-                          "value": 0
-                        },
-                        {
-                          "any_of": [
-                            {
-                              "test": "is_family",
-                              "subject": "other",
-                              "value": "mob"
-                            },
-                            {
-                              "test": "is_family",
-                              "subject": "other",
-                              "value": "player"
-                            }
-                          ]
-                        }
-                      ]
+                      "test": "has_component",
+                      "subject": "other",
+                      "value": "minecraft:health"
                     },
                     {
-                      "test": "is_family",
+                      "test": "actor_health",
                       "subject": "other",
-                      "operator": "!=",
-                      "value": "withered"
+                      "operator": ">",
+                      "value": 0
+                    },
+                    {
+                      "any_of": [
+                        {
+                          "test": "is_family",
+                          "subject": "other",
+                          "value": "mob"
+                        },
+                        {
+                          "test": "is_family",
+                          "subject": "other",
+                          "value": "player"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
                   "test": "is_family",
                   "subject": "other",
-                  "value": "player"
+                  "operator": "!=",
+                  "value": "withered"
                 }
               ]
             },
@@ -1761,6 +1740,13 @@
       },
       "minecraft:follow_range": {
         "value": 32
+      },
+      "minecraft:behavior.delayed_attack": {
+        "priority": 6,
+        "attack_duration": 1,
+        "hit_delay_pct": 0.5,
+        "track_target": true,
+        "sound_event": "attack"
       }
     },
     "events": {

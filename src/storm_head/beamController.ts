@@ -16,6 +16,7 @@ import { add, clamp, clampMagnitude, closestRayT, cross, dist, dot, lerp, mag, m
 import { attackTargets, beamLocks, beamForceModes,outageStates,escapeCooldowns, headBindings, headStates } from "./state.js";
 import type { BeamLock } from "./state.js";
 import { sicknessExposure } from "../biology/exposure.js";
+import {angerEndermanAtStorm} from "../systems/endermanStormAnger.js";
 import {withSicknessOverlay} from "../biology/sicknessOverlay.js";
 import { beamOrigin,beamDirection,isHeadActive,canBeamTarget, collectBeamSources, isSurvival, makeBeamSource, targetPoint } from "./source.js";
 import type { BeamSourceData } from "./source.js";
@@ -50,6 +51,7 @@ export const getBeamHits=(source:BeamSourceData):{entity:Entity;t:number}[]=>{
   let entities:Entity[]=[];try{entities=(countRuntimeOperation("entityQueries"),source.entity.dimension.getEntities({location:center,maxDistance:radius,closest:ACQUISITION_CANDIDATE_LIMIT,excludeFamilies:["wither_storm","main_wither_storm"],excludeTypes:ACQUISITION_EXCLUDED_TYPES,excludeTags:["decayed:tractor_locked"]}))}catch(error){reportCaughtError("storm_head/beamController","query bounded beam candidates",error);return[]}
   const hits:{entity:Entity;t:number}[]=[];
   for(const entity of entities){if(!canBeamTarget(source.entity,entity))continue;const hit=insideBeam(source,entity);if(hit.inside)hits.push({entity,t:hit.t})}
+  for(const hit of hits)if(hit.entity.typeId==="minecraft:enderman")angerEndermanAtStorm(hit.entity,bodyForBeam(source.entity));
   hits.sort((a,b)=>a.t-b.t);return hits;
 };
 
@@ -114,6 +116,7 @@ export const captureBeamLock=(entity:Entity,source:Entity,origin?:Vector3,direct
   }
   const state:DwellBeamLock={entity,source,beam:entity instanceof Player?sourceData:undefined,ownerId:bodyForBeam(source)?.id,beamT:t,initialBeamT:t,capturedTick:system.currentTick,lastHitTick:system.currentTick,lastMoveTick:system.currentTick,lastLocation:location,lastSource:{...o},manualTicks:0,lastFeedbackTick:0,mouthDwellTicks:0};
   beamLocks.set(entity.id,state);if(entity.typeId==="decayed:cluster")(countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty("decayed:beam_body_owner",state.ownerId));setLockMetadata(entity,source,true);
+  if(entity.typeId==="minecraft:enderman")angerEndermanAtStorm(entity,owner);
   sicknessExposure.add(entity,100,"beam",source);
   if(entity instanceof Player&&isSurvival(entity)){protectPlayer(entity);showBeamOverlay(entity);try{entity.playSound("mob.wither_storm.tractor_beam.activate",{volume:.7})}catch(error){reportCaughtError("storm_head/beamController","play capture feedback",error)}}
   if(entity.typeId==="decayed:cluster")try{setClusterPullOwner(entity,"beam",source.id)}catch(error){reportCaughtError("storm_head/beamController","setClusterPullOwner(entity,\"beam\",source.id) at source line 61",error);}

@@ -25,7 +25,7 @@ let settings:Settings|undefined,settingsTick=-1;
 Config.onChange(keys=>{if(keys.some(key=>key.startsWith("catalyst.attraction."))){settings=undefined;settingsTick=-1;for(const catalyst of catalysts.values())catalyst.controls=readControls(catalyst.entity)}});
 const clamp=(value:number,min:number,max:number)=>Math.max(min,Math.min(max,value));
 const number=(key:string,fallback:number,min:number,max:number)=>{const value=Number(Config.get(key,fallback));return Number.isFinite(value)?clamp(value,min,max):fallback};
-export const stormMovementMultiplier=()=>number("stormBehavior.movement_multiplier",1,.25,2);
+export const stormMovementMultiplier=()=>1.2*number("stormBehavior.movement_multiplier",1,.25,2);
 const readSettings=():Settings=>{
   if(settings&&system.currentTick<settingsTick+20)return settings;
   settingsTick=system.currentTick;

@@ -5,6 +5,7 @@ import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
+import {angeredStormFor,damageAngeredStorm} from "./endermanStormAnger.js";
 
 const EVENT_ID="enderman:tp";
 const PULSE_BLOCK="decayed:pulse";
@@ -29,8 +30,6 @@ const FLESH_BLOCKS=[
   "decayed:storm_flesh_d","decayed:storm_flesh_e","decayed:storm_flesh_f",
   "decayed:storm_flesh_g"
 ];
-
-const HATRED_HEAD_CHANCE=0.015;
 
 const irand=r=>Math.floor(Math.random()*(r*2+1))-r;
 const floorBlockPos=v=>({x:Math.floor(v.x),y:Math.floor(v.y),z:Math.floor(v.z)});
@@ -107,13 +106,11 @@ function placePulse(dim,pos){
   }catch(error){reportCaughtError("systems/endermanStormTP","const b=dim.getBlock(pos); if(b)b.setType(PULSE_BLOCK); at source line 108",error);}
 }
 
-function endermanHatredAttack(ent){
+function endermanHatredAttack(ent,storm){
+  if(!damageAngeredStorm(ent,storm))return;
   const dim=ent.dimension,loc=ent.location;
   try{ent.runCommand("function enderman_hatred_attack");}catch(error){reportCaughtError("systems/endermanStormTP","ent.runCommand(\"function enderman_hatred_attack\"); at source line 113",error);}
   try{dim.spawnParticle("decayed:enderman_halo",loc);}catch(error){reportCaughtError("systems/endermanStormTP","dim.spawnParticle(\"decayed:enderman_halo\",loc); at source line 114",error);}
-  if(Math.random()<HATRED_HEAD_CHANCE){
-    try{ent.runCommand("function enderman_hatred_attack_head");}catch(error){reportCaughtError("systems/endermanStormTP","ent.runCommand(\"function enderman_hatred_attack_head\"); at source line 116",error);}
-  }
 }
 
 let cachedStorm=null;
@@ -143,7 +140,7 @@ system.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/enderma
   if(!entity||!entity.isValid) return;
   if(!hasShearedComponentTrue(entity)) return;
 
-  const storm=cachedStorm;
+  const storm=angeredStormFor(entity);
   if(!storm||!storm.isValid) return;
 
   try{
@@ -177,12 +174,12 @@ system.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/enderma
     placePulse(dim,toPos);
 
     for(let k=1;k<=STICKY_TELEPORTS;k++){
-      deferTimeout("systems/endermanStormTP","gameplay",()=>{try{if(entity&&entity.isValid) entity.teleport(target);}catch(error){reportCaughtError("systems/endermanStormTP","if(entity&&entity.isValid) entity.teleport(target); at source line 181",error);}},k*STICKY_STEP);
+      deferTimeout("systems/endermanStormTP","gameplay",()=>{try{if(angeredStormFor(entity)?.id===storm.id) entity.teleport(target);}catch(error){reportCaughtError("systems/endermanStormTP","if(entity&&entity.isValid) entity.teleport(target); at source line 181",error);}},k*STICKY_STEP);
     }
 
     deferTimeout("systems/endermanStormTP","gameplay",()=>{
       if(!entity||!entity.isValid) return;
-      endermanHatredAttack(entity);
+      endermanHatredAttack(entity,storm);
     },AFTER_DELAY);
   }catch(e){
     console.error(`endermanStormTP failed: ${e}`);

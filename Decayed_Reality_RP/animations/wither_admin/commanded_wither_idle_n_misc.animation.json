@@ -5515,7 +5515,7 @@
 		},
 		"animation.wither_admin.tentacles_turning_destroyer": {
 			"loop": true,
-			"animation_length": 19.75,
+			"animation_length": 445.9167,
 			"bones": {
 				"Part30": {
 					"rotation": {

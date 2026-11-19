@@ -35,7 +35,7 @@
 						}
 					},
 					"power": 1.8,
-					"gravity": 0.1,
+					"gravity": 0.01,
 					"uncertainty_base": 7.5,
 					"uncertainty_multiplier": 1,
 					"anchor": 1,
@@ -97,7 +97,9 @@
 				"reflect_on_hurt": true,
 				"catch_fire": true
 			},
-			"minecraft:physics": {},
+			"minecraft:physics": {
+				"has_gravity": false
+			},
 			"minecraft:despawn": {
 				"despawn_from_chance": true,
 				"despawn_from_distance": {},

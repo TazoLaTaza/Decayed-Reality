@@ -23,7 +23,8 @@
         },
         "birth": {
           "animations": [
-            "storm_birth"
+            "storm_birth",
+            "storm_pre_birth"
           ],
           "transitions": [
             {

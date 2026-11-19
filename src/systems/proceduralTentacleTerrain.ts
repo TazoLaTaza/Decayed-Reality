@@ -6,6 +6,7 @@ import type { TentaclePose } from "./proceduralTentacleMath.js";
 
 export const TENTACLE_TERRAIN={WAYPOINT_TICKS:40,WAYPOINT_MOVE:2,WAYPOINT_CLEARANCE:1.5,MAX_PROBES:24,IDLE_PROBES:18,PRESSURE_PROBES:10,IDLE_INTERVAL:8,PRESSURE_INTERVAL:16,GROUND_INTERVAL:20,AVOID_TICKS:12,MARGIN:0.35,CLEARANCE:0.5,SEARCH_RADIUS:10,GROUND_TOP:6,GROUND_DEPTH:14,ANGLE_SPEED:40,CONTROL_SPEED:0.4,DAMPING:6};
 type Rotation={x:number;y:number};
+export const TENTACLE_TERRAIN_AVOIDANCE_ENABLED=false;
 export type TentacleProbe={from:Vector3;to:Vector3;kind:string;hit?:Vector3;block?:Vector3;face?:string;unknown?:boolean};
 export type TentacleTerrainState={raycasts:number;routeAttempt:number;waypoints:Vector3[];routeTarget?:Vector3;routeUntil:number;seed:number;velocity:TentaclePose;nextIdle:number;nextGround:number;ground?:Vector3;intent?:Vector3;avoidUntil:number;avoidance:string;avoidPose?:TentaclePose;tick:number;limit:number;probes:TentacleProbe[];blocked:boolean;desiredTip?:Vector3;correctedTip?:Vector3;joints:Vector3[];obstacleSpan?:number;safe?:{pose:TentaclePose;rotation:Rotation;search:number};lastTick:number};
 export const createTentacleTerrain=(id:string):TentacleTerrainState=>{
@@ -34,6 +35,7 @@ export const probeTentacle=(entity:Entity,state:TentacleTerrainState,from:Vector
 export const tentacleContactClear=(entity:Entity,state:TentacleTerrainState,tip:Vector3,target:Vector3)=>!probeTentacle(entity,state,tip,target,"grab-contact");
 export const routeTentacle=(entity:Entity,state:TentacleTerrainState,target:Vector3,motion:TentaclePose,now:number)=>{
  beginTentacleTerrain(state,now,false,0);
+ if(!TENTACLE_TERRAIN_AVOIDANCE_ENABLED){state.waypoints=[];state.routeTarget=undefined;return state.waypoints}
  const scale=entity.getComponent("minecraft:scale")?.value??1,joints=tentacleJoints(entity.location,entity.getRotation(),motion,scale);
  const from=joints[0],shift=(point:Vector3,x:number,y:number,z:number)=>({x:point.x+x*scale,y:point.y+y*scale,z:point.z+z*scale});
  if(!probeTentacle(entity,state,from,target,"route/direct")){state.waypoints=[];state.routeTarget=undefined;return state.waypoints;}
@@ -56,7 +58,8 @@ export const searchingTentaclePose=(entity:Entity,state:TentacleTerrainState,cur
  const angle=phase+Math.sin(t*0.23+phase)*1.6+Math.sin(t*0.071+phase*2)*0.9;
  const radius=TENTACLE_TERRAIN.SEARCH_RADIUS*scale*(0.7+0.2*Math.sin(t*0.31+phase)+0.1*Math.sin(t*0.117-phase));
  const point={x:entity.location.x+Math.sin(angle)*radius,y:entity.location.y+scale,z:entity.location.z+Math.cos(angle)*radius};
- if(now>=state.nextGround&&pressure<2){
+ if(!TENTACLE_TERRAIN_AVOIDANCE_ENABLED)state.ground=undefined;
+ if(TENTACLE_TERRAIN_AVOIDANCE_ENABLED&&now>=state.nextGround&&pressure<2){
   state.nextGround=now+TENTACLE_TERRAIN.GROUND_INTERVAL;
   const from={...point,y:entity.location.y+TENTACLE_TERRAIN.GROUND_TOP*scale},to={...from,y:from.y-TENTACLE_TERRAIN.GROUND_DEPTH*scale};
   probeTentacle(entity,state,from,to,"ground");const hit=state.probes[state.probes.length-1]?.hit;if(hit)state.ground={...hit};else state.ground=undefined;
@@ -77,11 +80,13 @@ const steer=(current:TentaclePose,target:TentaclePose,velocity:TentaclePose,seco
 };
 export const resolveTentacleTerrain=(entity:Entity,state:TentacleTerrainState,current:TentaclePose,desired:TentaclePose,motion:TentaclePose,now:number,response:number,search:number,pressure:number,direct=false,rotation:Rotation=entity.getRotation(),allowAvoidance=true,checkMotion=false)=>{
  beginTentacleTerrain(state,now,search>0,pressure);
+ if(!TENTACLE_TERRAIN_AVOIDANCE_ENABLED){state.avoidPose=undefined;state.avoidUntil=0;state.waypoints=[]}
  const scale=entity.getComponent("minecraft:scale")?.value??1,seconds=state.lastTick?Math.max(0.05,(now-state.lastTick)/20):0.1;state.lastTick=now;
  const origin=entity.location,oldRotation=entity.getRotation(),currentSearch=Number(entity.getProperty("decayed:tentacle_idle")??1),previous=tentacleJoints(origin,oldRotation,motion,scale,currentSearch),margin=TENTACLE_TERRAIN.MARGIN*scale;
  const requested=state.avoidPose&&now<state.avoidUntil&&!direct?state.avoidPose:desired;
  const velocity={...state.velocity},candidate=direct?clampTentaclePose(requested):steer(current,requested,velocity,seconds,response);
  state.desiredTip=tentacleTip(origin,rotation,desired,scale,0,0,search);
+ if(!TENTACLE_TERRAIN_AVOIDANCE_ENABLED){state.velocity=velocity;state.blocked=false;state.avoidance="disabled";state.joints=tentacleJoints(origin,rotation,candidate,scale,search);state.correctedTip={...state.joints[5]};return{pose:candidate,rotation,search,blocked:false,accepted:true}}
  const check=(pose:TentaclePose,rot:Rotation,label:string)=>{
   const joints=tentacleJoints(origin,rot,pose,scale,search),tip=joints[5];
   if(probeTentacle(entity,state,previous[5],tip,label+"/tip-sweep"))return;

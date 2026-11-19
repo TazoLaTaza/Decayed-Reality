@@ -1,0 +1,75 @@
+{
+  "format_version": "1.17.30",
+  "animation_controllers": {
+    "controller.animation.decayed.withered_villager.locomotion": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            "idle"
+          ],
+          "blend_transition": 0.25,
+          "transitions": [
+            {
+              "paused": "!(q.is_alive && q.property('decayed:possession_phase') != 1)"
+            },
+            {
+              "attack": "q.is_delayed_attacking"
+            },
+            {
+              "walk": "q.modified_move_speed > 0.025"
+            }
+          ]
+        },
+        "walk": {
+          "animations": [
+            "walk"
+          ],
+          "blend_transition": 0.25,
+          "transitions": [
+            {
+              "paused": "!(q.is_alive && q.property('decayed:possession_phase') != 1)"
+            },
+            {
+              "attack": "q.is_delayed_attacking"
+            },
+            {
+              "idle": "q.modified_move_speed < 0.015"
+            }
+          ]
+        },
+        "attack": {
+          "animations": [
+            "attack"
+          ],
+          "blend_transition": 0.12,
+          "transitions": [
+            {
+              "paused": "!(q.is_alive && q.property('decayed:possession_phase') != 1)"
+            },
+            {
+              "walk": "!q.is_delayed_attacking && q.modified_move_speed > 0.025"
+            },
+            {
+              "idle": "!q.is_delayed_attacking"
+            }
+          ]
+        },
+        "paused": {
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "attack": "q.is_alive && q.property('decayed:possession_phase') != 1 && q.is_delayed_attacking"
+            },
+            {
+              "walk": "q.is_alive && q.property('decayed:possession_phase') != 1 && q.modified_move_speed > 0.025"
+            },
+            {
+              "idle": "q.is_alive && q.property('decayed:possession_phase') != 1"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -129,7 +129,25 @@
 							"decayed:withered_smooth_sandstone",
 							"decayed:withered_stone",
 							"decayed:withered_tiles",
-							"decayed:withered_wood",
+							"decayed:withered_wood"
+						]
+					},
+					{
+						"allowed_faces": [
+							"up"
+						],
+						"block_filter": [
+							"minecraft:grass_block",
+							"minecraft:dirt",
+							"minecraft:coarse_dirt",
+							"minecraft:dirt_with_roots",
+							"minecraft:podzol",
+							"minecraft:mycelium",
+							"minecraft:farmland",
+							"minecraft:mud",
+							"minecraft:moss_block",
+							"decayed:withered_bush_bottom",
+							"decayed:withered_bush_middle",
 							"decayed:withering_grass_block"
 						]
 					}

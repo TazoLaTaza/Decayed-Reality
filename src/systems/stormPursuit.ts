@@ -17,10 +17,10 @@ export const startStormPursuit=(storm:Entity):boolean=>{
 };
 export const pursuitShotDue=(owner:string,head:string):boolean=>{
  const state=active.get(owner);if(!state||!pursuitActive(owner)||(state.shots.get(head)??-Infinity)>system.currentTick)return false;
- state.shots.set(head,system.currentTick+40);return true;
+ state.shots.set(head,system.currentTick+20);return true;
 };
 export const pursuitShotAllowed=(owner:string,head:string):boolean=>{const state=active.get(owner);return !state||!pursuitActive(owner)||(state.shots.get(head)??-Infinity)<=system.currentTick};
-export const pursuitDiagnostics=()=>({active:[...active].map(([id,s])=>({id,remainingTicks:Math.max(0,s.until-system.currentTick),heads:s.shots.size})),durationTicks:300,shotIntervalTicks:40});
+export const pursuitDiagnostics=()=>({active:[...active].map(([id,s])=>({id,remainingTicks:Math.max(0,s.until-system.currentTick),heads:s.shots.size})),durationTicks:300,shotIntervalTicks:20});
 scheduleInterval("storm/pursuit","gameplay",()=>{
  for(const [id,s]of active)if(!s.storm.isValid||!isStormHuntEligible(s.storm)||system.currentTick>=s.until||(s.storm.getComponent("minecraft:health")?.currentValue??0)<=0||Number(s.storm.getProperty("decayed:death")??0)>0||s.storm.dimension.id!==s.dimension||s.storm.getProperty("decayed:storm_phases")!==s.phase)active.delete(id);
  const hosts=cache.mainStormDragons.slice(0,16),ids=new Set(hosts.map(s=>s.id));for(const id of cooldowns.keys())if(!ids.has(id)&&!active.has(id))cooldowns.delete(id);

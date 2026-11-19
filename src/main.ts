@@ -88,10 +88,8 @@ system.afterEvents.scriptEventReceive.subscribe(profileCallback("main/event:Scri
 }))
 
 //////////////////////////////// Endertown Generation System ////////////////////////////////////
-// Endertown generation places one section per bounded native timeout.
 import { tryGenerateEndertown } from "./systems/endertownGenerator.js";
 
-// One-shot Endertown generation on first player join
 world.afterEvents.playerSpawn.subscribe(profileCallback("main/event:PlayerSpawnAfterEventSignal",({ initialSpawn }) => {
   if (!initialSpawn) return;
   const ow = getOverworld();
@@ -105,6 +103,7 @@ import "./systems/reviveLayout.js";
 import "./procedural/stormWeather.js";
 import "./systems/bowels.js";
 import "./systems/stormDeathSky.js";
+import "./systems/stormDeathAudio.js";
 import "./systems/stormDeathDeposits.js";
 import "./customComponents/configBook.js";
 

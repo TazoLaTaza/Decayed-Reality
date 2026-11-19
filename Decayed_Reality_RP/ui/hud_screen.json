@@ -65,6 +65,11 @@
 	                  "binding_name": "#hud_title_text_string",
 	                  "binding_name_override": "#text",
 	                  "binding_type": "global"
+	                },
+	                {
+	                  "binding_type": "view",
+	                  "source_property_name": "(not ((#text = '') or ((#text = '§r§r§r') or ((('%.1s' * #text) = '-') and ((#text - '-' - '0' - '1' - '2' - '3' - '4' - '5' - '6' - '7' - '8' - '9') = '')))))",
+	                  "target_property_name": "#visible"
 	                }
 	              ],
 	              "texture": "textures/entity/cape_invisible",
@@ -102,6 +107,11 @@
 	                  "binding_name": "#hud_title_text_string",
 	                  "binding_name_override": "#text",
 	                  "binding_type": "global"
+	                },
+	                {
+	                  "binding_type": "view",
+	                  "source_property_name": "(not ((#text = '') or ((#text = '§r§r§r') or ((('%.1s' * #text) = '-') and ((#text - '-' - '0' - '1' - '2' - '3' - '4' - '5' - '6' - '7' - '8' - '9') = '')))))",
+	                  "target_property_name": "#visible"
 	                }
 	              ]
 	            }
@@ -116,7 +126,7 @@
 	          },
 	          {
 	            "binding_type": "view",
-	            "source_property_name": "(not ((#hud_title_text_string = '§r§r§r') or ((#hud_subtitle_text_string = ('!sf.' + #hud_title_text_string)) or ((('%.4s' * #hud_subtitle_text_string) = '!sp.') and ((#hud_subtitle_text_string - ('%.8s' * #hud_subtitle_text_string)) = #hud_title_text_string)))))",
+	            "source_property_name": "(not ((#hud_title_text_string = '§r§r§r') or ((('%.1s' * #hud_title_text_string) = '-') and ((#hud_title_text_string - '-' - '0' - '1' - '2' - '3' - '4' - '5' - '6' - '7' - '8' - '9') = '')) or (((('%.8s' * #hud_subtitle_text_string) = '!sf.000.') or (('%.4s' * #hud_subtitle_text_string) = '!sp.')) and ((#hud_title_text_string = (#hud_subtitle_text_string - ('%.8s' * #hud_subtitle_text_string))) or ((#hud_title_text_string = '§r§r§r') and ((#hud_subtitle_text_string - ('%.8s' * #hud_subtitle_text_string)) = ''))))))",
 	            "target_property_name": "#visible"
 	          }
 	        ]
@@ -152,7 +162,24 @@
 	                  "$subtitle_bg": "@hud.anim_subtitle_background_alpha_in"
 	                }
 	              ],
-	              "alpha": "$subtitle_bg"
+	              "alpha": "$subtitle_bg",
+	              "bindings": [
+	                {
+	                  "binding_name": "#hud_subtitle_text_string",
+	                  "binding_name_override": "#decayed_raw_subtitle",
+	                  "binding_type": "global"
+	                },
+	                {
+	                  "binding_type": "view",
+	                  "source_property_name": "(#decayed_raw_subtitle - ('!sf.' + (#decayed_raw_subtitle - ('%.4s' * #decayed_raw_subtitle))) - ('!sp.' + (#decayed_raw_subtitle - ('%.4s' * #decayed_raw_subtitle))))",
+	                  "target_property_name": "#text"
+	                },
+	                {
+	                  "binding_type": "view",
+	                  "source_property_name": "((not (#decayed_raw_subtitle = '')) and (('|' + #decayed_raw_subtitle - '|!sf.' - '|!sp.') = ('|' + #decayed_raw_subtitle)))",
+	                  "target_property_name": "#visible"
+	                }
+	              ]
 	            }
 	          },
 	          {
@@ -193,8 +220,18 @@
 	              "bindings": [
 	                {
 	                  "binding_name": "#hud_subtitle_text_string",
-	                  "binding_name_override": "#text",
+	                  "binding_name_override": "#decayed_raw_subtitle",
 	                  "binding_type": "global"
+	                },
+	                {
+	                  "binding_type": "view",
+	                  "source_property_name": "(#decayed_raw_subtitle - ('!sf.' + (#decayed_raw_subtitle - ('%.4s' * #decayed_raw_subtitle))) - ('!sp.' + (#decayed_raw_subtitle - ('%.4s' * #decayed_raw_subtitle))))",
+	                  "target_property_name": "#text"
+	                },
+	                {
+	                  "binding_type": "view",
+	                  "source_property_name": "((not (#decayed_raw_subtitle = '')) and (('|' + #decayed_raw_subtitle - '|!sf.' - '|!sp.') = ('|' + #decayed_raw_subtitle)))",
+	                  "target_property_name": "#visible"
 	                }
 	              ]
 	            }
@@ -209,7 +246,7 @@
 	          },
 	          {
 	            "binding_type": "view",
-	            "source_property_name": "(not ((#hud_title_text_string = '§r§r§r') or (('%.4s' * #hud_subtitle_text_string) = '!sf.') or (('%.4s' * #hud_subtitle_text_string) = '!sp.')))",
+	            "source_property_name": "(not ((#hud_title_text_string = '§r§r§r') or ((('%.1s' * #hud_title_text_string) = '-') and ((#hud_title_text_string - '-' - '0' - '1' - '2' - '3' - '4' - '5' - '6' - '7' - '8' - '9') = '')) or (not (('|' + #hud_subtitle_text_string - '|!sf.' - '|!sp.') = ('|' + #hud_subtitle_text_string)))))",
 	            "target_property_name": "#visible"
 	          }
 	        ]
@@ -492,6 +529,12 @@
           "$custom_bossbar_control": "decayed_custom_bossbars.custom_bossbar_wither_storm",
           "$visible_binding": "(#bossName = 'wither_storm')"
         }
+      },
+      {
+        "commanded_wither@decayed_custom_bossbars.custom_bossbar_bindings": {
+          "$custom_bossbar_control": "decayed_catalyst_bossbar.bar",
+          "$visible_binding": "(#bossName = 'commanded_wither')"
+        }
       }
     ],
     "bindings": [
@@ -546,15 +589,9 @@
         }
       },
       {
-        "commanded_wither@decayed_custom_bossbars.custom_bossbar_bindings": {
-          "$custom_bossbar_control": "decayed_custom_bossbars.custom_bossbar_commanded_wither",
-          "$visible_binding": "(#bossName = 'commanded_wither')"
-        }
-      },
-      {
         "progress_bar_for_collections@decayed_custom_bossbars.custom_bossbar_bindings": {
           "$custom_bossbar_control": "common.progress_bar_for_collections",
-          "$visible_binding": "(not ((#bossName = 'wither_storm') or (#bossName = 'commanded_Wither') or (#bossName = '')))",
+          "$visible_binding": "(not ((#bossName = 'wither_storm') or (#bossName = 'commanded_wither') or (#bossName = '')))",
           "offset": [
             0,
             -5
@@ -731,5 +768,11 @@
         }
       }
     ]
+  },
+  "hud_screen": {
+    "render_only_when_topmost": false,
+    "$use_loading_bars": false,
+    "$screen_animations": [],
+    "$background_animations": []
   }
 }

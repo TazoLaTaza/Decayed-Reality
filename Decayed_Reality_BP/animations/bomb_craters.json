@@ -12,7 +12,6 @@
 					"/tickingarea add circle ~70 ~ ~-10 4 formidibomb_crater"
 				],
 				"23.1": [
-					"/stopsound @a",
 					"/scriptevent decayed:formidibomb_impact",
 					"/playsound block.formidibomb.explode @a",
 					"/playsound block.bomb_ringing.aftermath @a[r=255]",

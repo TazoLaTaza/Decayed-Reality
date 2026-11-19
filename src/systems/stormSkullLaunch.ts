@@ -1,4 +1,6 @@
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import "./stormSkullDrops.js";
+import "./stormSkullDamage.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
 import { system, world } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";

@@ -742,6 +742,9 @@
             "c_wither_storm_debris": "(q.skin_id >= 1 && q.skin_id <= 3) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id>=1))"
           },
           {
+            "storm_accretion": "q.is_alive && !q.is_chested && !q.property('decayed:catalyst') && q.property('decayed:death') == 0.0 && ((q.skin_id == 1 && q.variant >= 1 && q.variant <= 12 && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')) || (q.skin_id == 3 && q.variant >= 16 && q.variant <= 22 && q.property('decayed:storm_cycles') == 'devour'))"
+          },
+          {
             "c_wither_storm_play_dead": "(q.skin_id >= 1 && q.skin_id <= 3) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && (query.skin_id==2&&query.variant==13))"
           },
           {
@@ -1108,6 +1111,7 @@
         "c_wither_storm_severed_left": "controller.animation.wither_storm.severed_left",
         "c_wither_storm_severed_right": "controller.animation.wither_storm.severed_right",
         "c_wither_storm_debris": "controller.animation.debris_ring",
+        "storm_accretion": "animation.wither_storm.accretion",
         "c_wind_ambience": "controller.animation.wind_ambience",
         "far_movements_c": "controller.animation.wither_storm.far_movements",
         "setup": "animation.ender_dragon.setup",
@@ -2075,7 +2079,8 @@
         "head_birth_left": "animation.wither_storm_head.birth_left",
         "head_birth_right": "animation.wither_storm_head.birth_right",
         "severed_left_death_panic": "animation.wither_storm.severed_left.death_panic",
-        "severed_right_death_panic": "animation.wither_storm.severed_right.death_panic"
+        "severed_right_death_panic": "animation.wither_storm.severed_right.death_panic",
+        "storm_pre_birth": "animation.wither_storm.storm_pre-birth"
       },
       "render_controllers": [
         {
@@ -2308,11 +2313,13 @@
         "cool_effect": "decayed:tentacle_decay",
         "storm_debris_vertex": "decayed:storm_debris_vertex",
         "storm_debris_procedural": "decayed:debris_ring",
+        "storm_accretion": "decayed:storm_accretion",
         "decay_aura": "decayed:decay_aura",
         "wind_aura": "decayed:wind_aura",
         "wind_huge": "decayed:wind_huge",
         "blood_aura": "decayed:blood_aura",
-        "shockwave": "decayed:storm_shockwave",
+        "spawn_shockwave": "decayed:storm_shockwave",
+      "spawn_explosion": "decayed:storm_shockwave_explosion",
         "fall_shockwave": "decayed:explosion_shockwave",
         "attack_explosion": "decayed:attack_explosion",
         "storm_small_glow": "decayed:small_glow",

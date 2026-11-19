@@ -4,8 +4,8 @@
 		"description": {
 			"identifier": "decayed:withered_blood",
 			"basic_render_parameters": {
-				"material": "particles_alpha",
-				"texture": "textures/particle/decay_p"
+				"material": "particles_add",
+				"texture": "textures/particle/blood"
 			}
 		},
 		"components": {
@@ -46,7 +46,7 @@
 			},
 			"minecraft:particle_appearance_lighting": {},
 			"minecraft:particle_appearance_tinting": {
-				"color": [0.37647, 0.07451, 0.45098, 1]
+				"color": [0.83529, 0.07843, 1, 1]
 			}
 		}
 	}

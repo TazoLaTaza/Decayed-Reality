@@ -11,6 +11,8 @@ import { reportCaughtError } from "../core/diagnostics.js";
 import { clearHeadRuntime,headBindings,headStates } from "./state.js";
 import { isStormRehydrating,onStormReloadCleanup,onStormReloadResume } from "../core/stormReloadGuard.js";
 import { STORM_HEAD_PROGRESS_AT,beginStormHeadProgression,stormHeadProgressionRemaining } from "./progression.js";
+import { STORM_BIRTH_COMPLETE_SECONDS,STORM_HEAD_BIRTH_DURATIONS,STORM_HEAD_BIRTH_SECONDS } from "./birthTiming.js";
+import {forgetStormBirthEffects,resetStormBirthEffects,tickStormBirthEffects} from "./birthEffects.js";
 export { STORM_HEAD_PROGRESS_AT,beginStormHeadProgression,stormHeadProgressionRemaining } from "./progression.js";
 export type CommandedSlot="center"|"left"|"right";
 export const COMMANDED_SLOTS:readonly CommandedSlot[]=["center","left","right"];
@@ -18,12 +20,13 @@ export const COMMANDED_HEAD_OWNER="decayed:commanded_owner",COMMANDED_HEAD_SLOT=
 const owners=new Map<string,Entity>(),heads=new Map<string,Entity>(),missing=new Set<string>(),restoreAfter=new Map<string,number>(),restoreMisses=new Map<string,number>();
 const RESTORE_RETRY_LIMIT=3;
 const birthStarted=new Map<string,number>();
-export const STORM_HEAD_BIRTH_SECONDS=[5.7083,8.4583,7.9583] as const;
-export const STORM_HEAD_BIRTH_DURATIONS=[3.4167,7,4.375] as const;
+export { STORM_HEAD_BIRTH_SECONDS } from "./birthTiming.js";
+export { STORM_HEAD_BIRTH_DURATIONS } from "./birthTiming.js";
 export const stormHeadBirthTime=(body:Entity):number|undefined=>{
-  if(body.getComponent("minecraft:skin_id")?.value!==1||body.getProperty("decayed:storm_birth_complete")!==false)return;
+  if(body.getComponent("minecraft:skin_id")?.value!==1)return;
+  if(body.getProperty("decayed:storm_birth_complete")!==false){if(!body.getComponent("minecraft:is_chested"))return;setDeclaredProperty(body,"decayed:storm_birth_complete",false)}
   let start=birthStarted.get(body.id);
-  if(start===undefined){const saved=body.getDynamicProperty("decayed:head_birth_elapsed");start=system.currentTick-(typeof saved==="number"?Math.max(0,Math.min(16.7,saved))*20:0);birthStarted.set(body.id,start)}
+  if(start===undefined){const saved=body.getDynamicProperty("decayed:head_birth_elapsed");if(typeof saved!=="number")resetStormBirthEffects(body);start=system.currentTick-(typeof saved==="number"?Math.max(0,Math.min(STORM_BIRTH_COMPLETE_SECONDS,saved))*20:0);birthStarted.set(body.id,start)}
   return Math.max(0,(system.currentTick-start)/20);
 };
 export const syncStormHeadBirth=(head:Entity,body:Entity,index:number):boolean=>{
@@ -31,10 +34,10 @@ export const syncStormHeadBirth=(head:Entity,body:Entity,index:number):boolean=>
   if(time===undefined||time>=STORM_HEAD_BIRTH_SECONDS[index]+STORM_HEAD_BIRTH_DURATIONS[index]){if(head.getProperty("decayed:storm_birth_complete")===false){setDeclaredProperty(head,"decayed:storm_birth_complete",true);setDeclaredProperty(head,"decayed:has_beam",true);headStates.delete(head.id)}return false}
   releaseBeamLocksForSource(head);setDeclaredProperty(head,"decayed:has_beam",false);setDeclaredProperty(head,"decayed:storm_birth_complete",false);
   for(let i=0;i<COMMANDED_SLOTS.length;i++)setDeclaredProperty(head,"decayed:separate_"+COMMANDED_SLOTS[i],i===index);
-  setDeclaredProperty(head,"decayed:storm_birth_time",Math.min(16.7,time));
+  setDeclaredProperty(head,"decayed:storm_birth_time",Math.min(STORM_BIRTH_COMPLETE_SECONDS,time));
   return true;
 };
-export const STORM_BIRTH_RECOVERY_TICKS=366;
+export const STORM_BIRTH_RECOVERY_TICKS=Math.ceil(STORM_BIRTH_COMPLETE_SECONDS*20)+32;
 export const STORM_REVIVAL_RECOVERY_TICKS=1440;
 export const completeStormBirth=(body:Entity):boolean=>{
   if(!body.isValid||isStormRehydrating(body)||!isActiveStormBody(body)||body.getComponent("minecraft:skin_id")?.value!==1||body.getProperty("decayed:storm_birth_complete")!==false)return false;
@@ -164,8 +167,8 @@ export const startCommandedHeadSystem=():void=>{
   system.afterEvents.scriptEventReceive.subscribe(profileCallback("storm_head/commandedHeads/event:head-death",({id,sourceEntity})=>{if(id==="decayed:storm_head_death"&&sourceEntity?.isValid)cleanupDeadHead(sourceEntity)}));
   world.afterEvents.dataDrivenEntityTrigger?.subscribe(profileCallback("storm_head/commandedHeads/event:head-death-trigger",({entity,eventId})=>{if(eventId==="decayed:storm_head_death")cleanupDeadHead(entity);else if(eventId==="decayed:death"&&isActiveStormBody(entity))removeStormBodyHeads(entity)}));
   world.afterEvents.entitySpawn.subscribe(profileCallback("storm_head/commandedHeads/event:EntitySpawnAfterEventSignal",({entity})=>enroll(entity)));
-  world.afterEvents.entityLoad.subscribe(profileCallback("storm_head/commandedHeads/event:EntityLoadAfterEventSignal",({entity})=>{birthStarted.delete(entity.id);enroll(entity)}));
-  system.afterEvents.scriptEventReceive.subscribe(profileCallback("storm_head/commandedHeads/event:ScriptEventCommandMessageAfterEventSignal",({id,sourceEntity})=>{if(!sourceEntity?.isValid)return;if(id==="decayed:storm_head_birth_start"&&isActiveStormBody(sourceEntity)){birthStarted.set(sourceEntity.id,system.currentTick);sourceEntity.setDynamicProperty("decayed:head_birth_elapsed",0)}else if(id==="decayed:storm_birth_complete")completeStormBirth(sourceEntity);else if(id==="decayed:storm_heads")ensureStormBodyHeads(sourceEntity);else if(id==="decayed:storm_heads_clear")removeStormBodyHeads(sourceEntity)}));
+  world.afterEvents.entityLoad.subscribe(profileCallback("storm_head/commandedHeads/event:EntityLoadAfterEventSignal",({entity})=>{birthStarted.delete(entity.id);forgetStormBirthEffects(entity);enroll(entity)}));
+  system.afterEvents.scriptEventReceive.subscribe(profileCallback("storm_head/commandedHeads/event:ScriptEventCommandMessageAfterEventSignal",({id,sourceEntity})=>{if(!sourceEntity?.isValid)return;if(id==="decayed:storm_head_birth_start"&&isActiveStormBody(sourceEntity)){if(!birthStarted.has(sourceEntity.id)){resetStormBirthEffects(sourceEntity);birthStarted.set(sourceEntity.id,system.currentTick);sourceEntity.setDynamicProperty("decayed:head_birth_elapsed",0)}}else if(id==="decayed:storm_birth_complete")completeStormBirth(sourceEntity);else if(id==="decayed:storm_heads")ensureStormBodyHeads(sourceEntity);else if(id==="decayed:storm_heads_clear")removeStormBodyHeads(sourceEntity)}));
   world.afterEvents.entityDie.subscribe(profileCallback("storm_head/commandedHeads/event:EntityDieAfterEventSignal",({deadEntity})=>{if(hasTrackedOwner(deadEntity.id)){missing.add(deadEntity.id);(countRuntimeOperation("dynamicWrites"),world.setDynamicProperty("decayed:removed_storm_"+deadEntity.id,true));removeStormBodyHeads(deadEntity);}cleanupDeadHead(deadEntity)}));
 };
 
@@ -177,9 +180,9 @@ export const stormHeadOwner=(head:Entity):Entity|undefined=>{const id=(countRunt
 export const ensureStormBodyHeads=(body:Entity):void=>{
   if(!body.isValid||isStormRehydrating(body)||!isActiveStormBody(body))return;
   bodyOwners.set(body.id,body);
-  if(body.getProperty("decayed:storm_birth_complete")===false){
-    const time=stormHeadBirthTime(body);
-    if(time!==undefined){if(time*20>=STORM_BIRTH_RECOVERY_TICKS){completeStormBirth(body);return}body.setDynamicProperty("decayed:head_birth_elapsed",time)}
+  const time=stormHeadBirthTime(body);
+  if(time!==undefined||body.getProperty("decayed:storm_birth_complete")===false){
+    if(time!==undefined){if(time*20>=STORM_BIRTH_RECOVERY_TICKS){completeStormBirth(body);return}tickStormBirthEffects(body,time);body.setDynamicProperty("decayed:head_birth_elapsed",time)}
     else{const start=birthStarted.get(body.id)??system.currentTick;birthStarted.set(body.id,start);if(body.getComponent("minecraft:skin_id")?.value===3&&isStormHostDragon(body)&&system.currentTick-start>=STORM_REVIVAL_RECOVERY_TICKS){body.runCommand("scriptevent decayed:revive_complete");birthStarted.set(body.id,system.currentTick)}return}
   }else birthStarted.delete(body.id);
   const origin=body.location,range=body.dimension.heightRange;if(origin.y<range.min||origin.y>=range.max||!body.dimension.isChunkLoaded(origin))return;

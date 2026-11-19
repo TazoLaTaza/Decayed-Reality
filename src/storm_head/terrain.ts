@@ -13,7 +13,7 @@ import { randomInt } from "./math.js";
 type Burst={nextBurst:number;remaining:number;nextShot:number;lastTarget?:Vector3;history:{tick:number;event:string}[]};
 const bursts=new Map<string,Burst>();
 let cursor=0;
-export const HEAD_TERRAIN={burstMin:600,burstMax:2400,shotMin:100,shotMax:300,shots:3,range:96,probes:4};
+export const HEAD_TERRAIN={burstMin:120,burstMax:480,shotMin:20,shotMax:60,shots:3,range:96,probes:4};
 const shotsPerBurst=()=>Math.max(1,Math.min(4,Math.floor(Number(Config.get("stormBehavior.combat.head_terrain.shots_per_burst",HEAD_TERRAIN.shots))||HEAD_TERRAIN.shots)));
 const record=(state:Burst,event:string)=>{state.history.push({tick:system.currentTick,event});if(state.history.length>8)state.history.shift();};
 const terrainTarget=(head:Entity):Vector3|undefined=>{

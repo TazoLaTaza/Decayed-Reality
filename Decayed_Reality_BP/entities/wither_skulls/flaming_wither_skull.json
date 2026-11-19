@@ -50,7 +50,7 @@
 					}
 				},
 				"power": 2.5,
-				"gravity": 0.6,
+				"gravity": 0,
 				"anchor": "origin",
 				"offset": [
 					0,
@@ -58,13 +58,15 @@
 					0
 				],
 				"is_dangerous": true,
-				"inertia": 0.3,
+				"inertia": 1,
 				"should_bounce": true,
 				"liquid_inertia": 1,
 				"reflect_on_hurt": true,
 				"multiple_targets": true
 			},
-			"minecraft:physics": {},
+			"minecraft:physics": {
+				"has_gravity": false
+			},
 			"minecraft:despawn": {
 				"despawn_from_chance": true,
 				"despawn_from_distance": {},

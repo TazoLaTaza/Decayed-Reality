@@ -1,0 +1,108 @@
+{
+  "namespace": "decayed_catalyst_bossbar",
+  "fill_frame_0": {
+    "anim_type": "uv",
+    "duration": 0.2,
+    "from": [
+      57,
+      0
+    ],
+    "to": [
+      57,
+      0
+    ],
+    "next": "@decayed_catalyst_bossbar.fill_frame_1"
+  },
+  "fill_frame_1": {
+    "anim_type": "uv",
+    "duration": 0.2,
+    "from": [
+      57,
+      68
+    ],
+    "to": [
+      57,
+      68
+    ],
+    "next": "@decayed_catalyst_bossbar.fill_frame_2"
+  },
+  "fill_frame_2": {
+    "anim_type": "uv",
+    "duration": 0.2,
+    "from": [
+      57,
+      136
+    ],
+    "to": [
+      57,
+      136
+    ],
+    "next": "@decayed_catalyst_bossbar.fill_frame_0"
+  },
+  "bar@common.progress_bar_for_collections": {
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "size": [
+      150,
+      34
+    ],
+    "offset": [
+      0,
+      2
+    ],
+    "controls": [
+      {
+        "fill": {
+          "type": "image",
+          "texture": "textures/ui/bossbars/catalyst_wither_bossbar_fillbar_animated",
+          "texture_size": [
+            300,
+            204
+          ],
+          "size": [
+            111.5,
+            34
+          ],
+          "offset": [
+            9.25,
+            0
+          ],
+          "uv": [
+            57,
+            0
+          ],
+          "uv_size": [
+            223,
+            68
+          ],
+          "clip_direction": "left",
+          "clip_pixelperfect": true,
+          "layer": 20,
+          "bindings": [
+            {
+              "binding_name": "#progress_percentage",
+              "binding_name_override": "#clip_ratio",
+              "binding_type": "collection",
+              "binding_collection_name": "$progress_bar_collection"
+            }
+          ]
+        }
+      },
+      {
+        "outline": {
+          "type": "image",
+          "texture": "textures/ui/bossbars/catalyst_wither_bossbar_outline",
+          "texture_size": [
+            300,
+            68
+          ],
+          "size": [
+            150,
+            34
+          ],
+          "layer": 21
+        }
+      }
+    ]
+  }
+}

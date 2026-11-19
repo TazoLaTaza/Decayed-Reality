@@ -1454,6 +1454,10 @@
 				}
 			]
 		},
+		"ambience.procedural_acid_rain": {
+			"category": "weather",
+			"sounds": ["sounds/ambience/procedural_acid_rain"]
+		},
 		"ambience.devour_thunder": {
 			"__use_legacy_max_distance": true,
 			"min_distance": null,
@@ -1619,7 +1623,7 @@
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/ambience/command_block_pulse",
-					"volume": 10.3,
+					"volume": 1.0,
 					"is3D": false
 				}
 			], 

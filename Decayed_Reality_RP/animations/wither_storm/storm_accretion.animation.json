@@ -1,0 +1,15 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.wither_storm.accretion": {
+      "loop": true,
+      "animation_length": 8,
+      "particle_effects": {
+        "0.1": {
+          "effect": "storm_accretion",
+          "pre_effect_script": "v.accretion_bound = 1; v.accretion_stage = q.variant; v.accretion_y = q.position(1);"
+        }
+      }
+    }
+  }
+}

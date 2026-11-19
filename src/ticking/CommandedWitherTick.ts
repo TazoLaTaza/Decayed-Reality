@@ -118,6 +118,7 @@ const absorbClusters=(wither:Entity):void=>{
   const center=clusterAbsorptionTarget(wither),radiusSquared=COMMANDED_CLUSTER_ABSORPTION.radius*COMMANDED_CLUSTER_ABSORPTION.radius;
   let eaten=0;
   for(const cluster of nearbyClusters(wither.id,wither.dimension,center)){
+    if(!valid(cluster))continue;
     const ownership=getClusterPullOwner(cluster);if(!isClusterPullable(cluster)||ownership?.mode==="beam"||(ownership?.sourceId&&ownership.sourceId!==wither.id))continue;
     const p=cluster.location,x=center.x-p.x,y=center.y-p.y,z=center.z-p.z;
     if(x*x+y*y+z*z>radiusSquared)continue;

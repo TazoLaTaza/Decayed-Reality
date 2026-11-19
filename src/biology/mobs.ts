@@ -13,7 +13,7 @@ import { addSicknessExposure,canSickenMob,sicknessEnabled,updateSickness } from 
 import {infectionProgress,infectionMovement,phaseReplacementChances,sickenedMobType} from "./infection.js";
 import {queueTerrainCorruption} from "../content/tainted.js";
 const types=sicknessMobTypes;
-const witheredMobs=new Set(types.values());
+const witheredMobs=new Set([...types.values(),"decayed:withered_villager"]);
 const sick=new Map<string,Entity>();
 const sickened=new Map<string,Entity>(),infectionLast=new WeakMap<Entity,number>(),trailLast=new WeakMap<Entity,{x:number;y:number;z:number}>();
 let infectionCursor=0;

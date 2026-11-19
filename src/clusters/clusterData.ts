@@ -50,7 +50,7 @@ export const claimTerrainClusterSpawnBudget=():boolean=>{
   terrainSpawns++;return true;
 };
 
-const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch(error){reportCaughtError("clusters/clusterData","return entity.hasTag(tag) at source line 38",error);return false}};
+const hasTag=(entity:Entity,tag:string):boolean=>{if(!validEntity(entity))return false;try{return entity.hasTag(tag)}catch(error){reportCaughtError("clusters/clusterData","return entity.hasTag(tag) at source line 38",error);return false}};
 const setTag=(entity:Entity,tag:string,value:boolean):void=>{try{
   if(value&&!entity.hasTag(tag)&&!entity.addTag(tag))return;
   else if(!value&&entity.hasTag(tag))entity.removeTag(tag);
@@ -60,7 +60,7 @@ export const markClusterManaged=(entity:Entity):void=>setTag(entity,CLUSTER_TAGS
 const setDynamic=(entity:Entity,key:string,value:boolean|number|string|Vector3|undefined):void=>{if(key===CLUSTER_DYNAMIC.pullMode||key===CLUSTER_DYNAMIC.sourceId)pullOwners.delete(entity);try{(countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty(key,value))}catch(error){reportCaughtError("clusters/clusterData","entity.setDynamicProperty(key,value) at source line 43",error);}};
 
 /** Returns the client-synchronized pull activation property. */
-export const isClusterPullable=(entity:Entity):boolean=>{try{return entity.getProperty(CLUSTER_PROPERTIES.pullable)===true}catch(error){reportCaughtError("clusters/clusterData","return entity.getProperty(CLUSTER_PROPERTIES.pullable)===true at source line 46",error);return false}};
+export const isClusterPullable=(entity:Entity):boolean=>{if(!validEntity(entity))return false;try{return entity.getProperty(CLUSTER_PROPERTIES.pullable)===true}catch(error){reportCaughtError("clusters/clusterData","return entity.getProperty(CLUSTER_PROPERTIES.pullable)===true at source line 46",error);return false}};
 
 /** Updates the pull activation property without creating a legacy tag. */
 const setClusterPullable=(entity:Entity,value:boolean):void=>{try{(countRuntimeOperation("propertyWrites"),entity.setProperty(CLUSTER_PROPERTIES.pullable,value))}catch(error){reportCaughtError("clusters/clusterData","entity.setProperty(CLUSTER_PROPERTIES.pullable,value) at source line 49",error);}};
@@ -157,7 +157,7 @@ export const resolveClusterLeader=(entity:Entity):Entity|undefined=>{
 
 /** Returns the persistent pull owner; legacy beam-tagged clusters are treated as beam-owned. */
 export const getClusterPullOwner=(entity:Entity):ClusterPullOwner=>{
-  const leader=resolveClusterLeader(entity)??entity;
+  const leader=resolveClusterLeader(entity);if(!leader)return {mode:"vortex"};
   const cached=pullOwners.get(leader);if(cached&&system.currentTick-cached.tick<20)return cached.owner;
   let mode:unknown,sourceId:unknown;
   try{mode=(countRuntimeOperation("dynamicReads"),leader.getDynamicProperty(CLUSTER_DYNAMIC.pullMode));sourceId=(countRuntimeOperation("dynamicReads"),leader.getDynamicProperty(CLUSTER_DYNAMIC.sourceId))}catch(error){reportCaughtError("clusters/clusterData","mode=leader.getDynamicProperty(CLUSTER_DYNAMIC.pullMode);sourceId=leader.getDynamicProperty(CLUSTER_DYNAMIC.sourceId) at source line 145",error);}

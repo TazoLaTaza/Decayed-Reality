@@ -58,8 +58,9 @@ const selectLeanTarget=(storm:Entity,state:OrientationState,config:TiltConfig,ti
 export const updateStormOrientation=(storm:Entity,origin:Vector3,raw:Vector2,legacy:Vector2,tick:number):AttachmentFrame=>{
  const config=stormTiltConfig(tick),skin=storm.getComponent("minecraft:skin_id")?.value??0,variant=storm.getComponent("minecraft:variant")?.value??0,severed=skin===2&&(variant===14||variant===15),commanded=skin===4&&storm.getProperty("decayed:catalyst")===true,eligible=storm.typeId==="minecraft:ender_dragon"&&(skin===1||skin===3||severed||commanded)&&(!storm.getProperty("decayed:catalyst")||commanded)&&!storm.getComponent("minecraft:is_chested")&&(storm.getComponent("minecraft:health")?.currentValue??1)>0&&Number(storm.getProperty("decayed:death")??0)===0&&(severed||storm.getProperty("decayed:storm_cycles")!=="play_dead");
  let state=stormOrientations.get(storm.id);
+ const catalystStage=commanded?Number(storm.getComponent("minecraft:mark_variant")?.value??0):0,catalystHeadPhase=catalystStage>=16&&catalystStage<=39;
  if(!state||state.dimensionId!==storm.dimension.id){state={entity:storm,motion:makeTiltMotion(raw,origin,tick),frame:attachmentFrame(origin,legacy),lastSeen:tick,dimensionId:storm.dimension.id,active:false,targetLockUntil:0,targetDistance:-1,targetAngles:{horizontal:0,vertical:0}};stormOrientations.set(storm.id,state);}
- if(!eligible)state.motion=makeTiltMotion(raw,origin,tick);
+ if(!eligible||commanded&&catalystHeadPhase)state.motion=makeTiltMotion(raw,origin,tick);
  else{
   state.target=config.targetEnabled?selectLeanTarget(storm,state,config,tick):undefined;
   state.targetAngles=state.target?targetLeanAngles(state.frame.pivot,raw,state.target.point):{horizontal:0,vertical:0};state.targetDistance=state.target?Math.sqrt(distSq(origin,state.target.point)):-1;
@@ -67,7 +68,7 @@ export const updateStormOrientation=(storm:Entity,origin:Vector3,raw:Vector2,leg
   const intensity=skin===1||(skin===2||skin===3)&&(variant===14||variant===15)?1.6:1;
   advanceTiltMotion(state.motion,raw,origin,tick,config,{intensity,pitch:clamp(state.targetAngles.vertical*.5,-config.targetPitchLimit,config.targetPitchLimit),roll:Math.sin(state.targetAngles.horizontal*Math.PI/180)*config.targetRollLimit,balance,pitchMultiplier:severed?config.severedPitchMultiplier:skin===3?config.devourPitchMultiplier:skin===1&&(phase==="phase4"||phase==="phase4_extras")&&Number(storm.getComponent("minecraft:variant")?.value??0)>=1&&Number(storm.getComponent("minecraft:variant")?.value??0)<=6?.85:skin===1&&(phase==="phase5"||phase==="phase5_5")&&(Number(storm.getComponent("minecraft:variant")?.value??0)>=10||storm.getProperty("decayed:proc_active")===true)?.70:1});
  }
- const active=eligible&&(config.enabled||state.motion.pitch!==0||state.motion.roll!==0);
+ const active=eligible&&!(commanded&&catalystHeadPhase)&&(config.enabled||state.motion.pitch!==0||state.motion.roll!==0);
  const pitch=Math.round(state.motion.pitch*100)/100,roll=Math.round(state.motion.roll*100)/100;
  if(eligible||state.active){syncOrientationProperty(storm,BODY_PITCH_PROPERTY,pitch);syncOrientationProperty(storm,BODY_ROLL_PROPERTY,roll);}
  state.active=active;state.frame=attachmentFrame(origin,active?raw:legacy,pitch,roll,active);state.lastSeen=tick;return state.frame;

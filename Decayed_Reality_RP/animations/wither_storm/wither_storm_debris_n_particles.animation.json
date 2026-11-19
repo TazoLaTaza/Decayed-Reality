@@ -1319,11 +1319,7 @@
 					}
 				}
 			},
-			"sound_effects": {
-				"0.0": {
-					"effect": "death"
-				}
-			}
+			"sound_effects": {}
 		},
 		"animation.wither_storm_p_storm_small_glow": {
 			"loop": true,

@@ -5,22 +5,22 @@ import {configBookOpen,standaloneTentacleVictims} from "../core/HudPriority.js";
 import {stormTentacleVictims} from "../systems/stormTentacleReservations.js";
 import {reportCaughtError} from "../core/diagnostics.js";
 import {HEADACHE_WINDOWS,headacheWindow,sicknessScreenStrength,devourScreenFalloff,screenFlashEnvelope,DEVOUR_SCREEN_FLASH_TICKS} from "./sicknessScreenMath.js";
-type Screen={player:Player;dimension:string;actor?:Entity;announced:boolean;announcedSpores?:number;strength:number;exposure:number;until:number;spores:boolean;sporeOpacity:number;sporeUntil:number;sporeAt:number;idleSince?:number;headache?:{severity:1|2;start:number;window:number};flashes:{start:number;strength:number}[];sent:Map<string,number>};
+type Screen={player:Player;dimension:string;actor?:Entity;announced:boolean;refreshAt:number;announcedSpores?:number;strength:number;exposure:number;until:number;spores:boolean;sporeOpacity:number;sporeUntil:number;sporeAt:number;idleSince?:number;headache?:{severity:1|2;start:number;window:number};flashes:{start:number;strength:number}[];sent:Map<string,number>};
 const screens=new Map<string,Screen>(),actorKey="decayed:screen_actor",sporeTitle="§r§r§r";
 const stateFor=(player:Player):Screen=>{
  let state=screens.get(player.id);
  if(state&&state.dimension!==player.dimension.id){removeSicknessScreen(player.id);state=undefined}
- if(!state){state={player,dimension:player.dimension.id,announced:false,strength:0,exposure:0,until:0,spores:false,sporeOpacity:0,sporeUntil:0,sporeAt:system.currentTick,flashes:[],sent:new Map()};screens.set(player.id,state)}
+ if(!state){state={player,dimension:player.dimension.id,announced:false,refreshAt:0,strength:0,exposure:0,until:0,spores:false,sporeOpacity:0,sporeUntil:0,sporeAt:system.currentTick,flashes:[],sent:new Map()};screens.set(player.id,state)}
  return state;
 };
 const reserved=(player:Player)=>configBookOpen.has(player.id)||standaloneTentacleVictims.has(player.id)||stormTentacleVictims.has(player.id)||player.hasTag("decayed:tractor_locked");
 const set=(state:Screen,key:string,value:number)=>{if(state.actor?.isValid&&state.sent.get(key)!==value){state.actor.setProperty("decayed:screen_"+key,value);state.sent.set(key,value)}};
 const sporeLevel=(state:Screen)=>Math.round(state.sporeOpacity/10)*10;
-const subtitle=(state:Screen)=>sporeLevel(state)>0?"!sp."+String(sporeLevel(state)).padStart(3,"0")+"."+(state.actor?.id??sporeTitle):"!sf."+(state.actor?.id??sporeTitle);
+const subtitle=(state:Screen)=>(sporeLevel(state)>0?"!sp."+String(sporeLevel(state)).padStart(3,"0"):"!sf.000")+"."+(state.actor?.id??"");
 const syncActor=(state:Screen)=>{
  const player=state.player;
  if(!state.actor?.isValid&&state.strength===0&&system.currentTick>=state.until&&!state.headache&&!state.flashes.length){
-  if(!state.announced&&!reserved(player)){player.onScreenDisplay.setTitle(sporeTitle,{subtitle:subtitle(state),fadeInDuration:0,stayDuration:20,fadeOutDuration:0});state.announced=true;state.announcedSpores=sporeLevel(state)}
+  if((!state.announced||system.currentTick>=state.refreshAt)&&!reserved(player)){player.onScreenDisplay.setTitle(sporeTitle,{subtitle:subtitle(state),fadeInDuration:0,stayDuration:40,fadeOutDuration:0});state.announced=true;state.refreshAt=system.currentTick+20;state.announcedSpores=sporeLevel(state)}
   return;
  }
  if(!state.actor?.isValid){
@@ -29,7 +29,7 @@ const syncActor=(state:Screen)=>{
  }
  state.actor.teleport({...player.location,y:player.location.y+1},{checkForBlocks:false});
  if(system.currentTick%40===0)state.actor.triggerEvent("decayed:screen_keepalive");
- if(!state.announced&&!reserved(player)){player.onScreenDisplay.setTitle(state.actor.id,{subtitle:subtitle(state),fadeInDuration:0,stayDuration:20,fadeOutDuration:0});state.announced=true;state.announcedSpores=sporeLevel(state)}
+ if((!state.announced||system.currentTick>=state.refreshAt)&&!reserved(player)){player.onScreenDisplay.setTitle(state.actor.id,{subtitle:subtitle(state),fadeInDuration:0,stayDuration:40,fadeOutDuration:0});state.announced=true;state.refreshAt=system.currentTick+20;state.announcedSpores=sporeLevel(state)}
 };
 export const removeSicknessScreen=(playerId:string):void=>{
  const state=screens.get(playerId);if(!state)return;
@@ -82,6 +82,7 @@ export const tickSicknessScreens=():void=>{
  for(const state of screens.values())try{
   const player=state.player;
   if(!player.isValid||player.dimension.id!==state.dimension||(player.getComponent("minecraft:health")?.currentValue??0)<=0){removeSicknessScreen(player.id);continue}
+  if(reserved(player))state.announced=false;
   if(now>=state.sporeUntil)state.spores=false;
   const step=Math.max(0,now-state.sporeAt)*5;state.sporeAt=now;state.sporeOpacity=state.spores?Math.min(100,state.sporeOpacity+step):Math.max(0,state.sporeOpacity-step);
   if(state.strength===0&&now>=state.until&&!state.spores&&state.sporeOpacity===0&&!state.headache&&!state.flashes.some(flash=>now-flash.start<DEVOUR_SCREEN_FLASH_TICKS)){state.idleSince??=now;if(now-state.idleSince>=120){removeSicknessScreen(player.id);continue}}else state.idleSince=undefined;

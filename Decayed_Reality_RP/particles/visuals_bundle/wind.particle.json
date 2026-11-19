@@ -10,7 +10,6 @@
 		},
 		"components": {
 			"minecraft:emitter_rate_steady": {
-				"spawn_rate": 5,
 				"max_particles": 35
 			},
 			"minecraft:emitter_lifetime_once": {

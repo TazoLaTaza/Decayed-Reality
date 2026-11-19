@@ -284,14 +284,6 @@
             "value": "endermite"
           },
           "max_dist": 64
-        },
-        {
-          "filters": {
-            "test": "is_family",
-            "subject": "other",
-            "value": "main_wither_storm"
-          },
-          "max_dist": 64
         }
       ]
     },
@@ -305,6 +297,11 @@
       "minimum_count": 1,
       "event_filters": {
         "all_of": [
+          {
+            "test": "has_tag",
+            "subject": "self",
+            "value": "decayed:storm_angered"
+          },
           {
             "test": "is_family",
             "subject": "other",
@@ -369,7 +366,12 @@
       "priority": 8
     },
     "minecraft:behavior.hurt_by_target": {
-      "priority": 3
+      "priority": 3,
+      "entity_types": [{"filters":{"none_of":[
+        {"test":"is_family","subject":"other","value":"main_wither_storm"},
+        {"test":"is_family","subject":"other","value":"wither_storm"},
+        {"test":"is_family","subject":"other","value":"wither_storm_head"}
+      ]}}]
     }
   },
   "events": {

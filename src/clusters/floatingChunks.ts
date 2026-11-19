@@ -100,7 +100,8 @@ export const createForSource=(source:Entity,block:Block,location?:Vector3,activa
   if(cache.clusterEntities.length+capacityCreations>=CLUSTER_TUNING.maxActive)return;
   if(!isCatalystState(source)){const entity=createClusterFromBlock(block,location,activationTicks);if(entity)capacityCreations++;return entity}
   const state=outputFor(source);
-  if((source.getComponent("minecraft:health")?.currentValue??0)<=1||state.live.size>=CATALYST_CLUSTER_CONFIG.maxLiveClusters||state.generated>=state.generationLimit)return;
+  const liveLimit=getComponentValue(source,"minecraft:mark_variant")===39?CATALYST_CLUSTER_CONFIG.finalMaxLiveClusters:CATALYST_CLUSTER_CONFIG.maxLiveClusters;
+  if((source.getComponent("minecraft:health")?.currentValue??0)<=1||state.live.size>=liveLimit||state.generated>=state.generationLimit)return;
   const entity=createClusterFromBlock(block,location,activationTicks);if(entity){capacityCreations++;(countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty("decayed:catalyst_cluster_owner",source.id));state.generated++;state.live.set(entity.id,entity)}return entity;
 };
 const commandedRadialRadius=(source:Entity):number=>isCatalystState(source)?commandedClusterRadius(getComponentValue(source,"minecraft:mark_variant")):0;
@@ -187,7 +188,7 @@ const memberLimit=(source:Entity,spec:WaveSpec):number=>{
   const skin=getComponentValue(source,"minecraft:skin_id",1),phase=getComponentValue(source,"minecraft:variant",1);
   const progress=isCatalystState(source)?catalystProgress(getComponentValue(source,"minecraft:mark_variant")):skin===3?clamp((phase-16)/6,0,1):clamp((phase-1)/11,0,1);
   const groupChance=0.68+progress*0.22;
-  if(Math.random()>groupChance)return 1;
+  if(!(isCatalystState(source)&&getComponentValue(source,"minecraft:mark_variant")===39)&&Math.random()>groupChance)return 1;
   const high=Math.round(spec.minMembers+(spec.maxMembers-spec.minMembers)*progress);
   return Math.max(spec.minMembers,Math.min(spec.maxMembers,spec.minMembers+Math.floor(Math.random()*(high-spec.minMembers+1))));
 };
@@ -383,6 +384,7 @@ const processScheduledSpawns=():void=>{
     const block=pickSpacedBlock(batch.source,batch.selected,spacingSq);
     if(!block)continue;
     batch.selected.push(block.location);
+    if(request.kind==="group"&&isCatalystState(batch.source)&&getComponentValue(batch.source,"minecraft:mark_variant")===39){enqueueAtBlock(batch.source,"vortex",block,memberLimit(batch.source,batch.spec),batch.spec.radius);continue}
     if(isGrassTerrain(block.typeId)){spawnTerrainClusterAtBlock(batch.source,"vortex",block);continue}
     if(request.kind==="single")enqueueAtBlock(batch.source,"vortex",block,1,1);
     else{
@@ -534,6 +536,7 @@ const scheduleWaves=():void=>{
     if(!nearSurface(source))continue;
     const progress=clusterPhaseProgress(source),commandedStage=isCatalystState(source)?normalizeCommandedStage(getComponentValue(source,"minecraft:mark_variant")):40,earlyCommanded=isCatalystState(source)&&commandedStage<16,spec:WaveSpec={...SPAWN_CONFIG.body,groups:earlyCommanded?SPAWN_CONFIG.body.groups*3:SPAWN_CONFIG.body.groups,singles:earlyCommanded?SPAWN_CONFIG.body.singles*3:SPAWN_CONFIG.body.singles,interval:isCatalystState(source)?CATALYST_CLUSTER_CONFIG.interval:Math.round(60-40*progress),intervalVariance:5};
     let next=nextWaveTick.get(source.id);
+    if(commandedStage===39){spec.groups=8;spec.singles=2;spec.staggerMin=2;spec.staggerMax=6}
     if(next===undefined){nextWaveTick.set(source.id,tick+randomWaveInterval(spec));scheduleWave(source,spec);continue}
     if(tick<next)continue;
     nextWaveTick.set(source.id,tick+randomWaveInterval(spec));
