@@ -5,38 +5,26 @@ import { isClusterSourceBlockType } from "./sourceEligibility.js";
 
 export const clamp = (value: number, min: number, max: number): number =>
   value < min ? min : value > max ? max : value;
-export const lerp = (from: number, to: number, amount: number): number =>
-  from + (to - from) * amount;
+export const lerp = (from: number, to: number, amount: number): number => from + (to - from) * amount;
 export const distanceSquared = (a: Vector3, b: Vector3): number =>
   (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2;
-export const magnitude = (vector: Vector3): number =>
-  Math.hypot(vector.x, vector.y, vector.z);
+export const magnitude = (vector: Vector3): number => Math.hypot(vector.x, vector.y, vector.z);
 export const normalize = (vector: Vector3): Vector3 => {
   const length = magnitude(vector);
-  return length
-    ? { x: vector.x / length, y: vector.y / length, z: vector.z / length }
-    : { x: 0, y: 0, z: 0 };
+  return length ? { x: vector.x / length, y: vector.y / length, z: vector.z / length } : { x: 0, y: 0, z: 0 };
 };
 
-export const validEntity = (
-  entity: Entity | undefined | null,
-): entity is Entity => {
+export const validEntity = (entity: Entity | undefined | null): entity is Entity => {
   try {
     return !!entity?.isValid;
   } catch (error) {
-    reportCaughtError(
-      "clusters/clusterUtils",
-      "return !!entity?.isValid at source line 9",
-      error,
-    );
+    reportCaughtError("clusters/clusterUtils", "return !!entity?.isValid at source line 9", error);
     return false;
   }
 };
 export const hasFamily = (entity: Entity, family: string): boolean => {
   try {
-    return !!entity
-      .getComponent("minecraft:type_family")
-      ?.hasTypeFamily(family);
+    return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family);
   } catch (error) {
     reportCaughtError(
       "clusters/clusterUtils",
@@ -46,11 +34,7 @@ export const hasFamily = (entity: Entity, family: string): boolean => {
     return false;
   }
 };
-export const getComponentValue = (
-  entity: Entity,
-  id: string,
-  fallback = 0,
-): number => {
+export const getComponentValue = (entity: Entity, id: string, fallback = 0): number => {
   if (!validEntity(entity)) return fallback;
   try {
     const value = (
@@ -81,58 +65,37 @@ const health = (entity: Entity): number => {
     return 0;
   }
 };
-const livingMainStormDragon = (
-  entity: Entity | undefined | null,
-): entity is Entity =>
-  !!entity &&
-  validEntity(entity) &&
-  isActiveStormBody(entity) &&
-  health(entity) > 0;
+const livingMainStormDragon = (entity: Entity | undefined | null): entity is Entity =>
+  !!entity && validEntity(entity) && isActiveStormBody(entity) && health(entity) > 0;
 
 /** True only for the actual active Wither Storm body. Skin 2 is Play Dead and never generates body terrain clusters. */
-export const isBodyClusterStorm = (
-  entity: Entity | undefined | null,
-): boolean => {
+export const isBodyClusterStorm = (entity: Entity | undefined | null): boolean => {
   if (!livingMainStormDragon(entity)) return false;
   const skin = getComponentValue(entity, "minecraft:skin_id", -1);
   return skin === 1 || skin === 3;
 };
 
-export const isActiveMainStorm = (
-  entity: Entity | undefined | null,
-): boolean => {
+export const isActiveMainStorm = (entity: Entity | undefined | null): boolean => {
   if (!isBodyClusterStorm(entity)) return false;
   const skin = getComponentValue(entity!, "minecraft:skin_id"),
     variant = getComponentValue(entity!, "minecraft:variant");
-  return (
-    (skin === 1 && variant >= 1 && variant <= 12) ||
-    (skin === 3 && variant >= 16 && variant <= 22)
-  );
+  return (skin === 1 && variant >= 1 && variant <= 12) || (skin === 3 && variant >= 16 && variant <= 22);
 };
 
-export const isSeveredClusterConsumer = (
-  entity: Entity | undefined | null,
-): boolean =>
+export const isSeveredClusterConsumer = (entity: Entity | undefined | null): boolean =>
   isBodyClusterStorm(entity) &&
   getComponentValue(entity!, "minecraft:skin_id") === 3 &&
   [14, 15].includes(getComponentValue(entity!, "minecraft:variant")) &&
   !entity!.getComponent("minecraft:is_chested") &&
   Number(entity!.getProperty("decayed:death") ?? 0) === 0 &&
-  ["severed_left", "severed_right"].includes(
-    String(entity!.getProperty("decayed:storm_phases")),
-  );
-export const isActiveClusterConsumer = (
-  entity: Entity | undefined | null,
-): boolean => isActiveMainStorm(entity) || isSeveredClusterConsumer(entity);
+  ["severed_left", "severed_right"].includes(String(entity!.getProperty("decayed:storm_phases")));
+export const isActiveClusterConsumer = (entity: Entity | undefined | null): boolean =>
+  isActiveMainStorm(entity) || isSeveredClusterConsumer(entity);
 
-export const normalizeCommandedStage = (mark: number): number =>
-  mark >= 101 && mark <= 104 ? 10 : mark;
+export const normalizeCommandedStage = (mark: number): number => (mark >= 101 && mark <= 104 ? 10 : mark);
 
-export const isPassiveCommandedStorm = (
-  entity: Entity | undefined | null,
-): boolean => {
-  if (!validEntity(entity) || !isCatalystState(entity) || health(entity) <= 1)
-    return false;
+export const isPassiveCommandedStorm = (entity: Entity | undefined | null): boolean => {
+  if (!validEntity(entity) || !isCatalystState(entity) || health(entity) <= 1) return false;
   try {
     if (entity.hasComponent("minecraft:explode")) return false;
   } catch (error) {
@@ -142,20 +105,14 @@ export const isPassiveCommandedStorm = (
       error,
     );
   }
-  const stage = normalizeCommandedStage(
-      getComponentValue(entity, "minecraft:mark_variant"),
-    ),
+  const stage = normalizeCommandedStage(getComponentValue(entity, "minecraft:mark_variant")),
     aggressive = getComponentValue(entity, "minecraft:variant", -1) === 1;
   return stage >= 0 && stage < 40 && (aggressive || stage >= 1);
 };
 
-export const isActiveCommandedStorm = (
-  entity: Entity | undefined | null,
-): boolean =>
+export const isActiveCommandedStorm = (entity: Entity | undefined | null): boolean =>
   isPassiveCommandedStorm(entity) &&
-  normalizeCommandedStage(
-    getComponentValue(entity!, "minecraft:mark_variant"),
-  ) > 10;
+  normalizeCommandedStage(getComponentValue(entity!, "minecraft:mark_variant")) > 10;
 
 const ignoredTerrain = new Set([
   "minecraft:air",
@@ -270,27 +227,15 @@ const replaceable = new Set([
   "minecraft:flowing_lava",
 ]);
 
-export const isValidTerrainBlock = (
-  block: Block | undefined,
-): block is Block => {
+export const isValidTerrainBlock = (block: Block | undefined): block is Block => {
   try {
-    return (
-      !!block?.isValid &&
-      isClusterSourceBlockType(block.typeId) &&
-      !ignoredTerrain.has(block.typeId)
-    );
+    return !!block?.isValid && isClusterSourceBlockType(block.typeId) && !ignoredTerrain.has(block.typeId);
   } catch (error) {
-    reportCaughtError(
-      "clusters/clusterUtils",
-      "validate terrain source",
-      error,
-    );
+    reportCaughtError("clusters/clusterUtils", "validate terrain source", error);
     return false;
   }
 };
-export const isReplaceableBlock = (
-  block: Block | undefined,
-): block is Block => {
+export const isReplaceableBlock = (block: Block | undefined): block is Block => {
   try {
     return !!block?.isValid && replaceable.has(block.typeId);
   } catch (error) {

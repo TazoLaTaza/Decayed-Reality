@@ -73,16 +73,20 @@ type MotionState = {
   mustPull: boolean;
   lastSeen: number;
 };
-type SpatialGrid = Map<string, {entity:Entity;position:Vector3}[]>;
+type SpatialGrid = Map<string, { entity: Entity; position: Vector3 }[]>;
 
-const activeCatalystPulls=new Map<string,{entity:Entity;sourceId:string}>();
-export const canPullCatalystCluster=(entity:Entity,owner:Entity):boolean=>{
-  if(!isCatalystState(owner))return true;
-  if((owner.getComponent("minecraft:health")?.currentValue??0)<=1)return false;
-  const ids=new Set<string>();
-  for(const [id,pull] of activeCatalystPulls)if(validEntity(pull.entity)&&pull.sourceId===owner.id)ids.add(id);
-  for(const [id,lock] of beamLocks)if(validEntity(lock.entity)&&lock.entity.typeId===CLUSTER_ENTITY_TYPE&&lock.ownerId===owner.id)ids.add(id);
-  ids.delete(entity.id);return ids.size<CATALYST_CLUSTER_CONFIG.maxActivePulls;
+const activeCatalystPulls = new Map<string, { entity: Entity; sourceId: string }>();
+export const canPullCatalystCluster = (entity: Entity, owner: Entity): boolean => {
+  if (!isCatalystState(owner)) return true;
+  if ((owner.getComponent("minecraft:health")?.currentValue ?? 0) <= 1) return false;
+  const ids = new Set<string>();
+  for (const [id, pull] of activeCatalystPulls)
+    if (validEntity(pull.entity) && pull.sourceId === owner.id) ids.add(id);
+  for (const [id, lock] of beamLocks)
+    if (validEntity(lock.entity) && lock.entity.typeId === CLUSTER_ENTITY_TYPE && lock.ownerId === owner.id)
+      ids.add(id);
+  ids.delete(entity.id);
+  return ids.size < CATALYST_CLUSTER_CONFIG.maxActivePulls;
 };
 const avoidance = new Map<string, AvoidanceState>();
 const motion = new Map<string, MotionState>();
@@ -94,26 +98,32 @@ let started = false,
 const hasTag = (entity: Entity, tag: string): boolean => {
   try {
     return entity.hasTag(tag);
-  } catch(error){reportCaughtError("clusters/clusterPull","return entity.hasTag(tag); at source line 72",error);
+  } catch (error) {
+    reportCaughtError("clusters/clusterPull", "return entity.hasTag(tag); at source line 72", error);
     return false;
   }
 };
 const velocityOf = (entity: Entity): Vector3 => {
   try {
     return entity.getVelocity();
-  } catch(error){reportCaughtError("clusters/clusterPull","return entity.getVelocity(); at source line 79",error);
+  } catch (error) {
+    reportCaughtError("clusters/clusterPull", "return entity.getVelocity(); at source line 79", error);
     return { x: 0, y: 0, z: 0 };
   }
 };
 
 /** Converts current storm growth into a stable 0..1 intensity value. */
-const stormProgress=clusterPhaseProgress;
+const stormProgress = clusterPhaseProgress;
 
 /** Builds active body-vortex sources only. Heads and tractor beams are deliberately excluded. */
 const bodySources = (): SourceData[] => {
   const out: SourceData[] = [];
   for (const entity of cache.vortexSources ?? []) {
-    if (!validEntity(entity)||(isCatalystState(entity)&&(entity.getComponent("minecraft:health")?.currentValue??0)<=1)) continue;
+    if (
+      !validEntity(entity) ||
+      (isCatalystState(entity) && (entity.getComponent("minecraft:health")?.currentValue ?? 0) <= 1)
+    )
+      continue;
     const location = clusterAbsorptionTarget(entity),
       progress = stormProgress(entity),
       intensity = 0.65 + progress * 0.75;
@@ -146,10 +156,7 @@ const bodySources = (): SourceData[] => {
 };
 
 /** Selects the nearest active storm center in the entity's dimension. */
-const nearestStorm = (
-  entity: Entity,
-  sources: SourceData[],
-): SourceData | undefined => {
+const nearestStorm = (entity: Entity, sources: SourceData[]): SourceData | undefined => {
   const position = entity.location,
     dimensionId = entity.dimension.id;
   let best: SourceData | undefined,
@@ -174,20 +181,32 @@ const sourceFor = (
   sources: SourceData[],
   byId: Map<string, SourceData>,
 ): SourceData | undefined => {
-  const {sourceId,mode}=getClusterPullOwner(entity),direct=sourceId?byId.get(sourceId):undefined;
-  const savedBody=direct?undefined:(countRuntimeOperation("dynamicReads"),entity.getDynamicProperty("decayed:beam_body_owner"));
-  const linked = direct??(mode==="beam"&&typeof savedBody==="string"?byId.get(savedBody):undefined);
-  const body=linked?.entity??(typeof savedBody==="string"?cache.stormDragonDataById?.get(savedBody)?.entity:typeof sourceId==="string"?cache.stormDragonDataById?.get(sourceId)?.entity:undefined),owner=body&&clusterVortexOwner(body),resolved=owner?byId.get(owner.id):undefined;
-  if(typeof sourceId==="string"&&sourceId)return resolved?.dimensionId===entity.dimension.id?resolved:undefined;
-  return nearestStorm(entity,sources);
+  const { sourceId, mode } = getClusterPullOwner(entity),
+    direct = sourceId ? byId.get(sourceId) : undefined;
+  const savedBody = direct
+    ? undefined
+    : (countRuntimeOperation("dynamicReads"), entity.getDynamicProperty("decayed:beam_body_owner"));
+  const linked =
+    direct ?? (mode === "beam" && typeof savedBody === "string" ? byId.get(savedBody) : undefined);
+  const body =
+      linked?.entity ??
+      (typeof savedBody === "string"
+        ? cache.stormDragonDataById?.get(savedBody)?.entity
+        : typeof sourceId === "string"
+          ? cache.stormDragonDataById?.get(sourceId)?.entity
+          : undefined),
+    owner = body && clusterVortexOwner(body),
+    resolved = owner ? byId.get(owner.id) : undefined;
+  if (typeof sourceId === "string" && sourceId)
+    return resolved?.dimensionId === entity.dimension.id ? resolved : undefined;
+  return nearestStorm(entity, sources);
 };
 
 /** Migrates legacy beam-owned clusters to explicit vortex ownership once a storm takes control. */
 const ensureVortexOwner = (entity: Entity, source: SourceData): void => {
   if (entity.typeId !== CLUSTER_ENTITY_TYPE) return;
-  const {mode,sourceId}=getClusterPullOwner(entity);
-  if (mode !== "vortex" || sourceId !== source.id)
-    setClusterPullOwner(entity, "vortex", source.id);
+  const { mode, sourceId } = getClusterPullOwner(entity);
+  if (mode !== "vortex" || sourceId !== source.id) setClusterPullOwner(entity, "vortex", source.id);
 };
 
 const cellKey = (entity: Entity, location: Vector3, size: number): string =>
@@ -197,8 +216,10 @@ const cellKey = (entity: Entity, location: Vector3, size: number): string =>
 const buildSpatialGrid = (leaders: Entity[], size: number): SpatialGrid => {
   const grid: SpatialGrid = new Map();
   for (const leader of leaders) {
-    const position=leader.location,key = cellKey(leader, position, size),
-      bucket = grid.get(key),entry={entity:leader,position};
+    const position = leader.location,
+      key = cellKey(leader, position, size),
+      bucket = grid.get(key),
+      entry = { entity: leader, position };
     if (bucket) bucket.push(entry);
     else grid.set(key, [entry]);
   }
@@ -206,15 +227,10 @@ const buildSpatialGrid = (leaders: Entity[], size: number): SpatialGrid => {
 };
 
 /** Keeps independent leaders and glued formations from collapsing into one point. */
-const separationFor = (
-  entity: Entity,
-  grid: SpatialGrid,
-  radius: number,
-  strength: number,
-): Vector3 => {
+const separationFor = (entity: Entity, grid: SpatialGrid, radius: number, strength: number): Vector3 => {
   if (strength <= 0) return { x: 0, y: 0, z: 0 };
   const position = entity.location,
-    dimensionId=entity.dimension.id,
+    dimensionId = entity.dimension.id,
     size = radius,
     cx = Math.floor(position.x / size),
     cy = Math.floor(position.y / size),
@@ -225,11 +241,9 @@ const separationFor = (
   for (let ox = -1; ox <= 1; ox++)
     for (let oy = -1; oy <= 1; oy++)
       for (let oz = -1; oz <= 1; oz++) {
-        const bucket = grid.get(
-          `${dimensionId}|${cx + ox}|${cy + oy}|${cz + oz}`,
-        );
+        const bucket = grid.get(`${dimensionId}|${cx + ox}|${cy + oy}|${cz + oz}`);
         if (!bucket) continue;
-        for (const {entity:other,position:otherPosition} of bucket) {
+        for (const { entity: other, position: otherPosition } of bucket) {
           if (other.id === entity.id || !validEntity(other)) continue;
           let dx = position.x - otherPosition.x,
             dy = position.y - otherPosition.y,
@@ -253,16 +267,9 @@ const separationFor = (
 };
 
 /** Probes representative members so avoidance protects the complete glued silhouette. */
-const groupBlocked = (
-  leader: Entity,
-  direction: Vector3,
-  distance: number,
-): boolean => {
+const groupBlocked = (leader: Entity, direction: Vector3, distance: number): boolean => {
   const base = leader.location,
-    members = getClusterMembers(leader).slice(
-      0,
-      LIFECYCLE_CONFIG.collisionProbeMembers,
-    );
+    members = getClusterMembers(leader).slice(0, LIFECYCLE_CONFIG.collisionProbeMembers);
   for (const member of members) {
     const origin = {
       x: base.x + member.offset.x,
@@ -270,13 +277,21 @@ const groupBlocked = (
       z: base.z + member.offset.z,
     };
     try {
-      const hit = (countRuntimeOperation("raycasts"),leader.dimension.getBlockFromRay(origin, direction, {
-        maxDistance: distance,
-        includeLiquidBlocks: false,
-        includePassableBlocks: false,
-      }));
+      const hit =
+        (countRuntimeOperation("raycasts"),
+        leader.dimension.getBlockFromRay(origin, direction, {
+          maxDistance: distance,
+          includeLiquidBlocks: false,
+          includePassableBlocks: false,
+        }));
       if (hit?.block && isSolidBlock(hit.block)) return true;
-    } catch(error){reportCaughtError("clusters/clusterPull","const hit = leader.dimension.getBlockFromRay(origin, direction, { maxDistance: distance, includeLiquidBlocks: false, includePassableBlocks:  at source line 271",error);}
+    } catch (error) {
+      reportCaughtError(
+        "clusters/clusterPull",
+        "const hit = leader.dimension.getBlockFromRay(origin, direction, { maxDistance: distance, includeLiquidBlocks: false, includePassableBlocks:  at source line 271",
+        error,
+      );
+    }
   }
   return false;
 };
@@ -315,8 +330,7 @@ const avoidTerrain = (
       blocked = groupBlocked(entity, dir, config.avoidLookahead);
     }
     if (blocked) {
-      state.targetX =
-        -dir.z * config.avoidSteer * state.side - impulse.x * 0.38;
+      state.targetX = -dir.z * config.avoidSteer * state.side - impulse.x * 0.38;
       state.targetY = config.avoidLift;
       state.targetZ = dir.x * config.avoidSteer * state.side - impulse.z * 0.38;
       state.holdUntil = tick + 9;
@@ -337,9 +351,9 @@ const avoidTerrain = (
   };
 };
 
-const slowFactor = (entity: Entity): number =>
-  hasTag(entity, "no_suck_slow") ? 0.28 : 1;
-const eventHorizonFor=(source:SourceData,config:ReturnType<typeof getClusterPullConfig>):number=>isCatalystState(source.entity)?clusterAbsorptionConfig(source.entity).radius:config.eventHorizon;
+const slowFactor = (entity: Entity): number => (hasTag(entity, "no_suck_slow") ? 0.28 : 1);
+const eventHorizonFor = (source: SourceData, config: ReturnType<typeof getClusterPullConfig>): number =>
+  isCatalystState(source.entity) ? clusterAbsorptionConfig(source.entity).radius : config.eventHorizon;
 
 /** Converts a target vertical speed into bounded acceleration to prevent Y spikes. */
 const verticalControl = (
@@ -353,16 +367,8 @@ const verticalControl = (
     desired =
       Math.abs(error) <= deadband
         ? 0
-        : clamp(
-            error * config.verticalGain,
-            config.verticalMaxDown,
-            config.verticalMaxUp,
-          );
-  return clamp(
-    desired - currentVelocity,
-    -config.verticalMaxAcceleration,
-    config.verticalMaxAcceleration,
-  );
+        : clamp(error * config.verticalGain, config.verticalMaxDown, config.verticalMaxUp);
+  return clamp(desired - currentVelocity, -config.verticalMaxAcceleration, config.verticalMaxAcceleration);
 };
 
 const motionState = (entity: Entity, source: SourceData): MotionState => {
@@ -389,10 +395,7 @@ const rampStrength = (
   deceleration = acceleration * 0.15,
 ): number => {
   const delta = target - state.strength;
-  state.strength = Math.max(
-    0,
-    state.strength + clamp(delta, -deceleration, acceleration),
-  );
+  state.strength = Math.max(0, state.strength + clamp(delta, -deceleration, acceleration));
   return state.strength;
 };
 
@@ -403,27 +406,15 @@ const oscillationFor = (
   fastBoundary: number,
   config: ReturnType<typeof getClusterPullConfig>,
 ): { x: number; y: number; z: number } => {
-  const phase =
-      system.currentTick * config.oscillationSpeed +
-      hashAngle(entity.id + source.id),
+  const phase = system.currentTick * config.oscillationSpeed + hashAngle(entity.id + source.id),
     sign = hashAngle(entity.id) < Math.PI ? 1 : -1;
-  const eventHorizon=eventHorizonFor(source,config),coreFade = clamp(
-    (distance - eventHorizon) /
-      Math.max(1, fastBoundary - eventHorizon),
-    0,
-    1,
-  );
-  const rangeScale = clamp(
-    distance / Math.max(1, config.maxDistance * 0.45),
-    0.35,
-    1,
-  );
-  const strength =
-    config.oscillationStrength * source.intensity * coreFade * rangeScale;
+  const eventHorizon = eventHorizonFor(source, config),
+    coreFade = clamp((distance - eventHorizon) / Math.max(1, fastBoundary - eventHorizon), 0, 1);
+  const rangeScale = clamp(distance / Math.max(1, config.maxDistance * 0.45), 0.35, 1);
+  const strength = config.oscillationStrength * source.intensity * coreFade * rangeScale;
   return {
     x: Math.sin(phase) * strength * sign,
-    y:
-      Math.sin(phase * 0.65 + 1.2) * strength * config.verticalOscillationScale,
+    y: Math.sin(phase * 0.65 + 1.2) * strength * config.verticalOscillationScale,
     z: Math.cos(phase) * strength * sign,
   };
 };
@@ -447,14 +438,12 @@ const applyImpulse = (
     impulse.x *= scale;
     impulse.z *= scale;
   }
-  impulse.y = clamp(
-    impulse.y,
-    -config.verticalMaxAcceleration,
-    config.verticalMaxAcceleration,
-  );
+  impulse.y = clamp(impulse.y, -config.verticalMaxAcceleration, config.verticalMaxAcceleration);
   try {
     entity.applyImpulse(impulse);
-  } catch(error){reportCaughtError("clusters/clusterPull","entity.applyImpulse(impulse); at source line 448",error);}
+  } catch (error) {
+    reportCaughtError("clusters/clusterPull", "entity.applyImpulse(impulse); at source line 448", error);
+  }
   if (entity.typeId === CLUSTER_ENTITY_TYPE) markClusterPulled(entity);
 };
 
@@ -482,33 +471,30 @@ const applyVortexPull = (
     farBoundary = config.farRadius * source.radiusMultiplier,
     innerBoundary = config.innerRadius * source.radiusMultiplier;
   const collapseBoundary = config.collapseRadius * source.radiusMultiplier,
-    collapseStart =
-      (config.farRadius + config.collapseRange) * source.radiusMultiplier;
+    collapseStart = (config.farRadius + config.collapseRange) * source.radiusMultiplier;
   const wave = oscillationFor(entity, source, distance, fastBoundary, config);
   state.nearTicks = distance < fastBoundary ? state.nearTicks + 1 : 0;
 
-  const leafDebris=hasTag(entity,"decayed:leaf_debris");
-  if (
-    !leafDebris&&
-    position.y > source.vortexY + config.directPullHeight &&
-    distance > fastBoundary
-  ) {
+  const leafDebris = hasTag(entity, "decayed:leaf_debris");
+  if (!leafDebris && position.y > source.vortexY + config.directPullHeight && distance > fastBoundary) {
     const direction = normalize(centerDelta),
       targetSpeed =
-        Math.min(
-          config.maxPull,
-          config.directPullSpeed * source.intensity * source.pullMultiplier,
-        ) * sizeFactor;
+        Math.min(config.maxPull, config.directPullSpeed * source.intensity * source.pullMultiplier) *
+        sizeFactor;
     const speed = rampStrength(state, targetSpeed, config.pullAcceleration);
-applyImpulse(entity,{
-  x:direction.x*speed-velocity.x*config.directPullDamping+separation.x*0.35+wave.x,
-  y:verticalControl(position.y,source.vortexY,velocity.y,config)+separation.y*0.2+wave.y,
-  z:direction.z*speed-velocity.z*config.directPullDamping+separation.z*0.35+wave.z
-},config);
+    applyImpulse(
+      entity,
+      {
+        x: direction.x * speed - velocity.x * config.directPullDamping + separation.x * 0.35 + wave.x,
+        y: verticalControl(position.y, source.vortexY, velocity.y, config) + separation.y * 0.2 + wave.y,
+        z: direction.z * speed - velocity.z * config.directPullDamping + separation.z * 0.35 + wave.z,
+      },
+      config,
+    );
     return;
   }
 
-  if (!leafDebris&&(distance <= fastBoundary || state.nearTicks >= 18)) {
+  if (!leafDebris && (distance <= fastBoundary || state.nearTicks >= 18)) {
     const direction = normalize(centerDelta),
       core = 1 - clamp(distance / Math.max(1, fastBoundary), 0, 1);
     const damping = config.velocityDamping * (1 + core * 1.75);
@@ -518,44 +504,26 @@ applyImpulse(entity,{
       source.pullMultiplier *
       (1 + core * config.coreSpeedBoost) *
       sizeFactor;
-    const speed = rampStrength(
-      state,
-      targetSpeed,
-      config.fastPullAcceleration,
-      0,
-    );
+    const speed = rampStrength(state, targetSpeed, config.fastPullAcceleration, 0);
     applyImpulse(
       entity,
       {
-        x:
-          direction.x * speed -
-          velocity.x * damping +
-          separation.x * 0.22 +
-          wave.x * 0.2,
+        x: direction.x * speed - velocity.x * damping + separation.x * 0.22 + wave.x * 0.2,
         y:
           verticalControl(position.y, source.vortexY, velocity.y, config) +
           separation.y * 0.12 +
           wave.y * 0.2,
-        z:
-          direction.z * speed -
-          velocity.z * damping +
-          separation.z * 0.22 +
-          wave.z * 0.2,
+        z: direction.z * speed - velocity.z * damping + separation.z * 0.22 + wave.z * 0.2,
       },
       config,
     );
     return;
   }
 
-  const laneFade = clamp(
-      (distance - fastBoundary) / Math.max(1, farBoundary - fastBoundary),
-      0,
-      1,
-    ),
+  const laneFade = clamp((distance - fastBoundary) / Math.max(1, farBoundary - fastBoundary), 0, 1),
     baseLaneAngle = hashAngle(entity.id + source.id),
     spreadBias = Math.sin(
-      (position.x + position.z + source.location.x + source.location.z) * 0.31 +
-        source.progress * 8.6,
+      (position.x + position.z + source.location.x + source.location.z) * 0.31 + source.progress * 8.6,
     ),
     laneAngle = baseLaneAngle + spreadBias * 1.3,
     lane = config.laneRadius * (0.6 + laneFade * 0.9);
@@ -574,11 +542,21 @@ applyImpulse(entity,{
   const tangent = { x: -radial.z, y: 0, z: radial.x };
 
   let orbitWeight: number, radialWeight: number, speedScale: number;
-  if(leafDebris){
-    if(distance>farBoundary){orbitWeight=1.2;radialWeight=.38;speedScale=.82}
-    else if(distance>innerBoundary){orbitWeight=.92;radialWeight=.82;speedScale=1.05}
-    else{orbitWeight=.34;radialWeight=1.35;speedScale=1.35}
-  }else if (distance > farBoundary) {
+  if (leafDebris) {
+    if (distance > farBoundary) {
+      orbitWeight = 1.2;
+      radialWeight = 0.38;
+      speedScale = 0.82;
+    } else if (distance > innerBoundary) {
+      orbitWeight = 0.92;
+      radialWeight = 0.82;
+      speedScale = 1.05;
+    } else {
+      orbitWeight = 0.34;
+      radialWeight = 1.35;
+      speedScale = 1.35;
+    }
+  } else if (distance > farBoundary) {
     orbitWeight = 0.55;
     radialWeight = 0.85;
     speedScale = 1;
@@ -598,7 +576,7 @@ applyImpulse(entity,{
       collapse = t * t * (3 - 2 * t),
       boost = collapse * 0.9;
     radialWeight *= 1 + 1.8 * boost;
-    orbitWeight = Math.max(leafDebris ? .14 : 0, orbitWeight * (1 - 0.85 * boost));
+    orbitWeight = Math.max(leafDebris ? 0.14 : 0, orbitWeight * (1 - 0.85 * boost));
   }
 
   const direction = normalize({
@@ -607,34 +585,18 @@ applyImpulse(entity,{
     z: radial.z * radialWeight + tangent.z * orbitWeight,
   });
   const targetSpeed =
-    Math.min(
-      config.maxPull,
-      config.basePull * speedScale * source.intensity * source.pullMultiplier,
-    ) * sizeFactor;
+    Math.min(config.maxPull, config.basePull * speedScale * source.intensity * source.pullMultiplier) *
+    sizeFactor;
   const speed = rampStrength(state, targetSpeed, config.pullAcceleration),
     pullBoost = state.mustPull ? 1.15 : 1,
     orbitY = source.vortexY - config.orbitYOffset;
   const impulse = {
-    x:
-      direction.x * speed * pullBoost -
-      velocity.x * config.velocityDamping +
-      separation.x +
-      wave.x,
+    x: direction.x * speed * pullBoost - velocity.x * config.velocityDamping + separation.x + wave.x,
     y:
-      verticalControl(
-        position.y,
-        orbitY,
-        velocity.y,
-        config,
-        config.verticalDeadband,
-      ) +
+      verticalControl(position.y, orbitY, velocity.y, config, config.verticalDeadband) +
       separation.y +
       wave.y,
-    z:
-      direction.z * speed * pullBoost -
-      velocity.z * config.velocityDamping +
-      separation.z +
-      wave.z,
+    z: direction.z * speed * pullBoost - velocity.z * config.velocityDamping + separation.z + wave.z,
   };
   applyImpulse(entity, impulse, config);
   const desired = Math.abs(direction.x * speed) + Math.abs(direction.z * speed),
@@ -657,33 +619,30 @@ const applyPull = (
     distance = Math.hypot(dx, dy, dz);
   const activeRadius =
     config.minimumPullRadius +
-    (config.maxDistance - config.minimumPullRadius) *
-      Math.pow(source.progress, 0.72);
-  if ((isCatalystState(source.entity)?Math.hypot(dx,dz):distance) > activeRadius) return undefined;
+    (config.maxDistance - config.minimumPullRadius) * Math.pow(source.progress, 0.72);
+  if ((isCatalystState(source.entity) ? Math.hypot(dx, dz) : distance) > activeRadius) return undefined;
   if (
-    (entity.typeId!==CLUSTER_ENTITY_TYPE||isCatalystState(source.entity))&&distance <= eventHorizonFor(source,config)
+    (entity.typeId !== CLUSTER_ENTITY_TYPE || isCatalystState(source.entity)) &&
+    distance <= eventHorizonFor(source, config)
   ) {
     try {
-      const represented=consumeClusterGroup(entity);
-      if(represented&&isCatalystState(source.entity))feedAbsorbedEntity(source.entity,represented);
-    } catch(error){reportCaughtError("clusters/clusterPull","entity.remove(); at source line 649",error);}
+      const represented = consumeClusterGroup(entity);
+      if (represented && isCatalystState(source.entity)) feedAbsorbedEntity(source.entity, represented);
+    } catch (error) {
+      reportCaughtError("clusters/clusterPull", "entity.remove(); at source line 649", error);
+    }
     return undefined;
   }
-  if(isCatalystState(source.entity)){
-    if(!canPullCatalystCluster(entity,source.entity)){entity.clearVelocity();return undefined}
-    activeCatalystPulls.set(entity.id,{entity,sourceId:source.id});
+  if (isCatalystState(source.entity)) {
+    if (!canPullCatalystCluster(entity, source.entity)) {
+      entity.clearVelocity();
+      return undefined;
+    }
+    activeCatalystPulls.set(entity.id, { entity, sourceId: source.id });
   }
   ensureVortexOwner(entity, source);
-  const sizeFactor =
-    1 / Math.sqrt(1 + Math.max(0, groupSize - 1) * config.groupMassInfluence);
-  applyVortexPull(
-    entity,
-    source,
-    separation,
-    config,
-    motionState(entity, source),
-    sizeFactor,
-  );
+  const sizeFactor = 1 / Math.sqrt(1 + Math.max(0, groupSize - 1) * config.groupMassInfluence);
+  applyVortexPull(entity, source, separation, config, motionState(entity, source), sizeFactor);
   return distance;
 };
 
@@ -697,8 +656,7 @@ const updateVisuals = (
 ): void => {
   const tick = system.currentTick,
     hash = Math.floor(hashAngle(leader.id) * 1000),
-    phase =
-      hashAngle(leader.id + source.id) + tick * config.oscillationSpeed * 0.75;
+    phase = hashAngle(leader.id + source.id) + tick * config.oscillationSpeed * 0.75;
   if (
     trailBudget.value > 0 &&
     distance <= config.trailDistance &&
@@ -708,36 +666,59 @@ const updateVisuals = (
       r = config.trailRadius * (0.8 + source.progress * 0.35);
   }
   if ((tick + hash) % config.rotationInterval !== 0) return;
-  const members = getClusterMembers(leader).slice(
-    0,
-    config.rotationMemberLimit,
-  );
+  const members = getClusterMembers(leader).slice(0, config.rotationMemberLimit);
   for (let index = 0; index < members.length; index++)
     try {
       const memberPhase = phase + index * 0.73;
       members[index].entity.setRotation({
         x: Math.sin(memberPhase * 0.7) * config.rotationTilt,
-        y:
-          (tick * config.rotationSpeed * source.intensity +
-            memberPhase * 57.2958) %
-          360,
+        y: (tick * config.rotationSpeed * source.intensity + memberPhase * 57.2958) % 360,
       });
-    } catch(error){reportCaughtError("clusters/clusterPull","const memberPhase = phase + index * 0.73; members[index].entity.setRotation({ x: Math.sin(memberPhase * 0.7) * config.rotationTilt, y: (tick at source line 708",error);}
+    } catch (error) {
+      reportCaughtError(
+        "clusters/clusterPull",
+        "const memberPhase = phase + index * 0.73; members[index].entity.setRotation({ x: Math.sin(memberPhase * 0.7) * config.rotationTilt, y: (tick at source line 708",
+        error,
+      );
+    }
 };
 
 /** Collects a bounded rotating slice of pullable leaders so glued groups are simulated once. */
-const collectLeaders = (limit:number): Entity[] => {
-  const candidates=cache.clusterEntities??[],leaders:Entity[]=[],seen=new Set<string>();
-  if(!candidates.length){leaderCursor=0;return leaders}
-  const start=leaderCursor%candidates.length;let scanned=0;
-  while(scanned<Math.min(candidates.length,limit*4)&&leaders.length<limit){
-    const candidate=candidates[(start+scanned)%candidates.length];scanned++;
-    if(!validEntity(candidate)||!isClusterPullable(candidate)||isStormAbsorptionProtectedEntity(candidate))continue;
-    const leader=resolveClusterLeader(candidate);
-    if(!leader||seen.has(leader.id)||beamLocks.has(leader.id)||!isClusterPullable(leader)||Number((countRuntimeOperation("dynamicReads"),leader.getDynamicProperty("decayed:beam_capture_until"))??0)>system.currentTick)continue;
-    seen.add(leader.id);leaders.push(leader);
+const collectLeaders = (limit: number): Entity[] => {
+  const candidates = cache.clusterEntities ?? [],
+    leaders: Entity[] = [],
+    seen = new Set<string>();
+  if (!candidates.length) {
+    leaderCursor = 0;
+    return leaders;
   }
-  leaderCursor=(start+scanned)%candidates.length;return leaders;
+  const start = leaderCursor % candidates.length;
+  let scanned = 0;
+  while (scanned < Math.min(candidates.length, limit * 4) && leaders.length < limit) {
+    const candidate = candidates[(start + scanned) % candidates.length];
+    scanned++;
+    if (
+      !validEntity(candidate) ||
+      !isClusterPullable(candidate) ||
+      isStormAbsorptionProtectedEntity(candidate)
+    )
+      continue;
+    const leader = resolveClusterLeader(candidate);
+    if (
+      !leader ||
+      seen.has(leader.id) ||
+      beamLocks.has(leader.id) ||
+      !isClusterPullable(leader) ||
+      Number(
+        (countRuntimeOperation("dynamicReads"), leader.getDynamicProperty("decayed:beam_capture_until")) ?? 0,
+      ) > system.currentTick
+    )
+      continue;
+    seen.add(leader.id);
+    leaders.push(leader);
+  }
+  leaderCursor = (start + scanned) % candidates.length;
+  return leaders;
 };
 
 /** Runs storm-center-only vortex motion; tractor beams never participate in cluster attraction. */
@@ -745,49 +726,75 @@ const tickVortex = (): void => {
   const config = getClusterPullConfig();
   if (system.currentTick % config.moveInterval !== 0) return;
   const sources = bodySources();
-  if (!sources.length){activeCatalystPulls.clear();return}
-  for(const [id,pull] of activeCatalystPulls)if(!validEntity(pull.entity)||!sources.some(source=>source.id===pull.sourceId&&isCatalystState(source.entity))||beamLocks.has(id))activeCatalystPulls.delete(id);
+  if (!sources.length) {
+    activeCatalystPulls.clear();
+    return;
+  }
+  for (const [id, pull] of activeCatalystPulls)
+    if (
+      !validEntity(pull.entity) ||
+      !sources.some((source) => source.id === pull.sourceId && isCatalystState(source.entity)) ||
+      beamLocks.has(id)
+    )
+      activeCatalystPulls.delete(id);
   const byId = new Map(sources.map((source) => [source.id, source])),
-    leaders = collectLeaders(CLUSTER_WATCHDOG_LIMITS_ENABLED?CLUSTER_RUNTIME_CONFIG.pullLeadersPerTick:(cache.clusterEntities??[]).length),
+    leaders = collectLeaders(
+      CLUSTER_WATCHDOG_LIMITS_ENABLED
+        ? CLUSTER_RUNTIME_CONFIG.pullLeadersPerTick
+        : (cache.clusterEntities ?? []).length,
+    ),
     grid = buildSpatialGrid(leaders, config.separationRadius),
     trailBudget = { value: config.trailBudget };
-  for(const source of sources){const previous=(countRuntimeOperation("dynamicReads"),source.entity.getDynamicProperty("decayed:previous_commanded"));if(typeof previous==="string"&&!byId.has(previous))byId.set(previous,source)}
-  for(const [headId,ownerId] of headBindings){const owner=byId.get(ownerId);if(owner)byId.set(headId,owner)}
+  for (const source of sources) {
+    const previous =
+      (countRuntimeOperation("dynamicReads"), source.entity.getDynamicProperty("decayed:previous_commanded"));
+    if (typeof previous === "string" && !byId.has(previous)) byId.set(previous, source);
+  }
+  for (const [headId, ownerId] of headBindings) {
+    const owner = byId.get(ownerId);
+    if (owner) byId.set(headId, owner);
+  }
 
   for (const leader of leaders) {
-    if(leader.hasTag("decayed:rumble_debris"))continue;
+    if (leader.hasTag("decayed:rumble_debris")) continue;
     const source = sourceFor(leader, sources, byId);
     if (!source) continue;
     const members = getClusterMembers(leader),
-      separation = separationFor(
-        leader,
-        grid,
-        config.separationRadius,
-        config.separationStrength,
-      );
+      separation = separationFor(leader, grid, config.separationRadius, config.separationStrength);
     const distance = applyPull(leader, source, separation, members.length);
     if (distance !== undefined && validEntity(leader))
       updateVisuals(leader, source, distance, config, trailBudget);
   }
 
-  const misc=cache.clusterLikeEntities??[];
-  if(misc.length){
-    const start=miscCursor%misc.length;let scanned=0,processed=0;
-    const miscLimit=CLUSTER_WATCHDOG_LIMITS_ENABLED?CLUSTER_RUNTIME_CONFIG.miscPullEntitiesPerTick:misc.length;
-    while(scanned<misc.length&&processed<miscLimit){
-      const candidate=misc[(start+scanned)%misc.length];scanned++;
-      if(!validEntity(candidate)||candidate.typeId===CLUSTER_ENTITY_TYPE||beamLocks.has(candidate.id)||isStormAbsorptionProtectedEntity(candidate))continue;
-      processed++;const source=nearestStorm(candidate,sources);if(source)applyPull(candidate,source,{x:0,y:0,z:0});
+  const misc = cache.clusterLikeEntities ?? [];
+  if (misc.length) {
+    const start = miscCursor % misc.length;
+    let scanned = 0,
+      processed = 0;
+    const miscLimit = CLUSTER_WATCHDOG_LIMITS_ENABLED
+      ? CLUSTER_RUNTIME_CONFIG.miscPullEntitiesPerTick
+      : misc.length;
+    while (scanned < misc.length && processed < miscLimit) {
+      const candidate = misc[(start + scanned) % misc.length];
+      scanned++;
+      if (
+        !validEntity(candidate) ||
+        candidate.typeId === CLUSTER_ENTITY_TYPE ||
+        beamLocks.has(candidate.id) ||
+        isStormAbsorptionProtectedEntity(candidate)
+      )
+        continue;
+      processed++;
+      const source = nearestStorm(candidate, sources);
+      if (source) applyPull(candidate, source, { x: 0, y: 0, z: 0 });
     }
-    miscCursor=(start+scanned)%misc.length;
-  }else miscCursor=0;
+    miscCursor = (start + scanned) % misc.length;
+  } else miscCursor = 0;
 
   if (system.currentTick - lastCleanup >= 200) {
     lastCleanup = system.currentTick;
-    for (const [id, state] of avoidance)
-      if (system.currentTick - state.lastSeen > 400) avoidance.delete(id);
-    for (const [id, state] of motion)
-      if (system.currentTick - state.lastSeen > 400) motion.delete(id);
+    for (const [id, state] of avoidance) if (system.currentTick - state.lastSeen > 400) avoidance.delete(id);
+    for (const [id, state] of motion) if (system.currentTick - state.lastSeen > 400) motion.delete(id);
   }
 };
 
@@ -795,6 +802,12 @@ const tickVortex = (): void => {
 export const startClusterPullSystem = (): void => {
   if (started) return;
   started = true;
-  scheduleInterval("clusters/clusterPull","cluster",tickVortex,1,90);
+  scheduleInterval("clusters/clusterPull", "cluster", tickVortex, 1, 90);
 };
-onStormReloadCleanup(ids=>{for(const [id,pull] of activeCatalystPulls)if(ids.has(pull.sourceId))activeCatalystPulls.delete(id);for(const id of ids){avoidance.delete(id);motion.delete(id)}});
+onStormReloadCleanup((ids) => {
+  for (const [id, pull] of activeCatalystPulls) if (ids.has(pull.sourceId)) activeCatalystPulls.delete(id);
+  for (const id of ids) {
+    avoidance.delete(id);
+    motion.delete(id);
+  }
+});

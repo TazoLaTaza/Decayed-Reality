@@ -5,60 +5,258 @@ import { reportCaughtError } from "../core/diagnostics.js";
 import { ItemStack, Player, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 
-export const GUIDEBOOK_ID="decayed:ivor_guide_book" as const;
-const GUIDEBOOK_RECEIVED_TAG="decayed:ivor_guide_book_received";
-const SKYBOX_ENABLED_DP="decayed:skybox_enabled";
-const STORM_FOG_ENABLED_DP="decayed:storm_fog_enabled";
-const RENDER_DISTANCE_DP="decayed:skybox_render_distance";
-export const RENDER_DISTANCE_PROPERTY="decayed:render_distance" as const;
-export const SKYBOX_DEFAULTS={enabled:true,fog:true,renderDistance:12,minRenderDistance:8,maxRenderDistance:76} as const;
+export const GUIDEBOOK_ID = "decayed:ivor_guide_book" as const;
+const GUIDEBOOK_RECEIVED_TAG = "decayed:ivor_guide_book_received";
+const SKYBOX_ENABLED_DP = "decayed:skybox_enabled";
+const STORM_FOG_ENABLED_DP = "decayed:storm_fog_enabled";
+const RENDER_DISTANCE_DP = "decayed:skybox_render_distance";
+export const RENDER_DISTANCE_PROPERTY = "decayed:render_distance" as const;
+export const SKYBOX_DEFAULTS = {
+  enabled: true,
+  fog: true,
+  renderDistance: 12,
+  minRenderDistance: 8,
+  maxRenderDistance: 76,
+} as const;
 
-const clamp=(value:number,min:number,max:number):number=>Math.max(min,Math.min(max,value));
+const clamp = (value: number, min: number, max: number): number => Math.max(min, Math.min(max, value));
 
-export const getSkyboxEnabled=(player:Player):boolean=>{try{const value=(countRuntimeOperation("dynamicReads"),player.getDynamicProperty(SKYBOX_ENABLED_DP));return typeof value==="boolean"?value:SKYBOX_DEFAULTS.enabled}catch(error){reportCaughtError("customComponents/guidebook","const value=player.getDynamicProperty(SKYBOX_ENABLED_DP);return typeof value===\"boolean\"?value:SKYBOX_DEFAULTS.enabled at source line 20",error);return SKYBOX_DEFAULTS.enabled}};
-export const setSkyboxEnabled=(player:Player,enabled:boolean):void=>{try{(countRuntimeOperation("dynamicWrites"),player.setDynamicProperty(SKYBOX_ENABLED_DP,enabled))}catch(error){reportCaughtError("customComponents/guidebook","player.setDynamicProperty(SKYBOX_ENABLED_DP,enabled) at source line 21",error);}};
-export const getStormFogEnabled=(player:Player):boolean=>{try{const value=(countRuntimeOperation("dynamicReads"),player.getDynamicProperty(STORM_FOG_ENABLED_DP));return typeof value==="boolean"?value:SKYBOX_DEFAULTS.fog}catch(error){reportCaughtError("customComponents/guidebook","const value=player.getDynamicProperty(STORM_FOG_ENABLED_DP);return typeof value===\"boolean\"?value:SKYBOX_DEFAULTS.fog at source line 22",error);return SKYBOX_DEFAULTS.fog}};
-export const setStormFogEnabled=(player:Player,enabled:boolean):void=>{try{(countRuntimeOperation("dynamicWrites"),player.setDynamicProperty(STORM_FOG_ENABLED_DP,enabled))}catch(error){reportCaughtError("customComponents/guidebook","player.setDynamicProperty(STORM_FOG_ENABLED_DP,enabled) at source line 23",error);}};
-export const getSkyboxRenderDistance=(player:Player):number=>{
-  try{const value=player.getProperty(RENDER_DISTANCE_PROPERTY);if(typeof value==="number"&&Number.isFinite(value))return clamp(Math.round(value),SKYBOX_DEFAULTS.minRenderDistance,SKYBOX_DEFAULTS.maxRenderDistance)}catch(error){reportCaughtError("customComponents/guidebook","const value=player.getProperty(RENDER_DISTANCE_PROPERTY);if(typeof value===\"number\"&&Number.isFinite(value))return clamp(Math.round(value),S at source line 25",error);}
-  try{const value=(countRuntimeOperation("dynamicReads"),player.getDynamicProperty(RENDER_DISTANCE_DP));if(typeof value==="number"&&Number.isFinite(value))return clamp(Math.round(value),SKYBOX_DEFAULTS.minRenderDistance,SKYBOX_DEFAULTS.maxRenderDistance)}catch(error){reportCaughtError("customComponents/guidebook","const value=player.getDynamicProperty(RENDER_DISTANCE_DP);if(typeof value===\"number\"&&Number.isFinite(value))return clamp(Math.round(value), at source line 26",error);}
+export const getSkyboxEnabled = (player: Player): boolean => {
+  try {
+    const value = (countRuntimeOperation("dynamicReads"), player.getDynamicProperty(SKYBOX_ENABLED_DP));
+    return typeof value === "boolean" ? value : SKYBOX_DEFAULTS.enabled;
+  } catch (error) {
+    reportCaughtError(
+      "customComponents/guidebook",
+      'const value=player.getDynamicProperty(SKYBOX_ENABLED_DP);return typeof value==="boolean"?value:SKYBOX_DEFAULTS.enabled at source line 20',
+      error,
+    );
+    return SKYBOX_DEFAULTS.enabled;
+  }
+};
+export const setSkyboxEnabled = (player: Player, enabled: boolean): void => {
+  try {
+    (countRuntimeOperation("dynamicWrites"), player.setDynamicProperty(SKYBOX_ENABLED_DP, enabled));
+  } catch (error) {
+    reportCaughtError(
+      "customComponents/guidebook",
+      "player.setDynamicProperty(SKYBOX_ENABLED_DP,enabled) at source line 21",
+      error,
+    );
+  }
+};
+export const getStormFogEnabled = (player: Player): boolean => {
+  try {
+    const value = (countRuntimeOperation("dynamicReads"), player.getDynamicProperty(STORM_FOG_ENABLED_DP));
+    return typeof value === "boolean" ? value : SKYBOX_DEFAULTS.fog;
+  } catch (error) {
+    reportCaughtError(
+      "customComponents/guidebook",
+      'const value=player.getDynamicProperty(STORM_FOG_ENABLED_DP);return typeof value==="boolean"?value:SKYBOX_DEFAULTS.fog at source line 22',
+      error,
+    );
+    return SKYBOX_DEFAULTS.fog;
+  }
+};
+export const setStormFogEnabled = (player: Player, enabled: boolean): void => {
+  try {
+    (countRuntimeOperation("dynamicWrites"), player.setDynamicProperty(STORM_FOG_ENABLED_DP, enabled));
+  } catch (error) {
+    reportCaughtError(
+      "customComponents/guidebook",
+      "player.setDynamicProperty(STORM_FOG_ENABLED_DP,enabled) at source line 23",
+      error,
+    );
+  }
+};
+export const getSkyboxRenderDistance = (player: Player): number => {
+  try {
+    const value = player.getProperty(RENDER_DISTANCE_PROPERTY);
+    if (typeof value === "number" && Number.isFinite(value))
+      return clamp(Math.round(value), SKYBOX_DEFAULTS.minRenderDistance, SKYBOX_DEFAULTS.maxRenderDistance);
+  } catch (error) {
+    reportCaughtError(
+      "customComponents/guidebook",
+      'const value=player.getProperty(RENDER_DISTANCE_PROPERTY);if(typeof value==="number"&&Number.isFinite(value))return clamp(Math.round(value),S at source line 25',
+      error,
+    );
+  }
+  try {
+    const value = (countRuntimeOperation("dynamicReads"), player.getDynamicProperty(RENDER_DISTANCE_DP));
+    if (typeof value === "number" && Number.isFinite(value))
+      return clamp(Math.round(value), SKYBOX_DEFAULTS.minRenderDistance, SKYBOX_DEFAULTS.maxRenderDistance);
+  } catch (error) {
+    reportCaughtError(
+      "customComponents/guidebook",
+      'const value=player.getDynamicProperty(RENDER_DISTANCE_DP);if(typeof value==="number"&&Number.isFinite(value))return clamp(Math.round(value), at source line 26',
+      error,
+    );
+  }
   return SKYBOX_DEFAULTS.renderDistance;
 };
-export const setSkyboxRenderDistance=(player:Player,value:number):void=>{const renderDistance=clamp(Math.round(value),SKYBOX_DEFAULTS.minRenderDistance,SKYBOX_DEFAULTS.maxRenderDistance);try{(countRuntimeOperation("dynamicWrites"),player.setDynamicProperty(RENDER_DISTANCE_DP,renderDistance))}catch(error){reportCaughtError("customComponents/guidebook","player.setDynamicProperty(RENDER_DISTANCE_DP,renderDistance) at source line 29",error);}try{(countRuntimeOperation("propertyWrites"),player.setProperty(RENDER_DISTANCE_PROPERTY,renderDistance))}catch(error){reportCaughtError("customComponents/guidebook","player.setProperty(RENDER_DISTANCE_PROPERTY,renderDistance) at source line 29",error);}};
-export const resetSkyboxPreferences=(player:Player):void=>{try{(countRuntimeOperation("dynamicWrites"),player.setDynamicProperty(SKYBOX_ENABLED_DP,undefined))}catch(error){reportCaughtError("customComponents/guidebook","player.setDynamicProperty(SKYBOX_ENABLED_DP,undefined) at source line 30",error);}try{(countRuntimeOperation("dynamicWrites"),player.setDynamicProperty(STORM_FOG_ENABLED_DP,undefined))}catch(error){reportCaughtError("customComponents/guidebook","player.setDynamicProperty(STORM_FOG_ENABLED_DP,undefined) at source line 30",error);}try{(countRuntimeOperation("dynamicWrites"),player.setDynamicProperty(RENDER_DISTANCE_DP,undefined))}catch(error){reportCaughtError("customComponents/guidebook","player.setDynamicProperty(RENDER_DISTANCE_DP,undefined) at source line 30",error);}try{(countRuntimeOperation("propertyWrites"),player.setProperty(RENDER_DISTANCE_PROPERTY,SKYBOX_DEFAULTS.renderDistance))}catch(error){reportCaughtError("customComponents/guidebook","player.setProperty(RENDER_DISTANCE_PROPERTY,SKYBOX_DEFAULTS.renderDistance) at source line 30",error);}};
-
-export const ensureGuidebook=(player:Player):void=>{
-  if(!player?.isValid)return;
-  try{if(player.hasTag(GUIDEBOOK_RECEIVED_TAG))return}catch(error){reportCaughtError("customComponents/guidebook","if(player.hasTag(GUIDEBOOK_RECEIVED_TAG))return at source line 34",error);}
-  const book=new ItemStack(GUIDEBOOK_ID,1);
-  let delivered=false;
-  try{const container=player.getComponent("minecraft:inventory")?.container;if(container){const leftover=container.addItem(book);if(leftover)player.dimension.spawnItem(leftover,player.location);delivered=true}}catch(error){reportCaughtError("customComponents/guidebook","const container=player.getComponent(\"minecraft:inventory\")?.container;if(container){const leftover=container.addItem(book);if(leftover)playe at source line 37",error);}
-  if(!delivered)try{player.dimension.spawnItem(book,player.location);delivered=true}catch(error){reportCaughtError("customComponents/guidebook","player.dimension.spawnItem(book,player.location);delivered=true at source line 38",error);}
-  if(delivered)try{player.addTag(GUIDEBOOK_RECEIVED_TAG)}catch(error){reportCaughtError("customComponents/guidebook","player.addTag(GUIDEBOOK_RECEIVED_TAG) at source line 39",error);}
+export const setSkyboxRenderDistance = (player: Player, value: number): void => {
+  const renderDistance = clamp(
+    Math.round(value),
+    SKYBOX_DEFAULTS.minRenderDistance,
+    SKYBOX_DEFAULTS.maxRenderDistance,
+  );
+  try {
+    (countRuntimeOperation("dynamicWrites"), player.setDynamicProperty(RENDER_DISTANCE_DP, renderDistance));
+  } catch (error) {
+    reportCaughtError(
+      "customComponents/guidebook",
+      "player.setDynamicProperty(RENDER_DISTANCE_DP,renderDistance) at source line 29",
+      error,
+    );
+  }
+  try {
+    (countRuntimeOperation("propertyWrites"), player.setProperty(RENDER_DISTANCE_PROPERTY, renderDistance));
+  } catch (error) {
+    reportCaughtError(
+      "customComponents/guidebook",
+      "player.setProperty(RENDER_DISTANCE_PROPERTY,renderDistance) at source line 29",
+      error,
+    );
+  }
+};
+export const resetSkyboxPreferences = (player: Player): void => {
+  try {
+    (countRuntimeOperation("dynamicWrites"), player.setDynamicProperty(SKYBOX_ENABLED_DP, undefined));
+  } catch (error) {
+    reportCaughtError(
+      "customComponents/guidebook",
+      "player.setDynamicProperty(SKYBOX_ENABLED_DP,undefined) at source line 30",
+      error,
+    );
+  }
+  try {
+    (countRuntimeOperation("dynamicWrites"), player.setDynamicProperty(STORM_FOG_ENABLED_DP, undefined));
+  } catch (error) {
+    reportCaughtError(
+      "customComponents/guidebook",
+      "player.setDynamicProperty(STORM_FOG_ENABLED_DP,undefined) at source line 30",
+      error,
+    );
+  }
+  try {
+    (countRuntimeOperation("dynamicWrites"), player.setDynamicProperty(RENDER_DISTANCE_DP, undefined));
+  } catch (error) {
+    reportCaughtError(
+      "customComponents/guidebook",
+      "player.setDynamicProperty(RENDER_DISTANCE_DP,undefined) at source line 30",
+      error,
+    );
+  }
+  try {
+    (countRuntimeOperation("propertyWrites"),
+      player.setProperty(RENDER_DISTANCE_PROPERTY, SKYBOX_DEFAULTS.renderDistance));
+  } catch (error) {
+    reportCaughtError(
+      "customComponents/guidebook",
+      "player.setProperty(RENDER_DISTANCE_PROPERTY,SKYBOX_DEFAULTS.renderDistance) at source line 30",
+      error,
+    );
+  }
 };
 
-const chapters=[
-  {title:"The Wither Storm",icon:"decayed_info",body:""},
-  {title:"Tractor beams and tentacles",icon:"gameplay",body:""},
-  {title:"Storm Catalyst Beacon",icon:"storm_catalyst",body:""},
-  {title:"Inside the Bowels",icon:"info_lore",body:""},
-  {title:"Pressure, progression and aftermath",icon:"world_tweaks",body:""},
-  {title:"Settings and permissions",icon:"edit",body:""},
-  {"title":"Storm movement and flight","icon":"storm_flight","body":""},
-  {"title":"The Formidibomb","icon":"formidibomb","body":""},
-  {"title":"Presets and restoring settings","icon":"reset","body":""}
-] as const;
-export const showGuidebook=async(player:Player):Promise<void>=>{
-  if(!player?.isValid)return;
-  try{
-    while(player.isValid){
-      const form=new ActionFormData().title("Decayed Reality v2.5: Ivor's Guide Book").body("");
-      for(const chapter of chapters)form.button(chapter.title,"textures/ui/config/"+chapter.icon);
-      const response=await form.button("Close").show(player);
-      if(!player.isValid||response.canceled||response.selection===undefined||response.selection>=chapters.length)return;
-      const chapter=chapters[response.selection];await new ActionFormData().title(chapter.title).body(chapter.body).button("Back","textures/ui/config/back").show(player);
+export const ensureGuidebook = (player: Player): void => {
+  if (!player?.isValid) return;
+  try {
+    if (player.hasTag(GUIDEBOOK_RECEIVED_TAG)) return;
+  } catch (error) {
+    reportCaughtError(
+      "customComponents/guidebook",
+      "if(player.hasTag(GUIDEBOOK_RECEIVED_TAG))return at source line 34",
+      error,
+    );
+  }
+  const book = new ItemStack(GUIDEBOOK_ID, 1);
+  let delivered = false;
+  try {
+    const container = player.getComponent("minecraft:inventory")?.container;
+    if (container) {
+      const leftover = container.addItem(book);
+      if (leftover) player.dimension.spawnItem(leftover, player.location);
+      delivered = true;
     }
-  }catch(error){reportCaughtError("Guide Book","show documentation",error)}
+  } catch (error) {
+    reportCaughtError(
+      "customComponents/guidebook",
+      'const container=player.getComponent("minecraft:inventory")?.container;if(container){const leftover=container.addItem(book);if(leftover)playe at source line 37',
+      error,
+    );
+  }
+  if (!delivered)
+    try {
+      player.dimension.spawnItem(book, player.location);
+      delivered = true;
+    } catch (error) {
+      reportCaughtError(
+        "customComponents/guidebook",
+        "player.dimension.spawnItem(book,player.location);delivered=true at source line 38",
+        error,
+      );
+    }
+  if (delivered)
+    try {
+      player.addTag(GUIDEBOOK_RECEIVED_TAG);
+    } catch (error) {
+      reportCaughtError(
+        "customComponents/guidebook",
+        "player.addTag(GUIDEBOOK_RECEIVED_TAG) at source line 39",
+        error,
+      );
+    }
 };
-world.afterEvents.itemUse.subscribe(profileCallback("customComponents/guidebook/event:ItemUseAfterEventSignal",({source,itemStack})=>{if(!(source instanceof Player)||itemStack?.typeId!==GUIDEBOOK_ID)return;deferNextTick("customComponents/guidebook","gameplay",()=>void showGuidebook(source))}));
-world.afterEvents.playerSpawn.subscribe(profileCallback("customComponents/guidebook/event:PlayerSpawnAfterEventSignal",({player,initialSpawn})=>{if(initialSpawn)deferTimeout("customComponents/guidebook","gameplay",()=>ensureGuidebook(player),5)}));
+
+const chapters = [
+  { title: "The Wither Storm", icon: "decayed_info", body: "" },
+  { title: "Tractor beams and tentacles", icon: "gameplay", body: "" },
+  { title: "Storm Catalyst Beacon", icon: "storm_catalyst", body: "" },
+  { title: "Inside the Bowels", icon: "info_lore", body: "" },
+  { title: "Pressure, progression and aftermath", icon: "world_tweaks", body: "" },
+  { title: "Settings and permissions", icon: "edit", body: "" },
+  { "title": "Storm movement and flight", "icon": "storm_flight", "body": "" },
+  { "title": "The Formidibomb", "icon": "formidibomb", "body": "" },
+  { "title": "Presets and restoring settings", "icon": "reset", "body": "" },
+] as const;
+export const showGuidebook = async (player: Player): Promise<void> => {
+  if (!player?.isValid) return;
+  try {
+    while (player.isValid) {
+      const form = new ActionFormData().title("Decayed Reality v2.5: Ivor's Guide Book").body("");
+      for (const chapter of chapters) form.button(chapter.title, "textures/ui/config/" + chapter.icon);
+      const response = await form.button("Close").show(player);
+      if (
+        !player.isValid ||
+        response.canceled ||
+        response.selection === undefined ||
+        response.selection >= chapters.length
+      )
+        return;
+      const chapter = chapters[response.selection];
+      await new ActionFormData()
+        .title(chapter.title)
+        .body(chapter.body)
+        .button("Back", "textures/ui/config/back")
+        .show(player);
+    }
+  } catch (error) {
+    reportCaughtError("Guide Book", "show documentation", error);
+  }
+};
+world.afterEvents.itemUse.subscribe(
+  profileCallback("customComponents/guidebook/event:ItemUseAfterEventSignal", ({ source, itemStack }) => {
+    if (!(source instanceof Player) || itemStack?.typeId !== GUIDEBOOK_ID) return;
+    deferNextTick("customComponents/guidebook", "gameplay", () => void showGuidebook(source));
+  }),
+);
+world.afterEvents.playerSpawn.subscribe(
+  profileCallback(
+    "customComponents/guidebook/event:PlayerSpawnAfterEventSignal",
+    ({ player, initialSpawn }) => {
+      if (initialSpawn)
+        deferTimeout("customComponents/guidebook", "gameplay", () => ensureGuidebook(player), 5);
+    },
+  ),
+);

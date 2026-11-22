@@ -58,14 +58,45 @@ export type ContactStats = {
 const states = new Map<string, StormState>(),
   obstructions = new Map<string, Obstruction>(),
   recent = new Map<string, number>();
-type PoseContact={storm:Entity;owner:TentacleChannel;sweeps:readonly (readonly [Vector3,Vector3])[];impact?:Vector3;obstruction?:Vector3;onImpact:(point:Vector3)=>void;tick:number};
-const poseContacts=new Map<string,PoseContact>();
-export const clearTentaclePoseContact=(storm:Entity,owner:TentacleChannel)=>poseContacts.delete(`${storm.id}:${owner}`);
-export const queueTentaclePoseContact=(storm:Entity,owner:TentacleChannel,sweeps:PoseContact["sweeps"],onImpact:PoseContact["onImpact"],impact?:Vector3,obstruction?:Vector3)=>{
- if(!storm.isValid||owner!==undefined&&/^destroyer_a[1-5]$/.test(owner)&&stormA1CombatDisabled(storm,Number(owner.slice(-1)))||!isTentacleManaged(storm,owner)||getTentacleActionValues(storm)[TENTACLE_CHANNELS.indexOf(owner)]!==1||sweeps.length>6||![...sweeps.flat(),...(impact?[impact]:[]),...(obstruction?[obstruction]:[])].every(p=>[p.x,p.y,p.z].every(Number.isFinite)))return false;
- const key=`${storm.id}:${owner}`,previous=poseContacts.get(key);if(!previous&&poseContacts.size>=8)return false;
- if(previous?.impact&&!impact&&system.currentTick-previous.tick<=2)return true;
- poseContacts.set(key,{storm,owner,sweeps,onImpact,impact,obstruction,tick:system.currentTick});return true;
+type PoseContact = {
+  storm: Entity;
+  owner: TentacleChannel;
+  sweeps: readonly (readonly [Vector3, Vector3])[];
+  impact?: Vector3;
+  obstruction?: Vector3;
+  onImpact: (point: Vector3) => void;
+  tick: number;
+};
+const poseContacts = new Map<string, PoseContact>();
+export const clearTentaclePoseContact = (storm: Entity, owner: TentacleChannel) =>
+  poseContacts.delete(`${storm.id}:${owner}`);
+export const queueTentaclePoseContact = (
+  storm: Entity,
+  owner: TentacleChannel,
+  sweeps: PoseContact["sweeps"],
+  onImpact: PoseContact["onImpact"],
+  impact?: Vector3,
+  obstruction?: Vector3,
+) => {
+  if (
+    !storm.isValid ||
+    (owner !== undefined &&
+      /^destroyer_a[1-5]$/.test(owner) &&
+      stormA1CombatDisabled(storm, Number(owner.slice(-1)))) ||
+    !isTentacleManaged(storm, owner) ||
+    getTentacleActionValues(storm)[TENTACLE_CHANNELS.indexOf(owner)] !== 1 ||
+    sweeps.length > 6 ||
+    ![...sweeps.flat(), ...(impact ? [impact] : []), ...(obstruction ? [obstruction] : [])].every((p) =>
+      [p.x, p.y, p.z].every(Number.isFinite),
+    )
+  )
+    return false;
+  const key = `${storm.id}:${owner}`,
+    previous = poseContacts.get(key);
+  if (!previous && poseContacts.size >= 8) return false;
+  if (previous?.impact && !impact && system.currentTick - previous.tick <= 2) return true;
+  poseContacts.set(key, { storm, owner, sweeps, onImpact, impact, obstruction, tick: system.currentTick });
+  return true;
 };
 type OwnerReport = {
   mode: string;
@@ -88,11 +119,7 @@ const debug = new Map<
   contactExplosions = new Map<string, number>();
 export const toggleContactDebug = (storm: Entity, owner?: TentacleChannel) => {
   const previous = debug.get(storm.id);
-  if (
-    previous &&
-    previous.until > system.currentTick &&
-    previous.owner === owner
-  ) {
+  if (previous && previous.until > system.currentTick && previous.owner === owner) {
     debug.delete(storm.id);
     return false;
   }
@@ -119,27 +146,22 @@ export const contactDebugReport = (storm: Entity) => {
         .join("\n")
     : "Contact debug is OFF.";
 };
-world.beforeEvents.explosion.subscribe(profileCallback("systems/tentacleContact/event:ExplosionBeforeEventSignal",(event) => {
-  const id = event.source?.id;
-  if (!id || !contactExplosions.has(id)) return;
-  contactExplosions.delete(id);
-  try {
-    const blocks = event.getImpactedBlocks();
-    event.setImpactedBlocks(
-      blocks
-        .slice(0, 256)
-        .filter((block) => canStormDestroy(block, getStormBlockFilters())),
-    );
-  } catch (error) {
-    event.cancel = true;
-    reportCaughtError(
-      "systems/tentacleContact",
-      "filter contact explosion",
-      error,
-      { cooldownTicks: 100 },
-    );
-  }
-}));
+world.beforeEvents.explosion.subscribe(
+  profileCallback("systems/tentacleContact/event:ExplosionBeforeEventSignal", (event) => {
+    const id = event.source?.id;
+    if (!id || !contactExplosions.has(id)) return;
+    contactExplosions.delete(id);
+    try {
+      const blocks = event.getImpactedBlocks();
+      event.setImpactedBlocks(
+        blocks.slice(0, 256).filter((block) => canStormDestroy(block, getStormBlockFilters())),
+      );
+    } catch (error) {
+      event.cancel = true;
+      reportCaughtError("systems/tentacleContact", "filter contact explosion", error, { cooldownTicks: 100 });
+    }
+  }),
+);
 let stormCursor = 0,
   obstructionCursor = 0,
   lastTick = -1,
@@ -147,9 +169,7 @@ let stormCursor = 0,
   config: ContactConfig;
 const number = (key: string, fallback: number, min: number, max: number) => {
   const value = Number(Config.get(`tentacles.contact.${key}`, fallback));
-  return Number.isFinite(value)
-    ? Math.max(min, Math.min(max, value))
-    : fallback;
+  return Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
 };
 const readConfig = () => ({
   enabled: Config.get<boolean>("tentacles.contact.enabled", true) !== false,
@@ -169,11 +189,9 @@ const settings = () => {
   }
   return config;
 };
-const distance = (a: Vector3, b: Vector3) =>
-  Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+const distance = (a: Vector3, b: Vector3) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 const loaded = (dimension: Dimension, p: Vector3) => {
-  if (p.y < dimension.heightRange.min || p.y >= dimension.heightRange.max)
-    return false;
+  if (p.y < dimension.heightRange.min || p.y >= dimension.heightRange.max) return false;
   const key = `unloaded:${dimension.id}:${Math.floor(p.x / 16)}:${Math.floor(p.z / 16)}`;
   if ((recent.get(key) ?? -1) > system.currentTick) return false;
   if (dimension.isChunkLoaded(p)) return true;
@@ -184,29 +202,23 @@ const nearPlayer = (storm: Entity, cutoff: number) =>
   !cutoff ||
   (cache.players ?? []).some(
     (p) =>
-      p.isValid &&
-      p.dimension.id === storm.dimension.id &&
-      distance(p.location, storm.location) <= cutoff,
+      p.isValid && p.dimension.id === storm.dimension.id && distance(p.location, storm.location) <= cutoff,
   );
 
-export const selectContactOwner = (
-  storm: Entity,
-  target: Vector3,
-): TentacleChannel | undefined => {
+export const selectContactOwner = (storm: Entity, target: Vector3): TentacleChannel | undefined => {
   const form = contactForm(storm);
   if (!form) return;
-  const profiles = contactProfiles(form, storm.id).filter((p) => p.slot < 7&&!(/^destroyer_a[1-5]$/.test(p.owner)&&stormA1CombatDisabled(storm,Number(p.owner.slice(-1))))&&!isTentacleManaged(storm,p.owner)),
+  const profiles = contactProfiles(form, storm.id).filter(
+      (p) =>
+        p.slot < 7 &&
+        !(/^destroyer_a[1-5]$/.test(p.owner) && stormA1CombatDisabled(storm, Number(p.owner.slice(-1)))) &&
+        !isTentacleManaged(storm, p.owner),
+    ),
     yaw = storm.getRotation().y;
   return profiles.sort(
     (a, b) =>
-      distance(
-        contactPoint(storm.location, yaw, a, system.currentTick, 30, 0.65),
-        target,
-      ) -
-      distance(
-        contactPoint(storm.location, yaw, b, system.currentTick, 30, 0.65),
-        target,
-      ),
+      distance(contactPoint(storm.location, yaw, a, system.currentTick, 30, 0.65), target) -
+      distance(contactPoint(storm.location, yaw, b, system.currentTick, 30, 0.65), target),
   )[0]?.owner;
 };
 export const queueTentacleObstruction = (
@@ -215,12 +227,7 @@ export const queueTentacleObstruction = (
   target: Vector3,
   owner?: TentacleChannel,
 ): boolean => {
-  if (
-    ![start.x, start.y, start.z, target.x, target.y, target.z].every(
-      Number.isFinite,
-    )
-  )
-    return false;
+  if (![start.x, start.y, start.z, target.x, target.y, target.z].every(Number.isFinite)) return false;
   if (storm.typeId === "minecraft:ender_dragon" && !owner) return false;
   const key = `${storm.id}:${owner ?? "commanded"}`;
   if (obstructions.has(key) || obstructions.size >= 64) return false;
@@ -243,10 +250,7 @@ const emptyStats = (): ContactStats => ({
   removed: 0,
   perStorm: {},
 });
-export const runTentacleContact = (
-  tick: number,
-  pressure: number,
-): ContactStats => {
+export const runTentacleContact = (tick: number, pressure: number): ContactStats => {
   const stats = emptyStats(),
     cfg = settings();
   if (lastTick === tick) return stats;
@@ -270,12 +274,7 @@ export const runTentacleContact = (
   let effects = 0,
     particles = 0;
   const effectLimit = Math.max(1, Math.floor(4 * scale));
-  const marker = (
-    storm: Entity,
-    owner: TentacleChannel | undefined,
-    id: string,
-    point: Vector3,
-  ) => {
+  const marker = (storm: Entity, owner: TentacleChannel | undefined, id: string, point: Vector3) => {
     const entry = debug.get(storm.id);
     if (
       !entry ||
@@ -289,12 +288,7 @@ export const runTentacleContact = (
     try {
       storm.dimension.spawnParticle(id, point);
     } catch (error) {
-      reportCaughtError(
-        "systems/tentacleContact",
-        "draw contact debug",
-        error,
-        { cooldownTicks: 100 },
-      );
+      reportCaughtError("systems/tentacleContact", "draw contact debug", error, { cooldownTicks: 100 });
     }
   };
   const canProbe = (storm: Entity) =>
@@ -309,39 +303,35 @@ export const runTentacleContact = (
     radius: number,
     owner?: TentacleChannel,
     report?: OwnerReport,
-    centered=false,
-    normal?:Vector3,
-    motion?:Vector3,
+    centered = false,
+    normal?: Vector3,
+    motion?: Vector3,
   ) => {
-    const procedural=owner!==undefined&&isTentacleManaged(storm,owner);
-    const effect = centered?point:{ x: point.x + 0.5, y: point.y + 0.5, z: point.z + 0.5 },
+    const procedural = owner !== undefined && isTentacleManaged(storm, owner);
+    const effect = centered ? point : { x: point.x + 0.5, y: point.y + 0.5, z: point.z + 0.5 },
       key = `effect:${storm.id}`,
       surface = `surface:${storm.dimension.id}:${Math.floor(point.x / 4)}:${Math.floor(point.y / 4)}:${Math.floor(point.z / 4)}`;
-    if (
-      effects < effectLimit &&
-      (recent.get(key) ?? -1) <= tick &&
-      (recent.get(surface) ?? -1) <= tick
-    ) {
-      recent.set(key,tick+10);recent.set(surface,tick+40);effects++;
+    if (effects < effectLimit && (recent.get(key) ?? -1) <= tick && (recent.get(surface) ?? -1) <= tick) {
+      recent.set(key, tick + 10);
+      recent.set(surface, tick + 40);
+      effects++;
       try {
-        if(procedural){const accepted=queueStormContactExplosion(storm.id,storm.dimension,effect,normal,motion);if(accepted&&report)report.explosionsRequested++;return accepted;}
-        const entity = storm.dimension.spawnEntity(
-          "decayed:storm_explosion",
-          effect,
-        );
-        if(!entity?.isValid)throw new Error("storm_explosion spawn returned no valid entity");
+        if (procedural) {
+          const accepted = queueStormContactExplosion(storm.id, storm.dimension, effect, normal, motion);
+          if (accepted && report) report.explosionsRequested++;
+          return accepted;
+        }
+        const entity = storm.dimension.spawnEntity("decayed:storm_explosion", effect);
+        if (!entity?.isValid) throw new Error("storm_explosion spawn returned no valid entity");
         contactExplosions.set(entity.id, tick + 100);
         if (report) report.explosionsSpawned++;
         marker(storm, owner, "decayed_debug:node", effect);
         marker(storm, owner, "decayed_debug:target", effect);
         return true;
       } catch (error) {
-        reportCaughtError(
-          "systems/tentacleContact",
-          "spawn contact explosion",
-          error,
-          { cooldownTicks: 100 },
-        );
+        reportCaughtError("systems/tentacleContact", "spawn contact explosion", error, {
+          cooldownTicks: 100,
+        });
       }
     }
     return false;
@@ -353,7 +343,7 @@ export const runTentacleContact = (
     radius: number,
     owner?: TentacleChannel,
     report?: OwnerReport,
-    obstruction?:Vector3,
+    obstruction?: Vector3,
   ) => {
     if (!canProbe(storm)) return;
     stats.probes++;
@@ -366,11 +356,7 @@ export const runTentacleContact = (
       z: (from.z + to.z) / 2,
     };
     // Short segments plus three chunk guards avoid repeatedly probing unloaded terrain.
-    if (
-      !loaded(storm.dimension, from) ||
-      !loaded(storm.dimension, midpoint) ||
-      !loaded(storm.dimension, to)
-    )
+    if (!loaded(storm.dimension, from) || !loaded(storm.dimension, midpoint) || !loaded(storm.dimension, to))
       return;
     const key = `ray:${storm.dimension.id}:${Math.floor(from.x)}:${Math.floor(from.y)}:${Math.floor(from.z)}:${Math.floor(to.x)}:${Math.floor(to.y)}:${Math.floor(to.z)}`;
     if ((recent.get(key) ?? -1) > tick) return;
@@ -380,25 +366,87 @@ export const runTentacleContact = (
       y: (to.y - from.y) / length,
       z: (to.z - from.z) / length,
     };
-    const hit = (countRuntimeOperation("raycasts"),storm.dimension.getBlockFromRay(from, direction, {
-      maxDistance: length,
-      includeLiquidBlocks: false,
-      includePassableBlocks: false,
-    }));
-    if (hit && (!obstruction||distance(hit.block.location,obstruction)<0.01) && canStormDestroy(hit.block, filters) && !hit.block.isLiquid) {
+    const hit =
+      (countRuntimeOperation("raycasts"),
+      storm.dimension.getBlockFromRay(from, direction, {
+        maxDistance: length,
+        includeLiquidBlocks: false,
+        includePassableBlocks: false,
+      }));
+    if (
+      hit &&
+      (!obstruction || distance(hit.block.location, obstruction) < 0.01) &&
+      canStormDestroy(hit.block, filters) &&
+      !hit.block.isLiquid
+    ) {
       if (report) report.terrainHits++;
       marker(storm, owner, "decayed_debug:target", hit.block.location);
-      if(removeContact(storm,hit.block.location,radius,owner,report,false,({Up:{x:0,y:1,z:0},Down:{x:0,y:-1,z:0},East:{x:1,y:0,z:0},West:{x:-1,y:0,z:0},South:{x:0,y:0,z:1},North:{x:0,y:0,z:-1}} as Record<string,Vector3>)[hit.face],direction))return hit.block.location;
+      if (
+        removeContact(
+          storm,
+          hit.block.location,
+          radius,
+          owner,
+          report,
+          false,
+          (
+            {
+              Up: { x: 0, y: 1, z: 0 },
+              Down: { x: 0, y: -1, z: 0 },
+              East: { x: 1, y: 0, z: 0 },
+              West: { x: -1, y: 0, z: 0 },
+              South: { x: 0, y: 0, z: 1 },
+              North: { x: 0, y: 0, z: -1 },
+            } as Record<string, Vector3>
+          )[hit.face],
+          direction,
+        )
+      )
+        return hit.block.location;
     }
   };
-  for(const[key,contact]of poseContacts){
-    if(/^destroyer_a[1-5]$/.test(contact.owner)&&stormA1CombatDisabled(contact.storm,Number(contact.owner.slice(-1)))||tick-contact.tick>2||!contact.storm.isValid||!isTentacleManaged(contact.storm,contact.owner)||getTentacleActionValues(contact.storm)[TENTACLE_CHANNELS.indexOf(contact.owner)]!==1||!contactForm(contact.storm)){poseContacts.delete(key);continue;}
-    try{
-      let impact:Vector3|undefined;
-      if(!impact&&contact.impact&&loaded(contact.storm.dimension,contact.impact)&&(!contact.obstruction||loaded(contact.storm.dimension,contact.obstruction)&&canStormDestroy((countRuntimeOperation("blockQueries"),contact.storm.dimension.getBlock(contact.obstruction)),filters))&&canProbe(contact.storm)&&removeContact(contact.storm,contact.impact,1,contact.owner,undefined,true))impact=contact.impact;
-      if(!impact)for(const[from,to]of contact.sweeps){impact=probe(contact.storm,from,to,1,contact.owner,undefined,contact.obstruction);if(impact)break;}
-      if(impact){contact.onImpact(impact);poseContacts.delete(key);}
-    }catch(error){poseContacts.delete(key);reportCaughtError("systems/tentacleContact","sample procedural owner",error,{cooldownTicks:100});}
+  for (const [key, contact] of poseContacts) {
+    if (
+      (/^destroyer_a[1-5]$/.test(contact.owner) &&
+        stormA1CombatDisabled(contact.storm, Number(contact.owner.slice(-1)))) ||
+      tick - contact.tick > 2 ||
+      !contact.storm.isValid ||
+      !isTentacleManaged(contact.storm, contact.owner) ||
+      getTentacleActionValues(contact.storm)[TENTACLE_CHANNELS.indexOf(contact.owner)] !== 1 ||
+      !contactForm(contact.storm)
+    ) {
+      poseContacts.delete(key);
+      continue;
+    }
+    try {
+      let impact: Vector3 | undefined;
+      if (
+        !impact &&
+        contact.impact &&
+        loaded(contact.storm.dimension, contact.impact) &&
+        (!contact.obstruction ||
+          (loaded(contact.storm.dimension, contact.obstruction) &&
+            canStormDestroy(
+              (countRuntimeOperation("blockQueries"), contact.storm.dimension.getBlock(contact.obstruction)),
+              filters,
+            ))) &&
+        canProbe(contact.storm) &&
+        removeContact(contact.storm, contact.impact, 1, contact.owner, undefined, true)
+      )
+        impact = contact.impact;
+      if (!impact)
+        for (const [from, to] of contact.sweeps) {
+          impact = probe(contact.storm, from, to, 1, contact.owner, undefined, contact.obstruction);
+          if (impact) break;
+        }
+      if (impact) {
+        contact.onImpact(impact);
+        poseContacts.delete(key);
+      }
+    } catch (error) {
+      poseContacts.delete(key);
+      reportCaughtError("systems/tentacleContact", "sample procedural owner", error, { cooldownTicks: 100 });
+    }
   }
   const frames: Frame[] = [],
     dragons = cache.dragons ?? [];
@@ -418,7 +466,12 @@ export const runTentacleContact = (
         states.set(storm.id, state);
       }
       state.seen = tick;
-      const profiles = contactProfiles(form, storm.id).filter(p=>!(/^destroyer_a[1-5]$/.test(p.owner)&&stormA1CombatDisabled(storm,Number(p.owner.slice(-1))))&&!isTentacleManaged(storm,p.owner)),
+      const profiles = contactProfiles(form, storm.id).filter(
+          (p) =>
+            !(
+              /^destroyer_a[1-5]$/.test(p.owner) && stormA1CombatDisabled(storm, Number(p.owner.slice(-1)))
+            ) && !isTentacleManaged(storm, p.owner),
+        ),
         modes = getTentacleActionValues(storm);
       for (const p of profiles) {
         const mode = modes[p.slot],
@@ -433,12 +486,7 @@ export const runTentacleContact = (
       }
       frames.push({ storm, state, profiles, modes });
     } catch (error) {
-      reportCaughtError(
-        "systems/tentacleContact",
-        "read Storm contact state",
-        error,
-        { cooldownTicks: 100 },
-      );
+      reportCaughtError("systems/tentacleContact", "read Storm contact state", error, { cooldownTicks: 100 });
     }
   }
   if (dragons.length) stormCursor = (stormCursor + 1) % dragons.length;
@@ -453,10 +501,7 @@ export const runTentacleContact = (
     const yaw = storm.getRotation().y,
       age = attack ? tick - owner.start : undefined;
     const entry = debug.get(storm.id),
-      show =
-        entry &&
-        entry.until > tick &&
-        (!entry.owner || entry.owner === p.owner);
+      show = entry && entry.until > tick && (!entry.owner || entry.owner === p.owner);
     let report: OwnerReport | undefined;
     if (show) {
       report = entry.reports.get(p.owner);
@@ -481,23 +526,10 @@ export const runTentacleContact = (
     }
     const draw = !!report && tick >= report.nextDraw;
     if (draw) report!.nextDraw = tick + 10;
-    const volume = contactVolume(
-      p,
-      yaw,
-      attack ? cfg.attackRadius : cfg.idleRadius,
-    );
+    const volume = contactVolume(p, yaw, attack ? cfg.attackRadius : cfg.idleRadius);
     if (draw)
-      marker(
-        storm,
-        p.owner,
-        "decayed_debug:node",
-        contactPoint(storm.location, yaw, p, tick, age, 0),
-      );
-    for (
-      let i = 0;
-      i < (attack ? 3 : p.large ? 2 : 1) && canProbe(storm);
-      i++
-    ) {
+      marker(storm, p.owner, "decayed_debug:node", contactPoint(storm.location, yaw, p, tick, age, 0));
+    for (let i = 0; i < (attack ? 3 : p.large ? 2 : 1) && canProbe(storm); i++) {
       const sample = owner.sample++,
         fraction = [0.4, 0.65, 0.9][sample % 3],
         center = contactPoint(storm.location, yaw, p, tick, age, fraction),
@@ -531,51 +563,36 @@ export const runTentacleContact = (
         storm,
         from,
         to,
-        p.radius *
-          Math.max(p.scale.x, p.scale.y, p.scale.z) *
-          (attack ? cfg.attackRadius : cfg.idleRadius),
+        p.radius * Math.max(p.scale.x, p.scale.y, p.scale.z) * (attack ? cfg.attackRadius : cfg.idleRadius),
         p.owner,
         report,
       );
     }
     return true;
   };
-  for (
-    let round = 0;
-    round < attackLimit && stats.attackOwners < attackLimit;
-    round++
-  )
+  for (let round = 0; round < attackLimit && stats.attackOwners < attackLimit; round++)
     for (const frame of frames) {
       if (stats.attackOwners >= attackLimit) break;
-      const attacks = frame.profiles.filter((p) =>
-        ownerIsAttacking(p, frame.modes[p.slot]),
-      );
+      const attacks = frame.profiles.filter((p) => ownerIsAttacking(p, frame.modes[p.slot]));
       if (!attacks.length) continue;
       const p = attacks[frame.state.attackCursor++ % attacks.length];
       try {
         sampleOwner(frame, p, true);
       } catch (error) {
-        reportCaughtError(
-          "systems/tentacleContact",
-          "sample attacking owner",
-          error,
-          { cooldownTicks: 100 },
-        );
+        reportCaughtError("systems/tentacleContact", "sample attacking owner", error, { cooldownTicks: 100 });
       }
     }
   const jobs = [...obstructions.entries()];
-  for (
-    let i = 0;
-    i < Math.min(jobs.length, 4) && stats.probes < probeLimit;
-    i++
-  ) {
+  for (let i = 0; i < Math.min(jobs.length, 4) && stats.probes < probeLimit; i++) {
     const [key, job] = jobs[(obstructionCursor + i) % jobs.length],
       storm = job.storm;
     try {
       if (
         !storm.isValid ||
-        (job.owner!==undefined&&/^destroyer_a[1-5]$/.test(job.owner)&&stormA1CombatDisabled(storm,Number(job.owner.slice(-1)))) ||
-        (job.owner!==undefined&&isTentacleManaged(storm,job.owner)) ||
+        (job.owner !== undefined &&
+          /^destroyer_a[1-5]$/.test(job.owner) &&
+          stormA1CombatDisabled(storm, Number(job.owner.slice(-1)))) ||
+        (job.owner !== undefined && isTentacleManaged(storm, job.owner)) ||
         tick >= job.expires ||
         !nearPlayer(storm, cfg.distance)
       ) {
@@ -585,16 +602,8 @@ export const runTentacleContact = (
       let profile: ContactProfile | undefined;
       if (job.owner) {
         const form = contactForm(storm);
-        profile =
-          form &&
-          contactProfiles(form, storm.id).find((p) => p.owner === job.owner);
-        if (
-          !profile ||
-          !ownerIsAttacking(
-            profile,
-            getTentacleActionValues(storm)[profile.slot],
-          )
-        ) {
+        profile = form && contactProfiles(form, storm.id).find((p) => p.owner === job.owner);
+        if (!profile || !ownerIsAttacking(profile, getTentacleActionValues(storm)[profile.slot])) {
           obstructions.delete(key);
           continue;
         }
@@ -634,10 +643,7 @@ export const runTentacleContact = (
           forward < -profile.radius ||
           forward > profile.root + profile.reach + 4 ||
           side > Math.max(profile.root, forward) * 0.8 + profile.radius ||
-          Math.abs(
-            (local.y - profile.offset.y) / profile.scale.y - profile.height,
-          ) >
-            profile.drop + 4
+          Math.abs((local.y - profile.offset.y) / profile.scale.y - profile.height) > profile.drop + 4
         )
           continue;
       }
@@ -645,20 +651,13 @@ export const runTentacleContact = (
         storm,
         { x: point.x, y: point.y + 1, z: point.z },
         { x: point.x, y: point.y - 1, z: point.z },
-        (profile
-          ? profile.radius *
-            Math.max(profile.scale.x, profile.scale.y, profile.scale.z)
-          : 1) * cfg.attackRadius,
+        (profile ? profile.radius * Math.max(profile.scale.x, profile.scale.y, profile.scale.z) : 1) *
+          cfg.attackRadius,
         job.owner,
       );
     } catch (error) {
       obstructions.delete(key);
-      reportCaughtError(
-        "systems/tentacleContact",
-        "clear attack obstruction",
-        error,
-        { cooldownTicks: 100 },
-      );
+      reportCaughtError("systems/tentacleContact", "clear attack obstruction", error, { cooldownTicks: 100 });
     }
   }
   if (jobs.length) obstructionCursor = (obstructionCursor + 1) % jobs.length;
@@ -666,21 +665,14 @@ export const runTentacleContact = (
     for (const frame of frames) {
       if (stats.idleOwners >= idleLimit) break;
       const idle = frame.profiles.filter(
-        (p) =>
-          (p.large ? 0 : p.slot < 13 ? 1 : 2) === group &&
-          !ownerIsAttacking(p, frame.modes[p.slot]),
+        (p) => (p.large ? 0 : p.slot < 13 ? 1 : 2) === group && !ownerIsAttacking(p, frame.modes[p.slot]),
       );
       for (let i = 0; i < idle.length && stats.idleOwners < idleLimit; i++) {
         const p = idle[frame.state.idleCursor++ % idle.length];
         try {
           if (sampleOwner(frame, p, false)) break;
         } catch (error) {
-          reportCaughtError(
-            "systems/tentacleContact",
-            "sample idle owner",
-            error,
-            { cooldownTicks: 100 },
-          );
+          reportCaughtError("systems/tentacleContact", "sample idle owner", error, { cooldownTicks: 100 });
         }
       }
     }
@@ -692,8 +684,7 @@ export const runTentacleContact = (
         clearContactTuning(id);
       }
     for (const [id, entry] of debug) if (entry.until <= tick) debug.delete(id);
-    for (const [id, until] of contactExplosions)
-      if (until <= tick) contactExplosions.delete(id);
+    for (const [id, until] of contactExplosions) if (until <= tick) contactExplosions.delete(id);
   }
   while (recent.size > 2048) recent.delete(recent.keys().next().value!);
   while (states.size > 128) states.delete(states.keys().next().value!);
@@ -710,4 +701,12 @@ registerTickTask({
     runTentacleContact(tick, pressure);
   },
 });
-onStormReloadCleanup(ids=>{for(const id of ids){states.delete(id);debug.delete(id);clearContactTuning(id)}for(const [key,contact] of poseContacts)if(ids.has(contact.storm.id))poseContacts.delete(key);for(const [key,obstruction] of obstructions)if(ids.has(obstruction.storm.id))obstructions.delete(key)});
+onStormReloadCleanup((ids) => {
+  for (const id of ids) {
+    states.delete(id);
+    debug.delete(id);
+    clearContactTuning(id);
+  }
+  for (const [key, contact] of poseContacts) if (ids.has(contact.storm.id)) poseContacts.delete(key);
+  for (const [key, obstruction] of obstructions) if (ids.has(obstruction.storm.id)) obstructions.delete(key);
+});

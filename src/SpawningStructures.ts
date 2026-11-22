@@ -3,8 +3,9 @@ import { reportCaughtError } from "./core/diagnostics.js";
 import { BlockPermutation, world } from "@minecraft/server";
 import type { Block, Entity, Player } from "@minecraft/server";
 
-let airPermutationCache:BlockPermutation|undefined;
-const airPermutation=():BlockPermutation=>airPermutationCache??=BlockPermutation.resolve("minecraft:air");
+let airPermutationCache: BlockPermutation | undefined;
+const airPermutation = (): BlockPermutation =>
+  (airPermutationCache ??= BlockPermutation.resolve("minecraft:air"));
 
 const SKULL_ID = "minecraft:wither_skeleton_skull";
 const CORE_IDS = ["minecraft:command_block", "decayed:command_block"];
@@ -13,32 +14,34 @@ const SOUL_SAND_ID = "minecraft:soul_sand";
 /**
  * Returns true if the given block is a core block (center of the T).
  */
-function isCore(block:Block|undefined|null):block is Block {
+function isCore(block: Block | undefined | null): block is Block {
   return !!block && CORE_IDS.includes(block.typeId);
 }
 
 /**
  * Returns true if the given block is soul sand (base/arms).
  */
-function isSoulSand(block:Block|undefined|null):block is Block {
+function isSoulSand(block: Block | undefined | null): block is Block {
   return !!block && block.typeId === SOUL_SAND_ID;
 }
 
 /**
  * Returns true if the given block is a wither skeleton skull.
  */
-function isSkull(block:Block|undefined|null):block is Block {
+function isSkull(block: Block | undefined | null): block is Block {
   return !!block && block.typeId === SKULL_ID;
 }
 
 /**
  * Clears a block safely to air.
  */
-function clearBlock(block:Block|undefined|null):void {
+function clearBlock(block: Block | undefined | null): void {
   if (!block) return;
   try {
     block.setPermutation(airPermutation());
-  } catch(error){reportCaughtError("SpawningStructures","block.setPermutation(AIR_PERM); at source line 38",error);}
+  } catch (error) {
+    reportCaughtError("SpawningStructures", "block.setPermutation(AIR_PERM); at source line 38", error);
+  }
 }
 
 /**
@@ -51,7 +54,7 @@ function clearBlock(block:Block|undefined|null):void {
  * @param {import("@minecraft/server").Player} player
  * @returns {boolean} true if a Wither Storm was spawned
  */
-function tryBuildStormAtCore(coreBlock:Block,player:Player):boolean {
+function tryBuildStormAtCore(coreBlock: Block, player: Player): boolean {
   if (!coreBlock || !coreBlock.dimension) return false;
   if (!isCore(coreBlock)) return false;
 
@@ -97,19 +100,22 @@ function tryBuildStormAtCore(coreBlock:Block,player:Player):boolean {
 
   // We have a valid structure → spawn commanded wither
   const spawnLoc = centerBelow.location;
-  let entity:Entity;
-    try {
-    player.runCommand(
-      "execute as @e[type=player,r=60] run music play music.commanded_born_theme 1 1"
-    );
-  } catch(error){reportCaughtError("SpawningStructures","player.runCommand( \"execute as @e[type=player,r=60] run music play music.commanded_born_theme 1 1\" ); at source line 102",error);}
+  let entity: Entity;
   try {
-    entity = dim.spawnEntity("minecraft:ender_dragon", spawnLoc, {spawnEvent:"decayed:catalyst_spawn"});
+    player.runCommand("execute as @e[type=player,r=60] run music play music.commanded_born_theme 1 1");
+  } catch (error) {
+    reportCaughtError(
+      "SpawningStructures",
+      'player.runCommand( "execute as @e[type=player,r=60] run music play music.commanded_born_theme 1 1" ); at source line 102',
+      error,
+    );
+  }
+  try {
+    entity = dim.spawnEntity("minecraft:ender_dragon", spawnLoc, { spawnEvent: "decayed:catalyst_spawn" });
   } catch (e) {
-    reportCaughtError("SpawningStructures","spawn commanded wither",e,{level:"error"});
+    reportCaughtError("SpawningStructures", "spawn commanded wither", e, { level: "error" });
     return false;
   }
-
 
   // Clear core, base, skulls, and arms
   try {
@@ -131,7 +137,7 @@ function tryBuildStormAtCore(coreBlock:Block,player:Player):boolean {
       clearBlock(southAbove);
     }
   } catch (e) {
-    reportCaughtError("SpawningStructures","clear completed storm structure",e,{level:"error"});
+    reportCaughtError("SpawningStructures", "clear completed storm structure", e, { level: "error" });
   }
 
   // Face the summoner
@@ -139,12 +145,24 @@ function tryBuildStormAtCore(coreBlock:Block,player:Player):boolean {
     if (player && player.dimension === dim) {
       entity.teleport(entity.location, { facingLocation: player.location });
     }
-  } catch(error){reportCaughtError("SpawningStructures","if (player && player.dimension === dim) { entity.teleport(entity.location, { facingLocation: player.location }); } at source line 139",error);}
+  } catch (error) {
+    reportCaughtError(
+      "SpawningStructures",
+      "if (player && player.dimension === dim) { entity.teleport(entity.location, { facingLocation: player.location }); } at source line 139",
+      error,
+    );
+  }
 
   // Spawn explosion for effect
   try {
     dim.createExplosion(entity.location, 1);
-  } catch(error){reportCaughtError("SpawningStructures","dim.createExplosion(entity.location, 1); at source line 144",error);}
+  } catch (error) {
+    reportCaughtError(
+      "SpawningStructures",
+      "dim.createExplosion(entity.location, 1); at source line 144",
+      error,
+    );
+  }
 
   return true;
 }
@@ -152,8 +170,8 @@ function tryBuildStormAtCore(coreBlock:Block,player:Player):boolean {
 /**
  * Gathers possible core blocks to test for Wither Storm multiblock.
  */
-function getCandidateCoresFromPlacedBlock(block:Block):Set<Block> {
-  const cores=new Set<Block>();
+function getCandidateCoresFromPlacedBlock(block: Block): Set<Block> {
+  const cores = new Set<Block>();
   if (!block) return cores;
 
   // If player placed a skull → check below and around
@@ -189,22 +207,24 @@ function getCandidateCoresFromPlacedBlock(block:Block):Set<Block> {
 }
 
 // -------------- EVENT HANDLER ------------------
-world.afterEvents.playerPlaceBlock.subscribe(profileCallback("SpawningStructures/event:PlayerPlaceBlockAfterEventSignal",(event) => {
-  const { block, player } = event;
+world.afterEvents.playerPlaceBlock.subscribe(
+  profileCallback("SpawningStructures/event:PlayerPlaceBlockAfterEventSignal", (event) => {
+    const { block, player } = event;
 
-  try {
-    if (!block) return;
+    try {
+      if (!block) return;
 
-    const isRelevant = isSkull(block) || isCore(block);
-    if (!isRelevant) return;
+      const isRelevant = isSkull(block) || isCore(block);
+      if (!isRelevant) return;
 
-    const cores = getCandidateCoresFromPlacedBlock(block);
-    for (const core of cores) {
-      if (tryBuildStormAtCore(core, player)) {
-        return;
+      const cores = getCandidateCoresFromPlacedBlock(block);
+      for (const core of cores) {
+        if (tryBuildStormAtCore(core, player)) {
+          return;
+        }
       }
+    } catch (e) {
+      reportCaughtError("SpawningStructures", "handle placed Wither Storm structure", e, { level: "error" });
     }
-  } catch (e) {
-    reportCaughtError("SpawningStructures","handle placed Wither Storm structure",e,{level:"error"});
-  }
-}));
+  }),
+);

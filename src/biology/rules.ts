@@ -4,21 +4,13 @@ export const SICKNESS_EXPOSURE = 400,
 export const sicknessStage = (age: number): number =>
   Math.min(SICKNESS_MAX, 1 + Math.floor(Math.max(0, age) / SICKNESS_STEP));
 export const sicknessCap = (age: number): number => 20 - sicknessStage(age);
-export const sicknessDiseaseStage = (
-  age: number,
-  duration = SICKNESS_STEP * 4,
-): number =>
+export const sicknessDiseaseStage = (age: number, duration = SICKNESS_STEP * 4): number =>
   Math.min(5, 1 + Math.floor(Math.max(0, age) / Math.max(1, duration)));
-export const sicknessStageProgress = (
-  age: number,
-  duration = SICKNESS_STEP * 4,
-): number => {
+export const sicknessStageProgress = (age: number, duration = SICKNESS_STEP * 4): number => {
   const stage = sicknessDiseaseStage(age, duration),
     lower = (stage - 1) * Math.max(1, duration),
     upper = stage * Math.max(1, duration);
-  return stage === 5
-    ? 1
-    : Math.max(0, Math.min(1, (age - lower) / (upper - lower)));
+  return stage === 5 ? 1 : Math.max(0, Math.min(1, (age - lower) / (upper - lower)));
 };
 export const sicknessMobTypes = new Map(
   [
@@ -66,18 +58,9 @@ const originalCorruptedGround = new Set([
 export const corruptedGround = (id: string): boolean =>
   id.startsWith("decayed:withered_") || originalCorruptedGround.has(id);
 export const crumblingBlocks = new Set(
-  [
-    "stone",
-    "deepslate",
-    "tuff",
-    "andesite",
-    "diorite",
-    "granite",
-    "dirt",
-    "gravel",
-    "sand",
-    "red_sand",
-  ].map((id) => "minecraft:" + id),
+  ["stone", "deepslate", "tuff", "andesite", "diorite", "granite", "dirt", "gravel", "sand", "red_sand"].map(
+    (id) => "minecraft:" + id,
+  ),
 );
 export const activeCycle = (cycle: string): boolean =>
   cycle === "destroyer" || cycle === "charged" || cycle === "devour";

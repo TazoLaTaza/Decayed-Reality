@@ -1,1 +1,22 @@
-export const FALLING_EXPLOSION_STATS={affected:0,scanned:0,relevant:0,added:0,processed:0,pending:0,peak:0,dropped:0,duplicates:0,sampledOut:0,stormAdded:0,stormProcessed:0,stormPending:0,stormPeak:0,stormDropped:0,stormLimitedEvents:0,scanMs:0,workerMs:0,peakScanMs:0,peakWorkerMs:0};
+export const FALLING_EXPLOSION_STATS = {
+  affected: 0,
+  scanned: 0,
+  relevant: 0,
+  added: 0,
+  processed: 0,
+  pending: 0,
+  peak: 0,
+  dropped: 0,
+  duplicates: 0,
+  sampledOut: 0,
+  stormAdded: 0,
+  stormProcessed: 0,
+  stormPending: 0,
+  stormPeak: 0,
+  stormDropped: 0,
+  stormLimitedEvents: 0,
+  scanMs: 0,
+  workerMs: 0,
+  peakScanMs: 0,
+  peakWorkerMs: 0,
+};

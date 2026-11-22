@@ -6,9 +6,7 @@ export default commandGroup({
   group: "clusters",
   description: "Wither Storm cluster controls",
   permissionLevel: ADMIN,
-  parameters: [
-    intParam("count", true),
-  ],
+  parameters: [intParam("count", true)],
   commands: {
     spawn: {
       description: "Spawn a batch of clusters",
@@ -19,12 +17,22 @@ export default commandGroup({
         const n = Math.max(1, Math.min(64, Math.floor(Number(ctx.args.count || 1))));
         let made = 0;
         const base = p?.location ?? ctx.origin?.sourceEntity?.location;
-        if(!base)return fail("§cCluster command needs an entity location.");
+        if (!base) return fail("§cCluster command needs an entity location.");
         for (let i = 0; i < n; i++) {
           try {
-            dim.spawnEntity("decayed:cluster", { x: base.x + (Math.random() - 0.5) * 6, y: base.y + 2 + Math.random() * 4, z: base.z + (Math.random() - 0.5) * 6 });
+            dim.spawnEntity("decayed:cluster", {
+              x: base.x + (Math.random() - 0.5) * 6,
+              y: base.y + 2 + Math.random() * 4,
+              z: base.z + (Math.random() - 0.5) * 6,
+            });
             made++;
-          } catch(error){reportCaughtError("commands/clusterCommands","dim.spawnEntity(\"decayed:cluster\", { x: base.x + (Math.random() - 0.5) * 6, y: base.y + 2 + Math.random() * 4, z: base.z + (Math.random() -  at source line 25",error);}
+          } catch (error) {
+            reportCaughtError(
+              "commands/clusterCommands",
+              'dim.spawnEntity("decayed:cluster", { x: base.x + (Math.random() - 0.5) * 6, y: base.y + 2 + Math.random() * 4, z: base.z + (Math.random() -  at source line 25',
+              error,
+            );
+          }
         }
         return ok(`§aSpawned ${made} cluster(s).`);
       },

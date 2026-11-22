@@ -5,7 +5,20 @@ import { ADMIN, commandGroup, enumParam, floatParam, playerParam } from "./commo
 import { fail, normalizeMany, ok, sourcePlayer } from "../systems/commandHelpers.js";
 import { forceStormMusic, getStormMusicDebug, stopStormMusic } from "../world_mechanics/music_themes.js";
 
-const TRACKS=["classic_near","classic_far","huge_near","huge_far","devour_near","devour_far","critical","commanded","blackhole","cave","night","twisted"] as const;
+const TRACKS = [
+  "classic_near",
+  "classic_far",
+  "huge_near",
+  "huge_far",
+  "devour_near",
+  "devour_far",
+  "critical",
+  "commanded",
+  "blackhole",
+  "cave",
+  "night",
+  "twisted",
+] as const;
 const TRACK_ID = Object.freeze({
   classic_near: "music.wither_storm_theme",
   classic_far: "music.far_wither_storm_theme",
@@ -21,12 +34,14 @@ const TRACK_ID = Object.freeze({
   twisted: "music.tension_far_twisted_order",
 });
 
-type TrackName=keyof typeof TRACK_ID;
-function targets(origin:CustomCommandOrigin,selector:unknown):Player[] {
-  const picked=normalizeMany(selector).filter((entity:unknown):entity is Player=>entity instanceof Player);
+type TrackName = keyof typeof TRACK_ID;
+function targets(origin: CustomCommandOrigin, selector: unknown): Player[] {
+  const picked = normalizeMany(selector).filter(
+    (entity: unknown): entity is Player => entity instanceof Player,
+  );
   if (picked.length) return picked;
   const p = sourcePlayer(origin);
-  return p ? [p] : (countRuntimeOperation("entityQueries"),world.getPlayers());
+  return p ? [p] : (countRuntimeOperation("entityQueries"), world.getPlayers());
 }
 
 export default commandGroup({
@@ -43,7 +58,7 @@ export default commandGroup({
       description: "Force a storm music track",
       run(ctx) {
         const track = String(ctx.args.track ?? "classic_near");
-        const id=TRACK_ID[track as TrackName];
+        const id = TRACK_ID[track as TrackName];
         if (!id) return fail("§cUnknown storm music track.");
         const ps = targets(ctx.origin, ctx.args.players);
         const volume = Math.max(0, Math.min(1, Number(ctx.args.volume ?? 1)));
@@ -61,7 +76,9 @@ export default commandGroup({
       description: "Print active music state",
       run(ctx) {
         const ps = targets(ctx.origin, ctx.args.players);
-        return ok(`§7[StormMusic] ${ps.map((p) => `${p.name}:${getStormMusicDebug(p)}`).join(", ") || getStormMusicDebug()}`);
+        return ok(
+          `§7[StormMusic] ${ps.map((p) => `${p.name}:${getStormMusicDebug(p)}`).join(", ") || getStormMusicDebug()}`,
+        );
       },
     },
   },

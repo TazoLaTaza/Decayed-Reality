@@ -5,10 +5,10 @@ import type { Entity } from "@minecraft/server";
 import { isSkin10Dragon } from "./beam_loc.js";
 import { CLUSTER_PROPERTIES } from "../clusters/clusterConfig.js";
 
-export const MOD_ID="decayed" as const;
-export const STORM_HEAD_BEAM_PROPERTY=`${MOD_ID}:has_beam` as const;
+export const MOD_ID = "decayed" as const;
+export const STORM_HEAD_BEAM_PROPERTY = `${MOD_ID}:has_beam` as const;
 
-export const EXCLUDED_TYPES=new Set<string>([
+export const EXCLUDED_TYPES = new Set<string>([
   "minecraft:wither",
   "minecraft:falling_block",
   "minecraft:item",
@@ -23,73 +23,147 @@ export const EXCLUDED_TYPES=new Set<string>([
   "decayed:firework_bundle",
   "misc:beam",
   "misc:crystal",
-  "misc:raycast"
+  "misc:raycast",
 ]);
 
-export const valid=(e:Entity|undefined|null):e is Entity=>{try{return !!e?.isValid}catch(error){reportCaughtError("beam_functions/beam_filters","return !!e?.isValid at source line 28",error);return false}};
-export const hasComponent=(e:Entity,id:string):boolean=>{try{return !!e.hasComponent(id as never)}catch(error){reportCaughtError("beam_functions/beam_filters","return !!e.hasComponent(id as never) at source line 29",error);return false}};
-export const hasFamily=(e:Entity,family:string):boolean=>{try{return !!e.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch(error){reportCaughtError("beam_functions/beam_filters","return !!e.getComponent(\"minecraft:type_family\")?.hasTypeFamily(family) at source line 30",error);return false}};
-export const getBoolProperty=(e:Entity,id:string,fallback=true):boolean=>{try{const v=e.getProperty(id);return typeof v==="boolean"?v:fallback}catch(error){reportCaughtError("beam_functions/beam_filters","const v=e.getProperty(id);return typeof v===\"boolean\"?v:fallback at source line 31",error);return fallback}};
-
-export const isSurvival=(player:Player):boolean=>{
-  try{
-    const gm=player.getGameMode();
-    return gm===GameMode.Survival||String(gm).toLowerCase().includes("survival");
-  }catch(error){reportCaughtError("beam_functions/beam_filters","const gm=player.getGameMode(); return gm===GameMode.Survival||String(gm).toLowerCase().includes(\"survival\"); at source line 37",error);return false}
+export const valid = (e: Entity | undefined | null): e is Entity => {
+  try {
+    return !!e?.isValid;
+  } catch (error) {
+    reportCaughtError("beam_functions/beam_filters", "return !!e?.isValid at source line 28", error);
+    return false;
+  }
+};
+export const hasComponent = (e: Entity, id: string): boolean => {
+  try {
+    return !!e.hasComponent(id as never);
+  } catch (error) {
+    reportCaughtError(
+      "beam_functions/beam_filters",
+      "return !!e.hasComponent(id as never) at source line 29",
+      error,
+    );
+    return false;
+  }
+};
+export const hasFamily = (e: Entity, family: string): boolean => {
+  try {
+    return !!e.getComponent("minecraft:type_family")?.hasTypeFamily(family);
+  } catch (error) {
+    reportCaughtError(
+      "beam_functions/beam_filters",
+      'return !!e.getComponent("minecraft:type_family")?.hasTypeFamily(family) at source line 30',
+      error,
+    );
+    return false;
+  }
+};
+export const getBoolProperty = (e: Entity, id: string, fallback = true): boolean => {
+  try {
+    const v = e.getProperty(id);
+    return typeof v === "boolean" ? v : fallback;
+  } catch (error) {
+    reportCaughtError(
+      "beam_functions/beam_filters",
+      'const v=e.getProperty(id);return typeof v==="boolean"?v:fallback at source line 31',
+      error,
+    );
+    return fallback;
+  }
 };
 
-export const creativeOrSpectator=(player:Player):boolean=>!isSurvival(player);
+export const isSurvival = (player: Player): boolean => {
+  try {
+    const gm = player.getGameMode();
+    return gm === GameMode.Survival || String(gm).toLowerCase().includes("survival");
+  } catch (error) {
+    reportCaughtError(
+      "beam_functions/beam_filters",
+      'const gm=player.getGameMode(); return gm===GameMode.Survival||String(gm).toLowerCase().includes("survival"); at source line 37',
+      error,
+    );
+    return false;
+  }
+};
 
-export const isBeamSource=(e:Entity):boolean=>{
-  if(!valid(e))return false;
+export const creativeOrSpectator = (player: Player): boolean => !isSurvival(player);
 
-  if(e.typeId==="decayed:storm_head"){
-    if(hasComponent(e,"minecraft:is_sheared"))return false;
-    if(e.hasTag("disabled_beam"))return false;
-    if(!getBoolProperty(e,STORM_HEAD_BEAM_PROPERTY,false))return false;
-    if(!getBoolProperty(e,`${MOD_ID}:has_target`,true))return false;
+export const isBeamSource = (e: Entity): boolean => {
+  if (!valid(e)) return false;
+
+  if (e.typeId === "decayed:storm_head") {
+    if (hasComponent(e, "minecraft:is_sheared")) return false;
+    if (e.hasTag("disabled_beam")) return false;
+    if (!getBoolProperty(e, STORM_HEAD_BEAM_PROPERTY, false)) return false;
+    if (!getBoolProperty(e, `${MOD_ID}:has_target`, true)) return false;
     return true;
   }
 
-  if(e.typeId==="minecraft:ender_dragon"){
-    if(!isSkin10Dragon(e))return false;
-    if(hasComponent(e,"minecraft:is_sheared"))return false;
-    if(e.hasTag("disabled_beam"))return false;
-    if(!getBoolProperty(e,STORM_HEAD_BEAM_PROPERTY,false))return false;
+  if (e.typeId === "minecraft:ender_dragon") {
+    if (!isSkin10Dragon(e)) return false;
+    if (hasComponent(e, "minecraft:is_sheared")) return false;
+    if (e.hasTag("disabled_beam")) return false;
+    if (!getBoolProperty(e, STORM_HEAD_BEAM_PROPERTY, false)) return false;
     return true;
   }
-
 
   return false;
 };
 
-export const canTractorPullTarget=(target:Entity):boolean=>{
-  if(!valid(target)||isStormAbsorptionProtectedEntity(target))return false;
-  if(target instanceof Player)return isSurvival(target);
-  if(target.typeId==="decayed:cluster"){
-    try{return target.getProperty(CLUSTER_PROPERTIES.pullable)===true&&!target.hasTag("cluster_child")&&!target.hasTag("cluster_glued_child")}catch(error){reportCaughtError("beam_functions/beam_filters","return target.getProperty(CLUSTER_PROPERTIES.pullable)===true&&!target.hasTag(\"cluster_child\")&&!target.hasTag(\"cluster_glued_child\") at source line 74",error);return false}
+export const canTractorPullTarget = (target: Entity): boolean => {
+  if (!valid(target) || isStormAbsorptionProtectedEntity(target)) return false;
+  if (target instanceof Player) return isSurvival(target);
+  if (target.typeId === "decayed:cluster") {
+    try {
+      return (
+        target.getProperty(CLUSTER_PROPERTIES.pullable) === true &&
+        !target.hasTag("cluster_child") &&
+        !target.hasTag("cluster_glued_child")
+      );
+    } catch (error) {
+      reportCaughtError(
+        "beam_functions/beam_filters",
+        'return target.getProperty(CLUSTER_PROPERTIES.pullable)===true&&!target.hasTag("cluster_child")&&!target.hasTag("cluster_glued_child") at source line 74',
+        error,
+      );
+      return false;
+    }
   }
   return true;
 };
 
-export const shouldSkipTarget=(source:Entity,target:Entity):boolean=>{
-  if(!valid(target)||target.id===source.id)return true;
-  const type=target.typeId;
+export const shouldSkipTarget = (source: Entity, target: Entity): boolean => {
+  if (!valid(target) || target.id === source.id) return true;
+  const type = target.typeId;
 
-  if(EXCLUDED_TYPES.has(type)||!canTractorPullTarget(target))return true;
-  if(type==="minecraft:ender_dragon")return true;
-  if(hasFamily(target,"wither_storm")||hasFamily(target,"main_wither_storm"))return true;
-  if(hasComponent(target,"projectile"))return true;
+  if (EXCLUDED_TYPES.has(type) || !canTractorPullTarget(target)) return true;
+  if (type === "minecraft:ender_dragon") return true;
+  if (hasFamily(target, "wither_storm") || hasFamily(target, "main_wither_storm")) return true;
+  if (hasComponent(target, "projectile")) return true;
 
-  if(target instanceof Player){
-    if(creativeOrSpectator(target))return true;
-    try{if(source.hasTag("symbiont"))return true}catch(error){reportCaughtError("beam_functions/beam_filters","if(source.hasTag(\"symbiont\"))return true at source line 90",error);}
+  if (target instanceof Player) {
+    if (creativeOrSpectator(target)) return true;
+    try {
+      if (source.hasTag("symbiont")) return true;
+    } catch (error) {
+      reportCaughtError(
+        "beam_functions/beam_filters",
+        'if(source.hasTag("symbiont"))return true at source line 90',
+        error,
+      );
+    }
   }
 
-  try{
-    const item=target.getComponent("item")?.itemStack;
-    if(item?.hasTag(`${MOD_ID}:command_block_tool`))return true;
-  }catch(error){reportCaughtError("beam_functions/beam_filters","const item=target.getComponent(\"item\")?.itemStack; if(item?.hasTag(`${MOD_ID}:command_block_tool`))return true; at source line 96",error);}
+  try {
+    const item = target.getComponent("item")?.itemStack;
+    if (item?.hasTag(`${MOD_ID}:command_block_tool`)) return true;
+  } catch (error) {
+    reportCaughtError(
+      "beam_functions/beam_filters",
+      'const item=target.getComponent("item")?.itemStack; if(item?.hasTag(`${MOD_ID}:command_block_tool`))return true; at source line 96',
+      error,
+    );
+  }
 
   return false;
 };

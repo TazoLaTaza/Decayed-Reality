@@ -1,11 +1,17 @@
 import type { Vector3 } from "@minecraft/server";
 import { attachmentFrame,carryAttachment } from "../storm_head/orientationMath.js";
 import type { AttachmentFrame } from "../storm_head/orientationMath.js";
-type XYZ=[number,number,number];
-export type SkeletonBone={name:string;parent:string|null;pivot:XYZ;rotation:XYZ};
-export type SkeletonTransform={rotation:XYZ;position:XYZ;scale:XYZ};
-const reflected=(v:XYZ):Vector3=>({x:v[0],y:v[1],z:-v[2]});
-export type SkeletonCache={bones:ReadonlySet<string>;matrices:Map<string,number[]>;localBones:ReadonlySet<string>;locals:Map<string,number[]>;outer?:number[]};
+type XYZ = [number, number, number];
+export type SkeletonBone = { name: string; parent: string | null; pivot: XYZ; rotation: XYZ };
+export type SkeletonTransform = { rotation: XYZ; position: XYZ; scale: XYZ };
+const reflected = (v: XYZ): Vector3 => ({ x: v[0], y: v[1], z: -v[2] });
+export type SkeletonCache = {
+  bones: ReadonlySet<string>;
+  matrices: Map<string, number[]>;
+  localBones: ReadonlySet<string>;
+  locals: Map<string, number[]>;
+  outer?: number[];
+};
 export const stormSkeleton=(map:ReadonlyMap<string,SkeletonBone>,origin:Vector3,orientation:{x:number;y:number},scale:number,transform:(name:string)=>SkeletonTransform,tilt?:AttachmentFrame,cache?:SkeletonCache)=>{
  const matrices=new Map<string,number[]>();
  let basis:{rotation:XYZ;scale:XYZ;matrix:number[]}|undefined;

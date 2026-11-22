@@ -17,20 +17,25 @@ const STATES = {
   north: "connection:wall_north_above",
   south: "connection:wall_south_above",
   east: "connection:wall_east_above",
-  west: "connection:wall_west_above"
+  west: "connection:wall_west_above",
 };
 
 const CARDINALS = [
   { name: "north", state: STATES.connectionNorth, x: 0, y: 0, z: -1 },
   { name: "south", state: STATES.connectionSouth, x: 0, y: 0, z: 1 },
   { name: "east", state: STATES.connectionEast, x: 1, y: 0, z: 0 },
-  { name: "west", state: STATES.connectionWest, x: -1, y: 0, z: 0 }
+  { name: "west", state: STATES.connectionWest, x: -1, y: 0, z: 0 },
 ];
 
 function getBlockSafe(dimension, x, y, z) {
   try {
     return dimension.getBlock({ x, y, z });
-  } catch(error){reportCaughtError("customComponents/customwalls","return dimension.getBlock({ x, y, z }); at source line 29",error);
+  } catch (error) {
+    reportCaughtError(
+      "customComponents/customwalls",
+      "return dimension.getBlock({ x, y, z }); at source line 29",
+      error,
+    );
     return undefined;
   }
 }
@@ -38,7 +43,12 @@ function getBlockSafe(dimension, x, y, z) {
 function getId(block) {
   try {
     return String(block?.typeId ?? "").toLowerCase();
-  } catch(error){reportCaughtError("customComponents/customwalls","return String(block?.typeId ?? \"\").toLowerCase(); at source line 37",error);
+  } catch (error) {
+    reportCaughtError(
+      "customComponents/customwalls",
+      'return String(block?.typeId ?? "").toLowerCase(); at source line 37',
+      error,
+    );
     return "";
   }
 }
@@ -46,7 +56,12 @@ function getId(block) {
 function isCustomWall(block) {
   try {
     return block?.hasTag?.(WALL_TAG) ?? false;
-  } catch(error){reportCaughtError("customComponents/customwalls","return block?.hasTag?.(WALL_TAG) ?? false; at source line 45",error);
+  } catch (error) {
+    reportCaughtError(
+      "customComponents/customwalls",
+      "return block?.hasTag?.(WALL_TAG) ?? false; at source line 45",
+      error,
+    );
     return false;
   }
 }
@@ -54,7 +69,12 @@ function isCustomWall(block) {
 function isAir(block) {
   try {
     return !block || block.isAir;
-  } catch(error){reportCaughtError("customComponents/customwalls","return !block || block.isAir; at source line 53",error);
+  } catch (error) {
+    reportCaughtError(
+      "customComponents/customwalls",
+      "return !block || block.isAir; at source line 53",
+      error,
+    );
     return true;
   }
 }
@@ -62,7 +82,8 @@ function isAir(block) {
 function isLiquid(block) {
   try {
     return !!block?.isLiquid;
-  } catch(error){reportCaughtError("customComponents/customwalls","return !!block?.isLiquid; at source line 61",error);
+  } catch (error) {
+    reportCaughtError("customComponents/customwalls", "return !!block?.isLiquid; at source line 61", error);
     return false;
   }
 }
@@ -78,7 +99,9 @@ function isFence(block) {
 
 function isWallOrStairs(block) {
   const id = getId(block);
-  return id.includes("wall") || id.includes("stairs") || id.includes("glass_pane") || id.includes("iron_bars");
+  return (
+    id.includes("wall") || id.includes("stairs") || id.includes("glass_pane") || id.includes("iron_bars")
+  );
 }
 
 function isClearlyNonFullBlock(block) {
@@ -142,11 +165,22 @@ function isConnectable(block) {
     // si Bedrock le considère solide, on accepte
     try {
       if (block.isSolid) return true;
-    } catch(error){reportCaughtError("customComponents/customwalls","if (block.isSolid) return true; at source line 141",error);}
+    } catch (error) {
+      reportCaughtError(
+        "customComponents/customwalls",
+        "if (block.isSolid) return true; at source line 141",
+        error,
+      );
+    }
 
     // fallback permissif : non-air + non-liquid + pas blacklisté + pas non-full connu
     return true;
-  } catch(error){reportCaughtError("customComponents/customwalls","if (!block) return false; if (isAir(block)) return false; if (isLiquid(block)) return false; // blacklist prioritaire if (isFence(block)) re at source line 145",error);
+  } catch (error) {
+    reportCaughtError(
+      "customComponents/customwalls",
+      "if (!block) return false; if (isAir(block)) return false; if (isLiquid(block)) return false; // blacklist prioritaire if (isFence(block)) re at source line 145",
+      error,
+    );
     return false;
   }
 }
@@ -156,7 +190,7 @@ function computeConnectionStates(block) {
     north: false,
     south: false,
     east: false,
-    west: false
+    west: false,
   };
 
   if (!isCustomWall(block)) return result;
@@ -165,12 +199,7 @@ function computeConnectionStates(block) {
   const dimension = block.dimension;
 
   for (const dir of CARDINALS) {
-    const neighbor = getBlockSafe(
-      dimension,
-      x + dir.x,
-      y + dir.y,
-      z + dir.z
-    );
+    const neighbor = getBlockSafe(dimension, x + dir.x, y + dir.y, z + dir.z);
 
     result[dir.name] = isConnectable(neighbor);
   }
@@ -184,7 +213,7 @@ function computeAboveStates(block) {
     north: false,
     south: false,
     east: false,
-    west: false
+    west: false,
   };
 
   if (!isCustomWall(block)) return result;
@@ -201,12 +230,7 @@ function computeAboveStates(block) {
   result.center = true;
 
   for (const dir of CARDINALS) {
-    const sideOfAbove = getBlockSafe(
-      dimension,
-      x + dir.x,
-      y + 1,
-      z + dir.z
-    );
+    const sideOfAbove = getBlockSafe(dimension, x + dir.x, y + 1, z + dir.z);
 
     if (isNonAir(sideOfAbove)) {
       result[dir.name] = true;
@@ -258,7 +282,13 @@ function updateWallStates(block) {
     if (changed) {
       block.setPermutation(perm);
     }
-  } catch(error){reportCaughtError("customComponents/customwalls","const connectionValues = computeConnectionStates(block); const aboveValues = computeAboveStates(block); let perm = block.permutation; let ch at source line 257",error);}
+  } catch (error) {
+    reportCaughtError(
+      "customComponents/customwalls",
+      "const connectionValues = computeConnectionStates(block); const aboveValues = computeAboveStates(block); let perm = block.permutation; let ch at source line 257",
+      error,
+    );
+  }
 }
 
 function updateRelevantWalls(block) {
@@ -286,7 +316,7 @@ function updateRelevantWalls(block) {
     getBlockSafe(dimension, x, y + 1, z - 1),
     getBlockSafe(dimension, x, y + 1, z + 1),
     getBlockSafe(dimension, x - 1, y + 1, z),
-    getBlockSafe(dimension, x + 1, y + 1, z)
+    getBlockSafe(dimension, x + 1, y + 1, z),
   ];
 
   for (const b of targets) {
@@ -296,45 +326,61 @@ function updateRelevantWalls(block) {
   }
 }
 
-world.afterEvents.playerPlaceBlock.subscribe(profileCallback("customComponents/customwalls/event:PlayerPlaceBlockAfterEventSignal",(ev) => {
-  deferNextTick("customComponents/customwalls","gameplay",() => {
-    try {
-      updateRelevantWalls(ev.block);
-    } catch(error){reportCaughtError("customComponents/customwalls","updateRelevantWalls(ev.block); at source line 299",error);}
-  });
-}));
-
-world.afterEvents.playerBreakBlock.subscribe(profileCallback("customComponents/customwalls/event:PlayerBreakBlockAfterEventSignal",(ev) => {
-  deferNextTick("customComponents/customwalls","gameplay",() => {
-    try {
-      const { dimension, block } = ev;
-      const { x, y, z } = block.location;
-
-      const targets = [
-        getBlockSafe(dimension, x, y - 1, z),
-        getBlockSafe(dimension, x, y + 1, z),
-
-        getBlockSafe(dimension, x, y, z - 1),
-        getBlockSafe(dimension, x, y, z + 1),
-        getBlockSafe(dimension, x - 1, y, z),
-        getBlockSafe(dimension, x + 1, y, z),
-
-        getBlockSafe(dimension, x, y - 1, z - 1),
-        getBlockSafe(dimension, x, y - 1, z + 1),
-        getBlockSafe(dimension, x - 1, y - 1, z),
-        getBlockSafe(dimension, x + 1, y - 1, z),
-
-        getBlockSafe(dimension, x, y + 1, z - 1),
-        getBlockSafe(dimension, x, y + 1, z + 1),
-        getBlockSafe(dimension, x - 1, y + 1, z),
-        getBlockSafe(dimension, x + 1, y + 1, z)
-      ];
-
-      for (const b of targets) {
-        if (isCustomWall(b)) {
-          updateWallStates(b);
-        }
+world.afterEvents.playerPlaceBlock.subscribe(
+  profileCallback("customComponents/customwalls/event:PlayerPlaceBlockAfterEventSignal", (ev) => {
+    deferNextTick("customComponents/customwalls", "gameplay", () => {
+      try {
+        updateRelevantWalls(ev.block);
+      } catch (error) {
+        reportCaughtError(
+          "customComponents/customwalls",
+          "updateRelevantWalls(ev.block); at source line 299",
+          error,
+        );
       }
-    } catch(error){reportCaughtError("customComponents/customwalls","const { dimension, block } = ev; const { x, y, z } = block.location; const targets = [ getBlockSafe(dimension, x, y - 1, z), getBlockSafe(di at source line 334",error);}
-  });
-}));
+    });
+  }),
+);
+
+world.afterEvents.playerBreakBlock.subscribe(
+  profileCallback("customComponents/customwalls/event:PlayerBreakBlockAfterEventSignal", (ev) => {
+    deferNextTick("customComponents/customwalls", "gameplay", () => {
+      try {
+        const { dimension, block } = ev;
+        const { x, y, z } = block.location;
+
+        const targets = [
+          getBlockSafe(dimension, x, y - 1, z),
+          getBlockSafe(dimension, x, y + 1, z),
+
+          getBlockSafe(dimension, x, y, z - 1),
+          getBlockSafe(dimension, x, y, z + 1),
+          getBlockSafe(dimension, x - 1, y, z),
+          getBlockSafe(dimension, x + 1, y, z),
+
+          getBlockSafe(dimension, x, y - 1, z - 1),
+          getBlockSafe(dimension, x, y - 1, z + 1),
+          getBlockSafe(dimension, x - 1, y - 1, z),
+          getBlockSafe(dimension, x + 1, y - 1, z),
+
+          getBlockSafe(dimension, x, y + 1, z - 1),
+          getBlockSafe(dimension, x, y + 1, z + 1),
+          getBlockSafe(dimension, x - 1, y + 1, z),
+          getBlockSafe(dimension, x + 1, y + 1, z),
+        ];
+
+        for (const b of targets) {
+          if (isCustomWall(b)) {
+            updateWallStates(b);
+          }
+        }
+      } catch (error) {
+        reportCaughtError(
+          "customComponents/customwalls",
+          "const { dimension, block } = ev; const { x, y, z } = block.location; const targets = [ getBlockSafe(dimension, x, y - 1, z), getBlockSafe(di at source line 334",
+          error,
+        );
+      }
+    });
+  }),
+);

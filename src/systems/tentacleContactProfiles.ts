@@ -10,18 +10,14 @@ export type ContactForm = {
   health: number;
 };
 export type ContactTuning = { scale: Vector3; offset: Vector3 };
-export const CONTACT_DEFAULTS: Record<TentacleChannel, ContactTuning> =
-  Object.fromEntries(
-    TENTACLE_CHANNELS.map((owner) => [
-      owner,
-      { scale: { x: 0.7, y: 1.5, z: 0.5 }, offset: { x: 0, y: 15, z: 0 } },
-    ]),
-  ) as Record<TentacleChannel, ContactTuning>;
+export const CONTACT_DEFAULTS: Record<TentacleChannel, ContactTuning> = Object.fromEntries(
+  TENTACLE_CHANNELS.map((owner) => [
+    owner,
+    { scale: { x: 0.7, y: 1.5, z: 0.5 }, offset: { x: 0, y: 15, z: 0 } },
+  ]),
+) as Record<TentacleChannel, ContactTuning>;
 const tuning = new Map<string, Map<TentacleChannel, ContactTuning>>();
-export const getContactTuning = (
-  stormId: string,
-  owner: TentacleChannel,
-): ContactTuning => {
+export const getContactTuning = (stormId: string, owner: TentacleChannel): ContactTuning => {
   const value = tuning.get(stormId)?.get(owner) ?? CONTACT_DEFAULTS[owner];
   return { scale: { ...value.scale }, offset: { ...value.offset } };
 };
@@ -34,9 +30,7 @@ export const setContactTuning = (
   if (
     !TENTACLE_CHANNELS.includes(owner) ||
     ![value.x, value.y, value.z].every(
-      (n) =>
-        Number.isFinite(n) &&
-        (key === "scale" ? n >= 0.1 && n <= 4 : Math.abs(n) <= 256),
+      (n) => Number.isFinite(n) && (key === "scale" ? n >= 0.1 && n <= 4 : Math.abs(n) <= 256),
     )
   )
     return false;
@@ -79,36 +73,22 @@ export const contactForm = (storm: Entity): ContactForm | undefined => {
     return;
   const skin = storm.getComponent("minecraft:skin_id")?.value,
     variant = storm.getComponent("minecraft:variant")?.value ?? 0;
-  if (
-    !(
-      (skin === 1 && variant >= 1 && variant <= 12) ||
-      (skin === 3 && variant >= 16 && variant <= 22)
-    )
-  )
+  if (!((skin === 1 && variant >= 1 && variant <= 12) || (skin === 3 && variant >= 16 && variant <= 22)))
     return;
-  const procedural =
-    !!storm.getProperty("decayed:proc_active") &&
-    (variant === 12 || variant === 22);
+  const procedural = !!storm.getProperty("decayed:proc_active") && (variant === 12 || variant === 22);
   const scale = Number(storm.getProperty("decayed:proc_scale_y") ?? 0);
   return {
     variant,
     devour: skin === 3,
     procedural,
-    growth:
-      procedural && Number.isFinite(scale)
-        ? Math.min(2, 1 + Math.max(0, scale) * 0.001)
-        : 1,
+    growth: procedural && Number.isFinite(scale) ? Math.min(2, 1 + Math.max(0, scale) * 0.001) : 1,
     health: storm.getComponent("minecraft:health")?.currentValue ?? 1000,
   };
 };
-export const contactProfiles = (
-  form: ContactForm,
-  stormId = "",
-): ContactProfile[] =>
+export const contactProfiles = (form: ContactForm, stormId = ""): ContactProfile[] =>
   TENTACLE_CHANNELS.flatMap<ProfileShape>((owner, slot) => {
     const { variant, devour, procedural, health, growth } = form,
-      damage =
-        health <= 300 ? 0.5 : health < 500 ? 0.65 : health < 600 ? 0.85 : 1;
+      damage = health <= 300 ? 0.5 : health < 500 ? 0.65 : health < 600 ? 0.85 : 1;
     if (slot < 5) {
       if (
         devour ||
@@ -201,9 +181,7 @@ export const contactProfiles = (
     ];
   }).map((p) => ({ ...p, ...getContactTuning(stormId, p.owner) }));
 export const ownerIsAttacking = (profile: ContactProfile, value: number) =>
-  value === 1 ||
-  (profile.slot === 5 && value === 3) ||
-  (profile.slot === 6 && value === 4);
+  value === 1 || (profile.slot === 5 && value === 3) || (profile.slot === 6 && value === 4);
 // Same local sector convention as the existing A/B dispatcher: yaw zero starts on +X.
 export const contactPoint = (
   position: Vector3,
@@ -216,10 +194,8 @@ export const contactPoint = (
   const attack = attackAge !== undefined,
     progress = attack ? Math.min(1, attackAge / profile.attackTicks) : 0;
   const swing = attack
-    ? -profile.amplitude +
-      2 * profile.amplitude * Math.sin((progress * Math.PI) / 2)
-    : Math.sin((tick * 2 * Math.PI) / profile.period + profile.slot * 0.83) *
-      profile.amplitude;
+    ? -profile.amplitude + 2 * profile.amplitude * Math.sin((progress * Math.PI) / 2)
+    : Math.sin((tick * 2 * Math.PI) / profile.period + profile.slot * 0.83) * profile.amplitude;
   const angle = (profile.sector + swing) * radians,
     reach = profile.root + profile.reach * fraction;
   const local = {
@@ -230,11 +206,7 @@ export const contactPoint = (
           fraction *
           (attack
             ? 0.65 + 0.35 * Math.sin(progress * Math.PI)
-            : 0.8 +
-              0.2 *
-                Math.sin(
-                  (tick * 2 * Math.PI) / profile.period + profile.slot,
-                ))) *
+            : 0.8 + 0.2 * Math.sin((tick * 2 * Math.PI) / profile.period + profile.slot))) *
         profile.scale.y +
       profile.offset.y,
     z: Math.sin(angle) * reach * profile.scale.z + profile.offset.z,
@@ -254,11 +226,7 @@ export const rotateContactVector = (local: Vector3, yaw: number): Vector3 => {
     z: local.x * Math.sin(angle) + local.z * Math.cos(angle),
   };
 };
-export const contactVolume = (
-  p: ContactProfile,
-  yaw: number,
-  multiplier: number,
-): Vector3[] =>
+export const contactVolume = (p: ContactProfile, yaw: number, multiplier: number): Vector3[] =>
   [
     { x: 0, y: 0, z: 0 },
     { x: 1, y: 0, z: 0 },

@@ -60,9 +60,7 @@ const read = (entity: Entity, key: string) => {
 };
 const number = (entity: Entity, key: string): number => {
   const value = read(entity, key);
-  return typeof value === "number" && Number.isFinite(value)
-    ? Math.max(0, value)
-    : 0;
+  return typeof value === "number" && Number.isFinite(value) ? Math.max(0, value) : 0;
 };
 const write = (entity: Entity, key: string, value?: number): void => {
   if (read(entity, key) !== value) {
@@ -72,12 +70,9 @@ const write = (entity: Entity, key: string, value?: number): void => {
 };
 const setting = (key: string, fallback = 1): number => {
   const value = Config.get(key, fallback);
-  return typeof value === "number" && Number.isFinite(value)
-    ? Math.max(0, value)
-    : fallback;
+  return typeof value === "number" && Number.isFinite(value) ? Math.max(0, value) : fallback;
 };
-export const sicknessEnabled = (): boolean =>
-  Config.get<boolean>("wither_sickness_enabled", true) !== false;
+export const sicknessEnabled = (): boolean => Config.get<boolean>("wither_sickness_enabled", true) !== false;
 export const canSickenMob = (entity: Entity): boolean => {
   const human = entity.typeId === "decayed:endertown_human";
   return (
@@ -87,13 +82,9 @@ export const canSickenMob = (entity: Entity): boolean => {
     (human || !entity.hasTag("decayed:story")) &&
     !entity.getComponent("minecraft:type_family")?.hasTypeFamily("boss") &&
     (!entity.getComponent("minecraft:is_baby") ||
-      [
-        "minecraft:cat",
-        "minecraft:chicken",
-        "minecraft:cow",
-        "minecraft:pig",
-        "minecraft:sheep",
-      ].includes(entity.typeId)) &&
+      ["minecraft:cat", "minecraft:chicken", "minecraft:cow", "minecraft:pig", "minecraft:sheep"].includes(
+        entity.typeId,
+      )) &&
     !entity.getComponent("minecraft:tameable")?.isTamed &&
     !entity.getComponent("minecraft:leashable")?.isLeashed &&
     (human || !entity.getComponent("minecraft:inventory")) &&
@@ -118,8 +109,7 @@ const hudReserved = (player: Player): boolean =>
     "decayed:storm_tilt_debug",
   ].some((tag) => player.hasTag(tag));
 const clearHud = (player: Player): void => {
-  if (hud.delete(player.id) && !hudReserved(player))
-    player.onScreenDisplay.setActionBar("");
+  if (hud.delete(player.id) && !hudReserved(player)) player.onScreenDisplay.setActionBar("");
 };
 const showHud = (player: Player, stage: number, dose: number): void => {
   if (hudReserved(player)) {
@@ -130,25 +120,17 @@ const showHud = (player: Player, stage: number, dose: number): void => {
     clearHud(player);
     return;
   }
-  const duration = Math.max(
-      1,
-      setting("sickness.stage_duration", SICKNESS_STEP * 4),
-    ),
+  const duration = Math.max(1, setting("sickness.stage_duration", SICKNESS_STEP * 4)),
     age = number(player, AGE),
     percent = (value: number): string =>
       String(Math.max(0, Math.min(100, Math.floor(value)))).padStart(3, "0");
-  const health =
-    stage > 0
-      ? Math.ceil(player.getComponent("minecraft:health")?.currentValue ?? 0)
-      : 0;
+  const health = stage > 0 ? Math.ceil(player.getComponent("minecraft:health")?.currentValue ?? 0) : 0;
   const dosePercent = percent((dose / SICKNESS_EXPOSURE) * 100),
     text = withSicknessOverlay(
       player,
       "!sh." +
         stage +
-        (stage
-          ? percent(sicknessStageProgress(age, duration) * 100)
-          : dosePercent) +
+        (stage ? percent(sicknessStageProgress(age, duration) * 100) : dosePercent) +
         dosePercent +
         "!ds." +
         health,
@@ -192,9 +174,7 @@ export const setSicknessStage = (player: Player, stage: number): void => {
     return;
   }
   if (!sicknessEnabled() || !eligible(player))
-    throw new Error(
-      "Sickness requires Survival or Adventure and enabled Wither sickness.",
-    );
+    throw new Error("Sickness requires Survival or Adventure and enabled Wither sickness.");
   const owner = read(player, SICKNESS_OWNER);
   if (typeof owner === "string" && encounterDefeated(owner)) {
     player.setDynamicProperty(SICKNESS_OWNER);
@@ -202,12 +182,7 @@ export const setSicknessStage = (player: Player, stage: number): void => {
   }
   const newlyInfected = read(player, AGE) === undefined;
   write(player, IMMUNE);
-  write(
-    player,
-    AGE,
-    (stage - 1) *
-      Math.max(1, setting("sickness.stage_duration", SICKNESS_STEP * 4)),
-  );
+  write(player, AGE, (stage - 1) * Math.max(1, setting("sickness.stage_duration", SICKNESS_STEP * 4)));
   write(player, DOSE, SICKNESS_EXPOSURE);
   write(player, STAGE, stage);
   if (newlyInfected) shakeOnset(player);
@@ -218,10 +193,7 @@ export const setSicknessStage = (player: Player, stage: number): void => {
     player,
     stage,
     !!exposureOwners.get(player),
-    sicknessStageProgress(
-      number(player, AGE),
-      setting("sickness.stage_duration", SICKNESS_STEP * 4),
-    ),
+    sicknessStageProgress(number(player, AGE), setting("sickness.stage_duration", SICKNESS_STEP * 4)),
   );
   showHud(player, stage, SICKNESS_EXPOSURE);
 };
@@ -240,34 +212,19 @@ export const addSicknessExposure = (
       number(entity, IMMUNE) > gameplayTick()
     )
       return false;
-    if (
-      source === "beam" ||
-      source === "tentacle" ||
-      source === "storm-contact"
-    ) {
-      if ((contact.get(entity) ?? -Infinity) + 40 > system.currentTick)
-        return false;
+    if (source === "beam" || source === "tentacle" || source === "storm-contact") {
+      if ((contact.get(entity) ?? -Infinity) + 40 > system.currentTick) return false;
       contact.set(entity, system.currentTick);
     }
     const responsible = stormEncounterId(owner);
     if (responsible && read(entity, SICKNESS_OWNER) === undefined) {
       const raw = read(entity, "decayed:sickness_causes"),
-        causes: Record<string, number> =
-          typeof raw === "string" ? JSON.parse(raw) : {};
+        causes: Record<string, number> = typeof raw === "string" ? JSON.parse(raw) : {};
       if (Object.keys(causes).length < 8 || responsible in causes)
         causes[responsible] = (causes[responsible] ?? 0) + amount;
-      const dominant = Object.entries(causes).sort(
-        (a, b) => b[1] - a[1],
-      )[0]?.[0];
-      entity.setDynamicProperty(
-        "decayed:sickness_causes",
-        JSON.stringify(causes),
-      );
-      if (
-        dominant &&
-        (number(entity, DOSE) + amount >= SICKNESS_EXPOSURE ||
-          read(entity, AGE) !== undefined)
-      )
+      const dominant = Object.entries(causes).sort((a, b) => b[1] - a[1])[0]?.[0];
+      entity.setDynamicProperty("decayed:sickness_causes", JSON.stringify(causes));
+      if (dominant && (number(entity, DOSE) + amount >= SICKNESS_EXPOSURE || read(entity, AGE) !== undefined))
         entity.setDynamicProperty(SICKNESS_OWNER, dominant);
     }
     const previousDose = number(entity, DOSE),
@@ -309,16 +266,10 @@ export const addSicknessExposure = (
     return false;
   }
 };
-export const exposeSickness = (
-  player: Player,
-  amount: number,
-  owner?: Entity,
-): boolean => addSicknessExposure(player, amount, "exposure", owner);
+export const exposeSickness = (player: Player, amount: number, owner?: Entity): boolean =>
+  addSicknessExposure(player, amount, "exposure", owner);
 sicknessExposure.add = addSicknessExposure;
-export const sampleSicknessExposure = (
-  entity: Entity,
-  elapsed: number,
-): number | undefined => {
+export const sampleSicknessExposure = (entity: Entity, elapsed: number): number | undefined => {
   const location = entity.location,
     ground = {
       x: Math.floor(location.x),
@@ -377,14 +328,9 @@ export const sampleSicknessExposure = (
         cooldownTicks: 100,
       });
     }
-  if (
-    responsible &&
-    number(entity, DOSE) > 0 &&
-    read(entity, SICKNESS_OWNER) === undefined
-  ) {
+  if (responsible && number(entity, DOSE) > 0 && read(entity, SICKNESS_OWNER) === undefined) {
     const id = stormEncounterId(responsible);
-    if (id && read(entity, AGE) !== undefined)
-      entity.setDynamicProperty(SICKNESS_OWNER, id);
+    if (id && read(entity, AGE) !== undefined) entity.setDynamicProperty(SICKNESS_OWNER, id);
   }
   exposureOwners.set(entity, responsible);
   if (entity.typeId === "minecraft:player" && (groundDose > 0 || stormDose > 0))
@@ -398,8 +344,7 @@ export const sampleSicknessExposure = (
       ),
     );
   const dose =
-    groundDose * setting("sickness_corruption_exposure") +
-    stormDose * setting("sickness_storm_exposure");
+    groundDose * setting("sickness_corruption_exposure") + stormDose * setting("sickness_storm_exposure");
   return (
     Math.max(0, elapsed) *
     (inSporeMist(entity.dimension.id, location, system.currentTick)
@@ -414,31 +359,18 @@ export const updateSickness = (entity: Entity, elapsed: number): number => {
   elapsed = Math.min(1200, Math.max(0, elapsed));
   const exposure = sampleSicknessExposure(entity, elapsed);
   if (exposure !== undefined) {
-    if (exposure > 0)
-      addSicknessExposure(
-        entity,
-        exposure,
-        "exposure",
-        exposureOwners.get(entity),
-      );
+    if (exposure > 0) addSicknessExposure(entity, exposure, "exposure", exposureOwners.get(entity));
     else if (number(entity, DOSE) > 0)
       write(
         entity,
         DOSE,
-        Math.max(
-          0,
-          number(entity, DOSE) -
-            elapsed * 0.05 * setting("sickness_dose_decay"),
-        ),
+        Math.max(0, number(entity, DOSE) - elapsed * 0.05 * setting("sickness_dose_decay")),
       );
   }
   if (read(entity, AGE) === undefined) return 0;
   const previousAge = number(entity, AGE),
     age = previousAge + elapsed * setting("sickness_severity"),
-    stage = sicknessDiseaseStage(
-      age,
-      setting("sickness.stage_duration", SICKNESS_STEP * 4),
-    );
+    stage = sicknessDiseaseStage(age, setting("sickness.stage_duration", SICKNESS_STEP * 4));
   write(entity, AGE, age);
   const previousStage = number(entity, STAGE);
   write(entity, STAGE, stage);
@@ -446,16 +378,10 @@ export const updateSickness = (entity: Entity, elapsed: number): number => {
     const cap = Math.max(1, (health.effectiveMax * sicknessCap(age)) / 20);
     if (health.currentValue > cap) health.setCurrentValue(cap);
   }
-  if (
-    stage >= 4 &&
-    Math.floor(age / SICKNESS_STEP) > Math.floor(previousAge / SICKNESS_STEP)
-  ) {
+  if (stage >= 4 && Math.floor(age / SICKNESS_STEP) > Math.floor(previousAge / SICKNESS_STEP)) {
     const damage =
-      entity.typeId === "minecraft:player"
-        ? 2
-        : Math.min(2, Math.max(0, health.currentValue - 1));
-    if (damage > 0)
-      entity.applyDamage(damage, { cause: EntityDamageCause.wither });
+      entity.typeId === "minecraft:player" ? 2 : Math.min(2, Math.max(0, health.currentValue - 1));
+    if (damage > 0) entity.applyDamage(damage, { cause: EntityDamageCause.wither });
   }
   if (stage >= 2)
     entity.addEffect("weakness", Math.max(60, elapsed + 40), {
@@ -465,16 +391,14 @@ export const updateSickness = (entity: Entity, elapsed: number): number => {
   // Old unowned Slowness expires naturally; removing it could clear a potion effect.
   if (entity.typeId === "minecraft:player") {
     const player = entity as Player;
-    if (stage > previousStage && stage > 1)
-      player.sendMessage("WITHER SICKNESS: stage " + stage + "/5");
+    if (stage > previousStage && stage > 1) player.sendMessage("WITHER SICKNESS: stage " + stage + "/5");
     if (Math.floor(age / 600) > Math.floor(previousAge / 600))
       player.playSound("mob.zombie.say", { pitch: 0.6, volume: 0.3 });
   }
   const particleInterval = stage >= 4 ? 20 : stage >= 2 ? 60 : 100;
   if (
     getSchedulerHealth().pressure < 2 &&
-    Math.floor(age / particleInterval) >
-      Math.floor(previousAge / particleInterval)
+    Math.floor(age / particleInterval) > Math.floor(previousAge / particleInterval)
   )
     entity.dimension.spawnParticle("decayed:wither_sickness", {
       ...entity.location,
@@ -483,18 +407,11 @@ export const updateSickness = (entity: Entity, elapsed: number): number => {
   return stage;
 };
 const tickPlayer = (player: Player): void => {
-  const elapsed = Math.min(
-    1200,
-    Math.max(0, system.currentTick - (last.get(player) ?? system.currentTick)),
-  );
+  const elapsed = Math.min(1200, Math.max(0, system.currentTick - (last.get(player) ?? system.currentTick)));
   last.set(player, system.currentTick);
   const owner = read(player, SICKNESS_OWNER);
-  if (typeof owner === "string" && encounterDefeated(owner))
-    cureSickness(player);
-  if (
-    !sicknessEnabled() ||
-    !["Survival", "Adventure"].includes(player.getGameMode())
-  ) {
+  if (typeof owner === "string" && encounterDefeated(owner)) cureSickness(player);
+  if (!sicknessEnabled() || !["Survival", "Adventure"].includes(player.getGameMode())) {
     resetSicknessOverlay(player, true);
     maintainSicknessInventory(player, number(player, STAGE));
     resetSicknessEpisodes(player, true);
@@ -507,10 +424,7 @@ const tickPlayer = (player: Player): void => {
     player,
     stage,
     !!exposureOwners.get(player),
-    sicknessStageProgress(
-      number(player, AGE),
-      setting("sickness.stage_duration", SICKNESS_STEP * 4),
-    ),
+    sicknessStageProgress(number(player, AGE), setting("sickness.stage_duration", SICKNESS_STEP * 4)),
   );
   maintainSicknessInventory(player, stage);
   tickSicknessEpisode(player, stage);
@@ -534,12 +448,9 @@ scheduleInterval(
   5,
 );
 world.afterEvents.playerLeave.subscribe(
-  profileCallback(
-    "biology/sickness/event:PlayerLeaveAfterEventSignal",
-    ({ playerId }) => {
-      hud.delete(playerId);
-    },
-  ),
+  profileCallback("biology/sickness/event:PlayerLeaveAfterEventSignal", ({ playerId }) => {
+    hud.delete(playerId);
+  }),
 );
 world.afterEvents.entityHealthChanged.subscribe(
   profileCallback("biology/sickness/capture-defeat", ({ entity, newValue }) => {
@@ -558,83 +469,54 @@ world.afterEvents.entityDie.subscribe(
   profileCallback("biology/sickness/permanent-defeat", ({ deadEntity }) => {
     const captured = dyingOwners.get(deadEntity.id);
     dyingOwners.delete(deadEntity.id);
-    if (deadEntity.isValid ? !isPermanentStormDefeat(deadEntity) : !captured)
-      return;
+    if (deadEntity.isValid ? !isPermanentStormDefeat(deadEntity) : !captured) return;
     const id = captured ?? stormEncounterId(deadEntity);
     if (id) recordEncounterDefeat(id);
   }),
   { entityTypes: ["minecraft:ender_dragon"] },
 );
 world.afterEvents.playerSpawn.subscribe(
-  profileCallback(
-    "biology/sickness/event:PlayerSpawnAfterEventSignal",
-    ({ player }) => {
-      last.set(player, system.currentTick);
-      resetSicknessOverlay(player);
-      resetSicknessEpisodes(player);
-      maintainSicknessInventory(player, number(player, STAGE), true);
-    },
-  ),
+  profileCallback("biology/sickness/event:PlayerSpawnAfterEventSignal", ({ player }) => {
+    last.set(player, system.currentTick);
+    resetSicknessOverlay(player);
+    resetSicknessEpisodes(player);
+    maintainSicknessInventory(player, number(player, STAGE), true);
+  }),
 );
 world.afterEvents.entityHurt.subscribe(
-  profileCallback(
-    "biology/sickness/event:EntityHurtAfterEventSignal",
-    ({ hurtEntity, damageSource }) => {
-      const attacker = damageSource.damagingEntity;
-      if (!attacker?.isValid) return;
-      if (
-        cache.mainStormDragons?.some((storm) => storm.id === attacker.id) ||
-        [
-          "decayed:commanded_wither",
-          "decayed:storm_head",
-          "decayed:tentacle",
-        ].includes(attacker.typeId) ||
-        typeof attacker.getDynamicProperty("decayed:storm_owner") ===
-          "string" ||
-        typeof attacker.getDynamicProperty("decayed:commanded_owner") ===
-          "string"
-      )
-        addSicknessExposure(hurtEntity, 100, "storm-contact", attacker);
-    },
-  ),
+  profileCallback("biology/sickness/event:EntityHurtAfterEventSignal", ({ hurtEntity, damageSource }) => {
+    const attacker = damageSource.damagingEntity;
+    if (!attacker?.isValid) return;
+    if (
+      cache.mainStormDragons?.some((storm) => storm.id === attacker.id) ||
+      ["decayed:commanded_wither", "decayed:storm_head", "decayed:tentacle"].includes(attacker.typeId) ||
+      typeof attacker.getDynamicProperty("decayed:storm_owner") === "string" ||
+      typeof attacker.getDynamicProperty("decayed:commanded_owner") === "string"
+    )
+      addSicknessExposure(hurtEntity, 100, "storm-contact", attacker);
+  }),
 );
 world.afterEvents.itemCompleteUse.subscribe(
-  profileCallback(
-    "biology/sickness/event:ItemCompleteUseAfterEventSignal",
-    ({ source, itemStack }) => {
-      try {
-        if (
-          /^decayed:(?:cooked_)?sickened_(?:beef|porkchop|chicken|mutton)$/.test(
-            itemStack.typeId,
-          )
-        ) {
-          const amplifier = Math.min(
-              3,
-              Math.floor(setting("sickness.food_amplifier", 0)),
-            ),
-            nausea = Math.min(
-              2400,
-              Math.floor(setting("sickness.food_nausea_ticks", 200)),
-            ),
-            wither = Math.min(
-              1200,
-              Math.floor(setting("sickness.food_wither_ticks", 100)),
-            );
-          if (nausea > 0) source.addEffect("nausea", nausea, { amplifier });
-          if (wither > 0 && !itemStack.typeId.startsWith("decayed:cooked_"))
-            source.addEffect("wither", wither, { amplifier });
-        }
-        if (itemStack.typeId === "decayed:withered_flesh") {
-          if (Math.random() < 0.3) source.addEffect("weakness", 1300);
-          if (Math.random() < 0.8) source.addEffect("wither", 300);
-        }
-        if (itemStack.typeId === "decayed:withered_spider_eye") {
-          if (Math.random() < 0.3) source.addEffect("poison", 400);
-          source.addEffect("wither", 160);
-        }
-      } catch (error) {
-        reportCaughtError("biology/sickness", "consume food", error);
+  profileCallback("biology/sickness/event:ItemCompleteUseAfterEventSignal", ({ source, itemStack }) => {
+    try {
+      if (/^decayed:(?:cooked_)?sickened_(?:beef|porkchop|chicken|mutton)$/.test(itemStack.typeId)) {
+        const amplifier = Math.min(3, Math.floor(setting("sickness.food_amplifier", 0))),
+          nausea = Math.min(2400, Math.floor(setting("sickness.food_nausea_ticks", 200))),
+          wither = Math.min(1200, Math.floor(setting("sickness.food_wither_ticks", 100)));
+        if (nausea > 0) source.addEffect("nausea", nausea, { amplifier });
+        if (wither > 0 && !itemStack.typeId.startsWith("decayed:cooked_"))
+          source.addEffect("wither", wither, { amplifier });
       }
-    },
-  ),
+      if (itemStack.typeId === "decayed:withered_flesh") {
+        if (Math.random() < 0.3) source.addEffect("weakness", 1300);
+        if (Math.random() < 0.8) source.addEffect("wither", 300);
+      }
+      if (itemStack.typeId === "decayed:withered_spider_eye") {
+        if (Math.random() < 0.3) source.addEffect("poison", 400);
+        source.addEffect("wither", 160);
+      }
+    } catch (error) {
+      reportCaughtError("biology/sickness", "consume food", error);
+    }
+  }),
 );
