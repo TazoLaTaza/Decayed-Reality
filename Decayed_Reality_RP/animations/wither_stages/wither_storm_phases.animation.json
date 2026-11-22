@@ -160,6 +160,7 @@
 		},
 		"animation.wither_storm.phase4.3": {
 			"loop": true,
+			"animation_length": 25.0833,
 			"bones": {
 				"Tentacle1": {
 					"scale": 1.2
@@ -230,10 +231,17 @@
 				"Tentacle_1": {
 					"scale": 0
 				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "storm_vertex_stage1",
+					"locator": "command_block"
+				}
 			}
 		},
 		"animation.wither_storm.phase4.4": {
 			"loop": true,
+			"animation_length": 37.2083,
 			"bones": {
 				"Tentacle1": {
 					"rotation": [297.0712, 16.9254, 13.282],
@@ -341,10 +349,17 @@
 				"Tentacle_3": {
 					"scale": 0.8
 				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "storm_vertex_stage1",
+					"locator": "command_block"
+				}
 			}
 		},
 		"animation.wither_storm.phase4.5": {
 			"loop": true,
+			"animation_length": 40.5833,
 			"bones": {
 				"Tentacle1": {
 					"rotation": [299.2855, 23.916, 16.7882],
@@ -427,57 +442,17 @@
 				"Tentacle_4": {
 					"scale": 1
 				}
-			}
-		},
-		"animation.wither_storm.phase5.1": {
-			"loop": true,
-			"bones": {
-				"Tentacle1": {
-					"scale": 0
-				},
-				"Tentacle5": {
-					"scale": 0
-				},
-				"Tentacle3": {
-					"scale": 0
-				},
-				"Tentacle4": {
-					"scale": 0
-				},
-				"Tentacle6": {
-					"scale": 0
-				},
-				"phase_damage": {
-					"scale": 0
-				},
-				"phase_4.3": {
-					"scale": 0
-				},
-				"phase_4.4": {
-					"scale": 0
-				},
-				"phase_4.5": {
-					"scale": 0
-				},
-				"phase_5.2": {
-					"scale": 0
-				},
-				"phase_5.3": {
-					"scale": 0
-				},
-				"phase_5.4": {
-					"scale": 0
-				},
-				"phase_5.5": {
-					"scale": 0
-				},
-				"phase_5.0": {
-					"scale": 0
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "storm_vertex_stage1",
+					"locator": "command_block"
 				}
 			}
 		},
 		"animation.wither_storm.phase5.0": {
 			"loop": true,
+			"animation_length": 38.2917,
 			"bones": {
 				"Tentacle1": {
 					"scale": 0
@@ -520,11 +495,72 @@
 				},
 				"phase_5.5": {
 					"scale": 0
+				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "storm_vertex_stage2",
+					"locator": "command_block"
+				}
+			}
+		},
+		"animation.wither_storm.phase5.1": {
+			"loop": true,
+			"animation_length": 36.7083,
+			"bones": {
+				"Tentacle1": {
+					"scale": 0
+				},
+				"Tentacle5": {
+					"scale": 0
+				},
+				"Tentacle3": {
+					"scale": 0
+				},
+				"Tentacle4": {
+					"scale": 0
+				},
+				"Tentacle6": {
+					"scale": 0
+				},
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "storm_vertex_stage2",
+					"locator": "command_block"
 				}
 			}
 		},
 		"animation.wither_storm.phase5.2": {
 			"loop": true,
+			"animation_length": 36,
 			"bones": {
 				"Tentacle1": {
 					"scale": 0
@@ -567,11 +603,18 @@
 				},
 				"phase_5.0": {
 					"scale": 0
+				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "storm_vertex_stage2",
+					"locator": "command_block"
 				}
 			}
 		},
 		"animation.wither_storm.phase5.3": {
 			"loop": true,
+			"animation_length": 36.0833,
 			"bones": {
 				"Tentacle1": {
 					"scale": 0
@@ -615,10 +658,17 @@
 				"phase_5.2": {
 					"scale": 0
 				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "storm_vertex_stage2",
+					"locator": "command_block"
+				}
 			}
 		},
 		"animation.wither_storm.phase5.4": {
 			"loop": true,
+			"animation_length": 36.0833,
 			"bones": {
 				"Tentacle1": {
 					"scale": 0
@@ -662,10 +712,17 @@
 				"phase_5.2": {
 					"scale": 0
 				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "storm_vertex_stage2",
+					"locator": "command_block"
+				}
 			}
 		},
 		"animation.wither_storm.phase5.5": {
 			"loop": true,
+			"animation_length": 35.0833,
 			"bones": {
 				"Tentacle1": {
 					"scale": 0
@@ -714,6 +771,12 @@
 				},
 				"debris_A": {
 					"scale": 0
+				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "storm_vertex_stage3",
+					"locator": "command_block"
 				}
 			}
 		},
@@ -1056,7 +1119,7 @@
 		},
 		"animation.wither_storm.phase_procedural": {
 			"loop": true,
-			"animation_length": 15.125,
+			"animation_length": 32.7917,
 			"bones": {
 				"huge_tentacles": {
 					"position": [0, "1+(0.001*v.sy)", 0],
@@ -1201,6 +1264,12 @@
 				"scale16": {
 					"position": [-84, -51, 0],
 					"scale": 0.05
+				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "storm_vertex_stage4",
+					"locator": "command_block"
 				}
 			}
 		},

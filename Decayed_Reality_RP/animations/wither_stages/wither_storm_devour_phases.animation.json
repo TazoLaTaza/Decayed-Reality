@@ -68,11 +68,49 @@
 				"mesh.0011": {
 					"position": [0, 156, 0]
 				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "storm_vertex_stage1",
+					"locator": "command_block"
+				},
+				"84.4167": {
+					"effect": "storm_vertex_stage1",
+					"locator": "command_block"
+				},
+				"172.9167": {
+					"effect": "storm_vertex_stage1",
+					"locator": "command_block"
+				},
+				"236.9167": {
+					"effect": "storm_vertex_stage1",
+					"locator": "command_block"
+				},
+				"312.7083": {
+					"effect": "storm_vertex_stage1",
+					"locator": "command_block"
+				},
+				"347.9167": {
+					"effect": "storm_vertex_stage1",
+					"locator": "command_block"
+				},
+				"443.9167": {
+					"effect": "storm_vertex_stage1",
+					"locator": "command_block"
+				},
+				"541.2083": {
+					"effect": "storm_vertex_stage1",
+					"locator": "command_block"
+				},
+				"599.4167": {
+					"effect": "storm_vertex_stage1",
+					"locator": "command_block"
+				}
 			}
 		},
 		"animation.wither_storm.devour_phase2": {
 			"loop": true,
-			"animation_length": 5.0833,
+			"animation_length": 35.4167,
 			"bones": {
 				"small_cluster_ringD": {
 					"position": [241, -655, 0]
@@ -146,10 +184,17 @@
 				"cluster_rings": {
 					"scale": 0
 				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "storm_vertex_stage2",
+					"locator": "command_block"
+				}
 			}
 		},
 		"animation.wither_storm.devour_phase3": {
 			"loop": true,
+			"animation_length": 35.4167,
 			"bones": {
 				"small_cluster_ringD": {
 					"position": [0, -717, 0]
@@ -223,10 +268,17 @@
 				"cluster_rings": {
 					"scale": 0
 				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "storm_vertex_stage2",
+					"locator": "command_block"
+				}
 			}
 		},
 		"animation.wither_storm.devour_phase4": {
 			"loop": true,
+			"animation_length": 42.4167,
 			"bones": {
 				"small_cluster_ringB": {
 					"position": [0, -149, 0]
@@ -309,10 +361,17 @@
 				"cluster_rings": {
 					"scale": 0
 				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "storm_vertex_stage3",
+					"locator": "command_block"
+				}
 			}
 		},
 		"animation.wither_storm.devour_phase5": {
 			"loop": true,
+			"animation_length": 38.2083,
 			"bones": {
 				"cluster_rings": {
 					"scale": 0
@@ -392,10 +451,17 @@
 				"debris_blood": {
 					"scale": 0
 				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "storm_vertex_stage4",
+					"locator": "command_block"
+				}
 			}
 		},
 		"animation.wither_storm.devour_phase6": {
 			"loop": true,
+			"animation_length": 37.4167,
 			"bones": {
 				"cluster_rings": {
 					"position": [0, 0, 73],
@@ -476,10 +542,17 @@
 				"debris_blood": {
 					"scale": 0
 				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "storm_vertex_stage4",
+					"locator": "command_block"
+				}
 			}
 		},
 		"animation.wither_storm.devour_phase7": {
 			"loop": true,
+			"animation_length": 32.9167,
 			"bones": {
 				"cluster_rings": {
 					"position": [0, 0, 73],
@@ -556,6 +629,12 @@
 				},
 				"debris_blood": {
 					"scale": 0
+				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "storm_vertex_stage5",
+					"locator": "command_block"
 				}
 			}
 		},

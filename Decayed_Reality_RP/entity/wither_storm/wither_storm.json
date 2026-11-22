@@ -2309,11 +2309,16 @@
         "t_destroyer_a5_pain": "mob.tentacle.death"
       },
       "particle_effects": {
+        "storm_vertex_stage1": "decayed:storm_accretion_crossing_helix",
+        "storm_vertex_stage2": "decayed:storm_accretion_falling_crown",
+        "storm_vertex_stage3": "decayed:storm_accretion",
+        "storm_vertex_stage4": "decayed:storm_accretion_debris_eruption",
+        "storm_vertex_stage5": "decayed:storm_accretion_orbital_flyby",   
+
         "obsidian_break": "decayed:debris_break",
         "cool_effect": "decayed:tentacle_decay",
         "storm_debris_vertex": "decayed:storm_debris_vertex",
         "storm_debris_procedural": "decayed:debris_ring",
-        "storm_accretion": "decayed:storm_accretion",
         "decay_aura": "decayed:decay_aura",
         "wind_aura": "decayed:wind_aura",
         "wind_huge": "decayed:wind_huge",
