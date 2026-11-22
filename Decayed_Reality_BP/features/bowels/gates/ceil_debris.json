@@ -6,7 +6,7 @@
     },
     "places_feature": "decayed:bowels/pick_debris",
     "distribution": {
-      "iterations": "(t.mat == 4) ? 1 : 0",
+      "iterations": "(t.mat == 4 && v.worldy > (t.ceil_y + 1)) ? 1 : 0",
       "coordinate_eval_order": "xzy",
       "x": 0,
       "y": 0,

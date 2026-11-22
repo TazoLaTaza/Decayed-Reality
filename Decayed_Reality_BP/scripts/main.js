@@ -8020,7 +8020,6 @@ var ORBIT_COS = Math.cos(0.22);
 var ORBIT_SIN = Math.sin(0.22);
 var ACQUISITION_EXCLUDED_TYPES = ["minecraft:wither", "minecraft:falling_block", "minecraft:armor_stand", "minecraft:ender_dragon", "decayed:storm_head", "decayed:wither_storm", "decayed:primed_formidibomb", "decayed:skybox", "misc:dark_sky", "misc:sky", "misc:sky_ambient", "decayed:firework_bundle", "misc:beam", "misc:crystal", "misc:raycast"];
 var MOUTH_SWALLOW_DISTANCE = 3.8;
-var MOUTH_PREWARM_DISTANCE = 14;
 var MOUTH_SWALLOW_DWELL_TICKS = 10;
 var beamMouthSwallowCallbacks;
 var registerBeamMouthSwallow = (callbacks) => {
@@ -8479,6 +8478,7 @@ var tickBeamLocksFiltered = (clustersOnly) => {
       if (entity instanceof Player3) {
         const dwellState = state3;
         const mouthDist = Math.min(dist(targetPoint(entity), source.entity.location), dist(entity.location, source.entity.location));
+<<<<<<< HEAD
         if (mouthDist <= MOUTH_PREWARM_DISTANCE && beamMouthSwallowCallbacks?.onApproach && (dwellState.prewarmedAt === void 0 || system12.currentTick - dwellState.prewarmedAt >= 60)) {
           const owner = bodyForBeam(source.entity);
           if (owner && beamMouthSwallowCallbacks.canSwallow(entity, owner)) {
@@ -8486,6 +8486,8 @@ var tickBeamLocksFiltered = (clustersOnly) => {
             beamMouthSwallowCallbacks.onApproach(entity, owner);
           }
         }
+=======
+>>>>>>> parent of d0873d14 (bowels)
         if (mouthDist <= MOUTH_SWALLOW_DISTANCE) {
           const nextDwell = (dwellState.mouthDwellTicks ?? 0) + 1;
           dwellState.mouthDwellTicks = nextDwell;
@@ -32765,7 +32767,11 @@ system70.afterEvents.scriptEventReceive.subscribe((event) => {
 });
 
 // src/commands/registry.ts
+<<<<<<< HEAD
 import { system as system93, CustomCommandParamType as CustomCommandParamType3 } from "@minecraft/server";
+=======
+import { system as system87, CustomCommandParamType as CustomCommandParamType3 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 
 // src/commands/common.ts
 import { CommandPermissionLevel, CustomCommandParamType } from "@minecraft/server";
@@ -33358,8 +33364,13 @@ import {
   MolangVariableMap as MolangVariableMap4,
   Player as Player16,
   WeatherType as WeatherType2,
+<<<<<<< HEAD
   system as system75,
   world as world70
+=======
+  system as system70,
+  world as world60
+>>>>>>> parent of d0873d14 (bowels)
 } from "@minecraft/server";
 
 // src/systems/stormDeathSky.ts
@@ -33638,6 +33649,7 @@ world68.afterEvents.entityDie.subscribe(profileCallback("content/bowels/event:En
   }
 }));
 
+<<<<<<< HEAD
 // src/systems/bowelsSanctum.generated.ts
 var BOWELS_SANCTUM_SLICES = [
   { id: "decayed:bowels/c_0_1", name: "c_0_1", key: "0,1", cx: 0, cz: 1, offset: [0, 1, 23], size: [16, 21, 9], nonAirBlocks: 461 },
@@ -33686,6 +33698,8 @@ var BOWELS_SANCTUM_SLICE_BY_CHUNK = new Map(
 // src/systems/bowelsCavern.ts
 var BOWELS_COMMAND_BLOCK_REL = { x: 114, y: 10, z: 32 };
 
+=======
+>>>>>>> parent of d0873d14 (bowels)
 // src/systems/bowelsLayout.ts
 var BOWELS_DIMENSION = "decayed:bowels";
 var BOWELS_SPACING = 8192;
@@ -33715,6 +33729,16 @@ var parseBowelsReturn = (raw) => {
   }
   return void 0;
 };
+<<<<<<< HEAD
+=======
+var BOWELS_COMMAND_BLOCK_REL = { x: 114, y: 10, z: 32 };
+var BOWELS_CAVERN_TILES = [
+  { id: "decayed:bowels/tile_0", name: "tile_0", file: "tile_0.mcstructure", size: [64, 141, 60], offset: [0, 0, 0], nonAirBlocks: 4070 },
+  { id: "decayed:bowels/tile_1", name: "tile_1", file: "tile_1.mcstructure", size: [64, 141, 60], offset: [64, 0, 0], nonAirBlocks: 14371 },
+  { id: "decayed:bowels/tile_2", name: "tile_2", file: "tile_2.mcstructure", size: [64, 141, 60], offset: [128, 0, 0], nonAirBlocks: 5261 },
+  { id: "decayed:bowels/tile_3", name: "tile_3", file: "tile_3.mcstructure", size: [37, 141, 60], offset: [192, 0, 0], nonAirBlocks: 2745 }
+];
+>>>>>>> parent of d0873d14 (bowels)
 var clampTier = (value4) => {
   if (typeof value4 !== "number" || !Number.isFinite(value4)) return 0;
   return Math.max(0, Math.min(8, Math.trunc(value4)));
@@ -33867,16 +33891,18 @@ var computeStormBowelsMetrics = (parent, previousMaxTier) => {
 };
 
 // src/systems/bowelsWorldgen.ts
+<<<<<<< HEAD
 import { BlockPermutation as BlockPermutation13, BlockVolume, system as system74, world as world69 } from "@minecraft/server";
 var SCOPE4 = "systems/bowelsWorldgen";
+=======
+import { BlockPermutation as BlockPermutation12, BlockVolume, world as world59 } from "@minecraft/server";
+var SCOPE3 = "systems/bowelsWorldgen";
+>>>>>>> parent of d0873d14 (bowels)
 var BOWELS_GEN_OBJECTIVE = "decayed_bwl_gen";
 var SENTINEL_Y = 44;
-var MAX_TICK_BUDGET_MS = 1.6;
-var MAX_SCAN_RADIUS = 5;
-var QUEUE_REFRESH_TICKS = 12;
+var MAX_TICK_BUDGET_MS = 2;
 var LRU_CAPACITY = 4096;
 var VERIFIED_CAPACITY = 8192;
-var SANCTUM_SCORE_BIT = 16;
 var LruMap = class {
   constructor(capacity) {
     this.map = /* @__PURE__ */ new Map();
@@ -33905,17 +33931,17 @@ var LruMap = class {
     this.map.delete(key13);
   }
 };
-var chunkRecordCache = new LruMap(LRU_CAPACITY);
+var chunkTierCache = new LruMap(LRU_CAPACITY);
 var verifiedChunks = /* @__PURE__ */ new Set();
-var playerScanState = /* @__PURE__ */ new Map();
+var playerChunkPositions = /* @__PURE__ */ new Map();
 var chunkGenerationQueue = [];
 var genObjective;
 var permAir;
 var permHardenedFlesh;
 var permBleedingFlesh;
 var permWitheredPlanks;
+var permWitheredStone;
 var permObsidian;
-var cooldownUntilTick = 0;
 var clockNow3 = () => {
   try {
     const perf = globalThis.performance;
@@ -33924,11 +33950,20 @@ var clockNow3 = () => {
   }
   return Date.now();
 };
+<<<<<<< HEAD
 var airPerm = () => permAir ?? (permAir = BlockPermutation13.resolve("minecraft:air"));
 var hardenedFleshPerm = () => permHardenedFlesh ?? (permHardenedFlesh = BlockPermutation13.resolve("decayed:hardened_storm_flesh"));
 var bleedingFleshPerm = () => permBleedingFlesh ?? (permBleedingFlesh = BlockPermutation13.resolve("decayed:bleeding_storm_flesh"));
 var witheredPlanksPerm = () => permWitheredPlanks ?? (permWitheredPlanks = BlockPermutation13.resolve("decayed:withered_planks"));
 var obsidianPerm = () => permObsidian ?? (permObsidian = BlockPermutation13.resolve("minecraft:obsidian"));
+=======
+var airPerm = () => permAir ?? (permAir = BlockPermutation12.resolve("minecraft:air"));
+var hardenedFleshPerm = () => permHardenedFlesh ?? (permHardenedFlesh = BlockPermutation12.resolve("decayed:hardened_storm_flesh"));
+var bleedingFleshPerm = () => permBleedingFlesh ?? (permBleedingFlesh = BlockPermutation12.resolve("decayed:bleeding_storm_flesh"));
+var witheredPlanksPerm = () => permWitheredPlanks ?? (permWitheredPlanks = BlockPermutation12.resolve("decayed:withered_planks"));
+var witheredStonePerm = () => permWitheredStone ?? (permWitheredStone = BlockPermutation12.resolve("decayed:withered_stone"));
+var obsidianPerm = () => permObsidian ?? (permObsidian = BlockPermutation12.resolve("minecraft:obsidian"));
+>>>>>>> parent of d0873d14 (bowels)
 var markVerified = (memKey) => {
   if (verifiedChunks.has(memKey)) return;
   if (verifiedChunks.size >= VERIFIED_CAPACITY) {
@@ -33952,18 +33987,9 @@ var getBowelsGenObjective = () => {
     return void 0;
   }
 };
-var decodeChunkScore = (score) => {
-  if (!Number.isInteger(score) || score <= 0) return void 0;
-  const rawTier = (score & 15) - 1;
-  if (rawTier < 0 || rawTier > 8) return void 0;
-  return {
-    tier: rawTier,
-    sanctum: (score & SANCTUM_SCORE_BIT) !== 0
-  };
-};
-var getRecordedChunkRecord = (cx, cz) => {
+var getRecordedChunkTier = (cx, cz) => {
   const memKey = cx + "," + cz;
-  const cached5 = chunkRecordCache.get(memKey);
+  const cached5 = chunkTierCache.get(memKey);
   if (cached5 !== void 0) return cached5;
   const obj = getBowelsGenObjective();
   if (!obj) return void 0;
@@ -33971,33 +33997,31 @@ var getRecordedChunkRecord = (cx, cz) => {
   try {
     if (!obj.hasParticipant(hexKey)) return void 0;
     const score = obj.getScore(hexKey);
-    if (typeof score === "number") {
-      const rec = decodeChunkScore(score);
-      if (rec) {
-        chunkRecordCache.set(memKey, rec);
-        return rec;
-      }
+    if (typeof score === "number" && Number.isInteger(score) && score >= 1 && score <= 9) {
+      const tier = score - 1;
+      chunkTierCache.set(memKey, tier);
+      return tier;
     }
   } catch (error) {
     reportCaughtError(SCOPE4, "read bowels worldgen chunk score", error, { cooldownTicks: 200 });
   }
   return void 0;
 };
-var recordChunkState = (cx, cz, tier, sanctum) => {
+var recordChunkTier = (cx, cz, tier) => {
   const memKey = cx + "," + cz;
-  chunkRecordCache.set(memKey, { tier, sanctum });
+  chunkTierCache.set(memKey, tier);
   markVerified(memKey);
   const obj = getBowelsGenObjective();
   if (!obj) return;
   try {
-    obj.setScore(packChunkKey(cx, cz), tier + 1 | (sanctum ? SANCTUM_SCORE_BIT : 0));
+    obj.setScore(packChunkKey(cx, cz), tier + 1);
   } catch (error) {
     reportCaughtError(SCOPE4, "write bowels worldgen chunk score", error, { cooldownTicks: 200 });
   }
 };
 var purgeChunkTier = (cx, cz) => {
   const memKey = cx + "," + cz;
-  chunkRecordCache.delete(memKey);
+  chunkTierCache.delete(memKey);
   verifiedChunks.delete(memKey);
   const obj = getBowelsGenObjective();
   if (!obj) return;
@@ -34013,12 +34037,24 @@ var isChunkProtected = (origin, instance, cx, cz) => {
   const tileKey = bowelsTile(origin, { x: cx * 16 + 8, z: cz * 16 + 8 });
   return instance.protected.includes(tileKey);
 };
-var hasLegacyCompletedSlice = (instance, relCx, relCz) => {
-  if (relCx < 0 || relCx > 14 || relCz < 0 || relCz > 3) return false;
-  const tileName = "tile_" + Math.floor(relCx / 4);
-  return instance.completed.includes(tileName);
+var overlapsStampedSanctumTile = (origin, instance, cx, cz) => {
+  const chunkMinX = cx * 16;
+  const chunkMaxX = chunkMinX + 15;
+  const chunkMinZ = cz * 16;
+  const chunkMaxZ = chunkMinZ + 15;
+  for (let i2 = 0; i2 < BOWELS_CAVERN_TILES.length; i2++) {
+    const tile = BOWELS_CAVERN_TILES[i2];
+    if (!instance.completed.includes(tile.name)) continue;
+    const minX = origin.x + tile.offset[0];
+    const maxX = minX + tile.size[0] - 1;
+    const minZ = origin.z + tile.offset[2];
+    const maxZ = minZ + tile.size[2] - 1;
+    if (chunkMaxX >= minX && chunkMinX <= maxX && chunkMaxZ >= minZ && chunkMinZ <= maxZ) {
+      return true;
+    }
+  }
+  return false;
 };
-var isSpireChunk = (relCx, relCz) => relCx >= 6 && relCx <= 7 && relCz >= 1 && relCz <= 3;
 var probeSentinelNonAir = (dim, cx, cz) => {
   try {
     countRuntimeOperation("blockQueries");
@@ -34028,30 +34064,9 @@ var probeSentinelNonAir = (dim, cx, cz) => {
     return false;
   }
 };
-var getSanctumSliceForChunk = (origin, cx, cz, useSanctum) => {
-  if (!useSanctum) return void 0;
-  const relCx = cx - Math.floor(origin.x / 16);
-  const relCz = cz - Math.floor(origin.z / 16);
-  if (relCx < 0 || relCx > 14 || relCz < 0 || relCz > 3) return void 0;
-  return BOWELS_SANCTUM_SLICE_BY_CHUNK.get(relCx + "," + relCz);
-};
-var isChunkBeyondCavern = (origin, cx, cz, activeRadius) => {
-  const centerX = origin.x + BOWELS_COMMAND_BLOCK_REL.x + 0.5;
-  const centerZ = origin.z + BOWELS_COMMAND_BLOCK_REL.z + 0.5;
-  const minX = cx * 16;
-  const maxX = minX + 15;
-  const minZ = cz * 16;
-  const maxZ = minZ + 15;
-  const nearX = Math.max(minX, Math.min(centerX, maxX));
-  const nearZ = Math.max(minZ, Math.min(centerZ, maxZ));
-  const dx = nearX - centerX;
-  const dz = nearZ - centerZ;
-  const limit = activeRadius + 24;
-  return dx * dx + dz * dz > limit * limit;
-};
-var isChunkUpToDate = (dim, cx, cz, targetTier, verifyPhysical = false, origin, instance, useSanctum = false) => {
-  const rec = getRecordedChunkRecord(cx, cz);
-  if (rec === void 0) return false;
+var isChunkUpToDate = (dim, cx, cz, targetTier, verifyPhysical = false) => {
+  let recorded3 = getRecordedChunkTier(cx, cz);
+  if (recorded3 === void 0) return false;
   const memKey = cx + "," + cz;
   if (verifyPhysical && !verifiedChunks.has(memKey)) {
     const probePos = { x: cx * 16, y: 64, z: cz * 16 };
@@ -34063,15 +34078,9 @@ var isChunkUpToDate = (dim, cx, cz, targetTier, verifyPhysical = false, origin, 
       markVerified(memKey);
     }
   }
-  if (rec.tier < targetTier) return false;
-  if (useSanctum && origin && instance) {
-    const slice = getSanctumSliceForChunk(origin, cx, cz, true);
-    if (slice && !rec.sanctum && !hasLegacyCompletedSlice(instance, slice.cx, slice.cz) && !instance.completed.includes(slice.name)) {
-      return false;
-    }
-  }
-  return true;
+  return recorded3 >= targetTier;
 };
+<<<<<<< HEAD
 var ensureSolidFloorRun = (dim, minX, maxX, floorY, minZ, maxZ, perm) => {
   for (let x = minX; x <= maxX; x++) {
     for (let z = minZ; z <= maxZ; z++) {
@@ -34199,10 +34208,12 @@ var recordAdaptiveCooldown = (elapsedMs) => {
   }
 };
 var generateChunk = (dim, cx, cz, tier, origin, instance, saveInstance, useSanctum = false, tickStartMs) => {
+=======
+var generateChunk = (dim, cx, cz, tier, origin, instance) => {
+>>>>>>> parent of d0873d14 (bowels)
   const loadPos = { x: cx * 16, y: 64, z: cz * 16 };
   if (!dim.isChunkLoaded(loadPos)) return false;
-  const existingRec = getRecordedChunkRecord(cx, cz);
-  if (isChunkProtected(origin, instance, cx, cz)) {
+  if (isChunkProtected(origin, instance, cx, cz) || overlapsStampedSanctumTile(origin, instance, cx, cz)) {
     const sentinelPos = { x: cx * 16 + 8, y: SENTINEL_Y, z: cz * 16 + 8 };
     try {
       countRuntimeOperation("blockQueries");
@@ -34211,26 +34222,29 @@ var generateChunk = (dim, cx, cz, tier, origin, instance, saveInstance, useSanct
         existing.setPermutation(hardenedFleshPerm());
       }
       if (probeSentinelNonAir(dim, cx, cz)) {
-        recordChunkState(cx, cz, tier, existingRec?.sanctum ?? false);
+        recordChunkTier(cx, cz, tier);
         return true;
       }
     } catch (error) {
+<<<<<<< HEAD
       reportCaughtError(SCOPE4, "preserve protected bowels chunk", error, { cooldownTicks: 200 });
+=======
+      reportCaughtError(SCOPE3, "preserve stamped or protected bowels chunk", error, { cooldownTicks: 200 });
+>>>>>>> parent of d0873d14 (bowels)
     }
     return false;
   }
-  const slice = getSanctumSliceForChunk(origin, cx, cz, useSanctum);
-  const needsSanctum = !!slice && !(existingRec?.sanctum ?? false) && !hasLegacyCompletedSlice(instance, slice.cx, slice.cz) && !instance.completed.includes(slice.name);
-  if (slice && isSpireChunk(slice.cx, slice.cz)) {
-    if (!needsSanctum && existingRec && existingRec.tier >= tier) {
-      return false;
-    }
-    const opStart = clockNow3();
-    const ok2 = stampSanctumSlice(dim, origin, tier, slice, instance, saveInstance ?? (() => {
-    }));
-    if (ok2) recordAdaptiveCooldown(clockNow3() - opStart);
-    return ok2;
+  try {
+    const placed = dim.placeFeature("decayed:bowels/chunk_s" + tier, { x: cx * 16, y: 0, z: cz * 16 }, false);
+    if (!placed) return false;
+    if (!probeSentinelNonAir(dim, cx, cz)) return false;
+    recordChunkTier(cx, cz, tier);
+    return true;
+  } catch (error) {
+    reportCaughtError(SCOPE3, "place bowels chunk feature s" + tier, error, { cooldownTicks: 100 });
+    return false;
   }
+<<<<<<< HEAD
   let didWork = false;
   if (existingRec === void 0 || existingRec.tier < tier) {
     const opStart = clockNow3();
@@ -34261,6 +34275,8 @@ var generateChunk = (dim, cx, cz, tier, origin, instance, saveInstance, useSanct
     }
   }
   return didWork;
+=======
+>>>>>>> parent of d0873d14 (bowels)
 };
 var isFootprintLoaded = (dim, from, to) => {
   const minCx = Math.floor(from.x / 16);
@@ -34274,17 +34290,134 @@ var isFootprintLoaded = (dim, from, to) => {
   }
   return true;
 };
+var isTile1FootprintLoaded = (dim, origin) => {
+  const tile1 = BOWELS_CAVERN_TILES[1];
+  const from = { x: origin.x + tile1.offset[0], y: origin.y, z: origin.z + tile1.offset[2] };
+  const to = { x: from.x + tile1.size[0] - 1, y: origin.y, z: from.z + tile1.size[2] - 1 };
+  return isFootprintLoaded(dim, from, to);
+};
+var ensureSolidFloorRun = (dim, minX, maxX, floorY, minZ, maxZ, perm) => {
+  for (let x = minX; x <= maxX; x++) {
+    for (let z = minZ; z <= maxZ; z++) {
+      countRuntimeOperation("blockQueries");
+      const block2 = dim.getBlock({ x, y: floorY, z });
+      if (block2 && (block2.isAir || block2.isLiquid)) {
+        block2.setPermutation(perm);
+      }
+    }
+  }
+};
+var postProcessStampedTile = (dim, origin, tile) => {
+  const ox = origin.x;
+  const oy = origin.y;
+  const oz = origin.z;
+  if (tile.name === "tile_1") {
+    dim.fillBlocks(
+      new BlockVolume({ x: ox + 103, y: oy + 44, z: oz + 39 }, { x: ox + 104, y: oy + 44, z: oz + 43 }),
+      witheredStonePerm()
+    );
+    ensureSolidFloorRun(dim, ox + 108, ox + 120, oy + 5, oz + 38, oz + 47, hardenedFleshPerm());
+    ensureSolidFloorRun(dim, ox + 108, ox + 120, oy + 6, oz + 38, oz + 47, witheredPlanksPerm());
+    ensureSolidFloorRun(dim, ox + 64, ox + 86, oy + 6, oz + 30, oz + 34, witheredPlanksPerm());
+    ensureSolidFloorRun(dim, ox + 112, ox + 116, oy + 6, oz + 0, oz + 8, hardenedFleshPerm());
+    dim.fillBlocks(
+      new BlockVolume({ x: ox + 112, y: oy + 7, z: oz + 0 }, { x: ox + 116, y: oy + 12, z: oz + 8 }),
+      airPerm()
+    );
+    ensureSolidFloorRun(dim, ox + 112, ox + 116, oy + 6, oz + 48, oz + 59, hardenedFleshPerm());
+    dim.fillBlocks(
+      new BlockVolume({ x: ox + 112, y: oy + 7, z: oz + 48 }, { x: ox + 116, y: oy + 12, z: oz + 59 }),
+      airPerm()
+    );
+    countRuntimeOperation("blockQueries");
+    const coreVoxel = dim.getBlock({
+      x: ox + BOWELS_COMMAND_BLOCK_REL.x,
+      y: oy + BOWELS_COMMAND_BLOCK_REL.y,
+      z: oz + BOWELS_COMMAND_BLOCK_REL.z
+    });
+    if (coreVoxel && !coreVoxel.isAir) {
+      coreVoxel.setPermutation(airPerm());
+    }
+    return;
+  }
+  if (tile.name === "tile_0") {
+    ensureSolidFloorRun(dim, ox + 0, ox + 63, oy + 6, oz + 30, oz + 34, hardenedFleshPerm());
+    dim.fillBlocks(
+      new BlockVolume({ x: ox + 0, y: oy + 7, z: oz + 30 }, { x: ox + 10, y: oy + 12, z: oz + 34 }),
+      airPerm()
+    );
+    return;
+  }
+  if (tile.name === "tile_2") {
+    ensureSolidFloorRun(dim, ox + 128, ox + 191, oy + 6, oz + 30, oz + 34, witheredPlanksPerm());
+    dim.fillBlocks(
+      new BlockVolume({ x: ox + 128, y: oy + 7, z: oz + 30 }, { x: ox + 132, y: oy + 11, z: oz + 34 }),
+      airPerm()
+    );
+    dim.fillBlocks(
+      new BlockVolume({ x: ox + 187, y: oy + 7, z: oz + 30 }, { x: ox + 191, y: oy + 11, z: oz + 34 }),
+      airPerm()
+    );
+    return;
+  }
+  if (tile.name === "tile_3") {
+    ensureSolidFloorRun(dim, ox + 192, ox + 228, oy + 6, oz + 30, oz + 34, hardenedFleshPerm());
+    dim.fillBlocks(
+      new BlockVolume({ x: ox + 218, y: oy + 7, z: oz + 30 }, { x: ox + 228, y: oy + 12, z: oz + 34 }),
+      airPerm()
+    );
+  }
+};
+var stampSanctumTile = (dim, origin, tier, tile, instance, saveInstance) => {
+  if (instance.completed.includes(tile.name)) return true;
+  const slicePos = {
+    x: origin.x + tile.offset[0],
+    y: origin.y + tile.offset[1],
+    z: origin.z + tile.offset[2]
+  };
+  const cornerEnd = {
+    x: slicePos.x + tile.size[0] - 1,
+    y: slicePos.y,
+    z: slicePos.z + tile.size[2] - 1
+  };
+  if (!isFootprintLoaded(dim, slicePos, cornerEnd)) return false;
+  const minCx = Math.floor(slicePos.x / 16);
+  const maxCx = Math.floor(cornerEnd.x / 16);
+  const minCz = Math.floor(slicePos.z / 16);
+  const maxCz = Math.floor(cornerEnd.z / 16);
+  for (let cx = minCx; cx <= maxCx; cx++) {
+    for (let cz = minCz; cz <= maxCz; cz++) {
+      if (!isChunkUpToDate(dim, cx, cz, tier, false)) {
+        generateChunk(dim, cx, cz, tier, origin, instance);
+      }
+    }
+  }
+  try {
+    world59.structureManager.place(tile.id, dim, slicePos, {
+      includeEntities: false,
+      waterlogged: false
+    });
+    postProcessStampedTile(dim, origin, tile);
+    if (!instance.completed.includes(tile.name)) {
+      instance.completed[instance.completed.length] = tile.name;
+    }
+    if (tile.name === "tile_1" && !instance.completed.includes("0,0")) {
+      instance.completed[instance.completed.length] = "0,0";
+    }
+    saveInstance();
+    return true;
+  } catch (error) {
+    reportCaughtError(SCOPE3, "stamp bowels sanctum " + tile.id, error, { cooldownTicks: 60 });
+    return false;
+  }
+};
 var ensureCorePedestal = (dim, origin, metrics4, instance) => {
   const px = origin.x + BOWELS_COMMAND_BLOCK_REL.x;
   const pz = origin.z + BOWELS_COMMAND_BLOCK_REL.z;
   const coreBlockPos = { x: px, y: 74, z: pz };
   if (!dim.isChunkLoaded(coreBlockPos)) return;
-  const coreCx = Math.floor(px / 16);
-  const coreCz = Math.floor(pz / 16);
-  const coreRec = getRecordedChunkRecord(coreCx, coreCz);
-  const hasSanctumCore = metrics4.useSanctumStructure && ((coreRec?.sanctum ?? false) || hasLegacyCompletedSlice(instance, 7, 2) || instance.completed.includes("tile_1"));
   try {
-    if (!hasSanctumCore) {
+    if (!metrics4.useSanctumStructure || !instance.completed.includes("tile_1")) {
       for (let dx = -2; dx <= 2; dx++) {
         for (let dz = -2; dz <= 2; dz++) {
           const x = px + dx;
@@ -34329,11 +34462,7 @@ var ensureSafeArrivalPlatform = (dim, origin, arrivalPos, instance) => {
   const ay = Math.floor(arrivalPos.y);
   const az = Math.floor(arrivalPos.z);
   if (!dim.isChunkLoaded({ x: ax, y: ay, z: az })) return false;
-  const arrivalCx = Math.floor(ax / 16);
-  const arrivalCz = Math.floor(az / 16);
-  const rec = getRecordedChunkRecord(arrivalCx, arrivalCz);
-  const usePlanks = ((rec?.sanctum ?? false) || hasLegacyCompletedSlice(instance, 7, 2) || instance.completed.includes("tile_1")) && az <= origin.z + 47;
-  const floorPerm = usePlanks ? witheredPlanksPerm() : hardenedFleshPerm();
+  const floorPerm = instance.completed.includes("tile_1") && az <= origin.z + 47 ? witheredPlanksPerm() : hardenedFleshPerm();
   const subFloorPerm = hardenedFleshPerm();
   const air = airPerm();
   try {
@@ -34375,8 +34504,27 @@ var primeBowelsArrival = (dim, origin, metrics4, instance, saveInstance) => {
   };
   const arrivalCx = Math.floor(arrivalPos.x / 16);
   const arrivalCz = Math.floor(arrivalPos.z / 16);
-  if (!isChunkUpToDate(dim, arrivalCx, arrivalCz, metrics4.tier, true, origin, instance, metrics4.useSanctumStructure)) {
-    generateChunk(dim, arrivalCx, arrivalCz, metrics4.tier, origin, instance, saveInstance, metrics4.useSanctumStructure);
+  const coreCx = Math.floor((origin.x + BOWELS_COMMAND_BLOCK_REL.x) / 16);
+  const coreCz = Math.floor((origin.z + BOWELS_COMMAND_BLOCK_REL.z) / 16);
+  if (!isChunkUpToDate(dim, arrivalCx, arrivalCz, metrics4.tier, true)) {
+    generateChunk(dim, arrivalCx, arrivalCz, metrics4.tier, origin, instance);
+  }
+  for (let dx = -1; dx <= 1; dx++) {
+    for (let dz = -1; dz <= 1; dz++) {
+      if (dx === 0 && dz === 0) continue;
+      const cx = arrivalCx + dx;
+      const cz = arrivalCz + dz;
+      if (Math.max(Math.abs(cx - coreCx), Math.abs(cz - coreCz)) > metrics4.chunkRadius) continue;
+      if (!isChunkUpToDate(dim, cx, cz, metrics4.tier, true)) {
+        generateChunk(dim, cx, cz, metrics4.tier, origin, instance);
+      }
+    }
+  }
+  if (!isChunkUpToDate(dim, coreCx, coreCz, metrics4.tier, true)) {
+    generateChunk(dim, coreCx, coreCz, metrics4.tier, origin, instance);
+  }
+  if (metrics4.useSanctumStructure && !instance.completed.includes("tile_1")) {
+    stampSanctumTile(dim, origin, metrics4.tier, BOWELS_CAVERN_TILES[1], instance, saveInstance);
   }
   ensureCorePedestal(dim, origin, metrics4, instance);
   return ensureSafeArrivalPlatform(dim, origin, arrivalPos, instance);
@@ -34424,69 +34572,9 @@ var computePlayerHeading = (player) => {
   return { x: 0, z: 0, hasHeading: false };
 };
 var forgetBowelsWorldgenPlayer = (playerId) => {
-  playerScanState.delete(playerId);
+  playerChunkPositions.delete(playerId);
 };
-var enqueueTargetChunks = (dim, target, centerCx, centerCz) => {
-  const { instance, metrics: metrics4, saveInstance } = target;
-  const origin = bowelsOrigin(instance.index);
-  const scanRadius = Math.min(metrics4.chunkRadius, MAX_SCAN_RADIUS);
-  const heading = computePlayerHeading(target.player);
-  let minUngeneratedRing = scanRadius + 1;
-  for (let dx = -scanRadius; dx <= scanRadius; dx++) {
-    for (let dz = -scanRadius; dz <= scanRadius; dz++) {
-      const cx = centerCx + dx;
-      const cz = centerCz + dz;
-      const ring = Math.max(Math.abs(dx), Math.abs(dz));
-      if (ring > 0 && isChunkBeyondCavern(origin, cx, cz, metrics4.activeRadius)) continue;
-      if (!dim.isChunkLoaded({ x: cx * 16, y: 64, z: cz * 16 })) continue;
-      if (!isChunkUpToDate(dim, cx, cz, metrics4.tier, ring <= 1, origin, instance, metrics4.useSanctumStructure)) {
-        if (ring < minUngeneratedRing) minUngeneratedRing = ring;
-      }
-    }
-  }
-  if (minUngeneratedRing > scanRadius) return;
-  const maxActiveRing = minUngeneratedRing <= 1 ? 1 : minUngeneratedRing === 2 ? 2 : scanRadius;
-  for (let dx = -maxActiveRing; dx <= maxActiveRing; dx++) {
-    for (let dz = -maxActiveRing; dz <= maxActiveRing; dz++) {
-      const ring = Math.max(Math.abs(dx), Math.abs(dz));
-      if (ring > maxActiveRing) continue;
-      const cx = centerCx + dx;
-      const cz = centerCz + dz;
-      if (ring > 0 && isChunkBeyondCavern(origin, cx, cz, metrics4.activeRadius)) continue;
-      if (!dim.isChunkLoaded({ x: cx * 16, y: 64, z: cz * 16 })) continue;
-      if (isChunkUpToDate(dim, cx, cz, metrics4.tier, ring <= 1, origin, instance, metrics4.useSanctumStructure)) continue;
-      let duplicate = false;
-      for (let q = 0; q < chunkGenerationQueue.length; q++) {
-        const queued2 = chunkGenerationQueue[q];
-        if (queued2.instanceId === instance.id && queued2.cx === cx && queued2.cz === cz) {
-          if (ring < queued2.ring) queued2.ring = ring;
-          duplicate = true;
-          break;
-        }
-      }
-      if (duplicate) continue;
-      const rawDistSq = dx * dx + dz * dz;
-      let fovBonus = 0;
-      if (heading.hasHeading && rawDistSq > 0) {
-        const cosAngle = (heading.x * dx + heading.z * dz) / Math.sqrt(rawDistSq);
-        if (cosAngle >= 0.5) fovBonus = 60;
-        else if (cosAngle >= 0) fovBonus = 30;
-      }
-      chunkGenerationQueue[chunkGenerationQueue.length] = {
-        instanceId: instance.id,
-        cx,
-        cz,
-        ring,
-        priority: ring * 1e3 + rawDistSq - fovBonus,
-        tier: metrics4.tier,
-        useSanctum: metrics4.useSanctumStructure,
-        origin,
-        instance,
-        saveInstance
-      };
-    }
-  }
-};
+var SANCTUM_STAMP_ORDER = [1, 0, 2, 3];
 var tickBowelsWorldgen = (targets2) => {
   if (targets2.length === 0) {
     chunkGenerationQueue.length = 0;
@@ -34500,44 +34588,67 @@ var tickBowelsWorldgen = (targets2) => {
     return 0;
   }
   const tickStart = clockNow3();
+<<<<<<< HEAD
   const tick4 = system74.currentTick;
+=======
+>>>>>>> parent of d0873d14 (bowels)
   let placedCount = 0;
-  let needQueueRebuild = false;
+  chunkGenerationQueue.length = 0;
   for (let tIdx = 0; tIdx < targets2.length; tIdx++) {
     const target = targets2[tIdx];
     const player = target.player;
     if (!player.isValid || player.dimension.id !== BOWELS_DIMENSION) continue;
     const { instance, metrics: metrics4, saveInstance } = target;
     const origin = bowelsOrigin(instance.index);
+    const coreCx = Math.floor((origin.x + BOWELS_COMMAND_BLOCK_REL.x) / 16);
+    const coreCz = Math.floor((origin.z + BOWELS_COMMAND_BLOCK_REL.z) / 16);
+    const maxChunkRadius = metrics4.chunkRadius;
     const centerCx = Math.floor(player.location.x / 16);
     const centerCz = Math.floor(player.location.z / 16);
-    if (!isChunkUpToDate(dim, centerCx, centerCz, metrics4.tier, true, origin, instance, metrics4.useSanctumStructure)) {
-      if (generateChunk(dim, centerCx, centerCz, metrics4.tier, origin, instance, saveInstance, metrics4.useSanctumStructure, tickStart)) {
-        placedCount++;
+    if (Math.max(Math.abs(centerCx - coreCx), Math.abs(centerCz - coreCz)) <= maxChunkRadius) {
+      if (!isChunkUpToDate(dim, centerCx, centerCz, metrics4.tier, true)) {
+        if (generateChunk(dim, centerCx, centerCz, metrics4.tier, origin, instance)) {
+          placedCount++;
+        }
+      }
+      if (target.onRingZeroReady && dim.isChunkLoaded({ x: centerCx * 16, y: 64, z: centerCz * 16 })) {
+        const arrivalPos = {
+          x: origin.x + metrics4.arrivalRel.x,
+          y: origin.y + metrics4.arrivalRel.y,
+          z: origin.z + metrics4.arrivalRel.z
+        };
+        ensureCorePedestal(dim, origin, metrics4, instance);
+        if (ensureSafeArrivalPlatform(dim, origin, arrivalPos, instance)) {
+          target.onRingZeroReady(player, arrivalPos);
+        }
       }
     }
-    if (target.onRingZeroReady && dim.isChunkLoaded({ x: centerCx * 16, y: 64, z: centerCz * 16 })) {
-      const arrivalPos = {
-        x: origin.x + metrics4.arrivalRel.x,
-        y: origin.y + metrics4.arrivalRel.y,
-        z: origin.z + metrics4.arrivalRel.z
-      };
-      ensureCorePedestal(dim, origin, metrics4, instance);
-      if (ensureSafeArrivalPlatform(dim, origin, arrivalPos, instance)) {
-        target.onRingZeroReady(player, arrivalPos);
+    if (metrics4.useSanctumStructure && (clockNow3() - tickStart < MAX_TICK_BUDGET_MS || placedCount === 0)) {
+      for (let s = 0; s < SANCTUM_STAMP_ORDER.length; s++) {
+        const tile = BOWELS_CAVERN_TILES[SANCTUM_STAMP_ORDER[s]];
+        if (instance.completed.includes(tile.name)) continue;
+        if (stampSanctumTile(dim, origin, metrics4.tier, tile, instance, saveInstance)) {
+          ensureCorePedestal(dim, origin, metrics4, instance);
+          placedCount++;
+          break;
+        }
       }
     }
-    const prev = playerScanState.get(player.id);
-    if (!prev || prev.cx !== centerCx || prev.cz !== centerCz || prev.tier !== metrics4.tier || prev.useSanctum !== metrics4.useSanctumStructure || tick4 >= prev.untilTick) {
-      needQueueRebuild = true;
-      playerScanState.set(player.id, {
-        cx: centerCx,
-        cz: centerCz,
-        tier: metrics4.tier,
-        useSanctum: metrics4.useSanctumStructure,
-        untilTick: tick4 + QUEUE_REFRESH_TICKS
-      });
+    const scanRadius = Math.min(maxChunkRadius, 12);
+    let minUngeneratedRing = maxChunkRadius + 1;
+    for (let dx = -scanRadius; dx <= scanRadius; dx++) {
+      for (let dz = -scanRadius; dz <= scanRadius; dz++) {
+        const cx = centerCx + dx;
+        const cz = centerCz + dz;
+        if (Math.max(Math.abs(cx - coreCx), Math.abs(cz - coreCz)) > maxChunkRadius) continue;
+        if (!dim.isChunkLoaded({ x: cx * 16, y: 64, z: cz * 16 })) continue;
+        const ring = Math.max(Math.abs(dx), Math.abs(dz));
+        if (!isChunkUpToDate(dim, cx, cz, metrics4.tier, ring <= 1)) {
+          if (ring < minUngeneratedRing) minUngeneratedRing = ring;
+        }
+      }
     }
+<<<<<<< HEAD
   }
   if (tick4 < cooldownUntilTick && chunkGenerationQueue.length > 0) {
     setRuntimeGauge(SCOPE4, "queueDepth", chunkGenerationQueue.length);
@@ -34568,47 +34679,105 @@ var tickBowelsWorldgen = (targets2) => {
     }
     consumed = i2 + 1;
     if (isChunkUpToDate(dim, candidate.cx, candidate.cz, candidate.tier, false, candidate.origin, candidate.instance, candidate.useSanctum)) {
+=======
+    const lastPos = playerChunkPositions.get(player.id);
+    const hasMovedChunks = !lastPos || lastPos.cx !== centerCx || lastPos.cz !== centerCz;
+    playerChunkPositions.set(player.id, { cx: centerCx, cz: centerCz });
+    if (minUngeneratedRing > maxChunkRadius) {
+      if (hasMovedChunks && chunkGenerationQueue.length > 0) {
+        let writeIdx = 0;
+        for (let i2 = 0; i2 < chunkGenerationQueue.length; i2++) {
+          const item = chunkGenerationQueue[i2];
+          if (item.instanceId !== instance.id) {
+            chunkGenerationQueue[writeIdx++] = item;
+          }
+        }
+        chunkGenerationQueue.length = writeIdx;
+      }
+>>>>>>> parent of d0873d14 (bowels)
       continue;
     }
-    if (generateChunk(
-      dim,
-      candidate.cx,
-      candidate.cz,
-      candidate.tier,
-      candidate.origin,
-      candidate.instance,
-      candidate.saveInstance,
-      candidate.useSanctum,
-      tickStart
-    )) {
-      placedCount++;
-      if (candidate.useSanctum && candidate.cx === Math.floor(candidate.origin.x / 16) + 7 && candidate.cz === Math.floor(candidate.origin.z / 16) + 2) {
-        ensureCorePedestal(dim, candidate.origin, bowelsMetricsForQuickCheck(candidate), candidate.instance);
+    const maxActiveRing = minUngeneratedRing <= 1 ? 1 : minUngeneratedRing === 2 ? 2 : maxChunkRadius;
+    if (hasMovedChunks && chunkGenerationQueue.length > 0) {
+      let writeIdx = 0;
+      for (let i2 = 0; i2 < chunkGenerationQueue.length; i2++) {
+        const queued2 = chunkGenerationQueue[i2];
+        if (queued2.instanceId !== instance.id) {
+          chunkGenerationQueue[writeIdx++] = queued2;
+          continue;
+        }
+        const dist3 = Math.max(Math.abs(queued2.cx - centerCx), Math.abs(queued2.cz - centerCz));
+        if (dist3 <= maxActiveRing) {
+          chunkGenerationQueue[writeIdx++] = queued2;
+        }
       }
-      if (!isChunkUpToDate(dim, candidate.cx, candidate.cz, candidate.tier, false, candidate.origin, candidate.instance, candidate.useSanctum)) {
-        consumed = i2;
+      chunkGenerationQueue.length = writeIdx;
+    }
+    const activeScan = Math.min(scanRadius, maxActiveRing);
+    const heading = computePlayerHeading(player);
+    for (let dx = -activeScan; dx <= activeScan; dx++) {
+      for (let dz = -activeScan; dz <= activeScan; dz++) {
+        const cx = centerCx + dx;
+        const cz = centerCz + dz;
+        if (Math.max(Math.abs(cx - coreCx), Math.abs(cz - coreCz)) > maxChunkRadius) continue;
+        if (!dim.isChunkLoaded({ x: cx * 16, y: 64, z: cz * 16 })) continue;
+        const ring = Math.max(Math.abs(dx), Math.abs(dz));
+        if (ring > maxActiveRing) continue;
+        if (isChunkUpToDate(dim, cx, cz, metrics4.tier, ring <= 1)) continue;
+        let alreadyQueued = false;
+        for (let q = 0; q < chunkGenerationQueue.length; q++) {
+          if (chunkGenerationQueue[q].cx === cx && chunkGenerationQueue[q].cz === cz) {
+            if (ring < chunkGenerationQueue[q].ring) {
+              chunkGenerationQueue[q].ring = ring;
+            }
+            alreadyQueued = true;
+            break;
+          }
+        }
+        if (alreadyQueued) continue;
+        const rawDistSq = dx * dx + dz * dz;
+        let fovBonus = 0;
+        if (heading.hasHeading && rawDistSq > 0) {
+          const cosAngle = (heading.x * dx + heading.z * dz) / Math.sqrt(rawDistSq);
+          if (cosAngle >= 0.5) {
+            fovBonus = 60;
+          } else if (cosAngle >= 0) {
+            fovBonus = 30;
+          }
+        }
+        const priority = ring * 1e3 + rawDistSq - fovBonus;
+        chunkGenerationQueue[chunkGenerationQueue.length] = {
+          instanceId: instance.id,
+          cx,
+          cz,
+          ring,
+          priority,
+          tier: metrics4.tier,
+          origin,
+          instance
+        };
       }
-      break;
     }
   }
-  if (consumed > 0) {
-    chunkGenerationQueue.splice(0, consumed);
+  if (chunkGenerationQueue.length > 1) {
+    chunkGenerationQueue.sort((a, b2) => a.priority - b2.priority);
   }
+<<<<<<< HEAD
   setRuntimeGauge(SCOPE4, "queueDepth", chunkGenerationQueue.length);
   setRuntimeGauge(SCOPE4, "retainedEntries", chunkRecordCache.size);
+=======
+  for (let i2 = 0; i2 < chunkGenerationQueue.length; i2++) {
+    if (clockNow3() - tickStart >= MAX_TICK_BUDGET_MS && placedCount > 0) break;
+    const candidate = chunkGenerationQueue[i2];
+    if (generateChunk(dim, candidate.cx, candidate.cz, candidate.tier, candidate.origin, candidate.instance)) {
+      placedCount++;
+    }
+  }
+  setRuntimeGauge(SCOPE3, "queueDepth", Math.max(0, chunkGenerationQueue.length - placedCount));
+  setRuntimeGauge(SCOPE3, "retainedEntries", chunkTierCache.size);
+>>>>>>> parent of d0873d14 (bowels)
   return placedCount;
 };
-var bowelsMetricsForQuickCheck = (candidate) => ({
-  tier: candidate.tier,
-  scale: 1,
-  activeRadius: 128,
-  chunkRadius: 9,
-  arrivalOffsetZ: 10,
-  arrivalRel: { x: 114.5, y: 7, z: 42.5 },
-  useSanctumStructure: candidate.useSanctum,
-  hazardCap: 12,
-  coreMaxHealth: 80
-});
 
 // src/systems/bowels.ts
 var SCOPE5 = "systems/bowels";
@@ -34636,9 +34805,6 @@ var exitGraceUntil = /* @__PURE__ */ new Map();
 var pendingFallbackTouchdown = /* @__PURE__ */ new Map();
 var arrivalAreaTimers = /* @__PURE__ */ new Map();
 var returnAreaTimers = /* @__PURE__ */ new Map();
-var prewarmCooldownByStorm = /* @__PURE__ */ new Map();
-var prewarmInFlight = /* @__PURE__ */ new Set();
-var pendingArrivalAreas = /* @__PURE__ */ new Map();
 var coreShieldHp = /* @__PURE__ */ new Map();
 var evacuateAt = /* @__PURE__ */ new Map();
 var nextHazardCheckTick = /* @__PURE__ */ new Map();
@@ -34934,7 +35100,7 @@ var levelOf = (parent) => bowelsLevel(
 var inferredSavedTier = (instance) => {
   if (instance.maxTier !== void 0) return instance.maxTier;
   if (instance.tier !== void 0) return instance.tier;
-  if (instance.completed.includes("tile_1") || instance.completed.includes("c_7_2")) return 5;
+  if (instance.completed.includes("tile_1")) return 5;
   const lvl = Math.max(0, Math.min(8, instance.level));
   if (lvl === 0) return 1;
   if (lvl <= 2) return 4;
@@ -35230,7 +35396,11 @@ var requestReturnArea = (dimension, center2, entityId) => {
   }
 };
 var applyBowelsFogImmediate = (player) => {
+<<<<<<< HEAD
   const tick4 = system75.currentTick;
+=======
+  const tick4 = system70.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   if (!atmosphere.has(player.id)) {
     try {
       player.runCommand("fog @s remove " + FOG);
@@ -35271,7 +35441,11 @@ var forgetTravel = (entity) => {
 var clearBowelsExitGrace = (entity) => {
   exitGraceUntil.delete(entity.id);
 };
+<<<<<<< HEAD
 var isInBowelsExitGrace = (entity) => (exitGraceUntil.get(entity.id) ?? 0) > system75.currentTick;
+=======
+var isInBowelsExitGrace = (entity) => (exitGraceUntil.get(entity.id) ?? 0) > system70.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
 var holdFromVoid = (entity, instance) => {
   if (entity.dimension.id !== BOWELS_DIMENSION) return;
   if (instance) {
@@ -35334,8 +35508,13 @@ var exitBowels = (entity) => {
     set2(entity, RETURN, JSON.stringify(record6));
     sessions2.set(entity.id, record6);
   }
+<<<<<<< HEAD
   set2(entity, EXIT, true);
   retryAt.set(entity.id, system75.currentTick + 20);
+=======
+  set(entity, EXIT, true);
+  retryAt.set(entity.id, system70.currentTick + 20);
+>>>>>>> parent of d0873d14 (bowels)
   if (!travelers.has(entity.id) && travelers.size < MAX_TRAVELERS) {
     travelers.set(entity.id, entity);
   }
@@ -35385,7 +35564,11 @@ var exitBowels = (entity) => {
   if (!entity.tryTeleport(target, { dimension: destination, checkForBlocks: true })) {
     throw new Error("Safe return teleport was rejected; return record preserved.");
   }
+<<<<<<< HEAD
   exitGraceUntil.set(entity.id, system75.currentTick + EXIT_GRACE_TICKS);
+=======
+  exitGraceUntil.set(entity.id, system70.currentTick + EXIT_GRACE_TICKS);
+>>>>>>> parent of d0873d14 (bowels)
   entity.clearVelocity();
   try {
     entity.removeEffect("levitation");
@@ -35478,7 +35661,11 @@ var chooseHazardType = (tier, distToCore, seedIdx) => {
 };
 var spawnChamberHazards = (instance, dimension, metrics4, explorerPos, avoidPos) => {
   if (instance.dead || instance.coreDefeated) return;
+<<<<<<< HEAD
   const tick4 = system75.currentTick;
+=======
+  const tick4 = system70.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   if (tick4 < (nextHazardCheckTick.get(instance.id) ?? 0)) return;
   nextHazardCheckTick.set(instance.id, tick4 + 60);
   const liveHazards = pruneLiveHazards(instance);
@@ -35575,14 +35762,25 @@ var coreAndHazards = (instance, dimension, metrics4, explorerPos, avoidPos) => {
     spawnChamberHazards(instance, dimension, metrics4, explorerPos, avoidPos);
   }
 };
-var areArrivalChunksLoaded = (dim, _origin, _metrics, _instance, arrivalPos) => {
+var areArrivalChunksLoaded = (dim, origin, metrics4, instance, arrivalPos) => {
   const from = { x: arrivalPos.x - 16, y: 64, z: arrivalPos.z - 16 };
   const to = { x: arrivalPos.x + 16, y: 64, z: arrivalPos.z + 16 };
-  return isFootprintLoaded(dim, from, to);
+  if (!isFootprintLoaded(dim, from, to)) return false;
+  const corePos = {
+    x: origin.x + BOWELS_COMMAND_BLOCK_REL.x,
+    y: 74,
+    z: origin.z + BOWELS_COMMAND_BLOCK_REL.z
+  };
+  if (!dim.isChunkLoaded(corePos)) return false;
+  if (metrics4.useSanctumStructure && !instance.completed.includes("tile_1")) {
+    return isTile1FootprintLoaded(dim, origin);
+  }
+  return true;
 };
-var computeArrivalAreaChunks = (arrivalPos) => {
+var computeArrivalAreaChunks = (origin, metrics4, instance, arrivalPos) => {
   const arrivalCx = Math.floor(arrivalPos.x / 16);
   const arrivalCz = Math.floor(arrivalPos.z / 16);
+<<<<<<< HEAD
   return {
     minCx: arrivalCx - 1,
     maxCx: arrivalCx + 1,
@@ -35650,27 +35848,53 @@ var prewarmBowelsForStorm = (rawParent, entrant) => {
     const usedChunks = world70.tickingAreaManager.chunkCount;
     if (typeof maxChunks === "number" && typeof usedChunks === "number" && maxChunks - usedChunks < 9) {
       return;
+=======
+  const coreCx = Math.floor((origin.x + BOWELS_COMMAND_BLOCK_REL.x) / 16);
+  const coreCz = Math.floor((origin.z + BOWELS_COMMAND_BLOCK_REL.z) / 16);
+  let avail = 90;
+  try {
+    const maxChunks = world60.tickingAreaManager.maxChunkCount;
+    const usedChunks = world60.tickingAreaManager.chunkCount;
+    if (typeof maxChunks === "number" && maxChunks > 0 && typeof usedChunks === "number" && usedChunks >= 0) {
+      avail = Math.min(90, Math.max(9, maxChunks - usedChunks));
+>>>>>>> parent of d0873d14 (bowels)
     }
   } catch {
   }
-  prewarmInFlight.add(parent.id);
-  try {
-    ensureArrivalTickingArea(areaId, bowelsDim, arrivalPos).then(() => {
-      prewarmInFlight.delete(parent.id);
-      if (instance.dead) return;
-      const freshMetrics = syncInstanceMetrics(instance);
-      const readyArrivalPos = {
-        x: origin.x + freshMetrics.arrivalRel.x,
-        y: origin.y + freshMetrics.arrivalRel.y,
-        z: origin.z + freshMetrics.arrivalRel.z
-      };
-      primeBowelsArrival(bowelsDim, origin, freshMetrics, instance, () => save5(instance));
-    }).catch(() => {
-      prewarmInFlight.delete(parent.id);
-    });
-  } catch {
-    prewarmInFlight.delete(parent.id);
+  let minCx = arrivalCx - 2;
+  let maxCx = arrivalCx + 2;
+  let minCz = arrivalCz - 2;
+  let maxCz = arrivalCz + 2;
+  if ((maxCx - minCx + 1) * (maxCz - minCz + 1) > avail) {
+    return {
+      minCx: arrivalCx - 1,
+      maxCx: arrivalCx + 1,
+      minCz: arrivalCz - 1,
+      maxCz: arrivalCz + 1
+    };
   }
+  if (metrics4.useSanctumStructure && !instance.completed.includes("tile_1")) {
+    const t1 = BOWELS_CAVERN_TILES[1];
+    const t1MinCx = Math.floor((origin.x + t1.offset[0]) / 16);
+    const t1MaxCx = Math.floor((origin.x + t1.offset[0] + t1.size[0] - 1) / 16);
+    const t1MinCz = Math.floor((origin.z + t1.offset[2]) / 16);
+    const t1MaxCz = Math.floor((origin.z + t1.offset[2] + t1.size[2] - 1) / 16);
+    const uMinCx = Math.min(minCx, t1MinCx);
+    const uMaxCx = Math.max(maxCx, t1MaxCx);
+    const uMinCz = Math.min(minCz, t1MinCz);
+    const uMaxCz = Math.max(maxCz, t1MaxCz);
+    if ((uMaxCx - uMinCx + 1) * (uMaxCz - uMinCz + 1) <= avail) {
+      return { minCx: uMinCx, maxCx: uMaxCx, minCz: uMinCz, maxCz: uMaxCz };
+    }
+  }
+  const cMinCx = Math.min(minCx, coreCx);
+  const cMaxCx = Math.max(maxCx, coreCx);
+  const cMinCz = Math.min(minCz, coreCz);
+  const cMaxCz = Math.max(maxCz, coreCz);
+  if ((cMaxCx - cMinCx + 1) * (cMaxCz - cMinCz + 1) <= avail) {
+    return { minCx: cMinCx, maxCx: cMaxCx, minCz: cMinCz, maxCz: cMaxCz };
+  }
+  return { minCx, maxCx, minCz, maxCz };
 };
 var completeArrivalTeleport = (entity, bowelsDim, arrivalPos, coreFocus) => {
   if (!retainBowelsEntry(entity)) {
@@ -35717,7 +35941,11 @@ var fallbackImmediateTouchdownEntry = (entity, instance, bowelsDim, arrivalPos, 
   }
   pendingFallbackTouchdown.set(entity.id, {
     instanceId: instance.id,
+<<<<<<< HEAD
     until: system75.currentTick + 160
+=======
+    until: system70.currentTick + 160
+>>>>>>> parent of d0873d14 (bowels)
   });
   entity.teleport(
     { x: arrivalPos.x, y: arrivalPos.y + 0.25, z: arrivalPos.z },
@@ -35815,9 +36043,23 @@ var enterBowels = (entity, targetParent) => {
   }
   inFlightEntries.add(entity.id);
   const areaId = "bwl_in_" + instance.id;
+  const prevTimer = arrivalAreaTimers.get(areaId);
+  if (prevTimer !== void 0) {
+    clearScheduledRun(prevTimer);
+    arrivalAreaTimers.delete(areaId);
+  }
+  const chunkBounds = computeArrivalAreaChunks(origin, metrics4, instance, arrivalPos);
   try {
-    ensureArrivalTickingArea(areaId, bowelsDim, arrivalPos).then(() => {
+    if (world60.tickingAreaManager.hasTickingArea(areaId)) {
+      world60.tickingAreaManager.removeTickingArea(areaId);
+    }
+    world60.tickingAreaManager.createTickingArea(areaId, {
+      dimension: bowelsDim,
+      from: { x: chunkBounds.minCx * 16, y: 0, z: chunkBounds.minCz * 16 },
+      to: { x: chunkBounds.maxCx * 16 + 15, y: 240, z: chunkBounds.maxCz * 16 + 15 }
+    }).then(() => {
       inFlightEntries.delete(entity.id);
+      scheduleArrivalAreaCleanup(areaId, ARRIVAL_AREA_HOLD_TICKS);
       if (!entity.isValid || instance.dead || entity.dimension.id === BOWELS_DIMENSION || (entity.getComponent("minecraft:health")?.currentValue ?? 1) <= 0) {
         if (!entity.isValid || instance.dead || (entity.getComponent("minecraft:health")?.currentValue ?? 1) <= 0) {
           forgetTravel(entity);
@@ -35877,7 +36119,11 @@ var defeatParentStormFromCore = (instance) => {
               segInstance.coreDefeated = true;
               segInstance.dead = true;
               save5(segInstance);
+<<<<<<< HEAD
               evacuateAt.set(segInstance.id, system75.currentTick + COLLAPSE_EVACUATION_DELAY_TICKS);
+=======
+              evacuateAt.set(segInstance.id, system70.currentTick + COLLAPSE_EVACUATION_DELAY_TICKS);
+>>>>>>> parent of d0873d14 (bowels)
             }
             try {
               removeStormOwner(seg);
@@ -35946,7 +36192,11 @@ var evacuateInstanceTravelers = (instance) => {
   }
 };
 var atmosphereFor = (player, instance) => {
+<<<<<<< HEAD
   const tick4 = system75.currentTick;
+=======
+  const tick4 = system70.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   applyBowelsFogImmediate(player);
   const state3 = atmosphere.get(player.id);
   if (instance.dead && tick4 < (evacuateAt.get(instance.id) ?? 0)) {
@@ -36043,10 +36293,17 @@ var tickTraveler = (entity) => {
     save5(instance);
   }
   const collapseDeadline = instance ? evacuateAt.get(instance.id) : void 0;
+<<<<<<< HEAD
   const collapseFinished = instance?.dead === true && (collapseDeadline === void 0 || system75.currentTick >= collapseDeadline);
   const outOfBounds = !!origin && (Math.abs(entity.location.x - origin.x) > BOWELS_MAX_EXTENT - 32 || Math.abs(entity.location.z - origin.z) > BOWELS_MAX_EXTENT - 32);
   if (!instance || entity.location.y < BOWELS_FALL_Y || collapseFinished || outOfBounds || get(entity, EXIT) === true) {
     if (system75.currentTick >= (retryAt.get(entity.id) ?? 0)) {
+=======
+  const collapseFinished = instance?.dead === true && (collapseDeadline === void 0 || system70.currentTick >= collapseDeadline);
+  const outOfBounds = !!origin && (Math.abs(entity.location.x - origin.x) > BOWELS_MAX_EXTENT - 32 || Math.abs(entity.location.z - origin.z) > BOWELS_MAX_EXTENT - 32);
+  if (!instance || entity.location.y < BOWELS_FALL_Y || collapseFinished || outOfBounds || get(entity, EXIT) === true) {
+    if (system70.currentTick >= (retryAt.get(entity.id) ?? 0)) {
+>>>>>>> parent of d0873d14 (bowels)
       exitBowels(entity);
     } else if (entity.location.y < BOWELS_FALL_Y) {
       holdFromVoid(entity, instance);
@@ -36056,7 +36313,11 @@ var tickTraveler = (entity) => {
   if (entity instanceof Player16) {
     const metrics4 = syncInstanceMetrics(instance);
     atmosphereFor(entity, instance);
+<<<<<<< HEAD
     if (system75.currentTick % 40 < 5) {
+=======
+    if (system70.currentTick % 40 < 5) {
+>>>>>>> parent of d0873d14 (bowels)
       coreAndHazards(instance, entity.dimension, metrics4, entity.location);
     }
   }
@@ -36083,7 +36344,11 @@ var runWorldgenCoordinator = () => {
     if (!instance || instance.dead) continue;
     const metrics4 = syncInstanceMetrics(instance);
     const pendingTouchdown = pendingFallbackTouchdown.get(player.id);
+<<<<<<< HEAD
     if (pendingTouchdown && system75.currentTick > pendingTouchdown.until) {
+=======
+    if (pendingTouchdown && system70.currentTick > pendingTouchdown.until) {
+>>>>>>> parent of d0873d14 (bowels)
       pendingFallbackTouchdown.delete(player.id);
     }
     const onRingZeroReady = pendingTouchdown && pendingTouchdown.instanceId === instance.id ? (readyPlayer, readyArrivalPos) => {
@@ -36131,33 +36396,34 @@ var tickNaturalBowelsEntry = () => {
     const pz = player.location.z;
     const pDim = player.dimension.id;
     let matchedStorm;
-    let prewarmStorm;
     for (const pool of [dragons, commanded]) {
       if (matchedStorm) break;
       for (let dIdx = 0; dIdx < pool.length; dIdx++) {
         const cand = pool[dIdx];
         if (!cand?.isValid || cand.dimension.id !== pDim || !isStormBodyDragon(cand)) continue;
         const dy = py - cand.location.y;
-        if (dy < -4 || dy > 12) continue;
+        if (dy < -3 || dy > 9) continue;
         const dx = px - cand.location.x;
         const dz = pz - cand.location.z;
         const horizSq = dx * dx + dz * dz;
+<<<<<<< HEAD
         if (horizSq > 14 * 14) continue;
         if (!isBowelsParent(cand) || !bowelsEntryHealthAllowed(cand)) {
           continue;
         }
+=======
+        if (horizSq > 7.5 * 7.5) continue;
+        if (!isBowelsParent(cand)) continue;
+>>>>>>> parent of d0873d14 (bowels)
         const playDead = isPlayDeadStorm(cand);
         if (playDead) {
           if (horizSq <= 7.5 * 7.5 && dy >= -3 && dy <= 9) {
             matchedStorm = cand;
             break;
           }
-          prewarmStorm ?? (prewarmStorm = cand);
         } else if (horizSq <= 4.2 * 4.2 && dy >= -2 && dy <= 5) {
           matchedStorm = cand;
           break;
-        } else if (horizSq <= 12 * 12 && dy >= -3 && dy <= 9) {
-          prewarmStorm ?? (prewarmStorm = cand);
         }
       }
     }
@@ -36167,8 +36433,6 @@ var tickNaturalBowelsEntry = () => {
       } catch (error) {
         reportCaughtError(SCOPE5, "natural bowels breach or maw entry", error, { cooldownTicks: 60 });
       }
-    } else if (prewarmStorm) {
-      prewarmBowelsForStorm(prewarmStorm, player);
     }
   }
 };
@@ -36238,7 +36502,11 @@ var fallEntities = () => {
     try {
       if (get(entity, OWNER2) === instance.id) {
         entity.remove();
+<<<<<<< HEAD
       } else if (system75.currentTick >= (retryAt.get(entity.id) ?? 0)) {
+=======
+      } else if (system70.currentTick >= (retryAt.get(entity.id) ?? 0)) {
+>>>>>>> parent of d0873d14 (bowels)
         exitBowels(entity);
       } else {
         holdFromVoid(entity, instance);
@@ -36259,7 +36527,11 @@ var protect = (block2) => {
   }
 };
 var clearWeather = () => {
+<<<<<<< HEAD
   nextWeather = system75.currentTick + 12e3;
+=======
+  nextWeather = system70.currentTick + 12e3;
+>>>>>>> parent of d0873d14 (bowels)
   try {
     world70.getDimension(BOWELS_DIMENSION).setWeather(WeatherType2.Clear, 1e6);
   } catch (error) {
@@ -36267,6 +36539,7 @@ var clearWeather = () => {
   }
 };
 registerBeamMouthSwallow({
+<<<<<<< HEAD
   canSwallow: (player, owner) => !inFlightEntries.has(player.id) && !isInBowelsExitGrace(player) && player.dimension.id !== BOWELS_DIMENSION && player.dimension.id === owner.dimension.id && isBowelsParent(owner) && bowelsEntryHealthAllowed(owner),
   onApproach: (player, owner) => {
     try {
@@ -36274,6 +36547,9 @@ registerBeamMouthSwallow({
     } catch {
     }
   },
+=======
+  canSwallow: (player, owner) => !inFlightEntries.has(player.id) && !isInBowelsExitGrace(player) && player.dimension.id !== BOWELS_DIMENSION && player.dimension.id === owner.dimension.id && isBowelsParent(owner),
+>>>>>>> parent of d0873d14 (bowels)
   swallow: (player, owner) => {
     try {
       enterBowels(player, owner);
@@ -36282,8 +36558,13 @@ registerBeamMouthSwallow({
     }
   }
 });
+<<<<<<< HEAD
 system75.beforeEvents.startup.subscribe(
   profileCallback(SCOPE5 + "/register", ({ dimensionRegistry }) => {
+=======
+system70.beforeEvents.startup.subscribe(
+  profileCallback(SCOPE4 + "/register", ({ dimensionRegistry }) => {
+>>>>>>> parent of d0873d14 (bowels)
     try {
       dimensionRegistry.registerCustomDimension(BOWELS_DIMENSION);
     } catch (error) {
@@ -36415,7 +36696,11 @@ world70.afterEvents.entityDie.subscribe(
     if (stormInstance && (isPermanentMainStormDeath(deadEntity) || isCatalystState(deadEntity))) {
       stormInstance.dead = true;
       save5(stormInstance);
+<<<<<<< HEAD
       evacuateAt.set(stormInstance.id, system75.currentTick + COLLAPSE_EVACUATION_DELAY_TICKS);
+=======
+      evacuateAt.set(stormInstance.id, system70.currentTick + COLLAPSE_EVACUATION_DELAY_TICKS);
+>>>>>>> parent of d0873d14 (bowels)
     }
     if (deadEntity.typeId === CORE2) {
       coreShieldHp.delete(deadEntity.id);
@@ -36438,8 +36723,13 @@ world70.afterEvents.entityDie.subscribe(
         owned2.dead = true;
         save5(owned2);
         signals.set(owned2.owner, 1);
+<<<<<<< HEAD
         evacuateAt.set(owned2.id, system75.currentTick + COLLAPSE_EVACUATION_DELAY_TICKS);
         const players4 = cache.players.length ? cache.players : world70.getAllPlayers();
+=======
+        evacuateAt.set(owned2.id, system70.currentTick + COLLAPSE_EVACUATION_DELAY_TICKS);
+        const players4 = cache.players.length ? cache.players : world60.getAllPlayers();
+>>>>>>> parent of d0873d14 (bowels)
         for (let i2 = 0; i2 < players4.length; i2++) {
           const p = players4[i2];
           if (!p?.isValid || p.dimension.id !== BOWELS_DIMENSION) continue;
@@ -36484,6 +36774,7 @@ world70.afterEvents.entityRemove.subscribe(
     if (instance && !instance.dead && (countRuntimeOperation("dynamicReads"), world70.getDynamicProperty("decayed:removed_storm_" + removedEntityId)) === true) {
       instance.dead = true;
       save5(instance);
+<<<<<<< HEAD
       evacuateAt.set(instance.id, system75.currentTick + COLLAPSE_EVACUATION_DELAY_TICKS);
     }
   })
@@ -36492,12 +36783,26 @@ scheduleInterval(SCOPE5 + "/worldgen", "critical", runWorldgenCoordinator, 2, 95
 scheduleInterval(SCOPE5 + "/natural-entry", "gameplay", tickNaturalBowelsEntry, 4, 60);
 scheduleInterval(SCOPE5 + "/transport", "critical", tickPlayers, 5, 100);
 scheduleInterval(SCOPE5 + "/fall", "critical", fallEntities, 20, 40);
+=======
+      evacuateAt.set(instance.id, system70.currentTick + COLLAPSE_EVACUATION_DELAY_TICKS);
+    }
+  })
+);
+scheduleInterval(SCOPE4 + "/worldgen", "critical", runWorldgenCoordinator, 1, 95);
+scheduleInterval(SCOPE4 + "/natural-entry", "gameplay", tickNaturalBowelsEntry, 4, 60);
+scheduleInterval(SCOPE4 + "/transport", "critical", tickPlayers, 5, 100);
+scheduleInterval(SCOPE4 + "/fall", "critical", fallEntities, 20, 40);
+>>>>>>> parent of d0873d14 (bowels)
 scheduleInterval(
   SCOPE5 + "/signals",
   "background",
   () => {
     signals.clear();
+<<<<<<< HEAD
     if (ready2 && system75.currentTick >= nextWeather) clearWeather();
+=======
+    if (ready2 && system70.currentTick >= nextWeather) clearWeather();
+>>>>>>> parent of d0873d14 (bowels)
   },
   1200,
   10
@@ -36602,7 +36907,7 @@ var run3 = (ctx) => {
   if (action === "bowels") {
     if (!(origin?.entity instanceof Player17)) throw new Error("Bowels transport requires a player origin.");
     if (op === "exit") return exitBowels(origin.entity);
-    if (op !== "enter" && op !== "") throw new Error("Use /decayed:bowels enter or /decayed:bowels exit.");
+    if (op !== "enter") throw new Error("Use /decayed:bowels enter or /decayed:bowels exit.");
     const owners5 = chooseBowelsOwners(ctx);
     if (owners5.length !== 1) throw new Error("Select exactly one Storm for Bowels entry.");
     clearBowelsExitGrace(origin.entity);
@@ -36821,10 +37126,17 @@ var stormAICommands_default = commandGroup({
 });
 
 // src/commands/stormHuntCommands.ts
+<<<<<<< HEAD
 import { Player as Player18, system as system78 } from "@minecraft/server";
 
 // src/systems/stormHunt.ts
 import { system as system77, world as world71 } from "@minecraft/server";
+=======
+import { Player as Player18, system as system73 } from "@minecraft/server";
+
+// src/systems/stormHunt.ts
+import { system as system72, world as world61 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 
 // src/systems/stormLowFlight.ts
 var earlyDestroyerLowFlight = (storm, tick4) => {
@@ -37146,7 +37458,11 @@ var routeDirection = (location, anchor2, route) => {
 };
 
 // src/systems/stormHuntDebug.ts
+<<<<<<< HEAD
 import { system as system76 } from "@minecraft/server";
+=======
+import { system as system71 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 var STORM_DEBUG_PARTICLE_TAG = "storm_debug_particles";
 var PARTICLE2 = { path: "decayed_debug:path", node: "decayed_debug:node", target: "decayed_debug:target" };
 var CFG2 = { interval: 6, nodeRadius: 260, pathRadius: 340, maxNodes: 12, minPathSamples: 5, maxPathSamples: 34, pathSpacing: 14, markerLift: 1.6, pathLift: 2.2 };
@@ -37189,7 +37505,11 @@ var drawPath = (dimension, start, end3, viewers, kind, side2 = 1, curve = 0.5) =
   }
 };
 var renderStormDebugParticles = (frame) => {
+<<<<<<< HEAD
   if (system76.currentTick % CFG2.interval !== 0 || !frame.storm?.isValid || !frame.viewers.length) return;
+=======
+  if (system71.currentTick % CFG2.interval !== 0 || !frame.storm?.isValid || !frame.viewers.length) return;
+>>>>>>> parent of d0873d14 (bowels)
   const dimension = frame.storm.dimension, viewers = frame.viewers.filter((p) => p?.isValid && p.dimension.id === dimension.id && p.hasTag(STORM_DEBUG_PARTICLE_TAG));
   if (!viewers.length) return;
   const nodes = frame.nodes.slice(0, CFG2.maxNodes);
@@ -37402,7 +37722,11 @@ var enforceBudget = () => {
   const all = [];
   for (const [dimId, pool] of scentPools) for (const node of pool) all.push({ dimId, node });
   if (all.length <= MAX_NODES_TOTAL) return;
+<<<<<<< HEAD
   const now2 = system77.currentTick;
+=======
+  const now2 = system72.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   all.sort((a, b2) => evidence(a.node, now2) - evidence(b2.node, now2));
   const dead = new Set(all.slice(0, all.length - MAX_NODES_TOTAL).map((v) => v.node.id));
   for (const [dimId, pool] of scentPools) {
@@ -37424,7 +37748,11 @@ var prunePlayerNodes = (dimId, ownerId) => {
   for (const n2 of owned2.slice(PLAYER_NODE_LIMIT)) removeNode(dimId, n2.id);
 };
 var addNode = (dim, loc, opts) => {
+<<<<<<< HEAD
   const now2 = system77.currentTick, n2 = { id: `storm_node_${++nodeSeq}`, dimId: dim.id, x: loc.x, y: loc.y, z: loc.z, kind: opts.kind, reason: opts.reason, ownerId: opts.ownerId ?? "", entityId: opts.entityId ?? "", strength: Math.max(0.1, opts.strength), scent: Math.max(0, opts.scent), noise: Math.max(0, opts.noise), priority: opts.priority ?? 1, bornTick: now2, lastTick: now2, ttl: opts.ttl ?? PLAYER_NODE_TTL };
+=======
+  const now2 = system72.currentTick, n2 = { id: `storm_node_${++nodeSeq}`, dimId: dim.id, x: loc.x, y: loc.y, z: loc.z, kind: opts.kind, reason: opts.reason, ownerId: opts.ownerId ?? "", entityId: opts.entityId ?? "", strength: Math.max(0.1, opts.strength), scent: Math.max(0, opts.scent), noise: Math.max(0, opts.noise), priority: opts.priority ?? 1, bornTick: now2, lastTick: now2, ttl: opts.ttl ?? PLAYER_NODE_TTL };
+>>>>>>> parent of d0873d14 (bowels)
   poolFor(dim.id).push(n2);
   if (n2.ownerId) prunePlayerNodes(dim.id, n2.ownerId);
   enforceBudget();
@@ -37448,7 +37776,11 @@ var inventoryHasAmulet = (p) => {
   return false;
 };
 var playerHasAmulet2 = (p, s) => {
+<<<<<<< HEAD
   const now2 = system77.currentTick;
+=======
+  const now2 = system72.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   if (now2 >= s.nextInventoryScan) {
     s.hasAmulet = inventoryHasAmulet(p);
     s.nextInventoryScan = now2 + randInt2(AMULET_SCAN_MIN, AMULET_SCAN_MAX);
@@ -37481,7 +37813,11 @@ var getStormState = (e) => {
   let s = stormStates.get(e.id);
   if (s) return s;
   const loc = e.location, seed = hash5(e.id), rot = e.getRotation();
+<<<<<<< HEAD
   s = { seedA: hash01(e.id + "a"), seedB: hash01(e.id + "b"), motionX: 0, motionY: 0, motionZ: 0, lastYaw: rot.y, orientationHeld: false, heldYaw: rot.y, mode: "roam", modeReason: "init", target: null, targetKey: "", targetWhy: "none", targetNoise: 0, targetLockUntil: 0, nextTargetTick: 0, strongestNode: null, strongestNodeScore: 0, confidence: 0.22, alert: 0.12, frustration: 0, amuletActive: false, lastAnchor: copy2(loc), flightTargetDistance: Infinity, route: createRouteState(seed), searchCenter: copy2(loc), searchCenterKey: "", searchAngle: hash01(e.id + "search") * Math.PI * 2, searchBlend: 0, roamAngle: hash01(e.id + "roam") * Math.PI * 2, roamTurnTick: 0, chaseActive: false, chaseMoveActive: true, chaseStartTick: 0, chaseUntil: 0, chaseReleaseTicks: 0, chaseCooldownUntil: 0, distractionUntil: 0, distractionCooldownUntil: 0, nextDistractionRoll: 0, distractionAngle: hash01(e.id + "distract") * Math.PI * 2, nextAmuletFallbackScan: 0, debugMode: "", debugUntil: 0, nextStuckCheck: system77.currentTick + STUCK_CHECK_INTERVAL, watchLoc: copy2(loc), stuckChecks: 0, recoveryUntil: 0, claimBlocked: 0 };
+=======
+  s = { seedA: hash01(e.id + "a"), seedB: hash01(e.id + "b"), motionX: 0, motionY: 0, motionZ: 0, lastYaw: rot.y, orientationHeld: false, heldYaw: rot.y, mode: "roam", modeReason: "init", target: null, targetKey: "", targetWhy: "none", targetNoise: 0, targetLockUntil: 0, nextTargetTick: 0, strongestNode: null, strongestNodeScore: 0, confidence: 0.22, alert: 0.12, frustration: 0, amuletActive: false, lastAnchor: copy2(loc), flightTargetDistance: Infinity, route: createRouteState(seed), searchCenter: copy2(loc), searchCenterKey: "", searchAngle: hash01(e.id + "search") * Math.PI * 2, searchBlend: 0, roamAngle: hash01(e.id + "roam") * Math.PI * 2, roamTurnTick: 0, chaseActive: false, chaseMoveActive: true, chaseStartTick: 0, chaseUntil: 0, chaseReleaseTicks: 0, chaseCooldownUntil: 0, distractionUntil: 0, distractionCooldownUntil: 0, nextDistractionRoll: 0, distractionAngle: hash01(e.id + "distract") * Math.PI * 2, nextAmuletFallbackScan: 0, debugMode: "", debugUntil: 0, nextStuckCheck: system72.currentTick + STUCK_CHECK_INTERVAL, watchLoc: copy2(loc), stuckChecks: 0, recoveryUntil: 0, claimBlocked: 0 };
+>>>>>>> parent of d0873d14 (bowels)
   stormStates.set(e.id, s);
   return s;
 };
@@ -37509,7 +37845,11 @@ var strengthenLatestNode = (p, s, amount) => {
   node.strength = clamp16(node.strength + amount * 0.18, 0, 320);
   node.scent = clamp16(node.scent + amount * 0.12, 0, 320);
   node.noise = clamp16(node.noise + amount * 0.3, 0, 320);
+<<<<<<< HEAD
   node.lastTick = system77.currentTick;
+=======
+  node.lastTick = system72.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
 };
 var pushPlayerNoise = (p, loc, amount, reason) => {
   if (!targetable(p)) return;
@@ -37519,14 +37859,23 @@ var pushPlayerNoise = (p, loc, amount, reason) => {
   strengthenLatestNode(p, s, amount);
   reportNoise(p.dimension, loc, amount, reason, p);
 };
+<<<<<<< HEAD
 var eventReady = (key13, gap) => {
   const t = system77.currentTick, last3 = eventStamp.get(key13) ?? -99999;
+=======
+var eventReady = (key9, gap) => {
+  const t = system72.currentTick, last3 = eventStamp.get(key9) ?? -99999;
+>>>>>>> parent of d0873d14 (bowels)
   if (t - last3 < gap) return false;
   eventStamp.set(key13, t);
   return true;
 };
 var samplePlayers = (storms) => {
+<<<<<<< HEAD
   const now2 = system77.currentTick, live3 = /* @__PURE__ */ new Set(), activeDims = new Set(storms.map((s) => s.dimension.id));
+=======
+  const now2 = system72.currentTick, live2 = /* @__PURE__ */ new Set(), activeDims = new Set(storms.map((s) => s.dimension.id));
+>>>>>>> parent of d0873d14 (bowels)
   for (const p of players()) {
     if (!valid21(p) || isSpectator2(p)) continue;
     live3.add(p.id);
@@ -37547,7 +37896,11 @@ var samplePlayers = (storms) => {
   for (const id of playerStates.keys()) if (!live3.has(id)) playerStates.delete(id);
 };
 var decayNodes = () => {
+<<<<<<< HEAD
   const now2 = system77.currentTick;
+=======
+  const now2 = system72.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   for (const [dimId, pool] of scentPools) {
     for (let i2 = pool.length - 1; i2 >= 0; i2--) {
       const n2 = pool[i2];
@@ -37564,7 +37917,11 @@ var decayNodes = () => {
   }
 };
 var weightedNodePick = (storm, s) => {
+<<<<<<< HEAD
   const now2 = system77.currentTick, pool = scentPools.get(storm.dimension.id) ?? [];
+=======
+  const now2 = system72.currentTick, pool = scentPools.get(storm.dimension.id) ?? [];
+>>>>>>> parent of d0873d14 (bowels)
   let best = null, current2 = null;
   for (const n2 of pool) {
     if (now2 - n2.lastTick > n2.ttl) continue;
@@ -37578,7 +37935,11 @@ var weightedNodePick = (storm, s) => {
   return best;
 };
 var nodeTarget = (pick) => {
+<<<<<<< HEAD
   const n2 = pick.node, fresh = clamp16(1 - (system77.currentTick - n2.lastTick) / n2.ttl, 0, 1), confidence = clamp16(0.24 + fresh * 0.28 + n2.strength / 320 * 0.2, 0.2, 0.72);
+=======
+  const n2 = pick.node, fresh = clamp16(1 - (system72.currentTick - n2.lastTick) / n2.ttl, 0, 1), confidence = clamp16(0.24 + fresh * 0.28 + n2.strength / 320 * 0.2, 0.2, 0.72);
+>>>>>>> parent of d0873d14 (bowels)
   return { kind: n2.kind === "lost" ? "lost" : "node", targetType: n2.kind === "lost" ? "LOST" : "NODE", reason: n2.reason, why: `trail ${n2.reason}`, anchor: { x: n2.x, y: n2.y, z: n2.z }, node: n2, ownerId: n2.ownerId, entityId: n2.entityId, noise: n2.noise, confidence, aggressive: false, weight: pick.weight };
 };
 var amuletHolderTarget = (storm) => {
@@ -37596,7 +37957,11 @@ var amuletHolderTarget = (storm) => {
   return best ? { kind: "amulet_player", targetType: "AMULET_PLAYER", reason: "amulet_holder", why: "amulet override", anchor: copy2(best.location), entity: best, ownerId: best.id, entityId: best.id, noise: 220, confidence: 0.98, aggressive: true } : null;
 };
 var droppedAmuletTarget = (storm, s) => {
+<<<<<<< HEAD
   const now2 = system77.currentTick;
+=======
+  const now2 = system72.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   if (now2 >= s.nextAmuletFallbackScan) {
     s.nextAmuletFallbackScan = now2 + AMULET_FALLBACK_SCAN;
     try {
@@ -37648,7 +38013,11 @@ var setTarget = (storm, s, t, lock = true) => {
     s.chaseActive = false;
     s.chaseMoveActive = true;
     s.chaseReleaseTicks = 0;
+<<<<<<< HEAD
     if (lock) s.targetLockUntil = system77.currentTick + TARGET_LOCK_TICKS;
+=======
+    if (lock) s.targetLockUntil = system72.currentTick + TARGET_LOCK_TICKS;
+>>>>>>> parent of d0873d14 (bowels)
   }
   return t;
 };
@@ -37659,7 +38028,11 @@ var liveFromReachedNode = (storm, node) => {
   return { kind: "player", targetType: "NODE_PLAYER", reason: node.reason, why: "trail owner acquired", anchor: copy2(owner.location), entity: owner, ownerId: owner.id, entityId: owner.id, noise: noise2, confidence: 0.82, aggressive: noise2 >= CHASE_NOISE };
 };
 var resolveTarget = (storm, s) => {
+<<<<<<< HEAD
   const now2 = system77.currentTick;
+=======
+  const now2 = system72.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   if (!HUNT_RUNTIME.enabled) return setTarget(storm, s, null, false);
   if (s.target?.node && distXZ2(storm.location, s.target.anchor) <= SNAP_DISTANCE) {
     const node = s.target.node;
@@ -37708,7 +38081,11 @@ var resolveTarget = (storm, s) => {
 };
 var huntProfile = () => HUNT_RUNTIME.mode === "defensive" ? { noise: 1.18, distance: 0.9 } : HUNT_RUNTIME.mode === "siege" ? { noise: 1.05, distance: 1 } : { noise: 0.92, distance: 1.05 };
 var maybeRandomDistraction = (s, t, dist3) => {
+<<<<<<< HEAD
   const now2 = system77.currentTick;
+=======
+  const now2 = system72.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   if (t.kind === "forced" || t.kind === "amulet_player" || t.kind === "amulet_item" || t.kind === "firework" || t.kind === "structure" || dist3 < 180) return false;
   if (now2 < s.distractionUntil) return true;
   if (now2 < s.distractionCooldownUntil) return false;
@@ -37720,7 +38097,11 @@ var maybeRandomDistraction = (s, t, dist3) => {
   return true;
 };
 var decideMode = (storm, s, t, dist3) => {
+<<<<<<< HEAD
   const now2 = system77.currentTick, forced = now2 < s.debugUntil ? s.debugMode : "";
+=======
+  const now2 = system72.currentTick, forced = now2 < s.debugUntil ? s.debugMode : "";
+>>>>>>> parent of d0873d14 (bowels)
   if (t && s.chaseActive && dist3 <= CHASE_STOP_RADIUS) {
     s.chaseStartTick = now2;
     s.chaseUntil = now2 + CHASE_MIN_TICKS;
@@ -37811,13 +38192,21 @@ var updateSearchCenter = (s, t, blend) => {
 var sniffDirection = (storm, s, t, blend) => {
   updateSearchCenter(s, t, blend);
   const loc = storm.location, r = lerp4(175, 28, blend) * (1 + (1 - s.confidence) * 0.25), speed = lerp4(7e-3, 0.038, blend);
+<<<<<<< HEAD
   s.searchAngle += (speed + Math.sin(system77.currentTick * 0.011 + s.seedA * 8) * speed * 0.18) * (hash01(storm.id + "dir") > 0.5 ? 1 : -1);
+=======
+  s.searchAngle += (speed + Math.sin(system72.currentTick * 0.011 + s.seedA * 8) * speed * 0.18) * (hash01(storm.id + "dir") > 0.5 ? 1 : -1);
+>>>>>>> parent of d0873d14 (bowels)
   const a = s.searchAngle, ir = r * (0.82 + Math.sin(a * 1.7 + s.seedB * 7) * 0.16), orbit = { x: s.searchCenter.x + Math.cos(a) * ir + Math.sin(a * 2.3) * r * 0.16, y: s.searchCenter.y, z: s.searchCenter.z + Math.sin(a) * r * 0.76 + Math.cos(a * 1.8) * r * 0.18 }, to = norm4(orbit.x - loc.x, orbit.z - loc.z), tan = { x: -to.z, z: to.x }, goal = norm4(t.anchor.x - loc.x, t.anchor.z - loc.z), tw = lerp4(0.16, 0.62, blend), dw = lerp4(0.08, 0.34, blend);
   return norm4(to.x + tan.x * tw + goal.x * dw, to.z + tan.z * tw + goal.z * dw);
 };
 var organic = (s, tick4) => norm4(Math.sin(tick4 * 8e-3 + s.seedA * 12) + Math.sin(tick4 * 31e-4 + s.seedB * 9) * 0.5, Math.cos(tick4 * 7e-3 + s.seedB * 11) + Math.cos(tick4 * 27e-4 + s.seedA * 8) * 0.5);
 var applyMovement = (storm, s, dir, speed, desiredY, accel, turn, moveXZ = true) => {
+<<<<<<< HEAD
   const tick4 = system77.currentTick;
+=======
+  const tick4 = system72.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   if (!claimStormMotionOwner(storm, STORM_MOTION_OWNER.HUNT, tick4)) {
     s.claimBlocked++;
     s.orientationHeld = false;
@@ -37870,7 +38259,11 @@ var applyMovement = (storm, s, dir, speed, desiredY, accel, turn, moveXZ = true)
   }
 };
 var updateStuckWatch = (storm, s, t) => {
+<<<<<<< HEAD
   const now2 = system77.currentTick;
+=======
+  const now2 = system72.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   if (now2 < s.nextStuckCheck) return;
   s.nextStuckCheck = now2 + STUCK_CHECK_INTERVAL;
   const moved2 = distXZ2(storm.location, s.watchLoc), dist3 = t ? distXZ2(storm.location, t.anchor) : 0, holding = s.mode === "chase" && !s.chaseMoveActive;
@@ -37888,14 +38281,22 @@ var moveCatalystStorm = (storm, s) => {
   const destination = stormCatalystDestination(storm);
   if (!destination) return false;
   if (isStructureAttackActive(storm)) {
+<<<<<<< HEAD
     claimStormMotionOwner(storm, STORM_MOTION_OWNER.CATALYST, system77.currentTick);
+=======
+    claimStormMotionOwner(storm, STORM_MOTION_OWNER.CATALYST, system72.currentTick);
+>>>>>>> parent of d0873d14 (bowels)
     storm.clearVelocity();
     return true;
   }
   const location = storm.location, anchor2 = destination.position, distance8 = distXZ2(location, anchor2), dir = norm4(anchor2.x - location.x, anchor2.z - location.z), range2 = storm.dimension.heightRange;
   const goal = { ...anchor2, y: clamp16(anchor2.y + 28, range2.min + 8, range2.max - 12) };
   try {
+<<<<<<< HEAD
     const terrain = resolveTerrainFlight(storm, s, { tick: system77.currentTick, mode: "travel", anchor: anchor2, distance: distance8, dir });
+=======
+    const terrain = resolveTerrainFlight(storm, s, { tick: system72.currentTick, mode: "travel", anchor: anchor2, distance: distance8, dir });
+>>>>>>> parent of d0873d14 (bowels)
     if (terrain) {
       const heading = norm4(dir.x + terrain.steerX, dir.z + terrain.steerZ);
       goal.x = location.x + heading.x * distance8;
@@ -37915,7 +38316,11 @@ var moveStorm = (storm, s, t) => {
     s.modeReason = "storm_catalyst";
     return;
   }
+<<<<<<< HEAD
   const tick4 = system77.currentTick, loc = storm.location, w = sampleFlightOffsets(s, tick4, MOTION_STYLE);
+=======
+  const tick4 = system72.currentTick, loc = storm.location, w = sampleFlightOffsets(s, tick4, MOTION_STYLE);
+>>>>>>> parent of d0873d14 (bowels)
   s.flightWobble = w;
   s.alert = clamp16(s.alert + (t?.aggressive ? 25e-4 : -15e-4), 0, 1);
   s.frustration = clamp16(s.frustration + (t ? 1e-3 : -1e-3), 0, 1);
@@ -38029,7 +38434,11 @@ var scanStormHuntTargets = (source = null) => {
   const storm = snap.storm, ps = players().filter((p) => p.dimension.id === storm.dimension.id).map((p) => {
     const st = getPlayerState(p);
     return { id: p.id, name: p.name, distance: Math.floor(distXZ2(storm.location, p.location)), noise: Math.floor(st.noise), amulet: playerHasAmulet2(p, st), valid: targetable(p) };
+<<<<<<< HEAD
   }), nodes = (scentPools.get(storm.dimension.id) ?? []).map((n2) => ({ id: n2.id, kind: n2.kind, reason: n2.reason, distance: Math.floor(distXZ2(storm.location, n2)), noise: Math.floor(n2.noise), strength: Math.floor(n2.strength), age: Math.floor((system77.currentTick - n2.lastTick) / TPS2) })).sort((a, b2) => a.distance - b2.distance);
+=======
+  }), nodes = (scentPools.get(storm.dimension.id) ?? []).map((n2) => ({ id: n2.id, kind: n2.kind, reason: n2.reason, distance: Math.floor(distXZ2(storm.location, n2)), noise: Math.floor(n2.noise), strength: Math.floor(n2.strength), age: Math.floor((system72.currentTick - n2.lastTick) / TPS2) })).sort((a, b2) => a.distance - b2.distance);
+>>>>>>> parent of d0873d14 (bowels)
   return { snapshot: snap, players: ps, nodes };
 };
 var forceStormHuntAcquire = () => {
@@ -38082,7 +38491,11 @@ var debugCandidates = (source) => {
   return best ? [best] : [];
 };
 var forceStormDebugMode = (mode, ticks2, source = null) => {
+<<<<<<< HEAD
   const a = debugCandidates(source), until = system77.currentTick + Math.max(1, ticks2);
+=======
+  const a = debugCandidates(source), until = system72.currentTick + Math.max(1, ticks2);
+>>>>>>> parent of d0873d14 (bowels)
   for (const storm of a) {
     const s = getStormState(storm);
     s.debugMode = mode;
@@ -38119,7 +38532,11 @@ var readStormDebug = (p, dump = false) => {
     }
     return;
   }
+<<<<<<< HEAD
   const s = getStormState(storm), t = s.target, d = t ? Math.floor(distXZ2(storm.location, t.anchor)) : -1, route = s.route.point ? `${s.route.kind}@${Math.floor(distXZ2(storm.location, s.route.point))}b` : "none", lock = Math.max(0, Math.floor((s.targetLockUntil - system77.currentTick) / TPS2)), distraction = Math.max(0, Math.floor((s.distractionUntil - system77.currentTick) / TPS2)), recovery = Math.max(0, Math.floor((s.recoveryUntil - system77.currentTick) / TPS2));
+=======
+  const s = getStormState(storm), t = s.target, d = t ? Math.floor(distXZ2(storm.location, t.anchor)) : -1, route = s.route.point ? `${s.route.kind}@${Math.floor(distXZ2(storm.location, s.route.point))}b` : "none", lock = Math.max(0, Math.floor((s.targetLockUntil - system72.currentTick) / TPS2)), distraction = Math.max(0, Math.floor((s.distractionUntil - system72.currentTick) / TPS2)), recovery = Math.max(0, Math.floor((s.recoveryUntil - system72.currentTick) / TPS2));
+>>>>>>> parent of d0873d14 (bowels)
   const lines = dump ? [`[StormDebug] ${storm.id.slice(0, 8)}`, `mode=${s.mode} ai=${aiName(storm)} target=${t?.targetType ?? "NONE"} why=${s.targetWhy}`, `dist=${d} lock=${lock}s confidence=${s.confidence.toFixed(2)} alert=${s.alert.toFixed(2)} sniff=${s.searchBlend.toFixed(2)}`, `route=${route} credit=${Math.floor(s.route.progressCredit)} center=${Math.floor(s.searchCenter.x)} ${Math.floor(s.searchCenter.z)}`, `nodes=${(scentPools.get(storm.dimension.id) ?? []).length} bestW=${s.strongestNodeScore.toFixed(4)} noise=${Math.floor(s.targetNoise)} amulet=${s.amuletActive}`, `distraction=${distraction}s recovery=${recovery}s stuck=${s.stuckChecks} claimBlock=${s.claimBlocked}`, s.flightDebug ? `flight ground=${Math.floor(s.flightDebug.groundY)} clear=${Math.floor(s.flightDebug.actualClearance)}/${Math.floor(s.flightDebug.clearance)} emergency=${s.flightDebug.emergency}` : "flight=none"] : [`[StormDebug] mode=${s.mode} target=${t?.targetType ?? "NONE"} d=${d} route=${s.route.kind} lock=${lock}s`];
   for (const line of lines) try {
     p.sendMessage(line);
@@ -38140,7 +38557,11 @@ var regen = (storms) => {
   }
 };
 scheduleInterval("systems/stormHunt", "critical", () => {
+<<<<<<< HEAD
   const tick4 = system77.currentTick, storms = activeStorms();
+=======
+  const tick4 = system72.currentTick, storms = activeStorms();
+>>>>>>> parent of d0873d14 (bowels)
   if (tick4 - lastSample >= Math.max(1, HUNT_RUNTIME.searchInterval)) {
     lastSample = tick4;
     samplePlayers(storms);
@@ -38260,7 +38681,11 @@ var parseTicks = (m) => {
   return Number.isFinite(n2) ? clamp16(Math.floor(n2 * TPS2), TPS2, TPS2 * 300) : TPS2 * 20;
 };
 try {
+<<<<<<< HEAD
   system77.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/stormHunt/event:ScriptEventCommandMessageAfterEventSignal", (e) => {
+=======
+  system72.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/stormHunt/event:ScriptEventCommandMessageAfterEventSignal", (e) => {
+>>>>>>> parent of d0873d14 (bowels)
     const id = String(e.id ?? ""), src = e.sourceEntity, player = src?.typeId === "minecraft:player" ? src : void 0;
     if (id === "decayed:storm_debug_sniff" || id === "decayed:storm_debug_straight" || id === "decayed:storm_debug_distracted" || id === "decayed:storm_debug_explore") {
       const mode = id.endsWith("sniff") ? "sniff" : id.endsWith("straight") ? "straight" : "distracted", n2 = forceStormDebugMode(mode, parseTicks(e.message), src ?? null);
@@ -38380,7 +38805,11 @@ var stormHuntCommands_default = commandGroup({
         if (!snap) return fail2("\xA7cNo valid storm found.");
         return ok([
           `\xA77[StormHunt] storm=${snap.storm.id.slice(0, 8)} mode=${snap.mode} ai=${snap.aiMode} enabled=${snap.huntRuntime.enabled ? "true" : "false"}`,
+<<<<<<< HEAD
           `\xA77target=${fmtTarget(snap.target)} dist=${snap.targetDist < 0 ? "none" : Math.floor(snap.targetDist)} lock=${Math.max(0, Math.floor((snap.state.targetLockUntil - system78.currentTick) / 20))}s`,
+=======
+          `\xA77target=${fmtTarget(snap.target)} dist=${snap.targetDist < 0 ? "none" : Math.floor(snap.targetDist)} lock=${Math.max(0, Math.floor((snap.state.targetLockUntil - system73.currentTick) / 20))}s`,
+>>>>>>> parent of d0873d14 (bowels)
           `\xA77storm_pos=${fmtPos(snap.stormPos)} target_pos=${fmtPos(snap.targetPos)}`
         ].join("\n"));
       }
@@ -38642,7 +39071,11 @@ var musicCommands_default = commandGroup({
 });
 
 // src/commands/debugCommands.ts
+<<<<<<< HEAD
 import { system as system91 } from "@minecraft/server";
+=======
+import { system as system85 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 
 // src/systems/stormTentacleFrame.ts
 var STORM_FRAME_BITS = [24, 24, 24, 6, 6, 6, 6, 12];
@@ -38729,7 +39162,11 @@ var encodeStormA1Effects = (stretch, tick4, distalScale, holding = false) => {
 var decodeStormA1Effects = (packed) => ({ stretch: 1 + Math.floor(packed / 8) % 16 / 15 * 0.2, time: Math.floor(packed / 128) % 8192 / 20, distalScale: 1 - Math.floor(packed / 1048576) / 15 });
 
 // src/systems/tentacleControl.ts
+<<<<<<< HEAD
 import { system as system79, world as world73 } from "@minecraft/server";
+=======
+import { system as system74, world as world63 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 var TENTACLE_CHANNELS = ["destroyer_a1", "destroyer_a2", "destroyer_a3", "destroyer_a4", "destroyer_a5", "large_right", "large_left", "lower_1", "lower_2", "lower_3", "lower_4", "lower_5", "lower_6", "procedural_left_1", "procedural_left_2", "procedural_left_3", "procedural_left_4", "procedural_left_5", "procedural_left_6", "procedural_left_7", "procedural_left_8", "procedural_right_2", "procedural_right_3", "procedural_right_4", "procedural_right_5", "procedural_right_6", "procedural_right_7", "procedural_right_8"];
 var TENTACLE_PROPERTIES = Array.from({ length: 5 }, (_, i2) => `decayed:tentacles_${i2}`);
 var pending8 = /* @__PURE__ */ new Map();
@@ -38755,9 +39192,15 @@ var manageTentacle = (entity, owner, active9) => {
 var supportsAgitated = /* @__PURE__ */ new Set(["large_right", "large_left", "lower_1", "lower_2", "lower_3", "lower_4", "lower_5", "lower_6", "procedural_left_5", "procedural_left_6", "procedural_left_7", "procedural_left_8", "procedural_right_3", "procedural_right_4"]);
 var writable = (entity) => entity.isValid && entity.typeId === "minecraft:ender_dragon" && TENTACLE_PROPERTIES.every((p) => typeof entity.getProperty(p) === "number");
 var valuesFor = (entity) => {
+<<<<<<< HEAD
   if (pendingTick !== system79.currentTick) {
     pending8.clear();
     pendingTick = system79.currentTick;
+=======
+  if (pendingTick !== system74.currentTick) {
+    pending5.clear();
+    pendingTick = system74.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   }
   return pending8.get(entity.id)?.slice() ?? TENTACLE_PROPERTIES.map((p) => Number(entity.getProperty(p)));
 };
@@ -38849,7 +39292,11 @@ var resetTentacleActions = (entity) => {
   }
   const conditions = Array.from({ length: 5 }, (_, i2) => stormA1Condition(entity, Date.now(), i2 + 1));
   if (conditions.some((c) => c.disabled)) {
+<<<<<<< HEAD
     const frame = encodeStormFrame(conditions.map((c) => ({ pose: STORM_POSE_REST, stretch: 1, disabled: c.disabled, distalScale: c.distalScale })), system79.currentTick - 1);
+=======
+    const frame = encodeStormFrame(conditions.map((c) => ({ pose: STORM_POSE_REST, stretch: 1, disabled: c.disabled, distalScale: c.distalScale })), system74.currentTick - 1);
+>>>>>>> parent of d0873d14 (bowels)
     for (let i2 = 0; i2 < 3; i2++) countRuntimeOperation("propertyWrites"), entity.setProperty(`decayed:tentacle_pose_${i2}`, frame[i2]);
     for (let i2 = 0; i2 < 5; i2++) values2[i2] += frame[i2 + 3] * (i2 === 4 ? 4096 : 262144);
     for (let i2 = 0; i2 < 5; i2++) countRuntimeOperation("propertyWrites"), entity.setProperty(TENTACLE_PROPERTIES[i2], values2[i2]);
@@ -38857,13 +39304,21 @@ var resetTentacleActions = (entity) => {
   valuesFor(entity);
   pending8.set(entity.id, values2);
 };
+<<<<<<< HEAD
 var isTentacleDebugActive = (entity) => Number((countRuntimeOperation("dynamicReads"), entity.getDynamicProperty("decayed:tentacle_debug_until")) ?? 0) > system79.currentTick;
+=======
+var isTentacleDebugActive = (entity) => Number((countRuntimeOperation("dynamicReads"), entity.getDynamicProperty("decayed:tentacle_debug_until")) ?? 0) > system74.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
 var previewTentacleIndependence = (entity, pair = false) => {
   const skin2 = entity.getComponent("minecraft:skin_id")?.value, variant2 = entity.getComponent("minecraft:variant")?.value ?? 0;
   if (skin2 !== 1 && !(skin2 === 3 && variant2 >= 16)) throw new Error("Select an active Destroyer or Devour Storm.");
   if (entity.getComponent("minecraft:is_chested")) throw new Error("Wait for Storm birth to finish.");
   resetTentacleActions(entity);
+<<<<<<< HEAD
   countRuntimeOperation("dynamicWrites"), entity.setDynamicProperty("decayed:tentacle_debug_until", system79.currentTick + 200);
+=======
+  countRuntimeOperation("dynamicWrites"), entity.setDynamicProperty("decayed:tentacle_debug_until", system74.currentTick + 200);
+>>>>>>> parent of d0873d14 (bowels)
   const early = skin2 === 1 && variant2 < 7, first = early ? "destroyer_a1" : "large_right", second = early ? "destroyer_a2" : "large_left";
   setTentacleActions(entity, { [first]: "attack", ...pair ? { [second]: "attack" } : {} }, 200);
   return pair ? `${first} + ${second}` : first;
@@ -39055,7 +39510,11 @@ var contactVolume = (p, yaw, multiplier) => [
 );
 
 // src/systems/stormTerrainExplosions.ts
+<<<<<<< HEAD
 import { system as system81, world as world74 } from "@minecraft/server";
+=======
+import { system as system76, world as world64 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 
 // src/systems/stormGiantTemporal.ts
 var GIANT_MOTION = { velocity: { yaw: 6, pitch: 6, bend: 0.06 }, acceleration: { yaw: 1.5, pitch: 1.5, bend: 0.015 }, maxJointStep: 8 };
@@ -39171,7 +39630,11 @@ var clearGiantProfile = (key13) => traces.delete(key13);
 var readGiantSpikes = () => [...traces].filter(([, t]) => t.lastSpike || t.spike).map(([key13, t]) => ({ key: key13, peakMs: t.peakMs, at: (t.spike ?? t.lastSpike)?.at }));
 
 // src/systems/stormGiantContact.ts
+<<<<<<< HEAD
 import { system as system80 } from "@minecraft/server";
+=======
+import { system as system75 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 var contacts2 = /* @__PURE__ */ new WeakMap();
 var debugs = /* @__PURE__ */ new Map();
 var particleTick = -1;
@@ -39202,16 +39665,27 @@ var giantContactTracks = (attack2, previous, next3, radius3, radii = []) => {
     const old = prior.find((s) => s.node === node);
     return { node, name: state3.names[node - 1] ?? "tip", section: Math.min(2, Math.floor(i2 * 3 / indices.length)), previousStart: previous[node - 1], previousEnd: previous[node], start: next3[node - 1], end: next3[node], radius: radii[node - 1] ?? radius3, samples: old?.samples ?? 0, contacts: old?.contacts ?? 0, requests: old?.requests ?? 0, spawns: old?.spawns ?? 0, raw: old?.raw, resolved: old?.resolved };
   });
+<<<<<<< HEAD
   const rotation = system80.currentTick % Math.max(1, indices.length), ordered = [...indices.slice(rotation), ...indices.slice(0, rotation)];
+=======
+  const rotation = system75.currentTick % Math.max(1, indices.length), ordered = [...indices.slice(rotation), ...indices.slice(0, rotation)];
+>>>>>>> parent of d0873d14 (bowels)
   for (const node of ordered) {
     const r = radii[node - 1] ?? radius3;
     tracks2.push({ node, radius: r, from: next3[node - 1], to: next3[node] });
   }
   for (const node of ordered) {
+<<<<<<< HEAD
     const r = radii[node - 1] ?? radius3, reverse = system80.currentTick % 2 === 0;
     tracks2.push({ node, radius: r, from: previous[reverse ? node : node - 1], to: next3[reverse ? node - 1 : node] });
   }
   const axis2 = Math.floor(system80.currentTick / Math.max(1, indices.length)) % 3;
+=======
+    const r = radii[node - 1] ?? radius3, reverse = system75.currentTick % 2 === 0;
+    tracks2.push({ node, radius: r, from: previous[reverse ? node : node - 1], to: next2[reverse ? node - 1 : node] });
+  }
+  const axis2 = Math.floor(system75.currentTick / Math.max(1, indices.length)) % 3;
+>>>>>>> parent of d0873d14 (bowels)
   for (const node of ordered.slice(0, 4)) for (const sign of [-1, 1]) {
     const r = radii[node - 1] ?? radius3, offset2 = { x: axis2 === 0 ? sign : 0, y: axis2 === 1 ? sign : 0, z: axis2 === 2 ? sign : 0 };
     tracks2.push({ node, radius: r, offset: offset2, from: previous[node - 1], to: next3[node] });
@@ -39231,13 +39705,21 @@ var setGiantContactDebug = (stormId, owner, on) => {
     owners4 = /* @__PURE__ */ new Map();
     debugs.set(stormId, owners4);
   }
+<<<<<<< HEAD
   owners4.set(owner, { until: system80.currentTick + 1200, tick: -1, particles: 0, frameParticles: 0, dropped: 0, trace: [] });
+=======
+  owners4.set(owner, { until: system75.currentTick + 1200, tick: -1, particles: 0, frameParticles: 0, dropped: 0, trace: [] });
+>>>>>>> parent of d0873d14 (bowels)
   return true;
 };
 var clearGiantContactDebug = (stormId) => debugs.delete(stormId);
 var debugFor = (stormId, owner) => {
   const owners4 = debugs.get(stormId), debug2 = owners4?.get(owner);
+<<<<<<< HEAD
   if (debug2 && debug2.until < system80.currentTick) {
+=======
+  if (debug2 && debug2.until < system75.currentTick) {
+>>>>>>> parent of d0873d14 (bowels)
     owners4.delete(owner);
     if (!owners4.size) debugs.delete(stormId);
     return;
@@ -39250,12 +39732,21 @@ var colors = { tip: "yellow", previous: "blue", node: "yellow", sweep: "blue", r
 var giantContactMarker = (stormId, dimension, attack2, role, point3, reason) => {
   const state3 = contacts2.get(attack2), debug2 = state3 && debugFor(stormId, state3.owner);
   if (!debug2) return;
+<<<<<<< HEAD
   if (particleTick !== system80.currentTick) {
     particleTick = system80.currentTick;
     particles = frameParticles = 0;
   }
   if (debug2.tick !== system80.currentTick) {
     debug2.tick = system80.currentTick;
+=======
+  if (particleTick !== system75.currentTick) {
+    particleTick = system75.currentTick;
+    particles = frameParticles = 0;
+  }
+  if (debug2.tick !== system75.currentTick) {
+    debug2.tick = system75.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
     debug2.particles = debug2.frameParticles = 0;
   }
   const frame = role === "tip" || role === "previous" || role === "node" || role === "sweep" || role === "radius", limit = Math.floor(numberSetting("max_particles_per_tick", 80, 8, 128));
@@ -39273,7 +39764,11 @@ var giantContactMarker = (stormId, dimension, attack2, role, point3, reason) => 
       frameParticles++;
       debug2.frameParticles++;
     }
+<<<<<<< HEAD
     debug2.trace.push({ tick: system80.currentTick, role, point: { ...point3 }, ...reason ? { reason } : {} });
+=======
+    debug2.trace.push({ tick: system75.currentTick, role, point: { ...point3 }, ...reason ? { reason } : {} });
+>>>>>>> parent of d0873d14 (bowels)
     if (debug2.trace.length > 128) debug2.trace.shift();
     if (role === "request" || role === "spawn") for (let i2 = 1; i2 <= (role === "spawn" ? 2 : 1) && particles < limit; i2++) {
       dimension.spawnParticle("decayed_debug:storm_" + colors[role], { x: point3.x + i2 * 0.18, y: point3.y, z: point3.z });
@@ -39317,16 +39812,28 @@ var shakeImpact = (job) => {
   if (shaken.has(job.attack)) return;
   shaken.add(job.attack);
   for (const player of job.dimension.getPlayers({ location: job.point, maxDistance: job.attack.devourStab ? 32 : 64, closest: 16 })) {
+<<<<<<< HEAD
     if (player.getGameMode() === "Spectator" || system81.currentTick < (shakeUntil.get(player.id) ?? 0)) continue;
     const intensity = Math.max(0.03, (job.attack.devourStab?.strength ?? 1) * { slam: 0.35, smack: 0.25, stab: 0.2 }[job.attack.kind] * (1 - distance3(player.location, job.point) / (job.attack.devourStab ? 32 : 80)));
     try {
       player.runCommand(`camerashake add @s ${intensity.toFixed(3)} 0.6 positional`);
       shakeUntil.set(player.id, system81.currentTick + 10);
+=======
+    if (player.getGameMode() === "Spectator" || system76.currentTick < (shakeUntil.get(player.id) ?? 0)) continue;
+    const intensity = Math.max(0.03, (job.attack.devourStab?.strength ?? 1) * { slam: 0.35, smack: 0.25, stab: 0.2 }[job.attack.kind] * (1 - distance3(player.location, job.point) / (job.attack.devourStab ? 32 : 80)));
+    try {
+      player.runCommand(`camerashake add @s ${intensity.toFixed(3)} 0.6 positional`);
+      shakeUntil.set(player.id, system76.currentTick + 10);
+>>>>>>> parent of d0873d14 (bowels)
     } catch (error) {
       reportCaughtError("stormTerrainExplosions", "shake nearby player on impact", error, { cooldownTicks: 100 });
     }
   }
+<<<<<<< HEAD
   for (const [id, until] of shakeUntil) if (until < system81.currentTick) shakeUntil.delete(id);
+=======
+  for (const [id, until] of shakeUntil) if (until < system76.currentTick) shakeUntil.delete(id);
+>>>>>>> parent of d0873d14 (bowels)
 };
 var shakeStormStabImpact = (dimension, attack2) => shakeImpact({ dimension, attack: attack2, point: attack2.point });
 var STORM_CRATER_PROFILES = { slam: { along: 8, across: 8, depth: 5, limit: 768 }, smack: { along: 12, across: 5, depth: 4, limit: 640 }, stab: { along: 8, across: 5, depth: 5, limit: 640 } };
@@ -39339,7 +39846,11 @@ var selectStormCraterBlocks = (blocks2, point3, kind, motion2, strength) => {
   }).filter((entry) => !profile2 || entry.distance <= 1).sort((a, b2) => a.distance - b2.distance || b2.y - a.y || a.x - b2.x || a.z - b2.z).slice(0, profile2 ? profile2.limit * 2 : 256).map((entry) => entry.block).filter(safeStormAttackBlock).slice(0, profile2?.limit ?? 128);
 };
 var queueStandaloneTentacleExplosion = (entity, point3) => {
+<<<<<<< HEAD
   const rest = { yaw: 0, pitch: 0, curl: 0, extension: 1 }, attack2 = { kind: "slam", started: system81.currentTick, stage: "impact", dimension: entity.dimension.id, point: { ...point3 }, normal: { x: 0, y: 1, z: 0 }, origin: { ...entity.location }, rotation: entity.getRotation(), windup: rest, strike: rest, solverError: 0, impactValid: true, committed: false, explosionsRequested: 0, explosionsSpawned: 0, explosionsCompleted: 0, growthAwarded: 0, executionMs: 0 };
+=======
+  const rest = { yaw: 0, pitch: 0, curl: 0, extension: 1 }, attack2 = { kind: "slam", started: system76.currentTick, stage: "impact", dimension: entity.dimension.id, point: { ...point3 }, normal: { x: 0, y: 1, z: 0 }, origin: { ...entity.location }, rotation: entity.getRotation(), windup: rest, strike: rest, solverError: 0, impactValid: true, committed: false, explosionsRequested: 0, explosionsSpawned: 0, explosionsCompleted: 0, growthAwarded: 0, executionMs: 0 };
+>>>>>>> parent of d0873d14 (bowels)
   if (entity.typeId !== "decayed:tentacle") return false;
   const accepted = queueStormTerrainExplosion(entity.id, entity.dimension, attack2, point3, { standalone: true });
   attack2.committed = accepted;
@@ -39360,7 +39871,11 @@ var setting4 = (key13, fallback2, max) => {
 };
 var enabled5 = () => Config.get("tentacles.contact.enabled", true) !== false;
 var sectionAllowance = () => Math.ceil(Math.ceil(setting4("max_per_attack", 12, 64) * 1.6) / 3);
+<<<<<<< HEAD
 var lateAttack = (attack2) => !!attack2.expectedTicks && system81.currentTick - attack2.started >= attack2.expectedTicks * 0.8;
+=======
+var lateAttack = (attack2) => !!attack2.expectedTicks && system76.currentTick - attack2.started >= attack2.expectedTicks * 0.8;
+>>>>>>> parent of d0873d14 (bowels)
 var stormExplosionAllowance = (attack2) => {
   const spacing = Math.max(0.5, setting4("spacing", 6, 12)), length = Number.isFinite(attack2.sweptTrajectoryLength) ? attack2.sweptTrajectoryLength : 0, baseline = Math.min(setting4("max_per_attack", 12, 64), Math.max(1, Math.ceil(length / spacing) + { smack: 4, slam: 1, stab: 3 }[attack2.kind]));
   return baseline === 0 ? 0 : attack2.kind === "stab" ? 2 : Math.ceil(baseline * 1.6);
@@ -39374,8 +39889,13 @@ var loaded9 = (dimension, p) => {
 };
 var distance3 = (a, b2) => Math.hypot(a.x - b2.x, a.y - b2.y, a.z - b2.z);
 var begin = () => {
+<<<<<<< HEAD
   if (tick2 !== system81.currentTick) {
     tick2 = system81.currentTick;
+=======
+  if (tick2 !== system76.currentTick) {
+    tick2 = system76.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
     spawns = probes2 = surfaceQueries = 0;
     STORM_TERRAIN_EFFECTS.probeMs = 0;
   }
@@ -39442,7 +39962,11 @@ var resolveStormExplosionSurface = (dimension, raw, normal, motion2, known) => {
 };
 var predictSmack = (job) => {
   const a = job.attack, giant = giantContactState(a);
+<<<<<<< HEAD
   if (!giant || job.predictive || predictions.has(a) || !a.expectedTicks || system81.currentTick - a.started < a.expectedTicks * 0.8) return;
+=======
+  if (!giant || job.predictive || predictions.has(a) || !a.expectedTicks || system76.currentTick - a.started < a.expectedTicks * 0.8) return;
+>>>>>>> parent of d0873d14 (bowels)
   const prediction = { predictionUsed: true, predictionAccepted: false, predictiveExplosionSpawned: false };
   predictions.set(a, prediction);
   STORM_TERRAIN_EFFECTS.predictiveAttempts++;
@@ -39501,7 +40025,11 @@ var predictSmack = (job) => {
     return;
   }
   giantContactMarker(job.stormId, job.dimension, a, "prediction-surface", surface3.resolvedExplosionPoint);
+<<<<<<< HEAD
   const accepted = queueStormTerrainExplosion(job.stormId, job.dimension, a, terrain, { normal: surface3.surfaceNormal, motion: direction, surface: surface3, node: job.node, predictive: true, notBefore: system81.currentTick + Math.max(2, Math.min(5, Math.floor(setting4("prediction_delay_ticks", 3, 5)))) });
+=======
+  const accepted = queueStormTerrainExplosion(job.stormId, job.dimension, a, terrain, { normal: surface3.surfaceNormal, motion: direction, surface: surface3, node: job.node, predictive: true, notBefore: system76.currentTick + Math.max(2, Math.min(5, Math.floor(setting4("prediction_delay_ticks", 3, 5)))) });
+>>>>>>> parent of d0873d14 (bowels)
   if (!accepted) {
     reject("prediction queue or spatial budget");
     return;
@@ -39530,7 +40058,11 @@ var requestStormTerrainExplosion = (stormId, dimension, attack2, point3, options
   }
   const contacts3 = attack2.terrainExplosionContacts ?? (attack2.terrainExplosionContacts = []), spacing = options.penetration ? 0.5 : Math.max(0.5, setting4("spacing", 6, 12));
   const limit = stormExplosionAllowance(attack2);
+<<<<<<< HEAD
   const reason = contacts3.length >= limit ? "explosion attack limit" : (giant ? contacts3 : [...contacts3, ...resolvedContacts.get(attack2) ?? []]).some((p) => distance3(p, point3) < spacing) ? "explosion spacing" : !giant && system81.currentTick < (attack2.terrainExplosionNextTick ?? 0) ? "explosion cooldown" : jobs2.filter((j) => j.stormId === stormId && !j.reward).length >= setting4("pending_per_storm", 16, 64) ? "explosion storm queue limit" : jobs2.length >= 128 ? "explosion queue limit" : void 0;
+=======
+  const reason = contacts3.length >= limit ? "explosion attack limit" : (giant ? contacts3 : [...contacts3, ...resolvedContacts.get(attack2) ?? []]).some((p) => distance3(p, point3) < spacing) ? "explosion spacing" : !giant && system76.currentTick < (attack2.terrainExplosionNextTick ?? 0) ? "explosion cooldown" : jobs2.filter((j) => j.stormId === stormId && !j.reward).length >= setting4("pending_per_storm", 16, 64) ? "explosion storm queue limit" : jobs2.length >= 128 ? "explosion queue limit" : void 0;
+>>>>>>> parent of d0873d14 (bowels)
   if (reason) return reject(reason);
   if (giant) {
     const quota = sectionAllowance(), late = lateAttack(attack2);
@@ -39548,7 +40080,11 @@ var requestStormTerrainExplosion = (stormId, dimension, attack2, point3, options
   const surfaces = resolvedContacts.get(attack2) ?? [];
   surfaces.push({ ...resolved });
   resolvedContacts.set(attack2, surfaces);
+<<<<<<< HEAD
   attack2.terrainExplosionNextTick = system81.currentTick + (giant ? 0 : Math.floor(setting4("cooldown_ticks", 0, 40)));
+=======
+  attack2.terrainExplosionNextTick = system76.currentTick + (giant ? 0 : Math.floor(setting4("cooldown_ticks", 0, 40)));
+>>>>>>> parent of d0873d14 (bowels)
   attack2.terrainExplosionsRequested = (attack2.terrainExplosionsRequested ?? 0) + 1;
   if (giant) {
     giant.regions.add(region);
@@ -39560,11 +40096,19 @@ var requestStormTerrainExplosion = (stormId, dimension, attack2, point3, options
       segment.resolved = { ...resolved };
     }
     attack2.committed = attack2.impactValid = true;
+<<<<<<< HEAD
     attack2.contactTick = system81.currentTick;
     giantContactMarker(stormId, dimension, attack2, "request", point3);
   }
   attack2.effectsPending = (attack2.effectsPending ?? 0) + 1;
   jobs2.push({ standalone: options.standalone, node: options.node, stormId, dimension, attack: attack2, point: { ...resolved }, raw: { ...point3 }, normal: surface3.surfaceNormal, motion: options.motion && { ...options.motion }, predictive: options.predictive, notBefore: options.notBefore, penetration: options.penetration, until: system81.currentTick + 100 });
+=======
+    attack2.contactTick = system76.currentTick;
+    giantContactMarker(stormId, dimension, attack2, "request", point3);
+  }
+  attack2.effectsPending = (attack2.effectsPending ?? 0) + 1;
+  jobs2.push({ standalone: options.standalone, node: options.node, stormId, dimension, attack: attack2, point: { ...resolved }, raw: { ...point3 }, normal: surface3.surfaceNormal, motion: options.motion && { ...options.motion }, predictive: options.predictive, notBefore: options.notBefore, penetration: options.penetration, until: system76.currentTick + 100 });
+>>>>>>> parent of d0873d14 (bowels)
   STORM_TERRAIN_EFFECTS.queued++;
   STORM_TERRAIN_EFFECTS.pending = jobs2.length;
   STORM_TERRAIN_EFFECTS.peakPending = Math.max(STORM_TERRAIN_EFFECTS.peakPending, jobs2.length);
@@ -39598,12 +40142,20 @@ var queueStormStabContinuation = (stormId, dimension, attack2) => {
 };
 var queueStormContactExplosion = (stormId, dimension, point3, normal, motion2) => {
   const pose = { yaw: 0, pitch: 0, curl: 0, extension: 1 };
+<<<<<<< HEAD
   const attack2 = { source: "procedural contact", kind: "smack", stage: "impact", started: system81.currentTick, dimension: dimension.id, point: { ...point3 }, normal: { x: 0, y: 1, z: 0 }, origin: { ...point3 }, rotation: { x: 0, y: 0 }, windup: pose, strike: pose, solverError: 0, impactValid: true, committed: true, explosionsRequested: 1, explosionsSpawned: 0, explosionsCompleted: 0, growthAwarded: 0, executionMs: 0 };
+=======
+  const attack2 = { source: "procedural contact", kind: "smack", stage: "impact", started: system76.currentTick, dimension: dimension.id, point: { ...point3 }, normal: { x: 0, y: 1, z: 0 }, origin: { ...point3 }, rotation: { x: 0, y: 0 }, windup: pose, strike: pose, solverError: 0, impactValid: true, committed: true, explosionsRequested: 1, explosionsSpawned: 0, explosionsCompleted: 0, growthAwarded: 0, executionMs: 0 };
+>>>>>>> parent of d0873d14 (bowels)
   return queueStormTerrainExplosion(stormId, dimension, attack2, point3, { normal, motion: motion2 });
 };
 var queueStormRewardExplosions = (stormId, dimension, attack2, points, reward) => {
   if (jobs2.length + points.length > 128 || points.length !== 3 || !points.every((p) => loaded9(dimension, p))) return false;
+<<<<<<< HEAD
   for (const point3 of points) jobs2.push({ stormId, dimension, attack: attack2, point: { ...point3 }, until: system81.currentTick + 100, reward });
+=======
+  for (const point3 of points) jobs2.push({ stormId, dimension, attack: attack2, point: { ...point3 }, until: system76.currentTick + 100, reward });
+>>>>>>> parent of d0873d14 (bowels)
   attack2.effectsPending = (attack2.effectsPending ?? 0) + points.length;
   STORM_TERRAIN_EFFECTS.pending = jobs2.length;
   return true;
@@ -39618,7 +40170,11 @@ var rejectPredictiveJob = (job, reason) => {
 var runStormTerrainExplosions = () => {
   begin();
   const at2 = Date.now(), budget2 = Math.floor(setting4("per_tick", 2, 8));
+<<<<<<< HEAD
   for (let i2 = jobs2.length - 1; i2 >= 0; i2--) if (jobs2[i2].until < system81.currentTick || !enabled5()) {
+=======
+  for (let i2 = jobs2.length - 1; i2 >= 0; i2--) if (jobs2[i2].until < system76.currentTick || !enabled5()) {
+>>>>>>> parent of d0873d14 (bowels)
     const job = jobs2.splice(i2, 1)[0];
     rejectPredictiveJob(job, "prediction expired or disabled");
     job.attack.effectsPending = Math.max(0, (job.attack.effectsPending ?? 1) - 1);
@@ -39626,6 +40182,7 @@ var runStormTerrainExplosions = () => {
     if (job.reward) job.attack.failure = "reward explosion expired or disabled";
     STORM_TERRAIN_EFFECTS.expired++;
   }
+<<<<<<< HEAD
   for (let i2 = sweeps.length - 1; i2 >= 0; i2--) if (sweeps[i2].until < system81.currentTick || !enabled5()) sweeps.splice(i2, 1);
   processSweeps();
   for (const [id, until] of completedSources) if (until < system81.currentTick) completedSources.delete(id);
@@ -39633,18 +40190,35 @@ var runStormTerrainExplosions = () => {
   for (const [id, until] of nextStormSpawn) if (until < system81.currentTick) nextStormSpawn.delete(id);
   for (const [id, job] of active7) if (job.until < system81.currentTick) {
     active7.delete(id);
+=======
+  for (let i2 = sweeps.length - 1; i2 >= 0; i2--) if (sweeps[i2].until < system76.currentTick || !enabled5()) sweeps.splice(i2, 1);
+  processSweeps();
+  for (const [id, until] of completedSources) if (until < system76.currentTick) completedSources.delete(id);
+  for (const [id, until] of rewardSources) if (until < system76.currentTick) rewardSources.delete(id);
+  for (const [id, until] of nextStormSpawn) if (until < system76.currentTick) nextStormSpawn.delete(id);
+  for (const [id, job] of active5) if (job.until < system76.currentTick) {
+    active5.delete(id);
+>>>>>>> parent of d0873d14 (bowels)
     job.attack.effectsFailure = "terrain explosion completion timed out";
     STORM_TERRAIN_EFFECTS.expired++;
   }
   while (jobs2.length && spawns < budget2) {
+<<<<<<< HEAD
     const ready3 = (j) => system81.currentTick >= (j.notBefore ?? 0) && (!j.penetration || (j.attack.terrainExplosionsSpawned ?? 0) > 0) && active7.size < setting4("active_global", 16, 64) && (j.reward || j.penetration || giantContactState(j.attack) || system81.currentTick >= (nextStormSpawn.get(j.stormId) ?? 0)) && Array.from(active7.values()).filter((a2) => a2.stormId === j.stormId).length < setting4("active_per_storm", 4, 16);
+=======
+    const ready3 = (j) => system76.currentTick >= (j.notBefore ?? 0) && (!j.penetration || (j.attack.terrainExplosionsSpawned ?? 0) > 0) && active5.size < setting4("active_global", 16, 64) && (j.reward || j.penetration || giantContactState(j.attack) || system76.currentTick >= (nextStormSpawn.get(j.stormId) ?? 0)) && Array.from(active5.values()).filter((a2) => a2.stormId === j.stormId).length < setting4("active_per_storm", 4, 16);
+>>>>>>> parent of d0873d14 (bowels)
     let index2 = jobs2.findIndex((j) => j.attack.kind === "stab" && !j.reward && ready3(j));
     if (index2 < 0) index2 = jobs2.findIndex((j) => !j.predictive && ready3(j));
     if (index2 < 0) index2 = jobs2.findIndex(ready3);
     if (index2 < 0) break;
     const job = jobs2.splice(index2, 1)[0], a = job.attack;
     a.effectsPending = Math.max(0, (a.effectsPending ?? 1) - 1);
+<<<<<<< HEAD
     if (job.until < system81.currentTick || !enabled5() || !loaded9(job.dimension, job.point) || a.stage === "cancelled" && !a.committed) {
+=======
+    if (job.until < system76.currentTick || !enabled5() || !loaded9(job.dimension, job.point) || a.stage === "cancelled" && !a.committed) {
+>>>>>>> parent of d0873d14 (bowels)
       STORM_TERRAIN_EFFECTS.expired++;
       rejectPredictiveJob(job, "prediction expired, disabled or unloaded");
       a.effectsFailure = "terrain explosion expired, disabled or unloaded";
@@ -39676,7 +40250,11 @@ var runStormTerrainExplosions = () => {
     if (job.reward) STORM_TERRAIN_EFFECTS.rewardAttempts++;
     else {
       STORM_TERRAIN_EFFECTS.fullAttempts++;
+<<<<<<< HEAD
       if (!giantContactState(a)) nextStormSpawn.set(job.stormId, system81.currentTick + Math.floor(setting4("storm_interval_ticks", 4, 40)));
+=======
+      if (!giantContactState(a)) nextStormSpawn.set(job.stormId, system76.currentTick + Math.floor(setting4("storm_interval_ticks", 4, 40)));
+>>>>>>> parent of d0873d14 (bowels)
     }
     try {
       const entity = job.dimension.spawnEntity(job.standalone || a.devourStab ? "decayed:tentacle_explosion" : "decayed:storm_explosion", job.point, { spawnEvent: a.devourStab ? "decayed:devour_stab_impact" : !job.reward && a.kind === "smack" ? "decayed:tentacle_smack_impact" : "decayed:tentacle_impact" });
@@ -39698,8 +40276,13 @@ var runStormTerrainExplosions = () => {
           entity.remove();
           throw error;
         }
+<<<<<<< HEAD
         rewardSources.set(entity.id, system81.currentTick + 100);
         active7.set(entity.id, job);
+=======
+        rewardSources.set(entity.id, system76.currentTick + 100);
+        active5.set(entity.id, job);
+>>>>>>> parent of d0873d14 (bowels)
         STORM_TERRAIN_EFFECTS.rewardSpawned++;
         a.explosionsSpawned++;
         a.explosionsSpawnedTotal = (a.explosionsSpawnedTotal ?? 0) + 1;
@@ -39785,7 +40368,11 @@ world74.afterEvents.explosion.subscribe(profileCallback("systems/stormTerrainExp
     reportCaughtError("stormTerrainExplosions", "present impact camera shake", error, { cooldownTicks: 100 });
   }
   ;
+<<<<<<< HEAD
   completedSources.set(id, system81.currentTick + 2);
+=======
+  completedSources.set(id, system76.currentTick + 2);
+>>>>>>> parent of d0873d14 (bowels)
 }));
 world74.beforeEvents.entityHurt.subscribe(profileCallback("systems/stormTerrainExplosions/event:EntityHurtBeforeEventSignal", (event) => {
   const id = event.damageSource.damagingEntity?.id ?? event.damageSource.damagingProjectile?.id;
@@ -39806,8 +40393,13 @@ var contact2 = (s, from, to) => {
   if (!loaded9(s.dimension, from) || !loaded9(s.dimension, to)) return;
   const giant = giantContactState(s.attack);
   if (giant?.stats.closed) return;
+<<<<<<< HEAD
   if (giant && s.queryTick !== system81.currentTick) {
     s.queryTick = system81.currentTick;
+=======
+  if (giant && s.queryTick !== system76.currentTick) {
+    s.queryTick = system76.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
     s.queries?.clear();
   }
   probes2++;
@@ -39881,7 +40473,11 @@ var processSweeps = () => {
       giantContactState(s.attack).stats.budgetSkippedTrajectories++;
       continue;
     }
+<<<<<<< HEAD
     if (s.blocked || s.until < system81.currentTick || !enabled5() || giantContactState(s.attack)?.stats.closed || s.attack.stage === "cancelled" && !s.attack.committed) continue;
+=======
+    if (s.blocked || s.until < system76.currentTick || !enabled5() || giantContactState(s.attack)?.stats.closed || s.attack.stage === "cancelled" && !s.attack.committed) continue;
+>>>>>>> parent of d0873d14 (bowels)
     if (jobs2.length >= 128 || jobs2.filter((j) => j.stormId === s.stormId && !j.reward).length >= setting4("pending_per_storm", 16, 64)) {
       sweeps.push(s);
       continue;
@@ -39926,8 +40522,13 @@ var sampleStormTerrainTrajectory = (stormId, dimension, attack2, previous, next3
     giant.stats.budgetSkippedFrames++;
     return;
   }
+<<<<<<< HEAD
   const indices = giant ? giantContactNodes(previous, next3) : [tip, ...Array.from({ length: next3.length - start - 1 }, (_, i2) => start + i2)];
   const sweep = { stormId, dimension, attack: attack2, previous: giant ? previous : previous.map((p) => ({ ...p })), next: giant ? next3 : next3.map((p) => ({ ...p })), radius: radius3, body, indices, index: 0, step: 0, offset: 0, until: system81.currentTick + 100 };
+=======
+  const indices = giant ? giantContactNodes(previous, next2) : [tip, ...Array.from({ length: next2.length - start - 1 }, (_, i2) => start + i2)];
+  const sweep = { stormId, dimension, attack: attack2, previous: giant ? previous : previous.map((p) => ({ ...p })), next: giant ? next2 : next2.map((p) => ({ ...p })), radius: radius3, body, indices, index: 0, step: 0, offset: 0, until: system76.currentTick + 100 };
+>>>>>>> parent of d0873d14 (bowels)
   if (giant) {
     giant.stats.sweptFrames++;
     giant.stats.trackedNodes = indices;
@@ -39935,7 +40536,11 @@ var sampleStormTerrainTrajectory = (stormId, dimension, attack2, previous, next3
     sweep.tracks = measureGiant(stormId + "/" + giant.owner, "contact/tracks", () => giantContactTracks(attack2, previous, next3, radius3, radii));
     sweep.offsetIndices = [0];
     sweep.queries = /* @__PURE__ */ new Map();
+<<<<<<< HEAD
     sweep.queryTick = system81.currentTick;
+=======
+    sweep.queryTick = system76.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
     giant.stats.radius = radius3;
     giant.stats.sampleOffsets = sweep.offsetIndices;
     if (giantContactDebugEnabled(stormId, giant.owner)) {
@@ -39979,7 +40584,11 @@ onStormReloadCleanup((ids2) => {
 });
 
 // src/systems/tentacleContact.ts
+<<<<<<< HEAD
 import { system as system82, world as world75 } from "@minecraft/server";
+=======
+import { system as system77, world as world65 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 var states7 = /* @__PURE__ */ new Map();
 var obstructions = /* @__PURE__ */ new Map();
 var recent = /* @__PURE__ */ new Map();
@@ -39989,21 +40598,34 @@ var queueTentaclePoseContact = (storm, owner, sweeps2, onImpact, impact3, obstru
   if (!storm.isValid || owner !== void 0 && /^destroyer_a[1-5]$/.test(owner) && stormA1CombatDisabled(storm, Number(owner.slice(-1))) || !isTentacleManaged(storm, owner) || getTentacleActionValues(storm)[TENTACLE_CHANNELS.indexOf(owner)] !== 1 || sweeps2.length > 6 || ![...sweeps2.flat(), ...impact3 ? [impact3] : [], ...obstruction ? [obstruction] : []].every((p) => [p.x, p.y, p.z].every(Number.isFinite))) return false;
   const key13 = `${storm.id}:${owner}`, previous = poseContacts.get(key13);
   if (!previous && poseContacts.size >= 8) return false;
+<<<<<<< HEAD
   if (previous?.impact && !impact3 && system82.currentTick - previous.tick <= 2) return true;
   poseContacts.set(key13, { storm, owner, sweeps: sweeps2, onImpact, impact: impact3, obstruction, tick: system82.currentTick });
+=======
+  if (previous?.impact && !impact3 && system77.currentTick - previous.tick <= 2) return true;
+  poseContacts.set(key9, { storm, owner, sweeps: sweeps2, onImpact, impact: impact3, obstruction, tick: system77.currentTick });
+>>>>>>> parent of d0873d14 (bowels)
   return true;
 };
 var debug = /* @__PURE__ */ new Map();
 var contactExplosions = /* @__PURE__ */ new Map();
 var toggleContactDebug = (storm, owner) => {
   const previous = debug.get(storm.id);
+<<<<<<< HEAD
   if (previous && previous.until > system82.currentTick && previous.owner === owner) {
+=======
+  if (previous && previous.until > system77.currentTick && previous.owner === owner) {
+>>>>>>> parent of d0873d14 (bowels)
     debug.delete(storm.id);
     return false;
   }
   debug.set(storm.id, {
     owner,
+<<<<<<< HEAD
     until: system82.currentTick + 1200,
+=======
+    until: system77.currentTick + 1200,
+>>>>>>> parent of d0873d14 (bowels)
     reports: /* @__PURE__ */ new Map()
   });
   while (debug.size > 8) debug.delete(debug.keys().next().value);
@@ -40015,7 +40637,11 @@ var clearContactDebug = (storm, reset3 = false) => {
 };
 var contactDebugReport = (storm) => {
   const entry = debug.get(storm.id);
+<<<<<<< HEAD
   return entry && entry.until > system82.currentTick ? [...entry.reports].map(
+=======
+  return entry && entry.until > system77.currentTick ? [...entry.reports].map(
+>>>>>>> parent of d0873d14 (bowels)
     ([owner, r]) => `${owner}: mode=${r.mode} offset=${JSON.stringify(r.offset)} scale=${JSON.stringify(r.scale)} samples=${r.samples} terrainHits=${r.terrainHits} explosionsRequested=${r.explosionsRequested} explosionsSpawned=${r.explosionsSpawned}; sharedEffects=${JSON.stringify(STORM_TERRAIN_EFFECTS)}; fallingEffects=${JSON.stringify(FALLING_EXPLOSION_STATS)}`
   ).join("\n") : "Contact debug is OFF.";
 };
@@ -40059,9 +40685,15 @@ var readConfig = () => ({
   distance: number5("player_distance", 256, 0, 1024)
 });
 var settings2 = () => {
+<<<<<<< HEAD
   if (!config2 || system82.currentTick >= nextConfig) {
     config2 = readConfig();
     nextConfig = system82.currentTick + 40;
+=======
+  if (!config2 || system77.currentTick >= nextConfig) {
+    config2 = readConfig();
+    nextConfig = system77.currentTick + 40;
+>>>>>>> parent of d0873d14 (bowels)
   }
   return config2;
 };
@@ -40069,10 +40701,17 @@ var distance4 = (a, b2) => Math.hypot(a.x - b2.x, a.y - b2.y, a.z - b2.z);
 var loaded10 = (dimension, p) => {
   if (p.y < dimension.heightRange.min || p.y >= dimension.heightRange.max)
     return false;
+<<<<<<< HEAD
   const key13 = `unloaded:${dimension.id}:${Math.floor(p.x / 16)}:${Math.floor(p.z / 16)}`;
   if ((recent.get(key13) ?? -1) > system82.currentTick) return false;
   if (dimension.isChunkLoaded(p)) return true;
   recent.set(key13, system82.currentTick + 20);
+=======
+  const key9 = `unloaded:${dimension.id}:${Math.floor(p.x / 16)}:${Math.floor(p.z / 16)}`;
+  if ((recent.get(key9) ?? -1) > system77.currentTick) return false;
+  if (dimension.isChunkLoaded(p)) return true;
+  recent.set(key9, system77.currentTick + 20);
+>>>>>>> parent of d0873d14 (bowels)
   return false;
 };
 var nearPlayer3 = (storm, cutoff) => !cutoff || (cache.players ?? []).some(
@@ -40084,10 +40723,17 @@ var selectContactOwner = (storm, target) => {
   const profiles = contactProfiles(form, storm.id).filter((p) => p.slot < 7 && !(/^destroyer_a[1-5]$/.test(p.owner) && stormA1CombatDisabled(storm, Number(p.owner.slice(-1)))) && !isTentacleManaged(storm, p.owner)), yaw = storm.getRotation().y;
   return profiles.sort(
     (a, b2) => distance4(
+<<<<<<< HEAD
       contactPoint(storm.location, yaw, a, system82.currentTick, 30, 0.65),
       target
     ) - distance4(
       contactPoint(storm.location, yaw, b2, system82.currentTick, 30, 0.65),
+=======
+      contactPoint(storm.location, yaw, a, system77.currentTick, 30, 0.65),
+      target
+    ) - distance4(
+      contactPoint(storm.location, yaw, b2, system77.currentTick, 30, 0.65),
+>>>>>>> parent of d0873d14 (bowels)
       target
     )
   )[0]?.owner;
@@ -40105,7 +40751,11 @@ var queueTentacleObstruction = (storm, start, target, owner) => {
     owner,
     start: { ...start },
     target: { ...target },
+<<<<<<< HEAD
     expires: system82.currentTick + 40,
+=======
+    expires: system77.currentTick + 40,
+>>>>>>> parent of d0873d14 (bowels)
     step: 0
   });
   return true;
@@ -40560,6 +41210,7 @@ var tentacleSelected = (key13) => {
 var readTentacleSelection = () => ({ intervalTicks: 10, cooldownTicks: 40, hysteresisBlocks: 6, limitPerEncounter: 3, selected: [...selected], candidates: snapshot3.map((c) => ({ key: c.key, encounter: c.encounter, exempt: !!c.exempt, selected: selected.has(c.key) })) });
 
 // src/systems/tentacleWither.ts
+<<<<<<< HEAD
 import { system as system84 } from "@minecraft/server";
 var refreshed = /* @__PURE__ */ new WeakMap();
 var checked = /* @__PURE__ */ new WeakMap();
@@ -40570,13 +41221,29 @@ var refreshTentacleWither = (owner, points, radii) => {
   checked.set(points, system84.currentTick);
   for (const player of cache.players ?? []) try {
     if (!player.isValid || player.dimension.id !== owner.dimension.id || !["Survival", "Adventure"].includes(player.getGameMode()) || (refreshed.get(player) ?? -Infinity) + 10 > system84.currentTick) continue;
+=======
+import { system as system78 } from "@minecraft/server";
+var refreshed = /* @__PURE__ */ new WeakMap();
+var checked = /* @__PURE__ */ new WeakMap();
+var tentacleWitherDue = (points) => (checked.get(points) ?? -Infinity) + 10 <= system78.currentTick;
+var refreshTentacleWither = (owner, points, radii) => {
+  if (!owner.isValid || points.length < 2) return;
+  if (!tentacleWitherDue(points)) return;
+  checked.set(points, system78.currentTick);
+  for (const player of cache.players ?? []) try {
+    if (!player.isValid || player.dimension.id !== owner.dimension.id || !["Survival", "Adventure"].includes(player.getGameMode()) || (refreshed.get(player) ?? -Infinity) + 10 > system78.currentTick) continue;
+>>>>>>> parent of d0873d14 (bowels)
     const bounds = player.getAABB(), p = bounds.center;
     for (let i2 = 1; i2 < points.length; i2++) {
       const a = points[i2 - 1], b2 = points[i2], d = { x: b2.x - a.x, y: b2.y - a.y, z: b2.z - a.z }, length = d.x * d.x + d.y * d.y + d.z * d.z, t = length ? Math.max(0, Math.min(1, ((p.x - a.x) * d.x + (p.y - a.y) * d.y + (p.z - a.z) * d.z) / length)) : 0;
       const dx = Math.max(0, Math.abs(p.x - a.x - d.x * t) - bounds.extent.x), dy = Math.max(0, Math.abs(p.y - a.y - d.y * t) - bounds.extent.y), dz = Math.max(0, Math.abs(p.z - a.z - d.z * t) - bounds.extent.z), radius3 = typeof radii === "number" ? radii : radii[i2 - 1] ?? 0;
       if (dx * dx + dy * dy + dz * dz > (Math.max(0, radius3) + 2) ** 2) continue;
       player.addEffect("wither", 40, { amplifier: 0, showParticles: false });
+<<<<<<< HEAD
       refreshed.set(player, system84.currentTick);
+=======
+      refreshed.set(player, system78.currentTick);
+>>>>>>> parent of d0873d14 (bowels)
       break;
     }
   } catch (error) {
@@ -40610,10 +41277,17 @@ var devourOwnershipDiagnostics = (storm, publicationTick) => {
 };
 
 // src/systems/stormGiantTentacle.ts
+<<<<<<< HEAD
 import { ButtonState, EntityDamageCause as EntityDamageCause10, GameMode as GameMode11, InputButton, Player as Player22, system as system89, world as world80 } from "@minecraft/server";
 
 // src/systems/stormTentacleDamage.ts
 import { system as system85, world as world77 } from "@minecraft/server";
+=======
+import { ButtonState, EntityDamageCause as EntityDamageCause7, GameMode as GameMode10, InputButton, Player as Player22, system as system83, world as world69 } from "@minecraft/server";
+
+// src/systems/stormTentacleDamage.ts
+import { system as system79, world as world66 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 
 // src/systems/stormGiantRigData.ts
 var STORM_GIANT_RIGS = [{ "id": "lower1", "channel": "lower_1", "slot": 7, "side": false, "joints": ["Tentacle_1", "part_02_10", "part_02_11", "part_01_2", "part_01_3", "part_01_4", "part_01_5", "part_01_6", "part_01_7", "part_01_8", "part_01_9", "part_01_10", "part_01_11", "part_01_12", "part_01_13", "part_01_14", "part_01_15"], "controls": [{ "name": "Tentacle_1", "yaw": 0.65, "pitch": 0.65, "bend": [0, 0, 0] }, { "name": "part_02_10", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0] }, { "name": "part_02_11", "yaw": 0.07, "pitch": 0.07, "bend": [-27.5, 0, 0] }, { "name": "part_01_2", "yaw": 0.07, "pitch": 0.07, "bend": [0, -12.5, 0] }, { "name": "part_01_3", "yaw": 0.07, "pitch": 0.07, "bend": [0, -20, 0] }, { "name": "part_01_4", "yaw": 0.07, "pitch": 0.07, "bend": [0, -20, 0] }, { "name": "part_01_5", "yaw": 0, "pitch": 0, "bend": [-7.5, -17.5, 0] }, { "name": "part_01_6", "yaw": 0, "pitch": 0, "bend": [-10, -10, 0] }, { "name": "part_01_7", "yaw": 0, "pitch": 0, "bend": [12.5, -17.5, 0] }, { "name": "part_01_8", "yaw": 0, "pitch": 0, "bend": [0, -20, 0] }, { "name": "part_01_9", "yaw": 0, "pitch": 0, "bend": [0, -30, 0] }, { "name": "part_01_10", "yaw": 0, "pitch": 0, "bend": [-0.82759, -11.939, 2.29218] }, { "name": "part_01_11", "yaw": 0, "pitch": 0, "bend": [0, -20, 0] }, { "name": "part_01_12", "yaw": 0, "pitch": 0, "bend": [0, -5, 0] }, { "name": "part_01_13", "yaw": 0, "pitch": 0, "bend": [0, -5, 0] }, { "name": "part_01_14", "yaw": 0, "pitch": 0, "bend": [0, -5, 0] }, { "name": "part_01_15", "yaw": 0, "pitch": 0, "bend": [0, -2.5, 0] }], "bones": [{ "name": "Tentacle_1", "parent": "skM0_witherstormStageC_tentaclesLower", "pivot": [-865.05336, 462, 763.88195], "rotation": [0, 0, -90] }, { "name": "skM0_witherstormStageC_tentaclesLower", "parent": "huge_tentacles", "pivot": [-779.05336, 478, 841.88195], "rotation": [0, 90, 0] }, { "name": "huge_tentacles", "parent": "tentacles", "pivot": [-804.3283, 445.50178, 852.23395], "rotation": [0, 0, 0] }, { "name": "tentacles", "parent": "main_body", "pivot": [5204.28814, 372.8064, 895.54195], "rotation": [0, 0, 0] }, { "name": "main_body", "parent": "wither_storm", "pivot": [-24.76271, 42.17543, 868.24765], "rotation": [0, -90, 0] }, { "name": "wither_storm", "parent": null, "pivot": [-1.677, -34.1472, -2.6], "rotation": [0, 0, 0] }, { "name": "part_02_10", "parent": "Tentacle_1", "pivot": [-943.44352, 466.736, 766.31395], "rotation": [0, 0, 0] }, { "name": "part_02_11", "parent": "part_02_10", "pivot": [-1025.11366, 467.736, 764.31395], "rotation": [0, 0, 0] }, { "name": "part_01_2", "parent": "part_02_11", "pivot": [-1077.73521, 467.736, 752.31395], "rotation": [0, 0, 0] }, { "name": "part_01_3", "parent": "part_01_2", "pivot": [-1120.83244, 463.736, 759.31395], "rotation": [0, 0, 0] }, { "name": "part_01_4", "parent": "part_01_3", "pivot": [-1168.92967, 456.736, 760.31395], "rotation": [0, 0, 0] }, { "name": "part_01_5", "parent": "part_01_4", "pivot": [-1220.0269, 456.736, 765.31395], "rotation": [0, 0, 0] }, { "name": "part_01_6", "parent": "part_01_5", "pivot": [-1260.12414, 462.736, 764.31395], "rotation": [0, 0, 0] }, { "name": "part_01_7", "parent": "part_01_6", "pivot": [-1296.69706, 463.736, 758.31395], "rotation": [0, 0, 0] }, { "name": "part_01_8", "parent": "part_01_7", "pivot": [-1332.40865, 461.736, 757.31395], "rotation": [0, 0, 0] }, { "name": "part_01_9", "parent": "part_01_8", "pivot": [-1370.12023, 460.736, 758.31395], "rotation": [0, 0, 0] }, { "name": "part_01_10", "parent": "part_01_9", "pivot": [-1410.69317, 462.736, 759.31395], "rotation": [0, 0, 0] }, { "name": "part_01_11", "parent": "part_01_10", "pivot": [-1447.40475, 458.736, 760.31395], "rotation": [0, 0, 0] }, { "name": "part_01_12", "parent": "part_01_11", "pivot": [-1482.97767, 459.736, 757.31395], "rotation": [0, 0, 0] }, { "name": "part_01_13", "parent": "part_01_12", "pivot": [-1518.41194, 455.97385, 766.31395], "rotation": [0, 0, 0] }, { "name": "part_01_14", "parent": "part_01_13", "pivot": [-1549.98486, 455.97385, 763.31395], "rotation": [0, 0, 0] }, { "name": "part_01_15", "parent": "part_01_14", "pivot": [-1585.55778, 456.97385, 763.31395], "rotation": [0, 0, 0] }], "tip": [-1620.78722, 456.237845, 763.8819550000001], "tipBone": "part_01_15", "radius": 0.46817509375, "radii": [2.517902560125697, 2.1071936315029007, 2.6013913187158, 2.265069532954815, 2.251061880318023, 2.3908145379897436, 2.1060280742675284, 1.9142703330488955, 1.3840629777584872, 1.385906158748822, 1.3800197237515044, 1.4680793719965357, 1.4514855674593632, 1.4244330280101285, 0.7291166392875439, 0.7102346895334062, 0.6986371465425634], "idle": { "loop": true, "animation_length": 14, "bones": { "part_02_11": { "rotation": { "0.0": { "post": [-25.13511, 0, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [-25.13511, 0, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [-25.13511, 0, 0], "lerp_mode": "catmullrom" } } }, "part_01_2": { "rotation": { "0.0": { "post": [0, -2.28501, 0], "lerp_mode": "catmullrom" }, "1.4583": { "post": [0, -0.85002, 0], "lerp_mode": "catmullrom" }, "3.125": { "post": [0, -2.28501, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -2.28501, 0], "lerp_mode": "catmullrom" }, "8.4583": { "post": [0, -0.85002, 0], "lerp_mode": "catmullrom" }, "10.125": { "post": [0, -2.28501, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -2.28501, 0], "lerp_mode": "catmullrom" } } }, "part_01_3": { "rotation": { "0.0": { "post": [0, -18.28008, 0], "lerp_mode": "catmullrom" }, "1.3333": { "post": [0, -4.57002, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -18.28008, 0], "lerp_mode": "catmullrom" }, "8.3333": { "post": [0, -4.57002, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -18.28008, 0], "lerp_mode": "catmullrom" } } }, "part_01_4": { "rotation": { "0.0": { "post": [0, -18.28008, 0], "lerp_mode": "catmullrom" }, "1.4167": { "post": [0, -13.71006, 0], "lerp_mode": "catmullrom" }, "3.125": { "post": [0, -23.72754, 0], "lerp_mode": "catmullrom" }, "4.3333": { "post": [0, -11.56215, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -18.28008, 0], "lerp_mode": "catmullrom" }, "8.4167": { "post": [0, -13.71006, 0], "lerp_mode": "catmullrom" }, "10.125": { "post": [0, -23.72754, 0], "lerp_mode": "catmullrom" }, "11.3333": { "post": [0, -11.56215, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -18.28008, 0], "lerp_mode": "catmullrom" } } }, "part_01_5": { "rotation": { "0.0": { "post": [-6.85503, -15.99507, 0], "lerp_mode": "catmullrom" }, "3.125": { "post": [-6.85503, -20.56509, 0], "lerp_mode": "catmullrom" }, "4.3333": { "post": [0, -3.66516, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [-6.85503, -15.99507, 0], "lerp_mode": "catmullrom" }, "10.125": { "post": [-6.85503, -20.56509, 0], "lerp_mode": "catmullrom" }, "11.3333": { "post": [0, -3.66516, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [-6.85503, -15.99507, 0], "lerp_mode": "catmullrom" } } }, "part_01_6": { "rotation": { "0.0": { "post": [-9.14004, -9.14004, 0], "lerp_mode": "catmullrom" }, "3.125": { "post": [-11.42505, -25.13511, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [-9.14004, -9.14004, 0], "lerp_mode": "catmullrom" }, "10.125": { "post": [-11.42505, -25.13511, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [-9.14004, -9.14004, 0], "lerp_mode": "catmullrom" } } }, "part_01_7": { "rotation": { "0.0": { "post": [11.42505, -15.99507, 0], "lerp_mode": "catmullrom" }, "3.125": { "post": [-9.14004, -4.57002, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [11.42505, -15.99507, 0], "lerp_mode": "catmullrom" }, "10.125": { "post": [-9.14004, -4.57002, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [11.42505, -15.99507, 0], "lerp_mode": "catmullrom" } } }, "part_01_8": { "rotation": { "0.0": { "post": [0, -18.28008, 0], "lerp_mode": "catmullrom" }, "2.5": { "post": [0, -27.42012, 0], "lerp_mode": "catmullrom" }, "4.4167": { "post": [0, -19.76077, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -18.28008, 0], "lerp_mode": "catmullrom" }, "9.5": { "post": [0, -27.42012, 0], "lerp_mode": "catmullrom" }, "11.4167": { "post": [0, -19.76077, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -18.28008, 0], "lerp_mode": "catmullrom" } } }, "part_01_9": { "rotation": { "0.0": { "post": [0, -27.42012, 0], "lerp_mode": "catmullrom" }, "1.2083": { "post": [0, -4.57002, 0], "lerp_mode": "catmullrom" }, "1.9167": { "post": [0, 24.43133, 0], "lerp_mode": "catmullrom" }, "3.4583": { "post": [0, -14.42298, 0], "lerp_mode": "catmullrom" }, "4.7083": { "post": [0, 3.69258, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -27.42012, 0], "lerp_mode": "catmullrom" }, "8.2083": { "post": [0, -4.57002, 0], "lerp_mode": "catmullrom" }, "8.9167": { "post": [0, 24.43133, 0], "lerp_mode": "catmullrom" }, "10.4583": { "post": [0, -14.42298, 0], "lerp_mode": "catmullrom" }, "11.7083": { "post": [0, 3.69258, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -27.42012, 0], "lerp_mode": "catmullrom" } } }, "part_01_10": { "rotation": { "0.0": { "post": [-0.75642, -10.91229, 2.09506], "lerp_mode": "catmullrom" }, "1.2083": { "post": [-0.7401, 0.5116, 1.93134], "lerp_mode": "catmullrom" }, "2.0": { "post": [-0.82033, 23.35925, 1.58465], "lerp_mode": "catmullrom" }, "3.9167": { "post": [-0.77362, -15.48183, 2.16398], "lerp_mode": "catmullrom" }, "5.0": { "post": [-0.73405, 8.24348, 1.82717], "lerp_mode": "catmullrom" }, "5.75": { "post": [-0.79074, 19.35235, 1.65684], "lerp_mode": "catmullrom" }, "7.0": { "post": [-0.75642, -10.91229, 2.09506], "lerp_mode": "catmullrom" }, "8.2083": { "post": [-0.7401, 0.5116, 1.93134], "lerp_mode": "catmullrom" }, "9.0": { "post": [-0.82033, 23.35925, 1.58465], "lerp_mode": "catmullrom" }, "10.9167": { "post": [-0.77362, -15.48183, 2.16398], "lerp_mode": "catmullrom" }, "12.0": { "post": [-0.73405, 8.24348, 1.82717], "lerp_mode": "catmullrom" }, "12.75": { "post": [-0.79074, 19.35235, 1.65684], "lerp_mode": "catmullrom" }, "14.0": { "post": [-0.75642, -10.91229, 2.09506], "lerp_mode": "catmullrom" } } }, "part_01_11": { "rotation": { "0.0": { "post": [0, -18.28008, 0], "lerp_mode": "catmullrom" }, "1.2083": { "post": [0, -2.28501, 0], "lerp_mode": "catmullrom" }, "2.0417": { "post": [0, 17.78652, 0], "lerp_mode": "catmullrom" }, "2.5": { "post": [0, 39.30217, 0], "lerp_mode": "catmullrom" }, "3.625": { "post": [0, -11.49817, 0], "lerp_mode": "catmullrom" }, "5.0417": { "post": [0, 9.61532, 0], "lerp_mode": "catmullrom" }, "5.75": { "post": [0, 29.39437, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -18.28008, 0], "lerp_mode": "catmullrom" }, "8.2083": { "post": [0, -2.28501, 0], "lerp_mode": "catmullrom" }, "9.0417": { "post": [0, 17.78652, 0], "lerp_mode": "catmullrom" }, "9.5": { "post": [0, 39.30217, 0], "lerp_mode": "catmullrom" }, "10.625": { "post": [0, -11.49817, 0], "lerp_mode": "catmullrom" }, "12.0417": { "post": [0, 9.61532, 0], "lerp_mode": "catmullrom" }, "12.75": { "post": [0, 29.39437, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -18.28008, 0], "lerp_mode": "catmullrom" } } }, "part_01_12": { "rotation": { "0.0": { "post": [0, -4.57002, 0], "lerp_mode": "catmullrom" }, "1.2083": { "post": [0, 4.57002, 0], "lerp_mode": "catmullrom" }, "2.0417": { "post": [0, 17.99674, 0], "lerp_mode": "catmullrom" }, "2.5": { "post": [0, 42.32753, 0], "lerp_mode": "catmullrom" }, "3.75": { "post": [0, -5.32864, 0], "lerp_mode": "catmullrom" }, "5.125": { "post": [0, 25.89373, 0], "lerp_mode": "catmullrom" }, "5.75": { "post": [0, 35.17087, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -4.57002, 0], "lerp_mode": "catmullrom" }, "8.2083": { "post": [0, 4.57002, 0], "lerp_mode": "catmullrom" }, "9.0417": { "post": [0, 17.99674, 0], "lerp_mode": "catmullrom" }, "9.5": { "post": [0, 42.32753, 0], "lerp_mode": "catmullrom" }, "10.75": { "post": [0, -5.32864, 0], "lerp_mode": "catmullrom" }, "12.125": { "post": [0, 25.89373, 0], "lerp_mode": "catmullrom" }, "12.75": { "post": [0, 35.17087, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -4.57002, 0], "lerp_mode": "catmullrom" } } }, "part_01_13": { "rotation": { "0.0": { "post": [0, -4.57002, 0], "lerp_mode": "catmullrom" }, "1.2083": { "post": [0, -2.28501, 0], "lerp_mode": "catmullrom" }, "2.0417": { "post": [0, 9.06692, 0], "lerp_mode": "catmullrom" }, "3.9167": { "post": [0, -6.29749, 0], "lerp_mode": "catmullrom" }, "5.1667": { "post": [0, 9.25886, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -4.57002, 0], "lerp_mode": "catmullrom" }, "8.2083": { "post": [0, -2.28501, 0], "lerp_mode": "catmullrom" }, "9.0417": { "post": [0, 9.06692, 0], "lerp_mode": "catmullrom" }, "10.9167": { "post": [0, -6.29749, 0], "lerp_mode": "catmullrom" }, "12.1667": { "post": [0, 9.25886, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -4.57002, 0], "lerp_mode": "catmullrom" } } }, "part_01_14": { "rotation": { "0.0": { "post": [0, -4.57002, 0], "lerp_mode": "catmullrom" }, "1.2083": { "post": [0, -9.14004, 0], "lerp_mode": "catmullrom" }, "2.125": { "post": [0, 4.70712, 0], "lerp_mode": "catmullrom" }, "2.7083": { "post": [0, 18.43546, 0], "lerp_mode": "catmullrom" }, "3.9167": { "post": [0, -6.58997, 0], "lerp_mode": "catmullrom" }, "5.25": { "post": [0, 13.07026, 0], "lerp_mode": "catmullrom" }, "5.75": { "post": [0, 30.80193, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -4.57002, 0], "lerp_mode": "catmullrom" }, "8.2083": { "post": [0, -9.14004, 0], "lerp_mode": "catmullrom" }, "9.125": { "post": [0, 4.70712, 0], "lerp_mode": "catmullrom" }, "9.7083": { "post": [0, 18.43546, 0], "lerp_mode": "catmullrom" }, "10.9167": { "post": [0, -6.58997, 0], "lerp_mode": "catmullrom" }, "12.25": { "post": [0, 13.07026, 0], "lerp_mode": "catmullrom" }, "12.75": { "post": [0, 30.80193, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -4.57002, 0], "lerp_mode": "catmullrom" } } }, "part_01_15": { "rotation": { "0.0": { "post": [0, -2.28501, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -2.28501, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -2.28501, 0], "lerp_mode": "catmullrom" } } } } }, "idle55": { "loop": true, "animation_length": 14, "bones": { "part_02_11": { "rotation": { "0.0": { "post": [-27.5, 0, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [-27.5, 0, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [-27.5, 0, 0], "lerp_mode": "catmullrom" } } }, "part_01_2": { "rotation": { "0.0": { "post": [0, -2.5, 0], "lerp_mode": "catmullrom" }, "1.4583": { "post": [0, -0.93, 0], "lerp_mode": "catmullrom" }, "3.125": { "post": [0, -2.5, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -2.5, 0], "lerp_mode": "catmullrom" }, "8.4583": { "post": [0, -0.93, 0], "lerp_mode": "catmullrom" }, "10.125": { "post": [0, -2.5, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -2.5, 0], "lerp_mode": "catmullrom" } } }, "part_01_3": { "rotation": { "0.0": { "post": [0, -20, 0], "lerp_mode": "catmullrom" }, "1.3333": { "post": [0, -5, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -20, 0], "lerp_mode": "catmullrom" }, "8.3333": { "post": [0, -5, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -20, 0], "lerp_mode": "catmullrom" } } }, "part_01_4": { "rotation": { "0.0": { "post": [0, -20, 0], "lerp_mode": "catmullrom" }, "1.4167": { "post": [0, -15, 0], "lerp_mode": "catmullrom" }, "3.125": { "post": [0, -25.96, 0], "lerp_mode": "catmullrom" }, "4.3333": { "post": [0, -12.65, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -20, 0], "lerp_mode": "catmullrom" }, "8.4167": { "post": [0, -15, 0], "lerp_mode": "catmullrom" }, "10.125": { "post": [0, -25.96, 0], "lerp_mode": "catmullrom" }, "11.3333": { "post": [0, -12.65, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -20, 0], "lerp_mode": "catmullrom" } } }, "part_01_5": { "rotation": { "0.0": { "post": [-7.5, -17.5, 0], "lerp_mode": "catmullrom" }, "3.125": { "post": [-7.5, -22.5, 0], "lerp_mode": "catmullrom" }, "4.3333": { "post": [0, -4.01, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [-7.5, -17.5, 0], "lerp_mode": "catmullrom" }, "10.125": { "post": [-7.5, -22.5, 0], "lerp_mode": "catmullrom" }, "11.3333": { "post": [0, -4.01, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [-7.5, -17.5, 0], "lerp_mode": "catmullrom" } } }, "part_01_6": { "rotation": { "0.0": { "post": [-10, -10, 0], "lerp_mode": "catmullrom" }, "3.125": { "post": [-12.5, -27.5, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [-10, -10, 0], "lerp_mode": "catmullrom" }, "10.125": { "post": [-12.5, -27.5, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [-10, -10, 0], "lerp_mode": "catmullrom" } } }, "part_01_7": { "rotation": { "0.0": { "post": [12.5, -17.5, 0], "lerp_mode": "catmullrom" }, "3.125": { "post": [-10, -5, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [12.5, -17.5, 0], "lerp_mode": "catmullrom" }, "10.125": { "post": [-10, -5, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [12.5, -17.5, 0], "lerp_mode": "catmullrom" } } }, "part_01_8": { "rotation": { "0.0": { "post": [0, -20, 0], "lerp_mode": "catmullrom" }, "2.5": { "post": [0, -30, 0], "lerp_mode": "catmullrom" }, "4.4167": { "post": [0, -21.62, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -20, 0], "lerp_mode": "catmullrom" }, "9.5": { "post": [0, -30, 0], "lerp_mode": "catmullrom" }, "11.4167": { "post": [0, -21.62, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -20, 0], "lerp_mode": "catmullrom" } } }, "part_01_9": { "rotation": { "0.0": { "post": [0, -30, 0], "lerp_mode": "catmullrom" }, "1.2083": { "post": [0, -5, 0], "lerp_mode": "catmullrom" }, "1.9167": { "post": [0, 26.73, 0], "lerp_mode": "catmullrom" }, "3.4583": { "post": [0, -15.78, 0], "lerp_mode": "catmullrom" }, "4.7083": { "post": [0, 4.04, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -30, 0], "lerp_mode": "catmullrom" }, "8.2083": { "post": [0, -5, 0], "lerp_mode": "catmullrom" }, "8.9167": { "post": [0, 26.73, 0], "lerp_mode": "catmullrom" }, "10.4583": { "post": [0, -15.78, 0], "lerp_mode": "catmullrom" }, "11.7083": { "post": [0, 4.04, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -30, 0], "lerp_mode": "catmullrom" } } }, "part_01_10": { "rotation": { "0.0": { "post": [-0.82759, -11.939, 2.29218], "lerp_mode": "catmullrom" }, "1.2083": { "post": [-0.80973, 0.55973, 2.11305], "lerp_mode": "catmullrom" }, "2.0": { "post": [-0.89751, 25.55705, 1.73375], "lerp_mode": "catmullrom" }, "3.9167": { "post": [-0.84641, -16.93847, 2.36758], "lerp_mode": "catmullrom" }, "5.0": { "post": [-0.80311, 9.01908, 1.99908], "lerp_mode": "catmullrom" }, "5.75": { "post": [-0.86514, 21.17316, 1.81273], "lerp_mode": "catmullrom" }, "7.0": { "post": [-0.82759, -11.939, 2.29218], "lerp_mode": "catmullrom" }, "8.2083": { "post": [-0.80973, 0.55973, 2.11305], "lerp_mode": "catmullrom" }, "9.0": { "post": [-0.89751, 25.55705, 1.73375], "lerp_mode": "catmullrom" }, "10.9167": { "post": [-0.84641, -16.93847, 2.36758], "lerp_mode": "catmullrom" }, "12.0": { "post": [-0.80311, 9.01908, 1.99908], "lerp_mode": "catmullrom" }, "12.75": { "post": [-0.86514, 21.17316, 1.81273], "lerp_mode": "catmullrom" }, "14.0": { "post": [-0.82759, -11.939, 2.29218], "lerp_mode": "catmullrom" } } }, "part_01_11": { "rotation": { "0.0": { "post": [0, -20, 0], "lerp_mode": "catmullrom" }, "1.2083": { "post": [0, -2.5, 0], "lerp_mode": "catmullrom" }, "2.0417": { "post": [0, 19.46, 0], "lerp_mode": "catmullrom" }, "2.5": { "post": [0, 43, 0], "lerp_mode": "catmullrom" }, "3.625": { "post": [0, -12.58, 0], "lerp_mode": "catmullrom" }, "5.0417": { "post": [0, 10.52, 0], "lerp_mode": "catmullrom" }, "5.75": { "post": [0, 32.16, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -20, 0], "lerp_mode": "catmullrom" }, "8.2083": { "post": [0, -2.5, 0], "lerp_mode": "catmullrom" }, "9.0417": { "post": [0, 19.46, 0], "lerp_mode": "catmullrom" }, "9.5": { "post": [0, 43, 0], "lerp_mode": "catmullrom" }, "10.625": { "post": [0, -12.58, 0], "lerp_mode": "catmullrom" }, "12.0417": { "post": [0, 10.52, 0], "lerp_mode": "catmullrom" }, "12.75": { "post": [0, 32.16, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -20, 0], "lerp_mode": "catmullrom" } } }, "part_01_12": { "rotation": { "0.0": { "post": [0, -5, 0], "lerp_mode": "catmullrom" }, "1.2083": { "post": [0, 5, 0], "lerp_mode": "catmullrom" }, "2.0417": { "post": [0, 19.69, 0], "lerp_mode": "catmullrom" }, "2.5": { "post": [0, 46.31, 0], "lerp_mode": "catmullrom" }, "3.75": { "post": [0, -5.83, 0], "lerp_mode": "catmullrom" }, "5.125": { "post": [0, 28.33, 0], "lerp_mode": "catmullrom" }, "5.75": { "post": [0, 38.48, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -5, 0], "lerp_mode": "catmullrom" }, "8.2083": { "post": [0, 5, 0], "lerp_mode": "catmullrom" }, "9.0417": { "post": [0, 19.69, 0], "lerp_mode": "catmullrom" }, "9.5": { "post": [0, 46.31, 0], "lerp_mode": "catmullrom" }, "10.75": { "post": [0, -5.83, 0], "lerp_mode": "catmullrom" }, "12.125": { "post": [0, 28.33, 0], "lerp_mode": "catmullrom" }, "12.75": { "post": [0, 38.48, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -5, 0], "lerp_mode": "catmullrom" } } }, "part_01_13": { "rotation": { "0.0": { "post": [0, -5, 0], "lerp_mode": "catmullrom" }, "1.2083": { "post": [0, -2.5, 0], "lerp_mode": "catmullrom" }, "2.0417": { "post": [0, 9.92, 0], "lerp_mode": "catmullrom" }, "3.9167": { "post": [0, -6.89, 0], "lerp_mode": "catmullrom" }, "5.1667": { "post": [0, 10.13, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -5, 0], "lerp_mode": "catmullrom" }, "8.2083": { "post": [0, -2.5, 0], "lerp_mode": "catmullrom" }, "9.0417": { "post": [0, 9.92, 0], "lerp_mode": "catmullrom" }, "10.9167": { "post": [0, -6.89, 0], "lerp_mode": "catmullrom" }, "12.1667": { "post": [0, 10.13, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -5, 0], "lerp_mode": "catmullrom" } } }, "part_01_14": { "rotation": { "0.0": { "post": [0, -5, 0], "lerp_mode": "catmullrom" }, "1.2083": { "post": [0, -10, 0], "lerp_mode": "catmullrom" }, "2.125": { "post": [0, 5.15, 0], "lerp_mode": "catmullrom" }, "2.7083": { "post": [0, 20.17, 0], "lerp_mode": "catmullrom" }, "3.9167": { "post": [0, -7.21, 0], "lerp_mode": "catmullrom" }, "5.25": { "post": [0, 14.3, 0], "lerp_mode": "catmullrom" }, "5.75": { "post": [0, 33.7, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -5, 0], "lerp_mode": "catmullrom" }, "8.2083": { "post": [0, -10, 0], "lerp_mode": "catmullrom" }, "9.125": { "post": [0, 5.15, 0], "lerp_mode": "catmullrom" }, "9.7083": { "post": [0, 20.17, 0], "lerp_mode": "catmullrom" }, "10.9167": { "post": [0, -7.21, 0], "lerp_mode": "catmullrom" }, "12.25": { "post": [0, 14.3, 0], "lerp_mode": "catmullrom" }, "12.75": { "post": [0, 33.7, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -5, 0], "lerp_mode": "catmullrom" } } }, "part_01_15": { "rotation": { "0.0": { "post": [0, -2.5, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -2.5, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -2.5, 0], "lerp_mode": "catmullrom" } } } } }, "damage": { "6": { "loop": true, "animation_length": 16.5, "bones": { "part_01_9": { "scale": [2.5, 0.5, 0.4] }, "part_01_10": { "scale": 0 }, "part_01_12": { "scale": 0 } } }, "7": { "loop": true, "animation_length": 16.5, "bones": { "part_01_8": { "scale": [1.7, 0.5, 0.7] }, "part_01_9": { "scale": 0 }, "part_01_12": { "scale": 0 } } }, "8": { "loop": true, "animation_length": 16.5, "bones": { "part_01_2": { "scale": [0.6, 1, 1] }, "part_01_3": { "scale": 0 }, "part_01_5": { "scale": 0 }, "part_01_8": { "scale": [1.7, 0.5, 0.7] }, "part_01_9": { "scale": 0 }, "part_01_12": { "scale": 0 } } } }, "grab": { "loop": true, "bones": { "part_01_12": { "rotation": [0, -10, 0] }, "part_01_13": { "rotation": [0, -50, 0] }, "part_01_14": { "rotation": [0, -80, 0] }, "part_01_15": { "rotation": [0, -115, 0], "position": [0, 0, 0] } } }, "visibleVariants": [7, 8, 9, 10, 11, 12] }, { "id": "lower2", "channel": "lower_2", "slot": 8, "side": false, "joints": ["Tentacle_2", "part_02_2", "part_02_9", "part_01_19", "part_01_20", "part_01_21", "part_01_22", "part_01_23", "part_01_24", "part_01_25", "part_01_26", "part_01_27", "part_01_28", "part_01_29", "part_01_30", "part_01_31", "part_01_32"], "controls": [{ "name": "Tentacle_2", "yaw": 0.65, "pitch": 0.65, "bend": [-30, 0, 0] }, { "name": "part_02_2", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0] }, { "name": "part_02_9", "yaw": 0.07, "pitch": 0.07, "bend": [0, 15, 0] }, { "name": "part_01_19", "yaw": 0.07, "pitch": 0.07, "bend": [0, 2.5, 0] }, { "name": "part_01_20", "yaw": 0.07, "pitch": 0.07, "bend": [0, 5, 0] }, { "name": "part_01_21", "yaw": 0.07, "pitch": 0.07, "bend": [0, 10, 0] }, { "name": "part_01_22", "yaw": 0, "pitch": 0, "bend": [0, 22.5, 0] }, { "name": "part_01_23", "yaw": 0, "pitch": 0, "bend": [0, 12.5, 0] }, { "name": "part_01_24", "yaw": 0, "pitch": 0, "bend": [0, -7.5, 0] }, { "name": "part_01_25", "yaw": 0, "pitch": 0, "bend": [0, -17.5, 0] }, { "name": "part_01_26", "yaw": 0, "pitch": 0, "bend": [0, -15, 0] }, { "name": "part_01_27", "yaw": 0, "pitch": 0, "bend": [0, -5, 0] }, { "name": "part_01_28", "yaw": 0, "pitch": 0, "bend": [0, -12.5, 0] }, { "name": "part_01_29", "yaw": 0, "pitch": 0, "bend": [0, -5, 0] }, { "name": "part_01_30", "yaw": 0, "pitch": 0, "bend": [0, -2.5, 0] }, { "name": "part_01_31", "yaw": 0, "pitch": 0, "bend": [0, -2.5, 0] }, { "name": "part_01_32", "yaw": 0, "pitch": 0, "bend": [0, 0, 0] }], "bones": [{ "name": "Tentacle_2", "parent": "skM0_witherstormStageC_tentaclesLower", "pivot": [-728.05336, 455, 778.88195], "rotation": [0, 0, 90] }, { "name": "skM0_witherstormStageC_tentaclesLower", "parent": "huge_tentacles", "pivot": [-779.05336, 478, 841.88195], "rotation": [0, 90, 0] }, { "name": "huge_tentacles", "parent": "tentacles", "pivot": [-804.3283, 445.50178, 852.23395], "rotation": [0, 0, 0] }, { "name": "tentacles", "parent": "main_body", "pivot": [5204.28814, 372.8064, 895.54195], "rotation": [0, 0, 0] }, { "name": "main_body", "parent": "wither_storm", "pivot": [-24.76271, 42.17543, 868.24765], "rotation": [0, -90, 0] }, { "name": "wither_storm", "parent": null, "pivot": [-1.677, -34.1472, -2.6], "rotation": [0, 0, 0] }, { "name": "part_02_2", "parent": "Tentacle_2", "pivot": [-651.6632, 462.736, 776.44995], "rotation": [0, 0, 0] }, { "name": "part_02_9", "parent": "part_02_2", "pivot": [-570.99306, 458.736, 777.44995], "rotation": [0, 0, 0] }, { "name": "part_01_19", "parent": "part_02_9", "pivot": [-513.37151, 460.736, 784.44995], "rotation": [0, 0, 0] }, { "name": "part_01_20", "parent": "part_01_19", "pivot": [-465.27428, 461.736, 782.44995], "rotation": [0, 0, 0] }, { "name": "part_01_21", "parent": "part_01_20", "pivot": [-430.17705, 459.736, 781.44995], "rotation": [0, 0, 0] }, { "name": "part_01_22", "parent": "part_01_21", "pivot": [-376.07982, 452.736, 780.44995], "rotation": [0, 0, 0] }, { "name": "part_01_23", "parent": "part_01_22", "pivot": [-329.98258, 451.736, 779.44995], "rotation": [0, 0, 0] }, { "name": "part_01_24", "parent": "part_01_23", "pivot": [-298.40966, 451.736, 784.44995], "rotation": [0, 0, 0] }, { "name": "part_01_25", "parent": "part_01_24", "pivot": [-258.69807, 455.736, 783.44995], "rotation": [0, 0, 0] }, { "name": "part_01_26", "parent": "part_01_25", "pivot": [-223.98649, 455.736, 784.44995], "rotation": [0, 0, 0] }, { "name": "part_01_27", "parent": "part_01_26", "pivot": [-185.41355, 453.736, 783.44995], "rotation": [0, 0, 0] }, { "name": "part_01_28", "parent": "part_01_27", "pivot": [-146.70197, 454.736, 788.44995], "rotation": [0, 0, 0] }, { "name": "part_01_29", "parent": "part_01_28", "pivot": [-111.12905, 453.736, 786.44995], "rotation": [0, 0, 0] }, { "name": "part_01_30", "parent": "part_01_29", "pivot": [-79.69478, 447.97385, 778.44995], "rotation": [0, 0, 0] }, { "name": "part_01_31", "parent": "part_01_30", "pivot": [-39.12186, 448.97385, 778.44995], "rotation": [0, 0, 0] }, { "name": "part_01_32", "parent": "part_01_31", "pivot": [-5.54894, 448.97385, 779.44995], "rotation": [0, 0, 0] }], "tip": [27.680500000000002, 449.237845, 778.8819550000001], "tipBone": "part_01_32", "radius": 0.46817509375, "radii": [2.515569126017106, 2.1008900654540796, 2.691615207483379, 2.63548567323488, 2.6003183347553023, 2.4320432149024116, 2.115505169928726, 1.7779225208326088, 1.435115791214333, 1.4071016956921758, 1.3838355136174354, 1.4360889799970462, 1.5354163562230283, 1.4863142771518767, 0.7299921870115194, 0.6780277966434012, 0.6869171887361095], "idle": { "loop": true, "animation_length": 14, "bones": { "Tentacle_2": { "rotation": { "0.0": { "post": [-27.42012, 0, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [-27.42012, 0, 0], "lerp_mode": "catmullrom" } } }, "part_02_9": { "rotation": { "0.0": { "post": [0, 13.71006, 0], "lerp_mode": "catmullrom" }, "1.6667": { "post": [0, 9.14004, 0], "lerp_mode": "catmullrom" }, "3.875": { "post": [0, 13.71006, 0], "lerp_mode": "catmullrom" }, "6.25": { "post": [0, 6.85503, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 13.71006, 0], "lerp_mode": "catmullrom" }, "8.6667": { "post": [0, 9.14004, 0], "lerp_mode": "catmullrom" }, "10.875": { "post": [0, 13.71006, 0], "lerp_mode": "catmullrom" }, "13.25": { "post": [0, 6.85503, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 13.71006, 0], "lerp_mode": "catmullrom" } } }, "part_01_19": { "rotation": { "0.0": { "post": [0, 2.28501, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 2.28501, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 2.28501, 0], "lerp_mode": "catmullrom" } } }, "part_01_20": { "rotation": { "0.0": { "post": [0, 4.57002, 0], "lerp_mode": "catmullrom" }, "0.875": { "post": [0, 9.11262, 0], "lerp_mode": "catmullrom" }, "1.9167": { "post": [0, -9.14004, 0], "lerp_mode": "catmullrom" }, "3.375": { "post": [0, 6.85503, 0], "lerp_mode": "catmullrom" }, "4.125": { "post": [0, 11.42505, 0], "lerp_mode": "catmullrom" }, "5.4167": { "post": [0, -2.28501, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 4.57002, 0], "lerp_mode": "catmullrom" }, "7.875": { "post": [0, 9.11262, 0], "lerp_mode": "catmullrom" }, "8.9167": { "post": [0, -9.14004, 0], "lerp_mode": "catmullrom" }, "10.375": { "post": [0, 6.85503, 0], "lerp_mode": "catmullrom" }, "11.125": { "post": [0, 11.42505, 0], "lerp_mode": "catmullrom" }, "12.4167": { "post": [0, -2.28501, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 4.57002, 0], "lerp_mode": "catmullrom" } } }, "part_01_21": { "rotation": { "0.0": { "post": [-1.20507, 9.06105, -6.95955], "lerp_mode": "catmullrom" }, "0.8333": { "post": [0, 11.42505, 0], "lerp_mode": "catmullrom" }, "2.0417": { "post": [1.37741, -4.35801, -16.05241], "lerp_mode": "catmullrom" }, "3.125": { "post": [-1.78372, 6.62018, -13.82297], "lerp_mode": "catmullrom" }, "4.125": { "post": [0, 9.14004, 0], "lerp_mode": "catmullrom" }, "5.625": { "post": [0.60087, -6.8288, -4.60925], "lerp_mode": "catmullrom" }, "7.0": { "post": [-1.20507, 9.06105, -6.95955], "lerp_mode": "catmullrom" }, "7.8333": { "post": [0, 11.42505, 0], "lerp_mode": "catmullrom" }, "9.0417": { "post": [1.37741, -4.35801, -16.05241], "lerp_mode": "catmullrom" }, "10.125": { "post": [-1.78372, 6.62018, -13.82297], "lerp_mode": "catmullrom" }, "11.125": { "post": [0, 9.14004, 0], "lerp_mode": "catmullrom" }, "12.625": { "post": [0.60087, -6.8288, -4.60925], "lerp_mode": "catmullrom" }, "14.0": { "post": [-1.20507, 9.06105, -6.95955], "lerp_mode": "catmullrom" } } }, "part_01_22": { "rotation": { "0.0": { "post": [-1.88974, 20.48257, -4.94441], "lerp_mode": "catmullrom" }, "2.125": { "post": [-0.79553, 4.50042, -9.17424], "lerp_mode": "catmullrom" }, "3.2917": { "post": [-2.37435, 25.03143, -5.14862], "lerp_mode": "catmullrom" }, "5.75": { "post": [-1.01174, 11.38088, -4.6804], "lerp_mode": "catmullrom" }, "7.0": { "post": [-1.88974, 20.48257, -4.94441], "lerp_mode": "catmullrom" }, "9.125": { "post": [-0.79553, 4.50042, -9.17424], "lerp_mode": "catmullrom" }, "10.2917": { "post": [-2.37435, 25.03143, -5.14862], "lerp_mode": "catmullrom" }, "12.75": { "post": [-1.01174, 11.38088, -4.6804], "lerp_mode": "catmullrom" }, "14.0": { "post": [-1.88974, 20.48257, -4.94441], "lerp_mode": "catmullrom" } } }, "part_01_23": { "rotation": { "0.0": { "post": [0, 11.42505, 0], "lerp_mode": "catmullrom" }, "0.875": { "post": [0, 15.99507, 0], "lerp_mode": "catmullrom" }, "2.1667": { "post": [0, 6.85503, 0], "lerp_mode": "catmullrom" }, "3.0833": { "post": [0, 20.56509, 0], "lerp_mode": "catmullrom" }, "5.8333": { "post": [0, 6.85503, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 11.42505, 0], "lerp_mode": "catmullrom" }, "7.875": { "post": [0, 15.99507, 0], "lerp_mode": "catmullrom" }, "9.1667": { "post": [0, 6.85503, 0], "lerp_mode": "catmullrom" }, "10.0833": { "post": [0, 20.56509, 0], "lerp_mode": "catmullrom" }, "12.8333": { "post": [0, 6.85503, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 11.42505, 0], "lerp_mode": "catmullrom" } } }, "part_01_24": { "rotation": { "0.0": { "post": [0, -6.85503, 0], "lerp_mode": "catmullrom" }, "0.9167": { "post": [0, 13.71006, 0], "lerp_mode": "catmullrom" }, "1.875": { "post": [0, -0.98712, 0], "lerp_mode": "catmullrom" }, "2.25": { "post": [0, 4.57002, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -6.85503, 0], "lerp_mode": "catmullrom" }, "7.9167": { "post": [0, 13.71006, 0], "lerp_mode": "catmullrom" }, "8.875": { "post": [0, -0.98712, 0], "lerp_mode": "catmullrom" }, "9.25": { "post": [0, 4.57002, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -6.85503, 0], "lerp_mode": "catmullrom" } } }, "part_01_25": { "rotation": { "0.0": { "post": [0, -15.99507, 0], "lerp_mode": "catmullrom" }, "0.9583": { "post": [0, 15.99507, 0], "lerp_mode": "catmullrom" }, "2.375": { "post": [0, 6.85503, 0], "lerp_mode": "catmullrom" }, "3.125": { "post": [0, 9.14004, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -15.99507, 0], "lerp_mode": "catmullrom" }, "7.9583": { "post": [0, 15.99507, 0], "lerp_mode": "catmullrom" }, "9.375": { "post": [0, 6.85503, 0], "lerp_mode": "catmullrom" }, "10.125": { "post": [0, 9.14004, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -15.99507, 0], "lerp_mode": "catmullrom" } } }, "part_01_26": { "rotation": { "0.0": { "post": [0, -13.71006, 0], "lerp_mode": "catmullrom" }, "1.0": { "post": [0, 18.28008, 0], "lerp_mode": "catmullrom" }, "2.4167": { "post": [0, 4.57002, 0], "lerp_mode": "catmullrom" }, "4.0833": { "post": [0, 20.56509, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -13.71006, 0], "lerp_mode": "catmullrom" }, "8.0": { "post": [0, 18.28008, 0], "lerp_mode": "catmullrom" }, "9.4167": { "post": [0, 4.57002, 0], "lerp_mode": "catmullrom" }, "11.0833": { "post": [0, 20.56509, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -13.71006, 0], "lerp_mode": "catmullrom" } } }, "part_01_27": { "rotation": { "0.0": { "post": [0, -4.57002, 0], "lerp_mode": "catmullrom" }, "0.9583": { "post": [0, 13.71006, 0], "lerp_mode": "catmullrom" }, "2.0417": { "post": [0, 3.17159, 0], "lerp_mode": "catmullrom" }, "2.625": { "post": [0, -15.99507, 0], "lerp_mode": "catmullrom" }, "4.2083": { "post": [0, 15.99507, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -4.57002, 0], "lerp_mode": "catmullrom" }, "7.9583": { "post": [0, 13.71006, 0], "lerp_mode": "catmullrom" }, "9.0417": { "post": [0, 3.17159, 0], "lerp_mode": "catmullrom" }, "9.625": { "post": [0, -15.99507, 0], "lerp_mode": "catmullrom" }, "11.2083": { "post": [0, 15.99507, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -4.57002, 0], "lerp_mode": "catmullrom" } } }, "part_01_28": { "rotation": { "0.0": { "post": [0, -11.42505, 0], "lerp_mode": "catmullrom" }, "1.125": { "post": [0, 6.85503, 0], "lerp_mode": "catmullrom" }, "1.75": { "post": [0, 10.40137, 0], "lerp_mode": "catmullrom" }, "2.625": { "post": [0, -22.8501, 0], "lerp_mode": "catmullrom" }, "4.2917": { "post": [0, 15.99507, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -11.42505, 0], "lerp_mode": "catmullrom" }, "8.125": { "post": [0, 6.85503, 0], "lerp_mode": "catmullrom" }, "8.75": { "post": [0, 10.40137, 0], "lerp_mode": "catmullrom" }, "9.625": { "post": [0, -22.8501, 0], "lerp_mode": "catmullrom" }, "11.2917": { "post": [0, 15.99507, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -11.42505, 0], "lerp_mode": "catmullrom" } } }, "part_01_29": { "rotation": { "0.0": { "post": [0, -4.57002, 0], "lerp_mode": "catmullrom" }, "1.125": { "post": [0, 2.28501, 0], "lerp_mode": "catmullrom" }, "1.75": { "post": [0.14035, 5.97707, 0.41613], "lerp_mode": "catmullrom" }, "2.6667": { "post": [0.37031, -25.02689, 1.01669], "lerp_mode": "catmullrom" }, "4.4167": { "post": [0.36316, 22.95729, 1.34115], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -4.57002, 0], "lerp_mode": "catmullrom" }, "8.125": { "post": [0, 2.28501, 0], "lerp_mode": "catmullrom" }, "8.75": { "post": [0.14035, 5.97707, 0.41613], "lerp_mode": "catmullrom" }, "9.6667": { "post": [0.37031, -25.02689, 1.01669], "lerp_mode": "catmullrom" }, "11.4167": { "post": [0.36316, 22.95729, 1.34115], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -4.57002, 0], "lerp_mode": "catmullrom" } } }, "part_01_30": { "rotation": { "0.0": { "post": [0, -2.28501, 0], "lerp_mode": "catmullrom" }, "0.625": { "post": [0, -5.08186, 0], "lerp_mode": "catmullrom" }, "1.5": { "post": [0, 11.42505, 0], "lerp_mode": "catmullrom" }, "2.4167": { "post": [0, -12.78692, 0], "lerp_mode": "catmullrom" }, "4.5833": { "post": [0, 0.92314, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -2.28501, 0], "lerp_mode": "catmullrom" }, "7.625": { "post": [0, -5.08186, 0], "lerp_mode": "catmullrom" }, "8.5": { "post": [0, 11.42505, 0], "lerp_mode": "catmullrom" }, "9.4167": { "post": [0, -12.78692, 0], "lerp_mode": "catmullrom" }, "11.5833": { "post": [0, 0.92314, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -2.28501, 0], "lerp_mode": "catmullrom" } } }, "part_01_31": { "rotation": { "0.0": { "post": [0, -2.28501, 0], "lerp_mode": "catmullrom" }, "0.375": { "post": [0, -5.20068, 0], "lerp_mode": "catmullrom" }, "1.25": { "post": [0, 0.84088, 0], "lerp_mode": "catmullrom" }, "3.4583": { "post": [0, -26.60666, 0], "lerp_mode": "catmullrom" }, "4.2083": { "post": [0, 7.68677, 0], "lerp_mode": "catmullrom" }, "4.5": { "post": [0, 3.12589, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -2.28501, 0], "lerp_mode": "catmullrom" }, "7.375": { "post": [0, -5.20068, 0], "lerp_mode": "catmullrom" }, "8.25": { "post": [0, 0.84088, 0], "lerp_mode": "catmullrom" }, "10.4583": { "post": [0, -26.60666, 0], "lerp_mode": "catmullrom" }, "11.2083": { "post": [0, 7.68677, 0], "lerp_mode": "catmullrom" }, "11.5": { "post": [0, 3.12589, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -2.28501, 0], "lerp_mode": "catmullrom" } } } } }, "idle55": { "loop": true, "animation_length": 14, "bones": { "Tentacle_2": { "rotation": { "0.0": { "post": [-30, 0, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [-30, 0, 0], "lerp_mode": "catmullrom" } } }, "part_02_9": { "rotation": { "0.0": { "post": [0, 15, 0], "lerp_mode": "catmullrom" }, "1.6667": { "post": [0, 10, 0], "lerp_mode": "catmullrom" }, "3.875": { "post": [0, 15, 0], "lerp_mode": "catmullrom" }, "6.25": { "post": [0, 7.5, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 15, 0], "lerp_mode": "catmullrom" }, "8.6667": { "post": [0, 10, 0], "lerp_mode": "catmullrom" }, "10.875": { "post": [0, 15, 0], "lerp_mode": "catmullrom" }, "13.25": { "post": [0, 7.5, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 15, 0], "lerp_mode": "catmullrom" } } }, "part_01_19": { "rotation": { "0.0": { "post": [0, 2.5, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 2.5, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 2.5, 0], "lerp_mode": "catmullrom" } } }, "part_01_20": { "rotation": { "0.0": { "post": [0, 5, 0], "lerp_mode": "catmullrom" }, "0.875": { "post": [0, 9.97, 0], "lerp_mode": "catmullrom" }, "1.9167": { "post": [0, -10, 0], "lerp_mode": "catmullrom" }, "3.375": { "post": [0, 7.5, 0], "lerp_mode": "catmullrom" }, "4.125": { "post": [0, 12.5, 0], "lerp_mode": "catmullrom" }, "5.4167": { "post": [0, -2.5, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 5, 0], "lerp_mode": "catmullrom" }, "7.875": { "post": [0, 9.97, 0], "lerp_mode": "catmullrom" }, "8.9167": { "post": [0, -10, 0], "lerp_mode": "catmullrom" }, "10.375": { "post": [0, 7.5, 0], "lerp_mode": "catmullrom" }, "11.125": { "post": [0, 12.5, 0], "lerp_mode": "catmullrom" }, "12.4167": { "post": [0, -2.5, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 5, 0], "lerp_mode": "catmullrom" } } }, "part_01_21": { "rotation": { "0.0": { "post": [-1.31845, 9.91358, -7.61435], "lerp_mode": "catmullrom" }, "0.8333": { "post": [0, 12.5, 0], "lerp_mode": "catmullrom" }, "2.0417": { "post": [1.50701, -4.76804, -17.56274], "lerp_mode": "catmullrom" }, "3.125": { "post": [-1.95155, 7.24305, -15.12353], "lerp_mode": "catmullrom" }, "4.125": { "post": [0, 10, 0], "lerp_mode": "catmullrom" }, "5.625": { "post": [0.6574, -7.4713, -5.04292], "lerp_mode": "catmullrom" }, "7.0": { "post": [-1.31845, 9.91358, -7.61435], "lerp_mode": "catmullrom" }, "7.8333": { "post": [0, 12.5, 0], "lerp_mode": "catmullrom" }, "9.0417": { "post": [1.50701, -4.76804, -17.56274], "lerp_mode": "catmullrom" }, "10.125": { "post": [-1.95155, 7.24305, -15.12353], "lerp_mode": "catmullrom" }, "11.125": { "post": [0, 10, 0], "lerp_mode": "catmullrom" }, "12.625": { "post": [0.6574, -7.4713, -5.04292], "lerp_mode": "catmullrom" }, "14.0": { "post": [-1.31845, 9.91358, -7.61435], "lerp_mode": "catmullrom" } } }, "part_01_22": { "rotation": { "0.0": { "post": [-2.06754, 22.40972, -5.40961], "lerp_mode": "catmullrom" }, "2.125": { "post": [-0.87038, 4.92385, -10.03742], "lerp_mode": "catmullrom" }, "3.2917": { "post": [-2.59775, 27.38656, -5.63304], "lerp_mode": "catmullrom" }, "5.75": { "post": [-1.10693, 12.45167, -5.12076], "lerp_mode": "catmullrom" }, "7.0": { "post": [-2.06754, 22.40972, -5.40961], "lerp_mode": "catmullrom" }, "9.125": { "post": [-0.87038, 4.92385, -10.03742], "lerp_mode": "catmullrom" }, "10.2917": { "post": [-2.59775, 27.38656, -5.63304], "lerp_mode": "catmullrom" }, "12.75": { "post": [-1.10693, 12.45167, -5.12076], "lerp_mode": "catmullrom" }, "14.0": { "post": [-2.06754, 22.40972, -5.40961], "lerp_mode": "catmullrom" } } }, "part_01_23": { "rotation": { "0.0": { "post": [0, 12.5, 0], "lerp_mode": "catmullrom" }, "0.875": { "post": [0, 17.5, 0], "lerp_mode": "catmullrom" }, "2.1667": { "post": [0, 7.5, 0], "lerp_mode": "catmullrom" }, "3.0833": { "post": [0, 22.5, 0], "lerp_mode": "catmullrom" }, "5.8333": { "post": [0, 7.5, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 12.5, 0], "lerp_mode": "catmullrom" }, "7.875": { "post": [0, 17.5, 0], "lerp_mode": "catmullrom" }, "9.1667": { "post": [0, 7.5, 0], "lerp_mode": "catmullrom" }, "10.0833": { "post": [0, 22.5, 0], "lerp_mode": "catmullrom" }, "12.8333": { "post": [0, 7.5, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 12.5, 0], "lerp_mode": "catmullrom" } } }, "part_01_24": { "rotation": { "0.0": { "post": [0, -7.5, 0], "lerp_mode": "catmullrom" }, "0.9167": { "post": [0, 15, 0], "lerp_mode": "catmullrom" }, "1.875": { "post": [0, -1.08, 0], "lerp_mode": "catmullrom" }, "2.25": { "post": [0, 5, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -7.5, 0], "lerp_mode": "catmullrom" }, "7.9167": { "post": [0, 15, 0], "lerp_mode": "catmullrom" }, "8.875": { "post": [0, -1.08, 0], "lerp_mode": "catmullrom" }, "9.25": { "post": [0, 5, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -7.5, 0], "lerp_mode": "catmullrom" } } }, "part_01_25": { "rotation": { "0.0": { "post": [0, -17.5, 0], "lerp_mode": "catmullrom" }, "0.9583": { "post": [0, 17.5, 0], "lerp_mode": "catmullrom" }, "2.375": { "post": [0, 7.5, 0], "lerp_mode": "catmullrom" }, "3.125": { "post": [0, 10, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -17.5, 0], "lerp_mode": "catmullrom" }, "7.9583": { "post": [0, 17.5, 0], "lerp_mode": "catmullrom" }, "9.375": { "post": [0, 7.5, 0], "lerp_mode": "catmullrom" }, "10.125": { "post": [0, 10, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -17.5, 0], "lerp_mode": "catmullrom" } } }, "part_01_26": { "rotation": { "0.0": { "post": [0, -15, 0], "lerp_mode": "catmullrom" }, "1.0": { "post": [0, 20, 0], "lerp_mode": "catmullrom" }, "2.4167": { "post": [0, 5, 0], "lerp_mode": "catmullrom" }, "4.0833": { "post": [0, 22.5, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -15, 0], "lerp_mode": "catmullrom" }, "8.0": { "post": [0, 20, 0], "lerp_mode": "catmullrom" }, "9.4167": { "post": [0, 5, 0], "lerp_mode": "catmullrom" }, "11.0833": { "post": [0, 22.5, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -15, 0], "lerp_mode": "catmullrom" } } }, "part_01_27": { "rotation": { "0.0": { "post": [0, -5, 0], "lerp_mode": "catmullrom" }, "0.9583": { "post": [0, 15, 0], "lerp_mode": "catmullrom" }, "2.0417": { "post": [0, 3.47, 0], "lerp_mode": "catmullrom" }, "2.625": { "post": [0, -17.5, 0], "lerp_mode": "catmullrom" }, "4.2083": { "post": [0, 17.5, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -5, 0], "lerp_mode": "catmullrom" }, "7.9583": { "post": [0, 15, 0], "lerp_mode": "catmullrom" }, "9.0417": { "post": [0, 3.47, 0], "lerp_mode": "catmullrom" }, "9.625": { "post": [0, -17.5, 0], "lerp_mode": "catmullrom" }, "11.2083": { "post": [0, 17.5, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -5, 0], "lerp_mode": "catmullrom" } } }, "part_01_28": { "rotation": { "0.0": { "post": [0, -12.5, 0], "lerp_mode": "catmullrom" }, "1.125": { "post": [0, 7.5, 0], "lerp_mode": "catmullrom" }, "1.75": { "post": [0, 11.38, 0], "lerp_mode": "catmullrom" }, "2.625": { "post": [0, -25, 0], "lerp_mode": "catmullrom" }, "4.2917": { "post": [0, 17.5, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -12.5, 0], "lerp_mode": "catmullrom" }, "8.125": { "post": [0, 7.5, 0], "lerp_mode": "catmullrom" }, "8.75": { "post": [0, 11.38, 0], "lerp_mode": "catmullrom" }, "9.625": { "post": [0, -25, 0], "lerp_mode": "catmullrom" }, "11.2917": { "post": [0, 17.5, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -12.5, 0], "lerp_mode": "catmullrom" } } }, "part_01_29": { "rotation": { "0.0": { "post": [0, -5, 0], "lerp_mode": "catmullrom" }, "1.125": { "post": [0, 2.5, 0], "lerp_mode": "catmullrom" }, "1.75": { "post": [0.15356, 6.53943, 0.45528], "lerp_mode": "catmullrom" }, "2.6667": { "post": [0.40515, -27.3816, 1.11235], "lerp_mode": "catmullrom" }, "4.4167": { "post": [0.39733, 25.11728, 1.46734], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -5, 0], "lerp_mode": "catmullrom" }, "8.125": { "post": [0, 2.5, 0], "lerp_mode": "catmullrom" }, "8.75": { "post": [0.15356, 6.53943, 0.45528], "lerp_mode": "catmullrom" }, "9.6667": { "post": [0.40515, -27.3816, 1.11235], "lerp_mode": "catmullrom" }, "11.4167": { "post": [0.39733, 25.11728, 1.46734], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -5, 0], "lerp_mode": "catmullrom" } } }, "part_01_30": { "rotation": { "0.0": { "post": [0, -2.5, 0], "lerp_mode": "catmullrom" }, "0.625": { "post": [0, -5.56, 0], "lerp_mode": "catmullrom" }, "1.5": { "post": [0, 12.5, 0], "lerp_mode": "catmullrom" }, "2.4167": { "post": [0, -13.99, 0], "lerp_mode": "catmullrom" }, "4.5833": { "post": [0, 1.01, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -2.5, 0], "lerp_mode": "catmullrom" }, "7.625": { "post": [0, -5.56, 0], "lerp_mode": "catmullrom" }, "8.5": { "post": [0, 12.5, 0], "lerp_mode": "catmullrom" }, "9.4167": { "post": [0, -13.99, 0], "lerp_mode": "catmullrom" }, "11.5833": { "post": [0, 1.01, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -2.5, 0], "lerp_mode": "catmullrom" } } }, "part_01_31": { "rotation": { "0.0": { "post": [0, -2.5, 0], "lerp_mode": "catmullrom" }, "0.375": { "post": [0, -5.69, 0], "lerp_mode": "catmullrom" }, "1.25": { "post": [0, 0.92, 0], "lerp_mode": "catmullrom" }, "3.4583": { "post": [0, -29.11, 0], "lerp_mode": "catmullrom" }, "4.2083": { "post": [0, 8.41, 0], "lerp_mode": "catmullrom" }, "4.5": { "post": [0, 3.42, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -2.5, 0], "lerp_mode": "catmullrom" }, "7.375": { "post": [0, -5.69, 0], "lerp_mode": "catmullrom" }, "8.25": { "post": [0, 0.92, 0], "lerp_mode": "catmullrom" }, "10.4583": { "post": [0, -29.11, 0], "lerp_mode": "catmullrom" }, "11.2083": { "post": [0, 8.41, 0], "lerp_mode": "catmullrom" }, "11.5": { "post": [0, 3.42, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -2.5, 0], "lerp_mode": "catmullrom" } } } } }, "damage": { "5": { "loop": true, "animation_length": 16.5, "bones": { "part_01_29": { "scale": 0 } } }, "6": { "loop": true, "animation_length": 16.5, "bones": { "part_01_23": { "scale": [1, 0.4, 1] }, "part_01_24": { "scale": 0 }, "part_01_26": { "scale": 0 }, "part_01_29": { "scale": 0 } } }, "7": { "loop": true, "animation_length": 16.5, "bones": { "part_01_20": { "scale": [1.3, 0.7, 0.6] }, "part_01_21": { "scale": 0 }, "part_01_23": { "scale": [1, 0.4, 1] }, "part_01_24": { "scale": 0 }, "part_01_26": { "scale": 0 }, "part_01_29": { "scale": 0 } } }, "8": { "loop": true, "animation_length": 16.5, "bones": { "part_01_20": { "scale": [1.3, 0.7, 0.6] }, "part_01_21": { "scale": 0 }, "part_01_23": { "scale": [1, 0.4, 1] }, "part_01_24": { "scale": 0 }, "part_01_26": { "scale": 0 }, "part_01_29": { "scale": 0 }, "part_01_31": { "scale": 0 }, "part_02_9": { "scale": 0 } } } }, "grab": { "loop": true, "bones": { "part_01_30": { "rotation": [0, 15, 0] }, "part_01_31": { "rotation": [0, 102.5, 0] }, "part_01_32": { "rotation": [0, 122.5, 0] } } }, "visibleVariants": [7, 8, 9, 10, 11, 12] }, { "id": "lower3", "channel": "lower_3", "slot": 9, "side": false, "joints": ["Tentacle_3", "part_02_3", "part_02_4", "part_01_17", "part_01_18", "part_01_33", "part_01_34", "part_01_35", "part_01_36", "part_01_37", "part_01_38", "part_01_39", "part_01_40", "part_01_41", "part_01_42", "part_01_43", "part_01_44"], "controls": [{ "name": "Tentacle_3", "yaw": 0.65, "pitch": 0.65, "bend": [0, 0, 0] }, { "name": "part_02_3", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0] }, { "name": "part_02_4", "yaw": 0.07, "pitch": 0.07, "bend": [0, -15, -15] }, { "name": "part_01_17", "yaw": 0.07, "pitch": 0.07, "bend": [2.31336, -4.43385, -27.58957] }, { "name": "part_01_18", "yaw": 0.07, "pitch": 0.07, "bend": [0, -10, -17.5] }, { "name": "part_01_33", "yaw": 0.07, "pitch": 0.07, "bend": [2.18558, -9.76061, -12.68664] }, { "name": "part_01_34", "yaw": 0, "pitch": 0, "bend": [0, -5, -10] }, { "name": "part_01_35", "yaw": 0, "pitch": 0, "bend": [0, -10, -7.5] }, { "name": "part_01_36", "yaw": 0, "pitch": 0, "bend": [0, -7.5, -12.5] }, { "name": "part_01_37", "yaw": 0, "pitch": 0, "bend": [0, -17.5, -7.5] }, { "name": "part_01_38", "yaw": 0, "pitch": 0, "bend": [0, -10, -10] }, { "name": "part_01_39", "yaw": 0, "pitch": 0, "bend": [0, -17.5, -10] }, { "name": "part_01_40", "yaw": 0, "pitch": 0, "bend": [3.13388, -17.22575, -2.97479] }, { "name": "part_01_41", "yaw": 0, "pitch": 0, "bend": [1.75378, -9.84655, -5.15108] }, { "name": "part_01_42", "yaw": 0, "pitch": 0, "bend": [11.79198, -16.27014, -16.69146] }, { "name": "part_01_43", "yaw": 0, "pitch": 0, "bend": [6.15491, -16.41371, -5.88852] }, { "name": "part_01_44", "yaw": 0, "pitch": 0, "bend": [0, 0, 0] }], "bones": [{ "name": "Tentacle_3", "parent": "skM0_witherstormStageC_tentaclesLower", "pivot": [-697.05336, 407, 858.88195], "rotation": [0, 0, 90] }, { "name": "skM0_witherstormStageC_tentaclesLower", "parent": "huge_tentacles", "pivot": [-779.05336, 478, 841.88195], "rotation": [0, 90, 0] }, { "name": "huge_tentacles", "parent": "tentacles", "pivot": [-804.3283, 445.50178, 852.23395], "rotation": [0, 0, 0] }, { "name": "tentacles", "parent": "main_body", "pivot": [5204.28814, 372.8064, 895.54195], "rotation": [0, 0, 0] }, { "name": "main_body", "parent": "wither_storm", "pivot": [-24.76271, 42.17543, 868.24765], "rotation": [0, -90, 0] }, { "name": "wither_storm", "parent": null, "pivot": [-1.677, -34.1472, -2.6], "rotation": [0, 0, 0] }, { "name": "part_02_3", "parent": "Tentacle_3", "pivot": [-620.6632, 413.736, 859.44995], "rotation": [0, 0, 0] }, { "name": "part_02_4", "parent": "part_02_3", "pivot": [-543.99306, 415.736, 860.44995], "rotation": [0, 0, 0] }, { "name": "part_01_17", "parent": "part_02_4", "pivot": [-482.37151, 413.736, 864.44995], "rotation": [0, 0, 0] }, { "name": "part_01_18", "parent": "part_01_17", "pivot": [-436.27428, 410.736, 866.44995], "rotation": [0, 0, 0] }, { "name": "part_01_33", "parent": "part_01_18", "pivot": [-395.17705, 403.736, 865.44995], "rotation": [0, 0, 0] }, { "name": "part_01_34", "parent": "part_01_33", "pivot": [-345.07982, 401.736, 858.44995], "rotation": [0, 0, 0] }, { "name": "part_01_35", "parent": "part_01_34", "pivot": [-299.98258, 410.736, 862.44995], "rotation": [0, 0, 0] }, { "name": "part_01_36", "parent": "part_01_35", "pivot": [-266.40966, 408.736, 864.44995], "rotation": [0, 0, 0] }, { "name": "part_01_37", "parent": "part_01_36", "pivot": [-229.69807, 406.736, 866.44995], "rotation": [0, 0, 0] }, { "name": "part_01_38", "parent": "part_01_37", "pivot": [-189.98649, 405.736, 865.44995], "rotation": [0, 0, 0] }, { "name": "part_01_39", "parent": "part_01_38", "pivot": [-153.41355, 406.736, 863.44995], "rotation": [0, 0, 0] }, { "name": "part_01_40", "parent": "part_01_39", "pivot": [-115.70197, 402.736, 862.44995], "rotation": [0, 0, 0] }, { "name": "part_01_41", "parent": "part_01_40", "pivot": [-81.12905, 407.736, 862.44995], "rotation": [0, 0, 0] }, { "name": "part_01_42", "parent": "part_01_41", "pivot": [-44.69478, 400.97385, 858.44995], "rotation": [0, 0, 0] }, { "name": "part_01_43", "parent": "part_01_42", "pivot": [-9.12186, 402.97385, 859.44995], "rotation": [0, 0, 0] }, { "name": "part_01_44", "parent": "part_01_43", "pivot": [23.45106, 401.97385, 860.44995], "rotation": [0, 0, 0] }], "tip": [58.6805, 401.237845, 858.8819550000001], "tipBone": "part_01_44", "radius": 0.46817509375, "radii": [2.520364011511763, 2.1620192626725276, 2.57028664109412, 2.4521519337715545, 2.1607559489212753, 2.339114063772514, 2.067817600033841, 2.1213757268204665, 1.4127979473934371, 1.4435246867642941, 1.3786145427714052, 1.5369830145519021, 1.3595467012696747, 1.4670239293971703, 0.7038859995301954, 0.7945440972693548, 0.7266358402601238], "idle": { "loop": true, "animation_length": 14, "bones": { "part_02_4": { "rotation": { "0.0": { "post": [0, -13.71006, -13.71006], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -13.71006, -13.71006], "lerp_mode": "catmullrom" } } }, "part_01_17": { "rotation": { "0.0": { "post": [2.11442, -4.05256, -25.21698], "lerp_mode": "catmullrom" }, "7.0": { "post": [2.11442, -4.05256, -25.21698], "lerp_mode": "catmullrom" }, "14.0": { "post": [2.11442, -4.05256, -25.21698], "lerp_mode": "catmullrom" } } }, "part_01_18": { "rotation": { "0.0": { "post": [0, -9.14004, -15.99507], "lerp_mode": "catmullrom" }, "1.5417": { "post": [-2.28501, 9.14004, -15.99507], "lerp_mode": "catmullrom" }, "2.875": { "post": [-18.28008, 9.14004, -15.99507], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -9.14004, -15.99507], "lerp_mode": "catmullrom" }, "8.5417": { "post": [-2.28501, 9.14004, -15.99507], "lerp_mode": "catmullrom" }, "9.875": { "post": [-18.28008, 9.14004, -15.99507], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -9.14004, -15.99507], "lerp_mode": "catmullrom" } } }, "part_01_33": { "rotation": { "0.0": { "post": [1.99763, -8.92124, -11.59564], "lerp_mode": "catmullrom" }, "3.5417": { "post": [-1.37485, -9.17991, -18.54954], "lerp_mode": "catmullrom" }, "7.0": { "post": [1.99763, -8.92124, -11.59564], "lerp_mode": "catmullrom" }, "10.5417": { "post": [-1.37485, -9.17991, -18.54954], "lerp_mode": "catmullrom" }, "14.0": { "post": [1.99763, -8.92124, -11.59564], "lerp_mode": "catmullrom" } } }, "part_01_34": { "rotation": { "0.0": { "post": [0, -4.57002, -9.14004], "lerp_mode": "catmullrom" }, "3.7083": { "post": [-4.88392, -6.63568, -27.40978], "lerp_mode": "catmullrom" }, "5.5833": { "post": [0.95065, -5.23478, -37.18486], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -4.57002, -9.14004], "lerp_mode": "catmullrom" }, "10.7083": { "post": [-4.88392, -6.63568, -27.40978], "lerp_mode": "catmullrom" }, "12.5833": { "post": [0.95065, -5.23478, -37.18486], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -4.57002, -9.14004], "lerp_mode": "catmullrom" } } }, "part_01_35": { "rotation": { "0.0": { "post": [0, -9.14004, -6.85503], "lerp_mode": "catmullrom" }, "2.5417": { "post": [-9.42742, -8.92124, -18.45067], "lerp_mode": "catmullrom" }, "3.5": { "post": [-28.19836, -12.85622, -16.07487], "lerp_mode": "catmullrom" }, "4.4167": { "post": [-25.85554, 9.65184, -13.26191], "lerp_mode": "catmullrom" }, "5.75": { "post": [-8.27956, -3.24041, -17.94716], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -9.14004, -6.85503], "lerp_mode": "catmullrom" }, "9.5417": { "post": [-9.42742, -8.92124, -18.45067], "lerp_mode": "catmullrom" }, "10.5": { "post": [-28.19836, -12.85622, -16.07487], "lerp_mode": "catmullrom" }, "11.4167": { "post": [-25.85554, 9.65184, -13.26191], "lerp_mode": "catmullrom" }, "12.75": { "post": [-8.27956, -3.24041, -17.94716], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -9.14004, -6.85503], "lerp_mode": "catmullrom" } } }, "part_01_36": { "rotation": { "0.0": { "post": [0, -6.85503, -11.42505], "lerp_mode": "catmullrom" }, "1.3333": { "post": [-11.42505, -27.42012, -11.42505], "lerp_mode": "catmullrom" }, "2.5833": { "post": [0, 0, -29.70513], "lerp_mode": "catmullrom" }, "5.75": { "post": [0, -31.99014, -47.98521], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -6.85503, -11.42505], "lerp_mode": "catmullrom" }, "8.3333": { "post": [-11.42505, -27.42012, -11.42505], "lerp_mode": "catmullrom" }, "9.5833": { "post": [0, 0, -29.70513], "lerp_mode": "catmullrom" }, "12.75": { "post": [0, -31.99014, -47.98521], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -6.85503, -11.42505], "lerp_mode": "catmullrom" } } }, "part_01_37": { "rotation": { "0.0": { "post": [0, -15.99507, -6.85503], "lerp_mode": "catmullrom" }, "1.5": { "post": [0, 0, -6.85503], "lerp_mode": "catmullrom" }, "2.875": { "post": [1.37741, -4.35801, -22.90744], "lerp_mode": "catmullrom" }, "5.125": { "post": [1.30205, -3.80167, -20.25597], "lerp_mode": "catmullrom" }, "6.0": { "post": [2.11442, -4.05256, -32.07201], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -15.99507, -6.85503], "lerp_mode": "catmullrom" }, "8.5": { "post": [0, 0, -6.85503], "lerp_mode": "catmullrom" }, "9.875": { "post": [1.37741, -4.35801, -22.90744], "lerp_mode": "catmullrom" }, "12.125": { "post": [1.30205, -3.80167, -20.25597], "lerp_mode": "catmullrom" }, "13.0": { "post": [2.11442, -4.05256, -32.07201], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -15.99507, -6.85503], "lerp_mode": "catmullrom" } } }, "part_01_38": { "rotation": { "0.0": { "post": [0, -9.14004, -9.14004], "lerp_mode": "catmullrom" }, "1.625": { "post": [0, 9.14004, -9.14004], "lerp_mode": "catmullrom" }, "3.0": { "post": [-1.20047, 6.77605, -9.24386], "lerp_mode": "catmullrom" }, "3.5417": { "post": [5.85753, -15.04427, -32.60298], "lerp_mode": "catmullrom" }, "4.4167": { "post": [-2.58696, -6.76761, -4.39407], "lerp_mode": "catmullrom" }, "6.125": { "post": [-1.36621, -7.11342, -13.60861], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -9.14004, -9.14004], "lerp_mode": "catmullrom" }, "8.625": { "post": [0, 9.14004, -9.14004], "lerp_mode": "catmullrom" }, "10.0": { "post": [-1.20047, 6.77605, -9.24386], "lerp_mode": "catmullrom" }, "10.5417": { "post": [5.85753, -15.04427, -32.60298], "lerp_mode": "catmullrom" }, "11.4167": { "post": [-2.58696, -6.76761, -4.39407], "lerp_mode": "catmullrom" }, "13.125": { "post": [-1.36621, -7.11342, -13.60861], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -9.14004, -9.14004], "lerp_mode": "catmullrom" } } }, "part_01_39": { "rotation": { "0.0": { "post": [0, -15.99507, -9.14004], "lerp_mode": "catmullrom" }, "1.7083": { "post": [-2.39223, 15.8931, -13.81567], "lerp_mode": "catmullrom" }, "2.875": { "post": [-2.8898, 6.69877, -7.38481], "lerp_mode": "catmullrom" }, "4.5": { "post": [-2.93467, -9.42204, -7.19618], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -15.99507, -9.14004], "lerp_mode": "catmullrom" }, "8.7083": { "post": [-2.39223, 15.8931, -13.81567], "lerp_mode": "catmullrom" }, "9.875": { "post": [-2.8898, 6.69877, -7.38481], "lerp_mode": "catmullrom" }, "11.5": { "post": [-2.93467, -9.42204, -7.19618], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -15.99507, -9.14004], "lerp_mode": "catmullrom" } } }, "part_01_40": { "rotation": { "0.0": { "post": [2.86438, -15.7444, -2.71897], "lerp_mode": "catmullrom" }, "1.8333": { "post": [0.31586, 14.19481, -10.60059], "lerp_mode": "catmullrom" }, "4.0": { "post": [0.30659, -6.36993, -10.72236], "lerp_mode": "catmullrom" }, "7.0": { "post": [2.86438, -15.7444, -2.71897], "lerp_mode": "catmullrom" }, "8.8333": { "post": [0.31586, 14.19481, -10.60059], "lerp_mode": "catmullrom" }, "11.0": { "post": [0.30659, -6.36993, -10.72236], "lerp_mode": "catmullrom" }, "14.0": { "post": [2.86438, -15.7444, -2.71897], "lerp_mode": "catmullrom" } } }, "part_01_41": { "rotation": { "0.0": { "post": [1.60296, -8.99979, -4.70811], "lerp_mode": "catmullrom" }, "1.9167": { "post": [-0.01861, 9.16322, -8.94721], "lerp_mode": "catmullrom" }, "4.0": { "post": [-0.0184, -4.54684, -8.94238], "lerp_mode": "catmullrom" }, "7.0": { "post": [1.60296, -8.99979, -4.70811], "lerp_mode": "catmullrom" }, "8.9167": { "post": [-0.01861, 9.16322, -8.94721], "lerp_mode": "catmullrom" }, "11.0": { "post": [-0.0184, -4.54684, -8.94238], "lerp_mode": "catmullrom" }, "14.0": { "post": [1.60296, -8.99979, -4.70811], "lerp_mode": "catmullrom" } } }, "part_01_42": { "rotation": { "0.0": { "post": [10.77792, -14.87097, -15.25606], "lerp_mode": "catmullrom" }, "2.0": { "post": [8.59724, 2.49805, -10.96465], "lerp_mode": "catmullrom" }, "7.0": { "post": [10.77792, -14.87097, -15.25606], "lerp_mode": "catmullrom" }, "9.0": { "post": [8.59724, 2.49805, -10.96465], "lerp_mode": "catmullrom" }, "14.0": { "post": [10.77792, -14.87097, -15.25606], "lerp_mode": "catmullrom" } } }, "part_01_43": { "rotation": { "0.0": { "post": [5.62561, -15.0022, -5.38213], "lerp_mode": "catmullrom" }, "2.125": { "post": [-12.05245, 18.88498, -20.75994], "lerp_mode": "catmullrom" }, "4.0": { "post": [-11.28512, -14.44162, -14.61993], "lerp_mode": "catmullrom" }, "7.0": { "post": [5.62561, -15.0022, -5.38213], "lerp_mode": "catmullrom" }, "9.125": { "post": [-12.05245, 18.88498, -20.75994], "lerp_mode": "catmullrom" }, "11.0": { "post": [-11.28512, -14.44162, -14.61993], "lerp_mode": "catmullrom" }, "14.0": { "post": [5.62561, -15.0022, -5.38213], "lerp_mode": "catmullrom" } } } } }, "idle55": { "loop": true, "animation_length": 14, "bones": { "part_02_4": { "rotation": { "0.0": { "post": [0, -15, -15], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -15, -15], "lerp_mode": "catmullrom" } } }, "part_01_17": { "rotation": { "0.0": { "post": [2.31336, -4.43385, -27.58957], "lerp_mode": "catmullrom" }, "7.0": { "post": [2.31336, -4.43385, -27.58957], "lerp_mode": "catmullrom" }, "14.0": { "post": [2.31336, -4.43385, -27.58957], "lerp_mode": "catmullrom" } } }, "part_01_18": { "rotation": { "0.0": { "post": [0, -10, -17.5], "lerp_mode": "catmullrom" }, "1.5417": { "post": [-2.5, 10, -17.5], "lerp_mode": "catmullrom" }, "2.875": { "post": [-20, 10, -17.5], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -10, -17.5], "lerp_mode": "catmullrom" }, "8.5417": { "post": [-2.5, 10, -17.5], "lerp_mode": "catmullrom" }, "9.875": { "post": [-20, 10, -17.5], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -10, -17.5], "lerp_mode": "catmullrom" } } }, "part_01_33": { "rotation": { "0.0": { "post": [2.18558, -9.76061, -12.68664], "lerp_mode": "catmullrom" }, "3.5417": { "post": [-1.50421, -10.04362, -20.29481], "lerp_mode": "catmullrom" }, "7.0": { "post": [2.18558, -9.76061, -12.68664], "lerp_mode": "catmullrom" }, "10.5417": { "post": [-1.50421, -10.04362, -20.29481], "lerp_mode": "catmullrom" }, "14.0": { "post": [2.18558, -9.76061, -12.68664], "lerp_mode": "catmullrom" } } }, "part_01_34": { "rotation": { "0.0": { "post": [0, -5, -10], "lerp_mode": "catmullrom" }, "3.7083": { "post": [-5.34343, -7.26001, -29.98869], "lerp_mode": "catmullrom" }, "5.5833": { "post": [1.04009, -5.72731, -40.68348], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -5, -10], "lerp_mode": "catmullrom" }, "10.7083": { "post": [-5.34343, -7.26001, -29.98869], "lerp_mode": "catmullrom" }, "12.5833": { "post": [1.04009, -5.72731, -40.68348], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -5, -10], "lerp_mode": "catmullrom" } } }, "part_01_35": { "rotation": { "0.0": { "post": [0, -10, -7.5], "lerp_mode": "catmullrom" }, "2.5417": { "post": [-10.31442, -9.76061, -20.18664], "lerp_mode": "catmullrom" }, "3.5": { "post": [-30.85146, -14.06583, -17.58731], "lerp_mode": "catmullrom" }, "4.4167": { "post": [-28.28821, 10.55995, -14.50968], "lerp_mode": "catmullrom" }, "5.75": { "post": [-9.05856, -3.54529, -19.63576], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -10, -7.5], "lerp_mode": "catmullrom" }, "9.5417": { "post": [-10.31442, -9.76061, -20.18664], "lerp_mode": "catmullrom" }, "10.5": { "post": [-30.85146, -14.06583, -17.58731], "lerp_mode": "catmullrom" }, "11.4167": { "post": [-28.28821, 10.55995, -14.50968], "lerp_mode": "catmullrom" }, "12.75": { "post": [-9.05856, -3.54529, -19.63576], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -10, -7.5], "lerp_mode": "catmullrom" } } }, "part_01_36": { "rotation": { "0.0": { "post": [0, -7.5, -12.5], "lerp_mode": "catmullrom" }, "1.3333": { "post": [-12.5, -30, -12.5], "lerp_mode": "catmullrom" }, "2.5833": { "post": [0, 0, -32.5], "lerp_mode": "catmullrom" }, "5.75": { "post": [0, -35, -52.5], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -7.5, -12.5], "lerp_mode": "catmullrom" }, "8.3333": { "post": [-12.5, -30, -12.5], "lerp_mode": "catmullrom" }, "9.5833": { "post": [0, 0, -32.5], "lerp_mode": "catmullrom" }, "12.75": { "post": [0, -35, -52.5], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -7.5, -12.5], "lerp_mode": "catmullrom" } } }, "part_01_37": { "rotation": { "0.0": { "post": [0, -17.5, -7.5], "lerp_mode": "catmullrom" }, "1.5": { "post": [0, 0, -7.5], "lerp_mode": "catmullrom" }, "2.875": { "post": [1.50701, -4.76804, -25.06274], "lerp_mode": "catmullrom" }, "5.125": { "post": [1.42456, -4.15936, -22.1618], "lerp_mode": "catmullrom" }, "6.0": { "post": [2.31336, -4.43385, -35.08957], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -17.5, -7.5], "lerp_mode": "catmullrom" }, "8.5": { "post": [0, 0, -7.5], "lerp_mode": "catmullrom" }, "9.875": { "post": [1.50701, -4.76804, -25.06274], "lerp_mode": "catmullrom" }, "12.125": { "post": [1.42456, -4.15936, -22.1618], "lerp_mode": "catmullrom" }, "13.0": { "post": [2.31336, -4.43385, -35.08957], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -17.5, -7.5], "lerp_mode": "catmullrom" } } }, "part_01_38": { "rotation": { "0.0": { "post": [0, -10, -10], "lerp_mode": "catmullrom" }, "1.625": { "post": [0, 10, -10], "lerp_mode": "catmullrom" }, "3.0": { "post": [-1.31342, 7.41359, -10.11359], "lerp_mode": "catmullrom" }, "3.5417": { "post": [6.40865, -16.45974, -35.6705], "lerp_mode": "catmullrom" }, "4.4167": { "post": [-2.83036, -7.40436, -4.8075], "lerp_mode": "catmullrom" }, "6.125": { "post": [-1.49475, -7.7827, -14.889], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -10, -10], "lerp_mode": "catmullrom" }, "8.625": { "post": [0, 10, -10], "lerp_mode": "catmullrom" }, "10.0": { "post": [-1.31342, 7.41359, -10.11359], "lerp_mode": "catmullrom" }, "10.5417": { "post": [6.40865, -16.45974, -35.6705], "lerp_mode": "catmullrom" }, "11.4167": { "post": [-2.83036, -7.40436, -4.8075], "lerp_mode": "catmullrom" }, "13.125": { "post": [-1.49475, -7.7827, -14.889], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -10, -10], "lerp_mode": "catmullrom" } } }, "part_01_39": { "rotation": { "0.0": { "post": [0, -17.5, -10], "lerp_mode": "catmullrom" }, "1.7083": { "post": [-2.61731, 17.38844, -15.11555], "lerp_mode": "catmullrom" }, "2.875": { "post": [-3.16169, 7.32904, -8.07963], "lerp_mode": "catmullrom" }, "4.5": { "post": [-3.21079, -10.30853, -7.87325], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -17.5, -10], "lerp_mode": "catmullrom" }, "8.7083": { "post": [-2.61731, 17.38844, -15.11555], "lerp_mode": "catmullrom" }, "9.875": { "post": [-3.16169, 7.32904, -8.07963], "lerp_mode": "catmullrom" }, "11.5": { "post": [-3.21079, -10.30853, -7.87325], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -17.5, -10], "lerp_mode": "catmullrom" } } }, "part_01_40": { "rotation": { "0.0": { "post": [3.13388, -17.22575, -2.97479], "lerp_mode": "catmullrom" }, "1.8333": { "post": [0.34558, 15.53036, -11.59797], "lerp_mode": "catmullrom" }, "4.0": { "post": [0.33544, -6.96926, -11.7312], "lerp_mode": "catmullrom" }, "7.0": { "post": [3.13388, -17.22575, -2.97479], "lerp_mode": "catmullrom" }, "8.8333": { "post": [0.34558, 15.53036, -11.59797], "lerp_mode": "catmullrom" }, "11.0": { "post": [0.33544, -6.96926, -11.7312], "lerp_mode": "catmullrom" }, "14.0": { "post": [3.13388, -17.22575, -2.97479], "lerp_mode": "catmullrom" } } }, "part_01_41": { "rotation": { "0.0": { "post": [1.75378, -9.84655, -5.15108], "lerp_mode": "catmullrom" }, "1.9167": { "post": [-0.02036, 10.02536, -9.78903], "lerp_mode": "catmullrom" }, "4.0": { "post": [-0.02013, -4.97464, -9.78374], "lerp_mode": "catmullrom" }, "7.0": { "post": [1.75378, -9.84655, -5.15108], "lerp_mode": "catmullrom" }, "8.9167": { "post": [-0.02036, 10.02536, -9.78903], "lerp_mode": "catmullrom" }, "11.0": { "post": [-0.02013, -4.97464, -9.78374], "lerp_mode": "catmullrom" }, "14.0": { "post": [1.75378, -9.84655, -5.15108], "lerp_mode": "catmullrom" } } }, "part_01_42": { "rotation": { "0.0": { "post": [11.79198, -16.27014, -16.69146], "lerp_mode": "catmullrom" }, "2.0": { "post": [9.40613, 2.73308, -11.99628], "lerp_mode": "catmullrom" }, "7.0": { "post": [11.79198, -16.27014, -16.69146], "lerp_mode": "catmullrom" }, "9.0": { "post": [9.40613, 2.73308, -11.99628], "lerp_mode": "catmullrom" }, "14.0": { "post": [11.79198, -16.27014, -16.69146], "lerp_mode": "catmullrom" } } }, "part_01_43": { "rotation": { "0.0": { "post": [6.15491, -16.41371, -5.88852], "lerp_mode": "catmullrom" }, "2.125": { "post": [-13.18643, 20.66181, -22.71318], "lerp_mode": "catmullrom" }, "4.0": { "post": [-12.3469, -15.80039, -15.99548], "lerp_mode": "catmullrom" }, "7.0": { "post": [6.15491, -16.41371, -5.88852], "lerp_mode": "catmullrom" }, "9.125": { "post": [-13.18643, 20.66181, -22.71318], "lerp_mode": "catmullrom" }, "11.0": { "post": [-12.3469, -15.80039, -15.99548], "lerp_mode": "catmullrom" }, "14.0": { "post": [6.15491, -16.41371, -5.88852], "lerp_mode": "catmullrom" } } } } }, "damage": { "5": { "loop": true, "animation_length": 16.5, "bones": { "Tentacle_3": { "rotation": [0, -25, 0], "position": [-17, 0, -20] } } }, "6": { "loop": true, "animation_length": 16.5, "bones": { "Tentacle_3": { "rotation": [0, -25, 0], "position": [-22, 0, -14] }, "part_01_42": { "scale": 0 } } }, "7": { "loop": true, "animation_length": 16.5, "bones": { "Tentacle_3": { "rotation": [0, -25, 0], "position": [-27, 0, -15] }, "part_01_42": { "scale": 0 } } }, "8": { "loop": true, "animation_length": 16.5, "bones": { "Tentacle_3": { "rotation": [0, -25, 0], "position": [-26, 0, -11] }, "part_01_35": { "scale": 0 }, "part_01_42": { "scale": 0 } } } }, "grab": { "loop": true, "bones": { "part_01_42": { "rotation": [0, 0, -15] }, "part_01_43": { "rotation": [0, 0, -92.5] }, "part_01_44": { "rotation": [0, 0, -115] } } }, "visibleVariants": [7, 8, 9, 10, 11, 12] }, { "id": "lower4", "channel": "lower_4", "slot": 10, "side": false, "joints": ["Tentacle_4", "part_02_5", "part_02_6", "part_01_45", "part_01_46", "part_01_47", "part_01_48", "part_01_49", "part_01_50", "part_01_51", "part_01_52", "part_01_53", "part_01_54", "part_01_55", "part_01_56", "part_01_57", "part_01_58"], "controls": [{ "name": "Tentacle_4", "yaw": 0.65, "pitch": 0.65, "bend": [0, 0, 0] }, { "name": "part_02_5", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0] }, { "name": "part_02_6", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, -2.5] }, { "name": "part_01_45", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, -2.5] }, { "name": "part_01_46", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, -12.5] }, { "name": "part_01_47", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, -10] }, { "name": "part_01_48", "yaw": 0, "pitch": 0, "bend": [5.74976, -33.12651, -52.90738] }, { "name": "part_01_49", "yaw": 0, "pitch": 0, "bend": [5.54401, -5.05904, -47.74511] }, { "name": "part_01_50", "yaw": 0, "pitch": 0, "bend": [-17.07491, 7.67617, -32.71085] }, { "name": "part_01_51", "yaw": 0, "pitch": 0, "bend": [-8.13325, 9.899, 10.58847] }, { "name": "part_01_52", "yaw": 0, "pitch": 0, "bend": [-8.08595, 18.7052, 16.76215] }, { "name": "part_01_53", "yaw": 0, "pitch": 0, "bend": [0, 0, 7.5] }, { "name": "part_01_54", "yaw": 0, "pitch": 0, "bend": [0, 0, 7.5] }, { "name": "part_01_55", "yaw": 0, "pitch": 0, "bend": [0.0814, 1.21208, 4.85113] }, { "name": "part_01_56", "yaw": 0, "pitch": 0, "bend": [0, 0, 5] }, { "name": "part_01_57", "yaw": 0, "pitch": 0, "bend": [0, 0, 2.5] }, { "name": "part_01_58", "yaw": 0, "pitch": 0, "bend": [0, 0, 0] }], "bones": [{ "name": "Tentacle_4", "parent": "skM0_witherstormStageC_tentaclesLower", "pivot": [-901.05336, 405, 867.88195], "rotation": [0, 0, 90] }, { "name": "skM0_witherstormStageC_tentaclesLower", "parent": "huge_tentacles", "pivot": [-779.05336, 478, 841.88195], "rotation": [0, 90, 0] }, { "name": "huge_tentacles", "parent": "tentacles", "pivot": [-804.3283, 445.50178, 852.23395], "rotation": [0, 0, 0] }, { "name": "tentacles", "parent": "main_body", "pivot": [5204.28814, 372.8064, 895.54195], "rotation": [0, 0, 0] }, { "name": "main_body", "parent": "wither_storm", "pivot": [-24.76271, 42.17543, 868.24765], "rotation": [0, -90, 0] }, { "name": "wither_storm", "parent": null, "pivot": [-1.677, -34.1472, -2.6], "rotation": [0, 0, 0] }, { "name": "part_02_5", "parent": "Tentacle_4", "pivot": [-827.6632, 417.736, 869.44995], "rotation": [0, 0, 0] }, { "name": "part_02_6", "parent": "part_02_5", "pivot": [-749.99306, 414.736, 874.44995], "rotation": [0, 0, 0] }, { "name": "part_01_45", "parent": "part_02_6", "pivot": [-691.37151, 414.736, 878.44995], "rotation": [0, 0, 0] }, { "name": "part_01_46", "parent": "part_01_45", "pivot": [-647.27428, 411.736, 875.44995], "rotation": [0, 0, 0] }, { "name": "part_01_47", "parent": "part_01_46", "pivot": [-587.17705, 406.736, 877.44995], "rotation": [0, 0, 0] }, { "name": "part_01_48", "parent": "part_01_47", "pivot": [-542.07982, 405.736, 869.44995], "rotation": [0, 0, 0] }, { "name": "part_01_49", "parent": "part_01_48", "pivot": [-502.98258, 404.736, 868.44995], "rotation": [0, 0, 0] }, { "name": "part_01_50", "parent": "part_01_49", "pivot": [-465.40966, 404.736, 876.44995], "rotation": [0, 0, 0] }, { "name": "part_01_51", "parent": "part_01_50", "pivot": [-435.69807, 403.736, 873.44995], "rotation": [0, 0, 0] }, { "name": "part_01_52", "parent": "part_01_51", "pivot": [-393.98649, 405.736, 874.44995], "rotation": [0, 0, 0] }, { "name": "part_01_53", "parent": "part_01_52", "pivot": [-349.41355, 405.736, 877.44995], "rotation": [0, 0, 0] }, { "name": "part_01_54", "parent": "part_01_53", "pivot": [-318.70197, 403.736, 873.44995], "rotation": [0, 0, 0] }, { "name": "part_01_55", "parent": "part_01_54", "pivot": [-286.12905, 404.736, 872.44995], "rotation": [0, 0, 0] }, { "name": "part_01_56", "parent": "part_01_55", "pivot": [-250.69478, 397.97385, 868.44995], "rotation": [0, 0, 0] }, { "name": "part_01_57", "parent": "part_01_56", "pivot": [-216.12186, 397.97385, 867.44995], "rotation": [0, 0, 0] }, { "name": "part_01_58", "parent": "part_01_57", "pivot": [-179.54894, 398.97385, 868.44995], "rotation": [0, 0, 0] }], "tip": [-145.31949999999998, 399.237845, 867.8819550000001], "tipBone": "part_01_58", "radius": 0.46817509375, "radii": [2.6379688332725486, 2.5394048505818305, 2.708495547676481, 2.6513850484263997, 2.506801406095781, 2.229891554095817, 2.320588816304981, 1.9333778765727287, 1.4459127366987008, 1.3569121721797208, 1.481301133595378, 1.46904906452781, 1.3315424979855435, 1.4162714111758086, 0.7392102239046702, 0.7109101745626657, 0.686193723300562], "idle": { "loop": true, "animation_length": 14, "bones": { "part_02_6": { "rotation": { "0.0": { "post": [0, 0, -2.28501], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, -2.28501], "lerp_mode": "catmullrom" } } }, "part_01_45": { "rotation": { "0.0": { "post": [0, 0, -2.28501], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, -2.28501], "lerp_mode": "catmullrom" } } }, "part_01_46": { "rotation": { "0.0": { "post": [0, 0, -11.42505], "lerp_mode": "catmullrom" }, "1.875": { "post": [0, -11.42505, -2.28501], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, -11.42505], "lerp_mode": "catmullrom" }, "8.875": { "post": [0, -11.42505, -2.28501], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, -11.42505], "lerp_mode": "catmullrom" } } }, "part_01_47": { "rotation": { "0.0": { "post": [0, 0, -9.14004], "lerp_mode": "catmullrom" }, "2.2083": { "post": [-0.80473, -9.10491, -4.49989], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, -9.14004], "lerp_mode": "catmullrom" }, "9.2083": { "post": [-0.80473, -9.10491, -4.49989], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, -9.14004], "lerp_mode": "catmullrom" } } }, "part_01_48": { "rotation": { "0.0": { "post": [5.2553, -30.27776, -48.35756], "lerp_mode": "catmullrom" }, "2.4583": { "post": [-17.37131, -25.77579, -5.8318], "lerp_mode": "catmullrom" }, "5.375": { "post": [-21.60563, -22.44232, 3.67307], "lerp_mode": "catmullrom" }, "7.0": { "post": [5.2553, -30.27776, -48.35756], "lerp_mode": "catmullrom" }, "9.4583": { "post": [-17.37131, -25.77579, -5.8318], "lerp_mode": "catmullrom" }, "12.375": { "post": [-21.60563, -22.44232, 3.67307], "lerp_mode": "catmullrom" }, "14.0": { "post": [5.2553, -30.27776, -48.35756], "lerp_mode": "catmullrom" } } }, "part_01_49": { "rotation": { "0.0": { "post": [5.06725, -4.62398, -43.63922], "lerp_mode": "catmullrom" }, "2.5": { "post": [1.49183, -6.69163, -11.5205], "lerp_mode": "catmullrom" }, "7.0": { "post": [5.06725, -4.62398, -43.63922], "lerp_mode": "catmullrom" }, "9.5": { "post": [1.49183, -6.69163, -11.5205], "lerp_mode": "catmullrom" }, "14.0": { "post": [5.06725, -4.62398, -43.63922], "lerp_mode": "catmullrom" } } }, "part_01_50": { "rotation": { "0.0": { "post": [-15.60654, 7.01605, -29.89785], "lerp_mode": "catmullrom" }, "2.5417": { "post": [5.62681, -23.50759, -20.05045], "lerp_mode": "catmullrom" }, "3.7917": { "post": [10.6825, -1.89303, -40.41175], "lerp_mode": "catmullrom" }, "7.0": { "post": [-15.60654, 7.01605, -29.89785], "lerp_mode": "catmullrom" }, "9.5417": { "post": [5.62681, -23.50759, -20.05045], "lerp_mode": "catmullrom" }, "10.7917": { "post": [10.6825, -1.89303, -40.41175], "lerp_mode": "catmullrom" }, "14.0": { "post": [-15.60654, 7.01605, -29.89785], "lerp_mode": "catmullrom" } } }, "part_01_51": { "rotation": { "0.0": { "post": [-7.43382, 9.04773, 9.6779], "lerp_mode": "catmullrom" }, "2.6667": { "post": [14.80017, -17.58002, -12.51122], "lerp_mode": "catmullrom" }, "3.7917": { "post": [17.58759, -14.79107, -21.65079], "lerp_mode": "catmullrom" }, "5.375": { "post": [13.20399, -18.78828, -7.82375], "lerp_mode": "catmullrom" }, "7.0": { "post": [-7.43382, 9.04773, 9.6779], "lerp_mode": "catmullrom" }, "9.6667": { "post": [14.80017, -17.58002, -12.51122], "lerp_mode": "catmullrom" }, "10.7917": { "post": [17.58759, -14.79107, -21.65079], "lerp_mode": "catmullrom" }, "12.375": { "post": [13.20399, -18.78828, -7.82375], "lerp_mode": "catmullrom" }, "14.0": { "post": [-7.43382, 9.04773, 9.6779], "lerp_mode": "catmullrom" } } }, "part_01_52": { "rotation": { "0.0": { "post": [-7.39059, 17.09663, 15.32067], "lerp_mode": "catmullrom" }, "2.7917": { "post": [-12.48256, -20.29067, 2.55748], "lerp_mode": "catmullrom" }, "3.875": { "post": [8.80997, -0.74879, -20.5652], "lerp_mode": "catmullrom" }, "5.5417": { "post": [9.38176, -28.50867, -6.8315], "lerp_mode": "catmullrom" }, "7.0": { "post": [-7.39059, 17.09663, 15.32067], "lerp_mode": "catmullrom" }, "9.7917": { "post": [-12.48256, -20.29067, 2.55748], "lerp_mode": "catmullrom" }, "10.875": { "post": [8.80997, -0.74879, -20.5652], "lerp_mode": "catmullrom" }, "12.5417": { "post": [9.38176, -28.50867, -6.8315], "lerp_mode": "catmullrom" }, "14.0": { "post": [-7.39059, 17.09663, 15.32067], "lerp_mode": "catmullrom" } } }, "part_01_53": { "rotation": { "0.0": { "post": [0, 0, 6.85503], "lerp_mode": "catmullrom" }, "1.1667": { "post": [0, 9.14004, 6.85503], "lerp_mode": "catmullrom" }, "2.8333": { "post": [0, 0, 6.85503], "lerp_mode": "catmullrom" }, "4.0417": { "post": [0, 0, -9.14004], "lerp_mode": "catmullrom" }, "5.6667": { "post": [0, -4.57002, 9.14004], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, 6.85503], "lerp_mode": "catmullrom" }, "8.1667": { "post": [0, 9.14004, 6.85503], "lerp_mode": "catmullrom" }, "9.8333": { "post": [0, 0, 6.85503], "lerp_mode": "catmullrom" }, "11.0417": { "post": [0, 0, -9.14004], "lerp_mode": "catmullrom" }, "12.6667": { "post": [0, -4.57002, 9.14004], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 6.85503], "lerp_mode": "catmullrom" } } }, "part_01_54": { "rotation": { "0.0": { "post": [0, 0, 6.85503], "lerp_mode": "catmullrom" }, "1.25": { "post": [0, 15.99507, 11.63934], "lerp_mode": "catmullrom" }, "2.875": { "post": [0, 0, 18.28008], "lerp_mode": "catmullrom" }, "4.1667": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "5.6667": { "post": [0, 0, 31.99014], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, 6.85503], "lerp_mode": "catmullrom" }, "8.25": { "post": [0, 15.99507, 11.63934], "lerp_mode": "catmullrom" }, "9.875": { "post": [0, 0, 18.28008], "lerp_mode": "catmullrom" }, "11.1667": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "12.6667": { "post": [0, 0, 31.99014], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 6.85503], "lerp_mode": "catmullrom" } } }, "part_01_55": { "rotation": { "0.0": { "post": [0.0744, 1.10785, 4.43395], "lerp_mode": "catmullrom" }, "1.2917": { "post": [0.23649, 10.20895, 12.17298], "lerp_mode": "catmullrom" }, "2.9583": { "post": [0.44887, 1.01558, 22.7176], "lerp_mode": "catmullrom" }, "4.3333": { "post": [-0.21491, 1.08935, -9.27913], "lerp_mode": "catmullrom" }, "5.75": { "post": [0.35864, 1.05084, 18.14683], "lerp_mode": "catmullrom" }, "7.0": { "post": [0.0744, 1.10785, 4.43395], "lerp_mode": "catmullrom" }, "8.2917": { "post": [0.23649, 10.20895, 12.17298], "lerp_mode": "catmullrom" }, "9.9583": { "post": [0.44887, 1.01558, 22.7176], "lerp_mode": "catmullrom" }, "11.3333": { "post": [-0.21491, 1.08935, -9.27913], "lerp_mode": "catmullrom" }, "12.75": { "post": [0.35864, 1.05084, 18.14683], "lerp_mode": "catmullrom" }, "14.0": { "post": [0.0744, 1.10785, 4.43395], "lerp_mode": "catmullrom" } } }, "part_01_56": { "rotation": { "0.0": { "post": [0, 0, 4.57002], "lerp_mode": "catmullrom" }, "1.25": { "post": [0, 9.14004, 4.57002], "lerp_mode": "catmullrom" }, "4.3333": { "post": [-2.77412, 8.71296, -11.65641], "lerp_mode": "catmullrom" }, "5.75": { "post": [0.80473, 9.10491, 9.21017], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, 4.57002], "lerp_mode": "catmullrom" }, "8.25": { "post": [0, 9.14004, 4.57002], "lerp_mode": "catmullrom" }, "11.3333": { "post": [-2.77412, 8.71296, -11.65641], "lerp_mode": "catmullrom" }, "12.75": { "post": [0.80473, 9.10491, 9.21017], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 4.57002], "lerp_mode": "catmullrom" } } }, "part_01_57": { "rotation": { "0.0": { "post": [0, 0, 2.28501], "lerp_mode": "catmullrom" }, "1.4167": { "post": [0, 20.56509, 10.94247], "lerp_mode": "catmullrom" }, "2.9583": { "post": [0, 0, 20.56509], "lerp_mode": "catmullrom" }, "4.4167": { "post": [0, 0, -6.85503], "lerp_mode": "catmullrom" }, "5.875": { "post": [0, 0, 20.56509], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, 2.28501], "lerp_mode": "catmullrom" }, "8.4167": { "post": [0, 20.56509, 10.94247], "lerp_mode": "catmullrom" }, "9.9583": { "post": [0, 0, 20.56509], "lerp_mode": "catmullrom" }, "11.4167": { "post": [0, 0, -6.85503], "lerp_mode": "catmullrom" }, "12.875": { "post": [0, 0, 20.56509], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 2.28501], "lerp_mode": "catmullrom" } } } } }, "idle55": { "loop": true, "animation_length": 14, "bones": { "part_02_6": { "rotation": { "0.0": { "post": [0, 0, -2.5], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, -2.5], "lerp_mode": "catmullrom" } } }, "part_01_45": { "rotation": { "0.0": { "post": [0, 0, -2.5], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, -2.5], "lerp_mode": "catmullrom" } } }, "part_01_46": { "rotation": { "0.0": { "post": [0, 0, -12.5], "lerp_mode": "catmullrom" }, "1.875": { "post": [0, -12.5, -2.5], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, -12.5], "lerp_mode": "catmullrom" }, "8.875": { "post": [0, -12.5, -2.5], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, -12.5], "lerp_mode": "catmullrom" } } }, "part_01_47": { "rotation": { "0.0": { "post": [0, 0, -10], "lerp_mode": "catmullrom" }, "2.2083": { "post": [-0.88045, -9.96156, -4.92327], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, -10], "lerp_mode": "catmullrom" }, "9.2083": { "post": [-0.88045, -9.96156, -4.92327], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, -10], "lerp_mode": "catmullrom" } } }, "part_01_48": { "rotation": { "0.0": { "post": [5.74976, -33.12651, -52.90738], "lerp_mode": "catmullrom" }, "2.4583": { "post": [-19.00573, -28.20096, -6.3805], "lerp_mode": "catmullrom" }, "5.375": { "post": [-23.63844, -24.55385, 4.01866], "lerp_mode": "catmullrom" }, "7.0": { "post": [5.74976, -33.12651, -52.90738], "lerp_mode": "catmullrom" }, "9.4583": { "post": [-19.00573, -28.20096, -6.3805], "lerp_mode": "catmullrom" }, "12.375": { "post": [-23.63844, -24.55385, 4.01866], "lerp_mode": "catmullrom" }, "14.0": { "post": [5.74976, -33.12651, -52.90738], "lerp_mode": "catmullrom" } } }, "part_01_49": { "rotation": { "0.0": { "post": [5.54401, -5.05904, -47.74511], "lerp_mode": "catmullrom" }, "2.5": { "post": [1.63219, -7.32123, -12.60443], "lerp_mode": "catmullrom" }, "7.0": { "post": [5.54401, -5.05904, -47.74511], "lerp_mode": "catmullrom" }, "9.5": { "post": [1.63219, -7.32123, -12.60443], "lerp_mode": "catmullrom" }, "14.0": { "post": [5.54401, -5.05904, -47.74511], "lerp_mode": "catmullrom" } } }, "part_01_50": { "rotation": { "0.0": { "post": [-17.07491, 7.67617, -32.71085], "lerp_mode": "catmullrom" }, "2.5417": { "post": [6.15622, -25.71935, -21.93694], "lerp_mode": "catmullrom" }, "3.7917": { "post": [11.68759, -2.07114, -44.21398], "lerp_mode": "catmullrom" }, "7.0": { "post": [-17.07491, 7.67617, -32.71085], "lerp_mode": "catmullrom" }, "9.5417": { "post": [6.15622, -25.71935, -21.93694], "lerp_mode": "catmullrom" }, "10.7917": { "post": [11.68759, -2.07114, -44.21398], "lerp_mode": "catmullrom" }, "14.0": { "post": [-17.07491, 7.67617, -32.71085], "lerp_mode": "catmullrom" } } }, "part_01_51": { "rotation": { "0.0": { "post": [-8.13325, 9.899, 10.58847], "lerp_mode": "catmullrom" }, "2.6667": { "post": [16.19268, -19.23407, -13.68836], "lerp_mode": "catmullrom" }, "3.7917": { "post": [19.24236, -16.18272, -23.68785], "lerp_mode": "catmullrom" }, "5.375": { "post": [14.44631, -20.55601, -8.55986], "lerp_mode": "catmullrom" }, "7.0": { "post": [-8.13325, 9.899, 10.58847], "lerp_mode": "catmullrom" }, "9.6667": { "post": [16.19268, -19.23407, -13.68836], "lerp_mode": "catmullrom" }, "10.7917": { "post": [19.24236, -16.18272, -23.68785], "lerp_mode": "catmullrom" }, "12.375": { "post": [14.44631, -20.55601, -8.55986], "lerp_mode": "catmullrom" }, "14.0": { "post": [-8.13325, 9.899, 10.58847], "lerp_mode": "catmullrom" } } }, "part_01_52": { "rotation": { "0.0": { "post": [-8.08595, 18.7052, 16.76215], "lerp_mode": "catmullrom" }, "2.7917": { "post": [-13.65701, -22.19976, 2.79811], "lerp_mode": "catmullrom" }, "3.875": { "post": [9.63887, -0.81924, -22.50012], "lerp_mode": "catmullrom" }, "5.5417": { "post": [10.26446, -31.19097, -7.47426], "lerp_mode": "catmullrom" }, "7.0": { "post": [-8.08595, 18.7052, 16.76215], "lerp_mode": "catmullrom" }, "9.7917": { "post": [-13.65701, -22.19976, 2.79811], "lerp_mode": "catmullrom" }, "10.875": { "post": [9.63887, -0.81924, -22.50012], "lerp_mode": "catmullrom" }, "12.5417": { "post": [10.26446, -31.19097, -7.47426], "lerp_mode": "catmullrom" }, "14.0": { "post": [-8.08595, 18.7052, 16.76215], "lerp_mode": "catmullrom" } } }, "part_01_53": { "rotation": { "0.0": { "post": [0, 0, 7.5], "lerp_mode": "catmullrom" }, "1.1667": { "post": [0, 10, 7.5], "lerp_mode": "catmullrom" }, "2.8333": { "post": [0, 0, 7.5], "lerp_mode": "catmullrom" }, "4.0417": { "post": [0, 0, -10], "lerp_mode": "catmullrom" }, "5.6667": { "post": [0, -5, 10], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, 7.5], "lerp_mode": "catmullrom" }, "8.1667": { "post": [0, 10, 7.5], "lerp_mode": "catmullrom" }, "9.8333": { "post": [0, 0, 7.5], "lerp_mode": "catmullrom" }, "11.0417": { "post": [0, 0, -10], "lerp_mode": "catmullrom" }, "12.6667": { "post": [0, -5, 10], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 7.5], "lerp_mode": "catmullrom" } } }, "part_01_54": { "rotation": { "0.0": { "post": [0, 0, 7.5], "lerp_mode": "catmullrom" }, "1.25": { "post": [0, 17.5, 12.73445], "lerp_mode": "catmullrom" }, "2.875": { "post": [0, 0, 20], "lerp_mode": "catmullrom" }, "4.1667": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "5.6667": { "post": [0, 0, 35], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, 7.5], "lerp_mode": "catmullrom" }, "8.25": { "post": [0, 17.5, 12.73445], "lerp_mode": "catmullrom" }, "9.875": { "post": [0, 0, 20], "lerp_mode": "catmullrom" }, "11.1667": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "12.6667": { "post": [0, 0, 35], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 7.5], "lerp_mode": "catmullrom" } } }, "part_01_55": { "rotation": { "0.0": { "post": [0.0814, 1.21208, 4.85113], "lerp_mode": "catmullrom" }, "1.2917": { "post": [0.25874, 11.16948, 13.3183], "lerp_mode": "catmullrom" }, "2.9583": { "post": [0.4911, 1.11113, 24.85503], "lerp_mode": "catmullrom" }, "4.3333": { "post": [-0.23513, 1.19184, -10.15218], "lerp_mode": "catmullrom" }, "5.75": { "post": [0.39238, 1.14971, 19.85421], "lerp_mode": "catmullrom" }, "7.0": { "post": [0.0814, 1.21208, 4.85113], "lerp_mode": "catmullrom" }, "8.2917": { "post": [0.25874, 11.16948, 13.3183], "lerp_mode": "catmullrom" }, "9.9583": { "post": [0.4911, 1.11113, 24.85503], "lerp_mode": "catmullrom" }, "11.3333": { "post": [-0.23513, 1.19184, -10.15218], "lerp_mode": "catmullrom" }, "12.75": { "post": [0.39238, 1.14971, 19.85421], "lerp_mode": "catmullrom" }, "14.0": { "post": [0.0814, 1.21208, 4.85113], "lerp_mode": "catmullrom" } } }, "part_01_56": { "rotation": { "0.0": { "post": [0, 0, 5], "lerp_mode": "catmullrom" }, "1.25": { "post": [0, 10, 5], "lerp_mode": "catmullrom" }, "4.3333": { "post": [-3.03513, 9.53274, -12.75313], "lerp_mode": "catmullrom" }, "5.75": { "post": [0.88045, 9.96156, 10.07673], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, 5], "lerp_mode": "catmullrom" }, "8.25": { "post": [0, 10, 5], "lerp_mode": "catmullrom" }, "11.3333": { "post": [-3.03513, 9.53274, -12.75313], "lerp_mode": "catmullrom" }, "12.75": { "post": [0.88045, 9.96156, 10.07673], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 5], "lerp_mode": "catmullrom" } } }, "part_01_57": { "rotation": { "0.0": { "post": [0, 0, 2.5], "lerp_mode": "catmullrom" }, "1.4167": { "post": [0, 22.5, 11.97202], "lerp_mode": "catmullrom" }, "2.9583": { "post": [0, 0, 22.5], "lerp_mode": "catmullrom" }, "4.4167": { "post": [0, 0, -7.5], "lerp_mode": "catmullrom" }, "5.875": { "post": [0, 0, 22.5], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, 2.5], "lerp_mode": "catmullrom" }, "8.4167": { "post": [0, 22.5, 11.97202], "lerp_mode": "catmullrom" }, "9.9583": { "post": [0, 0, 22.5], "lerp_mode": "catmullrom" }, "11.4167": { "post": [0, 0, -7.5], "lerp_mode": "catmullrom" }, "12.875": { "post": [0, 0, 22.5], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 2.5], "lerp_mode": "catmullrom" } } } } }, "damage": { "5": { "loop": true, "animation_length": 16.5, "bones": { "Tentacle_4": { "rotation": [0, -27.5, 0], "position": [0, 0, 29] }, "part_01_54": { "scale": 0 }, "part_01_56": { "scale": 0 } } }, "6": { "loop": true, "animation_length": 16.5, "bones": { "part_01_52": { "scale": 0 }, "part_01_54": { "scale": 0 }, "part_01_56": { "scale": 0 } } }, "7": { "loop": true, "animation_length": 16.5, "bones": { "Tentacle_4": { "rotation": [0, -27.5, 0], "position": [4, 0, -10] }, "part_01_49": { "scale": 0 }, "part_01_52": { "scale": 0 }, "part_01_54": { "scale": 0 }, "part_01_56": { "scale": 0 } } }, "8": { "loop": true, "animation_length": 16.5, "bones": { "Tentacle_4": { "rotation": [0, -27.5, 0], "position": [15, 0, 0] }, "part_01_49": { "scale": 0 }, "part_01_51": { "scale": [0.6, 1, 1] }, "part_01_52": { "scale": 0 }, "part_01_54": { "scale": 0 }, "part_01_56": { "scale": 0 } } } }, "grab": { "loop": true, "bones": { "part_01_56": { "rotation": [0, 0, -17.5] }, "part_01_57": { "rotation": [0, 0, -92.5] }, "part_01_58": { "rotation": [0, 0, -125] } } }, "visibleVariants": [7, 8, 9, 10, 11, 12] }, { "id": "lower5", "channel": "lower_5", "slot": 11, "side": false, "joints": ["Tentacle_5", "part_02_12", "part_02_13", "part_01_16", "part_01_59", "part_01_60", "part_01_61", "part_01_62", "part_01_63", "part_01_64", "part_01_65", "part_01_66", "part_01_67", "part_01_68", "part_01_69", "part_01_70", "part_01_71"], "controls": [{ "name": "Tentacle_5", "yaw": 0.65, "pitch": 0.65, "bend": [0, 0, 0] }, { "name": "part_02_12", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0] }, { "name": "part_02_13", "yaw": 0.07, "pitch": 0.07, "bend": [0, 15, 0] }, { "name": "part_01_16", "yaw": 0.07, "pitch": 0.07, "bend": [0, 10, 0] }, { "name": "part_01_59", "yaw": 0.07, "pitch": 0.07, "bend": [1.57675, 34.93529, 5.73353] }, { "name": "part_01_60", "yaw": 0.07, "pitch": 0.07, "bend": [0, 12.5, 12.5] }, { "name": "part_01_61", "yaw": 0, "pitch": 0, "bend": [-7.92707, 6.82393, 16.87509] }, { "name": "part_01_62", "yaw": 0, "pitch": 0, "bend": [-4.51592, 25.80128, -4.03908] }, { "name": "part_01_63", "yaw": 0, "pitch": 0, "bend": [7.41361, 19.02379, -7.5671] }, { "name": "part_01_64", "yaw": 0, "pitch": 0, "bend": [-3.90384, 1.06476, -11.11044] }, { "name": "part_01_65", "yaw": 0, "pitch": 0, "bend": [1.55057, -7.67601, 8.03251] }, { "name": "part_01_66", "yaw": 0, "pitch": 0, "bend": [0, -10, 0] }, { "name": "part_01_67", "yaw": 0, "pitch": 0, "bend": [0, -17.5, 0] }, { "name": "part_01_68", "yaw": 0, "pitch": 0, "bend": [0, -32.5, 0] }, { "name": "part_01_69", "yaw": 0, "pitch": 0, "bend": [0, -47.5, 0] }, { "name": "part_01_70", "yaw": 0, "pitch": 0, "bend": [0, -15, 0] }, { "name": "part_01_71", "yaw": 0, "pitch": 0, "bend": [0, 0, 0] }], "bones": [{ "name": "Tentacle_5", "parent": "skM0_witherstormStageC_tentaclesLower", "pivot": [-810.05336, 340, 815.88195], "rotation": [0, 0, 90] }, { "name": "skM0_witherstormStageC_tentaclesLower", "parent": "huge_tentacles", "pivot": [-779.05336, 478, 841.88195], "rotation": [0, 90, 0] }, { "name": "huge_tentacles", "parent": "tentacles", "pivot": [-804.3283, 445.50178, 852.23395], "rotation": [0, 0, 0] }, { "name": "tentacles", "parent": "main_body", "pivot": [5204.28814, 372.8064, 895.54195], "rotation": [0, 0, 0] }, { "name": "main_body", "parent": "wither_storm", "pivot": [-24.76271, 42.17543, 868.24765], "rotation": [0, -90, 0] }, { "name": "wither_storm", "parent": null, "pivot": [-1.677, -34.1472, -2.6], "rotation": [0, 0, 0] }, { "name": "part_02_12", "parent": "Tentacle_5", "pivot": [-735.6632, 342.736, 819.44995], "rotation": [0, 0, 0] }, { "name": "part_02_13", "parent": "part_02_12", "pivot": [-658.99306, 344.736, 824.44995], "rotation": [0, 0, 0] }, { "name": "part_01_16", "parent": "part_02_13", "pivot": [-599.37151, 344.736, 827.44995], "rotation": [0, 0, 0] }, { "name": "part_01_59", "parent": "part_01_16", "pivot": [-555.27428, 343.736, 828.44995], "rotation": [0, 0, 0] }, { "name": "part_01_60", "parent": "part_01_59", "pivot": [-505.17705, 337.736, 826.44995], "rotation": [0, 0, 0] }, { "name": "part_01_61", "parent": "part_01_60", "pivot": [-459.07982, 331.736, 818.44995], "rotation": [0, 0, 0] }, { "name": "part_01_62", "parent": "part_01_61", "pivot": [-413.98258, 340.736, 814.44995], "rotation": [0, 0, 0] }, { "name": "part_01_63", "parent": "part_01_62", "pivot": [-378.40966, 337.736, 821.44995], "rotation": [0, 0, 0] }, { "name": "part_01_64", "parent": "part_01_63", "pivot": [-346.69807, 339.736, 816.44995], "rotation": [0, 0, 0] }, { "name": "part_01_65", "parent": "part_01_64", "pivot": [-306.98649, 338.736, 822.44995], "rotation": [0, 0, 0] }, { "name": "part_01_66", "parent": "part_01_65", "pivot": [-264.41355, 338.736, 820.44995], "rotation": [0, 0, 0] }, { "name": "part_01_67", "parent": "part_01_66", "pivot": [-227.70197, 348.736, 819.44995], "rotation": [0, 0, 0] }, { "name": "part_01_68", "parent": "part_01_67", "pivot": [-189.12905, 339.736, 822.44995], "rotation": [0, 0, 0] }, { "name": "part_01_69", "parent": "part_01_68", "pivot": [-158.69478, 333.97385, 817.44995], "rotation": [0, 0, 0] }, { "name": "part_01_70", "parent": "part_01_69", "pivot": [-124.12186, 331.97385, 815.44995], "rotation": [0, 0, 0] }, { "name": "part_01_71", "parent": "part_01_70", "pivot": [-90.54894, 332.97385, 816.44995], "rotation": [0, 0, 0] }], "tip": [-54.3195, 334.237845, 815.8819550000001], "tipBone": "part_01_71", "radius": 0.46817509375, "radii": [2.7086376420166274, 2.4677974082107914, 2.575284920246572, 2.6376248414353576, 2.501943583238595, 2.4702040732880315, 1.8582165434811526, 1.7949157515620744, 1.5612815459840672, 1.4679736840518516, 1.4097605946949556, 1.5578746420357108, 1.6435798779985482, 1.4249565400136703, 0.7686239364691622, 0.7730149289859647, 0.7121109841236349], "idle": { "loop": true, "animation_length": 14, "bones": { "part_01_16": { "rotation": { "0.0": { "post": [0, 9.14004, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 9.14004, 0], "lerp_mode": "catmullrom" } } }, "part_01_59": { "rotation": { "0.0": { "post": [1.44116, 31.93099, 5.24047], "lerp_mode": "catmullrom" }, "1.0833": { "post": [-3.34282, 31.80623, -3.11595], "lerp_mode": "catmullrom" }, "7.0": { "post": [1.44116, 31.93099, 5.24047], "lerp_mode": "catmullrom" }, "8.0833": { "post": [-3.34282, 31.80623, -3.11595], "lerp_mode": "catmullrom" }, "14.0": { "post": [1.44116, 31.93099, 5.24047], "lerp_mode": "catmullrom" } } }, "part_01_60": { "rotation": { "0.0": { "post": [0, 11.42505, 11.42505], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 11.42505, 11.42505], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 11.42505, 11.42505], "lerp_mode": "catmullrom" } } }, "part_01_61": { "rotation": { "0.0": { "post": [-7.24537, 6.2371, 15.4239], "lerp_mode": "catmullrom" }, "3.25": { "post": [-8.77406, 3.78126, -0.45615], "lerp_mode": "catmullrom" }, "6.0417": { "post": [-9.19192, 1.86874, -11.15998], "lerp_mode": "catmullrom" }, "7.0": { "post": [-7.24537, 6.2371, 15.4239], "lerp_mode": "catmullrom" }, "10.25": { "post": [-8.77406, 3.78126, -0.45615], "lerp_mode": "catmullrom" }, "13.0417": { "post": [-9.19192, 1.86874, -11.15998], "lerp_mode": "catmullrom" }, "14.0": { "post": [-7.24537, 6.2371, 15.4239], "lerp_mode": "catmullrom" } } }, "part_01_62": { "rotation": { "0.0": { "post": [-4.12757, 23.58247, -3.69174], "lerp_mode": "catmullrom" }, "7.0": { "post": [-4.12757, 23.58247, -3.69174], "lerp_mode": "catmullrom" } } }, "part_01_63": { "rotation": { "0.0": { "post": [6.77607, 17.38782, -6.91636], "lerp_mode": "catmullrom" }, "0.9167": { "post": [1.02324, 18.58889, -23.8648], "lerp_mode": "catmullrom" }, "2.0": { "post": [9.53686, 2.87141, -26.90809], "lerp_mode": "catmullrom" }, "5.8333": { "post": [-13.34231, -11.66927, -16.74997], "lerp_mode": "catmullrom" }, "7.0": { "post": [6.77607, 17.38782, -6.91636], "lerp_mode": "catmullrom" }, "7.9167": { "post": [1.02324, 18.58889, -23.8648], "lerp_mode": "catmullrom" }, "9.0": { "post": [9.53686, 2.87141, -26.90809], "lerp_mode": "catmullrom" }, "12.8333": { "post": [-13.34231, -11.66927, -16.74997], "lerp_mode": "catmullrom" }, "14.0": { "post": [6.77607, 17.38782, -6.91636], "lerp_mode": "catmullrom" } } }, "part_01_64": { "rotation": { "0.0": { "post": [-3.56813, 0.97319, -10.15499], "lerp_mode": "catmullrom" }, "1.4583": { "post": [-27.82355, -13.8132, -33.40563], "lerp_mode": "catmullrom" }, "2.375": { "post": [-47.26919, -14.60221, -11.68893], "lerp_mode": "catmullrom" }, "3.3333": { "post": [1.54372, -1.21376, -3.09685], "lerp_mode": "catmullrom" }, "4.875": { "post": [65.66526, 21.62584, -2.38465], "lerp_mode": "catmullrom" }, "6.0833": { "post": [113.06958, 10.74286, -6.89621], "lerp_mode": "catmullrom" }, "7.0": { "post": [-3.56813, 0.97319, -10.15499], "lerp_mode": "catmullrom" }, "8.4583": { "post": [-27.82355, -13.8132, -33.40563], "lerp_mode": "catmullrom" }, "9.375": { "post": [-47.26919, -14.60221, -11.68893], "lerp_mode": "catmullrom" }, "10.3333": { "post": [1.54372, -1.21376, -3.09685], "lerp_mode": "catmullrom" }, "11.875": { "post": [65.66526, 21.62584, -2.38465], "lerp_mode": "catmullrom" }, "13.0833": { "post": [113.06958, 10.74286, -6.89621], "lerp_mode": "catmullrom" }, "14.0": { "post": [-3.56813, 0.97319, -10.15499], "lerp_mode": "catmullrom" } } }, "part_01_65": { "rotation": { "0.0": { "post": [1.41723, -7.0159, 7.34175], "lerp_mode": "catmullrom" }, "1.1667": { "post": [-13.20322, -7.13984, 14.22234], "lerp_mode": "catmullrom" }, "2.2083": { "post": [-10.73166, 4.76389, -4.01952], "lerp_mode": "catmullrom" }, "5.4583": { "post": [-165.08082, -8.61141, -7.20401], "lerp_mode": "catmullrom" }, "7.0": { "post": [1.41723, -7.0159, 7.34175], "lerp_mode": "catmullrom" }, "8.1667": { "post": [-13.20322, -7.13984, 14.22234], "lerp_mode": "catmullrom" }, "9.2083": { "post": [-10.73166, 4.76389, -4.01952], "lerp_mode": "catmullrom" }, "12.4583": { "post": [-165.08082, -8.61141, -7.20401], "lerp_mode": "catmullrom" }, "14.0": { "post": [1.41723, -7.0159, 7.34175], "lerp_mode": "catmullrom" } } }, "part_01_66": { "rotation": { "0.0": { "post": [0, -9.14004, 0], "lerp_mode": "catmullrom" }, "1.3333": { "post": [-19.19054, -6.7409, 6.49672], "lerp_mode": "catmullrom" }, "3.7083": { "post": [-19.4189, 10.33359, -0.06507], "lerp_mode": "catmullrom" }, "4.875": { "post": [-11.50832, -4.53233, 24.01314], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -9.14004, 0], "lerp_mode": "catmullrom" }, "8.3333": { "post": [-19.19054, -6.7409, 6.49672], "lerp_mode": "catmullrom" }, "10.7083": { "post": [-19.4189, 10.33359, -0.06507], "lerp_mode": "catmullrom" }, "11.875": { "post": [-11.50832, -4.53233, 24.01314], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -9.14004, 0], "lerp_mode": "catmullrom" } } }, "part_01_67": { "rotation": { "0.0": { "post": [0, -15.99507, 0], "lerp_mode": "catmullrom" }, "1.4167": { "post": [-3.56264, -15.605, 11.94191], "lerp_mode": "catmullrom" }, "2.2083": { "post": [7.85974, -14.78411, 0.42851], "lerp_mode": "catmullrom" }, "4.2917": { "post": [7.56153, 3.30219, 3.11313], "lerp_mode": "catmullrom" }, "5.0417": { "post": [-8.66379, -12.48351, 5.71275], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -15.99507, 0], "lerp_mode": "catmullrom" }, "8.4167": { "post": [-3.56264, -15.605, 11.94191], "lerp_mode": "catmullrom" }, "9.2083": { "post": [7.85974, -14.78411, 0.42851], "lerp_mode": "catmullrom" }, "11.2917": { "post": [7.56153, 3.30219, 3.11313], "lerp_mode": "catmullrom" }, "12.0417": { "post": [-8.66379, -12.48351, 5.71275], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -15.99507, 0], "lerp_mode": "catmullrom" } } }, "part_01_68": { "rotation": { "0.0": { "post": [0, -29.70513, 0], "lerp_mode": "catmullrom" }, "1.5417": { "post": [-8.5505, -28.57764, 16.09558], "lerp_mode": "catmullrom" }, "3.0417": { "post": [20.47982, -38.91847, -9.71319], "lerp_mode": "catmullrom" }, "5.0417": { "post": [7.33585, -42.56479, 8.90361], "lerp_mode": "catmullrom" }, "5.8333": { "post": [5.52262, -22.1476, 11.97385], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -29.70513, 0], "lerp_mode": "catmullrom" }, "8.5417": { "post": [-8.5505, -28.57764, 16.09558], "lerp_mode": "catmullrom" }, "10.0417": { "post": [20.47982, -38.91847, -9.71319], "lerp_mode": "catmullrom" }, "12.0417": { "post": [7.33585, -42.56479, 8.90361], "lerp_mode": "catmullrom" }, "12.8333": { "post": [5.52262, -22.1476, 11.97385], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -29.70513, 0], "lerp_mode": "catmullrom" } } }, "part_01_69": { "rotation": { "0.0": { "post": [0, -43.41519, 0], "lerp_mode": "catmullrom" }, "1.625": { "post": [-16.52641, -40.85422, 22.75744], "lerp_mode": "catmullrom" }, "2.0": { "post": [-2.40491, -43.35525, 3.26236], "lerp_mode": "catmullrom" }, "3.2083": { "post": [-1.66568, -11.38705, 1.85003], "lerp_mode": "catmullrom" }, "5.25": { "post": [-4.59369, -10.56317, 15.84343], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -43.41519, 0], "lerp_mode": "catmullrom" }, "8.625": { "post": [-16.52641, -40.85422, 22.75744], "lerp_mode": "catmullrom" }, "9.0": { "post": [-2.40491, -43.35525, 3.26236], "lerp_mode": "catmullrom" }, "10.2083": { "post": [-1.66568, -11.38705, 1.85003], "lerp_mode": "catmullrom" }, "12.25": { "post": [-4.59369, -10.56317, 15.84343], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -43.41519, 0], "lerp_mode": "catmullrom" } } }, "part_01_70": { "rotation": { "0.0": { "post": [0, -13.71006, 0], "lerp_mode": "catmullrom" }, "1.8333": { "post": [-4.78284, -12.86657, 18.85895], "lerp_mode": "catmullrom" }, "2.2917": { "post": [-6.41018, -41.93165, -0.88573], "lerp_mode": "catmullrom" }, "3.7917": { "post": [-12.70721, -40.66159, -19.25446], "lerp_mode": "catmullrom" }, "4.4167": { "post": [-56.6747, -22.94315, 15.21384], "lerp_mode": "catmullrom" }, "5.125": { "post": [-76.61044, -21.84541, -20.52329], "lerp_mode": "catmullrom" }, "6.0": { "post": [-104.6708, -7.65856, 27.10428], "lerp_mode": "catmullrom" }, "6.75": { "post": [-10.4319, 7.2783, -17.98191], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -13.71006, 0], "lerp_mode": "catmullrom" }, "8.8333": { "post": [-4.78284, -12.86657, 18.85895], "lerp_mode": "catmullrom" }, "9.2917": { "post": [-6.41018, -41.93165, -0.88573], "lerp_mode": "catmullrom" }, "10.7917": { "post": [-12.70721, -40.66159, -19.25446], "lerp_mode": "catmullrom" }, "11.4167": { "post": [-56.6747, -22.94315, 15.21384], "lerp_mode": "catmullrom" }, "12.125": { "post": [-76.61044, -21.84541, -20.52329], "lerp_mode": "catmullrom" }, "13.0": { "post": [-104.6708, -7.65856, 27.10428], "lerp_mode": "catmullrom" }, "13.75": { "post": [-10.4319, 7.2783, -17.98191], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -13.71006, 0], "lerp_mode": "catmullrom" } } } } }, "idle55": { "loop": true, "animation_length": 14, "bones": { "part_01_16": { "rotation": { "0.0": { "post": [0, 10, 0], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 10, 0], "lerp_mode": "catmullrom" } } }, "part_01_59": { "rotation": { "0.0": { "post": [1.57675, 34.93529, 5.73353], "lerp_mode": "catmullrom" }, "1.0833": { "post": [-3.65734, 34.79879, -3.40912], "lerp_mode": "catmullrom" }, "7.0": { "post": [1.57675, 34.93529, 5.73353], "lerp_mode": "catmullrom" }, "8.0833": { "post": [-3.65734, 34.79879, -3.40912], "lerp_mode": "catmullrom" }, "14.0": { "post": [1.57675, 34.93529, 5.73353], "lerp_mode": "catmullrom" } } }, "part_01_60": { "rotation": { "0.0": { "post": [0, 12.5, 12.5], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 12.5, 12.5], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 12.5, 12.5], "lerp_mode": "catmullrom" } } }, "part_01_61": { "rotation": { "0.0": { "post": [-7.92707, 6.82393, 16.87509], "lerp_mode": "catmullrom" }, "3.25": { "post": [-9.59959, 4.13703, -0.49907], "lerp_mode": "catmullrom" }, "6.0417": { "post": [-10.05676, 2.04456, -12.20999], "lerp_mode": "catmullrom" }, "7.0": { "post": [-7.92707, 6.82393, 16.87509], "lerp_mode": "catmullrom" }, "10.25": { "post": [-9.59959, 4.13703, -0.49907], "lerp_mode": "catmullrom" }, "13.0417": { "post": [-10.05676, 2.04456, -12.20999], "lerp_mode": "catmullrom" }, "14.0": { "post": [-7.92707, 6.82393, 16.87509], "lerp_mode": "catmullrom" } } }, "part_01_62": { "rotation": { "0.0": { "post": [-4.51592, 25.80128, -4.03908], "lerp_mode": "catmullrom" }, "7.0": { "post": [-4.51592, 25.80128, -4.03908], "lerp_mode": "catmullrom" } } }, "part_01_63": { "rotation": { "0.0": { "post": [7.41361, 19.02379, -7.5671], "lerp_mode": "catmullrom" }, "0.9167": { "post": [1.11951, 20.33787, -26.11017], "lerp_mode": "catmullrom" }, "2.0": { "post": [10.43416, 3.14157, -29.4398], "lerp_mode": "catmullrom" }, "5.8333": { "post": [-14.59765, -12.7672, -18.32593], "lerp_mode": "catmullrom" }, "7.0": { "post": [7.41361, 19.02379, -7.5671], "lerp_mode": "catmullrom" }, "7.9167": { "post": [1.11951, 20.33787, -26.11017], "lerp_mode": "catmullrom" }, "9.0": { "post": [10.43416, 3.14157, -29.4398], "lerp_mode": "catmullrom" }, "12.8333": { "post": [-14.59765, -12.7672, -18.32593], "lerp_mode": "catmullrom" }, "14.0": { "post": [7.41361, 19.02379, -7.5671], "lerp_mode": "catmullrom" } } }, "part_01_64": { "rotation": { "0.0": { "post": [-3.90384, 1.06476, -11.11044], "lerp_mode": "catmullrom" }, "1.4583": { "post": [-30.44139, -15.11284, -36.54867], "lerp_mode": "catmullrom" }, "2.375": { "post": [-51.71661, -15.97609, -12.78871], "lerp_mode": "catmullrom" }, "3.3333": { "post": [1.68896, -1.32796, -3.38822], "lerp_mode": "catmullrom" }, "4.875": { "post": [71.84352, 23.66055, -2.60902], "lerp_mode": "catmullrom" }, "6.0833": { "post": [123.70797, 11.75363, -7.54505], "lerp_mode": "catmullrom" }, "7.0": { "post": [-3.90384, 1.06476, -11.11044], "lerp_mode": "catmullrom" }, "8.4583": { "post": [-30.44139, -15.11284, -36.54867], "lerp_mode": "catmullrom" }, "9.375": { "post": [-51.71661, -15.97609, -12.78871], "lerp_mode": "catmullrom" }, "10.3333": { "post": [1.68896, -1.32796, -3.38822], "lerp_mode": "catmullrom" }, "11.875": { "post": [71.84352, 23.66055, -2.60902], "lerp_mode": "catmullrom" }, "13.0833": { "post": [123.70797, 11.75363, -7.54505], "lerp_mode": "catmullrom" }, "14.0": { "post": [-3.90384, 1.06476, -11.11044], "lerp_mode": "catmullrom" } } }, "part_01_65": { "rotation": { "0.0": { "post": [1.55057, -7.67601, 8.03251], "lerp_mode": "catmullrom" }, "1.1667": { "post": [-14.44547, -7.81161, 15.56048], "lerp_mode": "catmullrom" }, "2.2083": { "post": [-11.74137, 5.21211, -4.3977], "lerp_mode": "catmullrom" }, "5.4583": { "post": [-180.6128, -9.42163, -7.88181], "lerp_mode": "catmullrom" }, "7.0": { "post": [1.55057, -7.67601, 8.03251], "lerp_mode": "catmullrom" }, "8.1667": { "post": [-14.44547, -7.81161, 15.56048], "lerp_mode": "catmullrom" }, "9.2083": { "post": [-11.74137, 5.21211, -4.3977], "lerp_mode": "catmullrom" }, "12.4583": { "post": [-180.6128, -9.42163, -7.88181], "lerp_mode": "catmullrom" }, "14.0": { "post": [1.55057, -7.67601, 8.03251], "lerp_mode": "catmullrom" } } }, "part_01_66": { "rotation": { "0.0": { "post": [0, -10, 0], "lerp_mode": "catmullrom" }, "1.3333": { "post": [-20.99612, -7.37513, 7.10798], "lerp_mode": "catmullrom" }, "3.7083": { "post": [-21.24597, 11.30585, -0.07119], "lerp_mode": "catmullrom" }, "4.875": { "post": [-12.5911, -4.95876, 26.27247], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -10, 0], "lerp_mode": "catmullrom" }, "8.3333": { "post": [-20.99612, -7.37513, 7.10798], "lerp_mode": "catmullrom" }, "10.7083": { "post": [-21.24597, 11.30585, -0.07119], "lerp_mode": "catmullrom" }, "11.875": { "post": [-12.5911, -4.95876, 26.27247], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -10, 0], "lerp_mode": "catmullrom" } } }, "part_01_67": { "rotation": { "0.0": { "post": [0, -17.5, 0], "lerp_mode": "catmullrom" }, "1.4167": { "post": [-3.89784, -17.07323, 13.06549], "lerp_mode": "catmullrom" }, "2.2083": { "post": [8.59924, -16.1751, 0.46883], "lerp_mode": "catmullrom" }, "4.2917": { "post": [8.27297, 3.61288, 3.40604], "lerp_mode": "catmullrom" }, "5.0417": { "post": [-9.47894, -13.65805, 6.25025], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -17.5, 0], "lerp_mode": "catmullrom" }, "8.4167": { "post": [-3.89784, -17.07323, 13.06549], "lerp_mode": "catmullrom" }, "9.2083": { "post": [8.59924, -16.1751, 0.46883], "lerp_mode": "catmullrom" }, "11.2917": { "post": [8.27297, 3.61288, 3.40604], "lerp_mode": "catmullrom" }, "12.0417": { "post": [-9.47894, -13.65805, 6.25025], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -17.5, 0], "lerp_mode": "catmullrom" } } }, "part_01_68": { "rotation": { "0.0": { "post": [0, -32.5, 0], "lerp_mode": "catmullrom" }, "1.5417": { "post": [-9.35499, -31.26643, 17.60997], "lerp_mode": "catmullrom" }, "3.0417": { "post": [22.40671, -42.5802, -10.62708], "lerp_mode": "catmullrom" }, "5.0417": { "post": [8.02606, -46.56959, 9.74132], "lerp_mode": "catmullrom" }, "5.8333": { "post": [6.04223, -24.2314, 13.10044], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -32.5, 0], "lerp_mode": "catmullrom" }, "8.5417": { "post": [-9.35499, -31.26643, 17.60997], "lerp_mode": "catmullrom" }, "10.0417": { "post": [22.40671, -42.5802, -10.62708], "lerp_mode": "catmullrom" }, "12.0417": { "post": [8.02606, -46.56959, 9.74132], "lerp_mode": "catmullrom" }, "12.8333": { "post": [6.04223, -24.2314, 13.10044], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -32.5, 0], "lerp_mode": "catmullrom" } } }, "part_01_69": { "rotation": { "0.0": { "post": [0, -47.5, 0], "lerp_mode": "catmullrom" }, "1.625": { "post": [-18.08133, -44.69808, 24.89862], "lerp_mode": "catmullrom" }, "2.0": { "post": [-2.63118, -47.43442, 3.56931], "lerp_mode": "catmullrom" }, "3.2083": { "post": [-1.8224, -12.45842, 2.02409], "lerp_mode": "catmullrom" }, "5.25": { "post": [-5.0259, -11.55703, 17.33409], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -47.5, 0], "lerp_mode": "catmullrom" }, "8.625": { "post": [-18.08133, -44.69808, 24.89862], "lerp_mode": "catmullrom" }, "9.0": { "post": [-2.63118, -47.43442, 3.56931], "lerp_mode": "catmullrom" }, "10.2083": { "post": [-1.8224, -12.45842, 2.02409], "lerp_mode": "catmullrom" }, "12.25": { "post": [-5.0259, -11.55703, 17.33409], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -47.5, 0], "lerp_mode": "catmullrom" } } }, "part_01_70": { "rotation": { "0.0": { "post": [0, -15, 0], "lerp_mode": "catmullrom" }, "1.8333": { "post": [-5.23284, -14.07715, 20.63333], "lerp_mode": "catmullrom" }, "2.2917": { "post": [-7.0133, -45.87688, -0.96907], "lerp_mode": "catmullrom" }, "3.7917": { "post": [-13.90279, -44.48732, -21.06606], "lerp_mode": "catmullrom" }, "4.4167": { "post": [-62.00706, -25.1018, 16.64527], "lerp_mode": "catmullrom" }, "5.125": { "post": [-83.81849, -23.90078, -22.45427], "lerp_mode": "catmullrom" }, "6.0": { "post": [-114.51897, -8.37913, 29.65444], "lerp_mode": "catmullrom" }, "6.75": { "post": [-11.41341, 7.96309, -19.67378], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, -15, 0], "lerp_mode": "catmullrom" }, "8.8333": { "post": [-5.23284, -14.07715, 20.63333], "lerp_mode": "catmullrom" }, "9.2917": { "post": [-7.0133, -45.87688, -0.96907], "lerp_mode": "catmullrom" }, "10.7917": { "post": [-13.90279, -44.48732, -21.06606], "lerp_mode": "catmullrom" }, "11.4167": { "post": [-62.00706, -25.1018, 16.64527], "lerp_mode": "catmullrom" }, "12.125": { "post": [-83.81849, -23.90078, -22.45427], "lerp_mode": "catmullrom" }, "13.0": { "post": [-114.51897, -8.37913, 29.65444], "lerp_mode": "catmullrom" }, "13.75": { "post": [-11.41341, 7.96309, -19.67378], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, -15, 0], "lerp_mode": "catmullrom" } } } } }, "damage": { "5": { "loop": true, "animation_length": 16.5, "bones": { "part_01_70": { "scale": 0 } } }, "6": { "loop": true, "animation_length": 16.5, "bones": { "part_01_65": { "scale": 0 }, "part_01_67": { "scale": 0 }, "part_01_70": { "scale": 0 } } }, "7": { "loop": true, "animation_length": 16.5, "bones": { "part_01_63": { "scale": 0 }, "part_01_67": { "scale": 0 }, "part_01_70": { "scale": 0 } } }, "8": { "loop": true, "animation_length": 16.5, "bones": { "part_01_63": { "scale": 0 }, "part_01_67": { "scale": 0 }, "part_01_70": { "scale": 0 } } } }, "grab": { "loop": true, "bones": { "part_01_70": { "rotation": [0, 0, -102.5] }, "part_01_71": { "rotation": [0, 0, -107.5] } } }, "visibleVariants": [7, 8, 9, 10, 11, 12] }, { "id": "lower6", "channel": "lower_6", "slot": 12, "side": false, "joints": ["Tentacle_6", "part_02_7", "part_02_8", "part_01_75", "part_01_76", "part_01_77", "part_01_78", "part_01_79", "part_01_80", "part_01_81", "part_01_82", "part_01_83", "part_01_84", "part_01_85", "part_01_86", "part_01_87", "part_01_88"], "controls": [{ "name": "Tentacle_6", "yaw": 0.65, "pitch": 0.65, "bend": [0, 0, 0] }, { "name": "part_02_7", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0] }, { "name": "part_02_8", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0] }, { "name": "part_01_75", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, -2.5] }, { "name": "part_01_76", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, -2.5] }, { "name": "part_01_77", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, -12.5] }, { "name": "part_01_78", "yaw": 0, "pitch": 0, "bend": [0, 0, -10] }, { "name": "part_01_79", "yaw": 0, "pitch": 0, "bend": [5.74976, -33.12651, -52.90738] }, { "name": "part_01_80", "yaw": 0, "pitch": 0, "bend": [5.54401, -5.05904, -47.74511] }, { "name": "part_01_81", "yaw": 0, "pitch": 0, "bend": [-17.07491, 7.67617, -32.71085] }, { "name": "part_01_82", "yaw": 0, "pitch": 0, "bend": [-8.13325, 9.899, 10.58847] }, { "name": "part_01_83", "yaw": 0, "pitch": 0, "bend": [-8.08595, 18.7052, 16.76215] }, { "name": "part_01_84", "yaw": 0, "pitch": 0, "bend": [0, 0, 7.5] }, { "name": "part_01_85", "yaw": 0, "pitch": 0, "bend": [0, 0, 7.5] }, { "name": "part_01_86", "yaw": 0, "pitch": 0, "bend": [0.0814, 1.21208, 4.85113] }, { "name": "part_01_87", "yaw": 0, "pitch": 0, "bend": [0, 0, 5] }, { "name": "part_01_88", "yaw": 0, "pitch": 0, "bend": [0, 0, 2.5] }], "bones": [{ "name": "Tentacle_6", "parent": "skM0_witherstormStageC_tentaclesLower", "pivot": [-821.05336, 476, 867.88195], "rotation": [0, 0, 90] }, { "name": "skM0_witherstormStageC_tentaclesLower", "parent": "huge_tentacles", "pivot": [-779.05336, 478, 841.88195], "rotation": [0, 90, 0] }, { "name": "huge_tentacles", "parent": "tentacles", "pivot": [-804.3283, 445.50178, 852.23395], "rotation": [0, 0, 0] }, { "name": "tentacles", "parent": "main_body", "pivot": [5204.28814, 372.8064, 895.54195], "rotation": [0, 0, 0] }, { "name": "main_body", "parent": "wither_storm", "pivot": [-24.76271, 42.17543, 868.24765], "rotation": [0, -90, 0] }, { "name": "wither_storm", "parent": null, "pivot": [-1.677, -34.1472, -2.6], "rotation": [0, 0, 0] }, { "name": "part_02_7", "parent": "Tentacle_6", "pivot": [-746.6632, 481.736, 858.44995], "rotation": [0, 0, 0] }, { "name": "part_02_8", "parent": "part_02_7", "pivot": [-664.99306, 478.736, 869.44995], "rotation": [0, 0, 0] }, { "name": "part_01_75", "parent": "part_02_8", "pivot": [-606.37151, 477.736, 873.44995], "rotation": [0, 0, 0] }, { "name": "part_01_76", "parent": "part_01_75", "pivot": [-562.27428, 475.736, 874.44995], "rotation": [0, 0, 0] }, { "name": "part_01_77", "parent": "part_01_76", "pivot": [-513.17705, 475.736, 866.44995], "rotation": [0, 0, 0] }, { "name": "part_01_78", "parent": "part_01_77", "pivot": [-469.07982, 469.736, 868.44995], "rotation": [0, 0, 0] }, { "name": "part_01_79", "parent": "part_01_78", "pivot": [-424.98258, 474.736, 866.44995], "rotation": [0, 0, 0] }, { "name": "part_01_80", "parent": "part_01_79", "pivot": [-388.40966, 474.736, 874.44995], "rotation": [0, 0, 0] }, { "name": "part_01_81", "parent": "part_01_80", "pivot": [-355.69807, 474.736, 874.44995], "rotation": [0, 0, 0] }, { "name": "part_01_82", "parent": "part_01_81", "pivot": [-317.98649, 475.736, 876.44995], "rotation": [0, 0, 0] }, { "name": "part_01_83", "parent": "part_01_82", "pivot": [-274.41355, 477.736, 875.44995], "rotation": [0, 0, 0] }, { "name": "part_01_84", "parent": "part_01_83", "pivot": [-238.70197, 475.736, 871.44995], "rotation": [0, 0, 0] }, { "name": "part_01_85", "parent": "part_01_84", "pivot": [-199.12905, 476.736, 869.44995], "rotation": [0, 0, 0] }, { "name": "part_01_86", "parent": "part_01_85", "pivot": [-165.69478, 470.97385, 865.44995], "rotation": [0, 0, 0] }, { "name": "part_01_87", "parent": "part_01_86", "pivot": [-134.12186, 470.97385, 866.44995], "rotation": [0, 0, 0] }, { "name": "part_01_88", "parent": "part_01_87", "pivot": [-101.54894, 469.97385, 867.44995], "rotation": [0, 0, 0] }], "tip": [-65.3195, 470.237845, 867.8819550000001], "tipBone": "part_01_88", "radius": 0.46817509375, "radii": [2.49463817402416, 2.297315730336572, 2.3359371245640466, 2.1164971223716558, 2.4915685114354504, 2.5478734229478457, 1.9607227848226465, 1.7907805406255548, 1.4433559187436562, 1.475957554060207, 1.5014837947143447, 1.376023097384116, 1.5102474822383647, 1.6220391170202273, 0.8216615193912439, 0.7273045870128764, 0.6811313768903052], "idle": { "loop": true, "animation_length": 14, "bones": { "part_01_75": { "rotation": { "0.0": { "post": [0, 0, -2.28501], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, -2.28501], "lerp_mode": "catmullrom" } } }, "part_01_76": { "rotation": { "0.0": { "post": [0, 0, -6.85503], "lerp_mode": "catmullrom" }, "1.5417": { "post": [0, 0, -2.28501], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, -6.85503], "lerp_mode": "catmullrom" }, "8.5417": { "post": [0, 0, -2.28501], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, -6.85503], "lerp_mode": "catmullrom" } } }, "part_01_77": { "rotation": { "0.0": { "post": [0, 0, -6.85503], "lerp_mode": "catmullrom" }, "1.5417": { "post": [0, 0, -2.28501], "lerp_mode": "catmullrom" }, "3.25": { "post": [0, -2.28501, -2.28501], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, -6.85503], "lerp_mode": "catmullrom" }, "8.5417": { "post": [0, 0, -2.28501], "lerp_mode": "catmullrom" }, "10.25": { "post": [0, -2.28501, -2.28501], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, -6.85503], "lerp_mode": "catmullrom" } } }, "part_01_78": { "rotation": { "0.0": { "post": [0, 0, -9.14004], "lerp_mode": "catmullrom" }, "1.9167": { "post": [-2.28501, 0, -11.42505], "lerp_mode": "catmullrom" }, "3.25": { "post": [-2.22576, -10.72811, 5.03737], "lerp_mode": "catmullrom" }, "4.4167": { "post": [-3.62376, -10.34488, 12.02281], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, -9.14004], "lerp_mode": "catmullrom" }, "8.9167": { "post": [-2.28501, 0, -11.42505], "lerp_mode": "catmullrom" }, "10.25": { "post": [-2.22576, -10.72811, 5.03737], "lerp_mode": "catmullrom" }, "11.4167": { "post": [-3.62376, -10.34488, 12.02281], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, -9.14004], "lerp_mode": "catmullrom" } } }, "part_01_79": { "rotation": { "0.0": { "post": [0, 6.85503, -9.14004], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 6.85503, -9.14004], "lerp_mode": "catmullrom" } } }, "part_01_80": { "rotation": { "0.0": { "post": [0.39931, 4.55259, 0.01737], "lerp_mode": "catmullrom" }, "1.5417": { "post": [-0.39931, 4.55259, -9.15741], "lerp_mode": "catmullrom" }, "1.9167": { "post": [-7.25434, 4.55259, -9.15741], "lerp_mode": "catmullrom" }, "7.0": { "post": [0.39931, 4.55259, 0.01737], "lerp_mode": "catmullrom" }, "8.5417": { "post": [-0.39931, 4.55259, -9.15741], "lerp_mode": "catmullrom" }, "8.9167": { "post": [-7.25434, 4.55259, -9.15741], "lerp_mode": "catmullrom" }, "14.0": { "post": [0.39931, 4.55259, 0.01737], "lerp_mode": "catmullrom" } } }, "part_01_81": { "rotation": { "0.0": { "post": [0.40277, 9.13125, 2.32022], "lerp_mode": "catmullrom" }, "1.5417": { "post": [-1.20506, 9.06105, -6.95955], "lerp_mode": "catmullrom" }, "3.25": { "post": [14.39457, -2.41027, 15.41915], "lerp_mode": "catmullrom" }, "7.0": { "post": [0.40277, 9.13125, 2.32022], "lerp_mode": "catmullrom" }, "8.5417": { "post": [-1.20506, 9.06105, -6.95955], "lerp_mode": "catmullrom" }, "10.25": { "post": [14.39457, -2.41027, 15.41915], "lerp_mode": "catmullrom" }, "14.0": { "post": [0.40277, 9.13125, 2.32022], "lerp_mode": "catmullrom" } } }, "part_01_82": { "rotation": { "0.0": { "post": [1.75315, 31.01805, 12.19195], "lerp_mode": "catmullrom" }, "1.5417": { "post": [-11.67513, 29.03133, -12.24246], "lerp_mode": "catmullrom" }, "3.25": { "post": [-6.29265, 13.65577, 8.06698], "lerp_mode": "catmullrom" }, "7.0": { "post": [1.75315, 31.01805, 12.19195], "lerp_mode": "catmullrom" }, "8.5417": { "post": [-11.67513, 29.03133, -12.24246], "lerp_mode": "catmullrom" }, "10.25": { "post": [-6.29265, 13.65577, 8.06698], "lerp_mode": "catmullrom" }, "14.0": { "post": [1.75315, 31.01805, 12.19195], "lerp_mode": "catmullrom" } } }, "part_01_83": { "rotation": { "0.0": { "post": [-1.18562, -4.41393, 22.9001], "lerp_mode": "catmullrom" }, "1.5417": { "post": [5.35955, 2.98087, -10.00423], "lerp_mode": "catmullrom" }, "3.25": { "post": [6.11958, 7.78165, 8.97653], "lerp_mode": "catmullrom" }, "7.0": { "post": [-1.18562, -4.41393, 22.9001], "lerp_mode": "catmullrom" }, "8.5417": { "post": [5.35955, 2.98087, -10.00423], "lerp_mode": "catmullrom" }, "10.25": { "post": [6.11958, 7.78165, 8.97653], "lerp_mode": "catmullrom" }, "14.0": { "post": [-1.18562, -4.41393, 22.9001], "lerp_mode": "catmullrom" } } }, "part_01_84": { "rotation": { "0.0": { "post": [1.18812, 2.2078, 6.80213], "lerp_mode": "catmullrom" }, "1.5417": { "post": [-0.60266, 13.67086, -0.0267], "lerp_mode": "catmullrom" }, "3.25": { "post": [3.53788, 6.36607, 16.03083], "lerp_mode": "catmullrom" }, "4.0": { "post": [4.30813, 4.58875, 24.8113], "lerp_mode": "catmullrom" }, "7.0": { "post": [1.18812, 2.2078, 6.80213], "lerp_mode": "catmullrom" }, "8.5417": { "post": [-0.60266, 13.67086, -0.0267], "lerp_mode": "catmullrom" }, "10.25": { "post": [3.53788, 6.36607, 16.03083], "lerp_mode": "catmullrom" }, "11.0": { "post": [4.30813, 4.58875, 24.8113], "lerp_mode": "catmullrom" }, "14.0": { "post": [1.18812, 2.2078, 6.80213], "lerp_mode": "catmullrom" } } }, "part_01_85": { "rotation": { "0.0": { "post": [1.74854, 2.21328, 4.29762], "lerp_mode": "catmullrom" }, "1.5417": { "post": [1.19791, 13.69737, 2.32509], "lerp_mode": "catmullrom" }, "3.25": { "post": [2.62762, 6.42855, 13.67759], "lerp_mode": "catmullrom" }, "4.0": { "post": [4.59333, 3.73219, 35.86081], "lerp_mode": "catmullrom" }, "7.0": { "post": [1.74854, 2.21328, 4.29762], "lerp_mode": "catmullrom" }, "8.5417": { "post": [1.19791, 13.69737, 2.32509], "lerp_mode": "catmullrom" }, "10.25": { "post": [2.62762, 6.42855, 13.67759], "lerp_mode": "catmullrom" }, "11.0": { "post": [4.59333, 3.73219, 35.86081], "lerp_mode": "catmullrom" }, "14.0": { "post": [1.74854, 2.21328, 4.29762], "lerp_mode": "catmullrom" } } }, "part_01_86": { "rotation": { "0.0": { "post": [0.4949, -2.29544, 2.20923], "lerp_mode": "catmullrom" }, "1.5417": { "post": [0.60324, 9.15264, 0.05286], "lerp_mode": "catmullrom" }, "7.0": { "post": [0.4949, -2.29544, 2.20923], "lerp_mode": "catmullrom" }, "8.5417": { "post": [0.60324, 9.15264, 0.05286], "lerp_mode": "catmullrom" }, "14.0": { "post": [0.4949, -2.29544, 2.20923], "lerp_mode": "catmullrom" } } }, "part_01_87": { "rotation": { "0.0": { "post": [0, 2.28501, 0], "lerp_mode": "catmullrom" }, "1.5417": { "post": [0, 11.42505, 0], "lerp_mode": "catmullrom" }, "3.25": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "4.0": { "post": [-0.17726, -0.3405, 25.13569], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 2.28501, 0], "lerp_mode": "catmullrom" }, "8.5417": { "post": [0, 11.42505, 0], "lerp_mode": "catmullrom" }, "10.25": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "11.0": { "post": [-0.17726, -0.3405, 25.13569], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 2.28501, 0], "lerp_mode": "catmullrom" } } } } }, "idle55": { "loop": true, "animation_length": 14, "bones": { "part_01_75": { "rotation": { "0.0": { "post": [0, 0, -2.5], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, -2.5], "lerp_mode": "catmullrom" } } }, "part_01_76": { "rotation": { "0.0": { "post": [0, 0, -7.5], "lerp_mode": "catmullrom" }, "1.5417": { "post": [0, 0, -2.5], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, -7.5], "lerp_mode": "catmullrom" }, "8.5417": { "post": [0, 0, -2.5], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, -7.5], "lerp_mode": "catmullrom" } } }, "part_01_77": { "rotation": { "0.0": { "post": [0, 0, -7.5], "lerp_mode": "catmullrom" }, "1.5417": { "post": [0, 0, -2.5], "lerp_mode": "catmullrom" }, "3.25": { "post": [0, -2.5, -2.5], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, -7.5], "lerp_mode": "catmullrom" }, "8.5417": { "post": [0, 0, -2.5], "lerp_mode": "catmullrom" }, "10.25": { "post": [0, -2.5, -2.5], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, -7.5], "lerp_mode": "catmullrom" } } }, "part_01_78": { "rotation": { "0.0": { "post": [0, 0, -10], "lerp_mode": "catmullrom" }, "1.9167": { "post": [-2.5, 0, -12.5], "lerp_mode": "catmullrom" }, "3.25": { "post": [-2.43517, -11.73749, 5.51132], "lerp_mode": "catmullrom" }, "4.4167": { "post": [-3.96471, -11.3182, 13.154], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 0, -10], "lerp_mode": "catmullrom" }, "8.9167": { "post": [-2.5, 0, -12.5], "lerp_mode": "catmullrom" }, "10.25": { "post": [-2.43517, -11.73749, 5.51132], "lerp_mode": "catmullrom" }, "11.4167": { "post": [-3.96471, -11.3182, 13.154], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, -10], "lerp_mode": "catmullrom" } } }, "part_01_79": { "rotation": { "0.0": { "post": [0, 7.5, -10], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 7.5, -10], "lerp_mode": "catmullrom" } } }, "part_01_80": { "rotation": { "0.0": { "post": [0.43688, 4.98093, 0.019], "lerp_mode": "catmullrom" }, "1.5417": { "post": [-0.43688, 4.98093, -10.019], "lerp_mode": "catmullrom" }, "1.9167": { "post": [-7.93688, 4.98093, -10.019], "lerp_mode": "catmullrom" }, "7.0": { "post": [0.43688, 4.98093, 0.019], "lerp_mode": "catmullrom" }, "8.5417": { "post": [-0.43688, 4.98093, -10.019], "lerp_mode": "catmullrom" }, "8.9167": { "post": [-7.93688, 4.98093, -10.019], "lerp_mode": "catmullrom" }, "14.0": { "post": [0.43688, 4.98093, 0.019], "lerp_mode": "catmullrom" } } }, "part_01_81": { "rotation": { "0.0": { "post": [0.44067, 9.99038, 2.53852], "lerp_mode": "catmullrom" }, "1.5417": { "post": [-1.31844, 9.91358, -7.61435], "lerp_mode": "catmullrom" }, "3.25": { "post": [15.74891, -2.63704, 16.86989], "lerp_mode": "catmullrom" }, "7.0": { "post": [0.44067, 9.99038, 2.53852], "lerp_mode": "catmullrom" }, "8.5417": { "post": [-1.31844, 9.91358, -7.61435], "lerp_mode": "catmullrom" }, "10.25": { "post": [15.74891, -2.63704, 16.86989], "lerp_mode": "catmullrom" }, "14.0": { "post": [0.44067, 9.99038, 2.53852], "lerp_mode": "catmullrom" } } }, "part_01_82": { "rotation": { "0.0": { "post": [1.9181, 33.93645, 13.33906], "lerp_mode": "catmullrom" }, "1.5417": { "post": [-12.77361, 31.7628, -13.39432], "lerp_mode": "catmullrom" }, "3.25": { "post": [-6.88471, 14.9406, 8.82598], "lerp_mode": "catmullrom" }, "7.0": { "post": [1.9181, 33.93645, 13.33906], "lerp_mode": "catmullrom" }, "8.5417": { "post": [-12.77361, 31.7628, -13.39432], "lerp_mode": "catmullrom" }, "10.25": { "post": [-6.88471, 14.9406, 8.82598], "lerp_mode": "catmullrom" }, "14.0": { "post": [1.9181, 33.93645, 13.33906], "lerp_mode": "catmullrom" } } }, "part_01_83": { "rotation": { "0.0": { "post": [-1.29717, -4.82922, 25.0547], "lerp_mode": "catmullrom" }, "1.5417": { "post": [5.86382, 3.26133, -10.9455], "lerp_mode": "catmullrom" }, "3.25": { "post": [6.69535, 8.5138, 9.82111], "lerp_mode": "catmullrom" }, "7.0": { "post": [-1.29717, -4.82922, 25.0547], "lerp_mode": "catmullrom" }, "8.5417": { "post": [5.86382, 3.26133, -10.9455], "lerp_mode": "catmullrom" }, "10.25": { "post": [6.69535, 8.5138, 9.82111], "lerp_mode": "catmullrom" }, "14.0": { "post": [-1.29717, -4.82922, 25.0547], "lerp_mode": "catmullrom" } } }, "part_01_84": { "rotation": { "0.0": { "post": [1.29991, 2.41553, 7.44212], "lerp_mode": "catmullrom" }, "1.5417": { "post": [-0.65936, 14.95711, -0.02921], "lerp_mode": "catmullrom" }, "3.25": { "post": [3.87075, 6.96504, 17.53913], "lerp_mode": "catmullrom" }, "4.0": { "post": [4.71347, 5.02049, 27.14572], "lerp_mode": "catmullrom" }, "7.0": { "post": [1.29991, 2.41553, 7.44212], "lerp_mode": "catmullrom" }, "8.5417": { "post": [-0.65936, 14.95711, -0.02921], "lerp_mode": "catmullrom" }, "10.25": { "post": [3.87075, 6.96504, 17.53913], "lerp_mode": "catmullrom" }, "11.0": { "post": [4.71347, 5.02049, 27.14572], "lerp_mode": "catmullrom" }, "14.0": { "post": [1.29991, 2.41553, 7.44212], "lerp_mode": "catmullrom" } } }, "part_01_85": { "rotation": { "0.0": { "post": [1.91305, 2.42152, 4.70197], "lerp_mode": "catmullrom" }, "1.5417": { "post": [1.31062, 14.98612, 2.54385], "lerp_mode": "catmullrom" }, "3.25": { "post": [2.87485, 7.03339, 14.96447], "lerp_mode": "catmullrom" }, "4.0": { "post": [5.0255, 4.08334, 39.23485], "lerp_mode": "catmullrom" }, "7.0": { "post": [1.91305, 2.42152, 4.70197], "lerp_mode": "catmullrom" }, "8.5417": { "post": [1.31062, 14.98612, 2.54385], "lerp_mode": "catmullrom" }, "10.25": { "post": [2.87485, 7.03339, 14.96447], "lerp_mode": "catmullrom" }, "11.0": { "post": [5.0255, 4.08334, 39.23485], "lerp_mode": "catmullrom" }, "14.0": { "post": [1.91305, 2.42152, 4.70197], "lerp_mode": "catmullrom" } } }, "part_01_86": { "rotation": { "0.0": { "post": [0.54146, -2.51141, 2.41709], "lerp_mode": "catmullrom" }, "1.5417": { "post": [0.66, 10.01379, 0.05783], "lerp_mode": "catmullrom" }, "7.0": { "post": [0.54146, -2.51141, 2.41709], "lerp_mode": "catmullrom" }, "8.5417": { "post": [0.66, 10.01379, 0.05783], "lerp_mode": "catmullrom" }, "14.0": { "post": [0.54146, -2.51141, 2.41709], "lerp_mode": "catmullrom" } } }, "part_01_87": { "rotation": { "0.0": { "post": [0, 2.5, 0], "lerp_mode": "catmullrom" }, "1.5417": { "post": [0, 12.5, 0], "lerp_mode": "catmullrom" }, "3.25": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "4.0": { "post": [-0.19394, -0.37254, 27.50063], "lerp_mode": "catmullrom" }, "7.0": { "post": [0, 2.5, 0], "lerp_mode": "catmullrom" }, "8.5417": { "post": [0, 12.5, 0], "lerp_mode": "catmullrom" }, "10.25": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "11.0": { "post": [-0.19394, -0.37254, 27.50063], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 2.5, 0], "lerp_mode": "catmullrom" } } } } }, "damage": { "3": { "loop": true, "animation_length": 16.5, "bones": { "Tentacle_6": { "rotation": [0, -27.5, 0], "position": [0, 0, 29] } } }, "4": { "loop": true, "animation_length": 16.5, "bones": { "Tentacle_6": { "rotation": [0, -27.5, 0], "position": [0, 0, 29] } } }, "5": { "loop": true, "animation_length": 16.5, "bones": { "Tentacle_6": { "rotation": [0, -27.5, 0], "position": [0, 0, 29] }, "part_01_87": { "scale": 0 } } }, "6": { "loop": true, "animation_length": 16.5, "bones": { "Tentacle_6": { "rotation": [0, -27.5, 0], "position": [0, 0, 29] }, "part_01_82": { "scale": 0 }, "part_01_84": { "scale": 0 }, "part_01_87": { "scale": 0 } } }, "7": { "loop": true, "animation_length": 16.5, "bones": { "Tentacle_6": { "rotation": [0, -15, 0], "position": [0, -101, -111], "scale": 0 }, "part_01_80": { "scale": 0 }, "part_01_84": { "scale": 0 }, "part_01_87": { "scale": 0 } } }, "8": { "loop": true, "animation_length": 16.5, "bones": { "Tentacle_6": { "rotation": [0, -15, 0], "position": [0, -56, -63], "scale": 0 }, "part_01_80": { "scale": 0 }, "part_01_84": { "scale": 0 }, "part_01_87": { "scale": 0 } } } }, "grab": { "loop": true, "bones": { "Tentacle_6": { "rotation": ["v.g_5_bend * 0 * v.g_5_weight", "(v.g_5_yaw * 0.65 + v.g_5_bend * 0) * v.g_5_weight", "(v.g_5_pitch * 0.65 + v.g_5_bend * 0) * v.g_5_weight"] }, "part_02_7": { "rotation": ["v.g_5_bend * 0 * v.g_5_weight", "(v.g_5_yaw * 0.07 + v.g_5_bend * 0) * v.g_5_weight", "(v.g_5_pitch * 0.07 + v.g_5_bend * 0) * v.g_5_weight"] }, "part_02_8": { "rotation": ["v.g_5_bend * 0 * v.g_5_weight", "(v.g_5_yaw * 0.07 + v.g_5_bend * 0) * v.g_5_weight", "(v.g_5_pitch * 0.07 + v.g_5_bend * 0) * v.g_5_weight"] }, "part_01_87": { "rotation": [0, 110, 0] }, "part_01_88": { "rotation": [0, 115, 0] } } }, "visibleVariants": [7, 8, 9, 10, 11, 12] }, { "id": "giant_right", "channel": "large_right", "slot": 5, "side": true, "joints": ["Big_Right", "Big_Right2", "Big_Right3", "Big_Right4", "Big_Right5", "Big_Right6", "Big_Right7", "Big_Right8", "Big_Right9", "Big_Right10", "Big_Right11", "Big_Right12", "Big_Right14", "Big_Right15"], "controls": [{ "name": "Big_Right", "yaw": 0.65, "pitch": 0.65, "bend": [0, 0, 0], "smack": { "yaw": 0.5, "pitch": 0.5, "bend": [0, 0, 0] }, "slam": { "yaw": 0.5, "pitch": 0.5, "bend": [0, 0, 0] }, "stab": { "yaw": 0.5, "pitch": 0.5, "bend": [0, 0, 0] } }, { "name": "Big_Right2", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0], "smack": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0] }, "slam": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0] }, "stab": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0] } }, { "name": "Big_Right3", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0], "smack": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0] }, "slam": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0] }, "stab": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0] } }, { "name": "Big_Right4", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, -6.363636363636363], "smack": { "yaw": 0.07, "pitch": 0.07, "bend": [-2, -2, -8.181818181818182] }, "slam": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, -9.090909090909092] }, "stab": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, -2.5454545454545454] } }, { "name": "Big_Right5", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, -6.363636363636363], "smack": { "yaw": 0.07, "pitch": 0.07, "bend": [2, 2, -8.181818181818182] }, "slam": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, -9.090909090909092] }, "stab": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, -2.5454545454545454] } }, { "name": "Big_Right6", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, -6.363636363636363], "smack": { "yaw": 0.07, "pitch": 0.07, "bend": [-2, -2, -8.181818181818182] }, "slam": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, -9.090909090909092] }, "stab": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, -2.5454545454545454] } }, { "name": "Big_Right7", "yaw": 0, "pitch": 0, "bend": [0, 0, -6.363636363636363], "smack": { "yaw": 0.018, "pitch": 0.018, "bend": [2, 2, -8.181818181818182] }, "slam": { "yaw": 0.018, "pitch": 0.03, "bend": [0, 0, -9.090909090909092] }, "stab": { "yaw": 0.025, "pitch": 0.018, "bend": [0, 0, -2.5454545454545454] } }, { "name": "Big_Right8", "yaw": 0, "pitch": 0, "bend": [0, 0, -6.363636363636363], "smack": { "yaw": 0.018, "pitch": 0.018, "bend": [-2, -2, -8.181818181818182] }, "slam": { "yaw": 0.018, "pitch": 0.03, "bend": [0, 0, -9.090909090909092] }, "stab": { "yaw": 0.025, "pitch": 0.018, "bend": [0, 0, -2.5454545454545454] } }, { "name": "Big_Right9", "yaw": 0, "pitch": 0, "bend": [0, 0, -6.363636363636363], "smack": { "yaw": 0.018, "pitch": 0.018, "bend": [2, 2, -8.181818181818182] }, "slam": { "yaw": 0.018, "pitch": 0.03, "bend": [0, 0, -9.090909090909092] }, "stab": { "yaw": 0.025, "pitch": 0.018, "bend": [0, 0, -2.5454545454545454] } }, { "name": "Big_Right10", "yaw": 0, "pitch": 0, "bend": [0, 0, -6.363636363636363], "smack": { "yaw": 0.018, "pitch": 0.018, "bend": [-2, -2, -8.181818181818182] }, "slam": { "yaw": 0.018, "pitch": 0.03, "bend": [0, 0, -9.090909090909092] }, "stab": { "yaw": 0.025, "pitch": 0.018, "bend": [0, 0, -2.5454545454545454] } }, { "name": "Big_Right11", "yaw": 0, "pitch": 0, "bend": [0, 0, -6.363636363636363], "smack": { "yaw": 0.018, "pitch": 0.018, "bend": [2, 2, -8.181818181818182] }, "slam": { "yaw": 0.018, "pitch": 0.03, "bend": [0, 0, -9.090909090909092] }, "stab": { "yaw": 0.025, "pitch": 0.018, "bend": [0, 0, -2.5454545454545454] } }, { "name": "Big_Right12", "yaw": 0, "pitch": 0, "bend": [0, 0, -6.363636363636363], "smack": { "yaw": 0.018, "pitch": 0.018, "bend": [-2, -2, -8.181818181818182] }, "slam": { "yaw": 0.018, "pitch": 0.03, "bend": [0, 0, -9.090909090909092] }, "stab": { "yaw": 0.025, "pitch": 0.018, "bend": [0, 0, -2.5454545454545454] } }, { "name": "Big_Right14", "yaw": 0, "pitch": 0, "bend": [0, 0, -6.363636363636363], "smack": { "yaw": 0.018, "pitch": 0.018, "bend": [2, 2, -8.181818181818182] }, "slam": { "yaw": 0.018, "pitch": 0.03, "bend": [0, 0, -9.090909090909092] }, "stab": { "yaw": 0.025, "pitch": 0.018, "bend": [0, 0, -2.5454545454545454] } }, { "name": "Big_Right15", "yaw": 0, "pitch": 0, "bend": [0, 0, -6.363636363636363], "smack": { "yaw": 0.018, "pitch": 0.018, "bend": [-2, -2, -8.181818181818182] }, "slam": { "yaw": 0.018, "pitch": 0.03, "bend": [0, 0, -9.090909090909092] }, "stab": { "yaw": 0.025, "pitch": 0.018, "bend": [0, 0, -2.5454545454545454] } }], "bones": [{ "name": "Big_Right", "parent": "skM0_witherstormStageC_tentaclesRight", "pivot": [-913.54829, 432.24314, 1007.98316], "rotation": [0, 0, 0] }, { "name": "skM0_witherstormStageC_tentaclesRight", "parent": "StageC_tentaclesRight", "pivot": [-803.57288, 415.63398, 1002.94789], "rotation": [0, 90, 0] }, { "name": "StageC_tentaclesRight", "parent": "huge_tentacles", "pivot": [-803.57288, 415.63398, 1002.94789], "rotation": [0, 0, 0] }, { "name": "huge_tentacles", "parent": "tentacles", "pivot": [-804.3283, 445.50178, 852.23395], "rotation": [0, 0, 0] }, { "name": "tentacles", "parent": "main_body", "pivot": [5204.28814, 372.8064, 895.54195], "rotation": [0, 0, 0] }, { "name": "main_body", "parent": "wither_storm", "pivot": [-24.76271, 42.17543, 868.24765], "rotation": [0, -90, 0] }, { "name": "wither_storm", "parent": null, "pivot": [-1.677, -34.1472, -2.6], "rotation": [0, 0, 0] }, { "name": "Big_Right2", "parent": "Big_Right", "pivot": [-1031.65591, 447.23476, 999.9192], "rotation": [0, 0, 0] }, { "name": "Big_Right3", "parent": "Big_Right2", "pivot": [-1142.46631, 449.55584, 999.9192], "rotation": [0, 0, 0] }, { "name": "Big_Right4", "parent": "Big_Right3", "pivot": [-1250.14934, 452.59299, 983.79129], "rotation": [0, 0, 0] }, { "name": "Big_Right5", "parent": "Big_Right4", "pivot": [-1385.42731, 435.25691, 983.79129], "rotation": [0, 0, 0] }, { "name": "Big_Right6", "parent": "Big_Right5", "pivot": [-1508.19579, 436.15342, 991.85525], "rotation": [0, 0, 0] }, { "name": "Big_Right7", "parent": "Big_Right6", "pivot": [-1641.38883, 434.0685, 983.79129], "rotation": [0, 0, 0] }, { "name": "Big_Right8", "parent": "Big_Right7", "pivot": [-1768.32715, 430.24736, 973.75243], "rotation": [0, 0, 0] }, { "name": "Big_Right9", "parent": "Big_Right8", "pivot": [-1900.47776, 425.73244, 981.81638], "rotation": [0, 0, 0] }, { "name": "Big_Right10", "parent": "Big_Right9", "pivot": [-2013.37307, 419.4777, 986.27811], "rotation": [0, 0, 0] }, { "name": "Big_Right11", "parent": "Big_Right10", "pivot": [-2095.05504, 425.45673, 987.39353], "rotation": [0, 0, 0] }, { "name": "Big_Right12", "parent": "Big_Right11", "pivot": [-2173.60964, 419.55066, 990.73982], "rotation": [0, 0, 0] }, { "name": "Big_Right14", "parent": "Big_Right12", "pivot": [-2247.86293, 410.50278, 991.85525], "rotation": [0, 0, 0] }, { "name": "Big_Right15", "parent": "Big_Right14", "pivot": [-2312.7179, 419.60004, 986.27811], "rotation": [0, 0, 0] }], "tip": [-2376.04342, 425.01592000000005, 986.3711250000001], "tipBone": "Big_Right15", "radius": 0.65519634375, "radii": [4.8700376549913145, 4.668773023732873, 4.382921135217102, 3.699576626194718, 5.1196627304522755, 3.4926072291840513, 3.283539322504773, 2.4568849262861923, 2.588349901973501, 1.9102970058935271, 1.6114053811060391, 1.4528033268224616, 1.4288871515361312, 0.8581700613174423], "idle": { "loop": true, "animation_length": 14, "bones": { "StageC_tentaclesRight": { "rotation": [-37.26495, 27.906, 30.90951], "position": [0, -15.53807, 19.19408] }, "skM0_witherstormStageC_tentaclesRight": { "rotation": { "3.625": { "pre": [6.45174, -5.13276, -39.26197], "post": [6.45174, -5.13276, -39.26197], "lerp_mode": "catmullrom" }, "5.2083": { "post": [7.8097, -2.62612, -57.42144], "lerp_mode": "catmullrom" }, "8.6667": { "post": [2.93254, -7.29845, -12.50782], "lerp_mode": "catmullrom" }, "9.4583": { "post": [3.67818, -7.37545, -16.35459], "lerp_mode": "catmullrom" }, "12.125": { "post": [5.19079, -6.40523, -27.83819], "lerp_mode": "catmullrom" }, "14.0": { "post": [6.8724, -4.55259, -43.8145], "lerp_mode": "catmullrom" } } }, "Big_Right": { "rotation": { "0.0": { "post": [0, 0, 13.71006], "lerp_mode": "catmullrom" }, "0.5": { "post": [0, 0, 15.99507], "lerp_mode": "catmullrom" }, "0.9167": { "post": [6.85503, -9.14004, 11.42505], "lerp_mode": "catmullrom" }, "2.6667": { "post": [6.02969, -9.70119, 16.03495], "lerp_mode": "catmullrom" }, "4.75": { "post": [7.6256, -8.50981, 6.83359], "lerp_mode": "catmullrom" }, "6.5833": { "post": [5.59837, -9.9544, 18.34648], "lerp_mode": "catmullrom" }, "8.0417": { "post": [8.00752, -8.12245, 4.3316], "lerp_mode": "catmullrom" }, "8.8333": { "post": [6.85503, -9.14004, 11.42505], "lerp_mode": "catmullrom" }, "10.3333": { "post": [5.59837, -9.9544, 18.34648], "lerp_mode": "catmullrom" }, "11.5": { "post": [7.6256, -8.50981, 6.83359], "lerp_mode": "catmullrom" }, "12.25": { "post": [8.66687, -7.44623, -0.01802], "lerp_mode": "catmullrom" }, "12.875": { "post": [15.19092, -7.8156, 2.2611], "lerp_mode": "catmullrom" }, "13.3333": { "post": [6.3411, -10.88624, 13.446], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 13.71006], "lerp_mode": "catmullrom" } } }, "Big_Right2": { "rotation": { "0.0": { "post": [0, 0, 15.99507], "lerp_mode": "catmullrom" }, "0.5": { "post": [0, 0, 9.14004], "lerp_mode": "catmullrom" }, "0.9167": { "post": [11.42505, 0, 4.57002], "lerp_mode": "catmullrom" }, "2.6667": { "post": [11.25682, -1.9687, 13.49763], "lerp_mode": "catmullrom" }, "3.625": { "post": [11.04739, -2.93516, 17.96925], "lerp_mode": "catmullrom" }, "5.2083": { "post": [11.38293, -0.98794, 9.03224], "lerp_mode": "catmullrom" }, "6.0833": { "post": [11.16246, -2.45416, 15.73248], "lerp_mode": "catmullrom" }, "6.8333": { "post": [22.4149, 1.88531, 25.12359], "lerp_mode": "catmullrom" }, "8.6667": { "post": [19.00272, 11.32365, 2.32756], "lerp_mode": "catmullrom" }, "9.4583": { "post": [19.30976, 11.80197, 1.78858], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 15.99507], "lerp_mode": "catmullrom" } } }, "Big_Right3": { "rotation": { "0.0": { "post": [6.85503, -6.85503, 15.99507], "lerp_mode": "catmullrom" }, "0.5": { "post": [7.93594, -5.56528, 6.88208], "lerp_mode": "catmullrom" }, "0.9167": { "post": [8.16922, -5.21525, 4.61203], "lerp_mode": "catmullrom" }, "1.7083": { "post": [1.31419, -5.21525, 4.61203], "lerp_mode": "catmullrom" }, "2.6667": { "post": [-6.70461, -5.37565, 16.09484], "lerp_mode": "catmullrom" }, "3.625": { "post": [-7.14521, -4.77272, 20.6463], "lerp_mode": "catmullrom" }, "5.2083": { "post": [-1.37813, -6.20295, 9.24799], "lerp_mode": "catmullrom" }, "6.0833": { "post": [-1.9157, -6.05916, 13.84725], "lerp_mode": "catmullrom" }, "6.8333": { "post": [-1.99006, 0.53622, 6.74639], "lerp_mode": "catmullrom" }, "9.4583": { "post": [-2.0292, 0.36078, 2.17957], "lerp_mode": "catmullrom" }, "10.375": { "post": [-15.63485, 1.29553, 11.21393], "lerp_mode": "catmullrom" }, "14.0": { "post": [6.85503, -6.85503, 15.99507], "lerp_mode": "catmullrom" } } }, "Big_Right4": { "rotation": { "0.0": { "post": [0, 0, 15.99507], "lerp_mode": "catmullrom" }, "0.5": { "post": [0, -9.14004, 11.42505], "lerp_mode": "catmullrom" }, "0.9167": { "post": [7.65976, -9.10491, 6.7849], "lerp_mode": "catmullrom" }, "1.7083": { "post": [7.90701, -15.88459, 5.74093], "lerp_mode": "catmullrom" }, "2.6667": { "post": [-8.13008, -8.57604, 20.87118], "lerp_mode": "catmullrom" }, "3.625": { "post": [-7.74912, -8.9212, 18.58049], "lerp_mode": "catmullrom" }, "5.2083": { "post": [2.19834, -9.56053, 13.98396], "lerp_mode": "catmullrom" }, "6.0833": { "post": [3.03125, -9.33229, 9.34431], "lerp_mode": "catmullrom" }, "8.6667": { "post": [3.53107, 0.2062, -2.15029], "lerp_mode": "catmullrom" }, "9.4583": { "post": [3.67998, 2.52529, 3.26257], "lerp_mode": "catmullrom" }, "10.375": { "post": [3.97754, 2.02384, 10.10572], "lerp_mode": "catmullrom" }, "11.5417": { "post": [-2.78656, 2.14737, 12.38921], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 15.99507], "lerp_mode": "catmullrom" } } }, "Big_Right5": { "rotation": { "0.0": { "post": [0, 0, 25.13511], "lerp_mode": "catmullrom" }, "0.5": { "post": [0, 0, 15.99507], "lerp_mode": "catmullrom" }, "0.9167": { "post": [0, 0, 2.28501], "lerp_mode": "catmullrom" }, "1.7083": { "post": [0, -9.14004, 2.28501], "lerp_mode": "catmullrom" }, "2.6667": { "post": [-4.68486, -12.45745, 30.46606], "lerp_mode": "catmullrom" }, "3.625": { "post": [-2.9598, -21.90483, 26.37273], "lerp_mode": "catmullrom" }, "5.2083": { "post": [-2.75493, 10.04066, 24.64397], "lerp_mode": "catmullrom" }, "6.0833": { "post": [-4.47234, 9.40878, 15.36581], "lerp_mode": "catmullrom" }, "6.8333": { "post": [0.44411, 8.21887, 3.83912], "lerp_mode": "catmullrom" }, "8.6667": { "post": [-0.41506, 1.91353, 5.45353], "lerp_mode": "catmullrom" }, "9.4583": { "post": [-0.78606, -0.80923, 6.15067], "lerp_mode": "catmullrom" }, "10.375": { "post": [-12.0816, -2.7393, 8.6791], "lerp_mode": "catmullrom" }, "11.5417": { "post": [-12.53972, -8.43362, 24.17569], "lerp_mode": "catmullrom" }, "12.125": { "post": [-12.38157, -1.77119, 22.55333], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 25.13511], "lerp_mode": "catmullrom" } } }, "Big_Right6": { "rotation": { "0.0": { "post": [-11.42505, 0, 20.56509], "lerp_mode": "catmullrom" }, "0.9167": { "post": [-11.14261, -7.40312, 8.13126], "lerp_mode": "catmullrom" }, "1.7083": { "post": [-4.24698, 1.70675, 7.38714], "lerp_mode": "catmullrom" }, "2.6667": { "post": [-26.16849, -24.82502, 18.67115], "lerp_mode": "catmullrom" }, "3.625": { "post": [-13.64325, -11.51851, 25.04715], "lerp_mode": "catmullrom" }, "4.0417": { "post": [-6.78822, -11.51851, 25.04715], "lerp_mode": "catmullrom" }, "5.2083": { "post": [-5.20971, -12.30325, 18.05682], "lerp_mode": "catmullrom" }, "6.0833": { "post": [-2.37495, -13.13347, 6.3159], "lerp_mode": "catmullrom" }, "8.6667": { "post": [-1.58729, -4.66549, -1.49676], "lerp_mode": "catmullrom" }, "9.4583": { "post": [-2.37462, -1.6177, 8.08564], "lerp_mode": "catmullrom" }, "10.375": { "post": [-2.71211, -0.94829, 21.78358], "lerp_mode": "catmullrom" }, "11.8333": { "post": [-2.82734, 15.02476, 20.93362], "lerp_mode": "catmullrom" }, "12.5833": { "post": [-2.71815, 3.6156, 21.54674], "lerp_mode": "catmullrom" }, "14.0": { "post": [-11.42505, 0, 20.56509], "lerp_mode": "catmullrom" } } }, "Big_Right7": { "rotation": { "0.0": { "post": [0, 0, 18.28008], "lerp_mode": "catmullrom" }, "0.5": { "post": [11.33034, -1.47966, 24.9744], "lerp_mode": "catmullrom" }, "0.9167": { "post": [11.04739, -2.93516, 31.67931], "lerp_mode": "catmullrom" }, "1.7083": { "post": [11.42505, 0, 18.28008], "lerp_mode": "catmullrom" }, "2.6667": { "post": [-3.95407, 19.73709, 27.18879], "lerp_mode": "catmullrom" }, "3.625": { "post": [-8.33641, 3.69533, 7.87814], "lerp_mode": "catmullrom" }, "4.0417": { "post": [-5.70389, 7.12055, 32.91936], "lerp_mode": "catmullrom" }, "5.2083": { "post": [-7.95789, -0.11213, 13.09966], "lerp_mode": "catmullrom" }, "6.0833": { "post": [-7.9184, -0.80264, 8.5819], "lerp_mode": "catmullrom" }, "6.8333": { "post": [-7.87636, -1.14598, 6.32244], "lerp_mode": "catmullrom" }, "8.9167": { "post": [-8.8418, -5.65939, -1.50672], "lerp_mode": "catmullrom" }, "9.8333": { "post": [-14.59817, -24.80185, 19.72095], "lerp_mode": "catmullrom" }, "10.4167": { "post": [-16.76706, -23.45257, 24.59609], "lerp_mode": "catmullrom" }, "11.0": { "post": [-14.73078, -5.09242, 13.85487], "lerp_mode": "catmullrom" }, "11.5833": { "post": [-16.66072, 25.55822, 4.36257], "lerp_mode": "catmullrom" }, "12.3333": { "post": [-14.73078, -5.09242, 13.85487], "lerp_mode": "catmullrom" }, "12.9583": { "post": [-16.18529, -22.59851, 19.33873], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 18.28008], "lerp_mode": "catmullrom" } } }, "Big_Right8": { "rotation": { "0.0": { "post": [0, 15.99507, 4.57002], "lerp_mode": "catmullrom" }, "0.5": { "post": [5.39633, -0.90579, 21.97327], "lerp_mode": "catmullrom" }, "1.7083": { "post": [5.47137, 0.04329, 12.8822], "lerp_mode": "catmullrom" }, "2.6667": { "post": [-13.74032, 25.32201, -14.79377], "lerp_mode": "catmullrom" }, "3.625": { "post": [35.49495, -12.41738, -5.30102], "lerp_mode": "catmullrom" }, "4.0417": { "post": [34.52426, -15.25124, -1.58627], "lerp_mode": "catmullrom" }, "5.2083": { "post": [28.24241, -25.65248, 14.72053], "lerp_mode": "catmullrom" }, "6.0833": { "post": [30.19717, -23.23131, 10.37944], "lerp_mode": "catmullrom" }, "7.7917": { "post": [93.06652, -37.10382, -40.30389], "lerp_mode": "catmullrom" }, "8.5833": { "post": [96.54574, -43.00253, -32.04627], "lerp_mode": "catmullrom" }, "9.5": { "post": [34.05515, -49.3967, -5.30297], "lerp_mode": "catmullrom" }, "10.0833": { "post": [8.0293, -34.99699, 13.3671], "lerp_mode": "catmullrom" }, "10.6667": { "post": [5.48641, 10.8449, 14.99488], "lerp_mode": "catmullrom" }, "11.25": { "post": [5.37644, -2.79234, 13.57529], "lerp_mode": "catmullrom" }, "12.0": { "post": [4.89858, -10.50797, 22.04941], "lerp_mode": "catmullrom" }, "12.625": { "post": [5.62643, -28.6981, 20.08898], "lerp_mode": "catmullrom" }, "13.0833": { "post": [29.51709, 8.20956, -1.42874], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 15.99507, 4.57002], "lerp_mode": "catmullrom" } } }, "Big_Right9": { "rotation": { "0.0": { "post": [0, 15.99507, 9.14004], "lerp_mode": "catmullrom" }, "0.5": { "post": [7.57108, 14.1394, 35.30525], "lerp_mode": "catmullrom" }, "1.7083": { "post": [-6.77881, 41.82482, 14.59366], "lerp_mode": "catmullrom" }, "2.6667": { "post": [-5.14705, 21.38712, 17.41374], "lerp_mode": "catmullrom" }, "3.625": { "post": [-3.97484, -2.89695, 1.35517], "lerp_mode": "catmullrom" }, "4.0417": { "post": [-4.2117, -2.53988, 5.91738], "lerp_mode": "catmullrom" }, "5.2083": { "post": [-4.72416, -1.36492, 19.58684], "lerp_mode": "catmullrom" }, "6.0833": { "post": [-4.907, -0.31165, 30.96489], "lerp_mode": "catmullrom" }, "6.8333": { "post": [-4.97704, 8.78793, 30.10188], "lerp_mode": "catmullrom" }, "7.9583": { "post": [1.19611, -23.68421, 19.55927], "lerp_mode": "catmullrom" }, "8.75": { "post": [3.77273, -27.89353, 15.24236], "lerp_mode": "catmullrom" }, "9.6667": { "post": [-0.0629, -39.72487, 4.05208], "lerp_mode": "catmullrom" }, "10.25": { "post": [-0.05078, -23.72981, 4.03104], "lerp_mode": "catmullrom" }, "10.8333": { "post": [-0.0465, -10.01976, 4.01765], "lerp_mode": "catmullrom" }, "11.4167": { "post": [-0.04623, 8.26031, 4.00155], "lerp_mode": "catmullrom" }, "12.1667": { "post": [1.03099, 3.62596, 10.85091], "lerp_mode": "catmullrom" }, "12.7917": { "post": [1.08476, -16.93504, 10.43482], "lerp_mode": "catmullrom" }, "13.25": { "post": [6.00424, 2.35642, -4.19295], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 15.99507, 9.14004], "lerp_mode": "catmullrom" } } }, "Big_Right10": { "rotation": { "0.0": { "post": [5.23277, 26.96193, 10.51871], "lerp_mode": "catmullrom" }, "0.5": { "post": [-0.48956, 10.483, 23.03848], "lerp_mode": "catmullrom" }, "0.9167": { "post": [1.3627, 10.4066, 32.36353], "lerp_mode": "catmullrom" }, "1.7083": { "post": [1.43465, 19.5434, 32.61763], "lerp_mode": "catmullrom" }, "2.6667": { "post": [-5.67085, 4.79643, 7.38917], "lerp_mode": "catmullrom" }, "3.625": { "post": [-5.85108, 2.02347, 3.08959], "lerp_mode": "catmullrom" }, "4.0417": { "post": [-5.53864, 2.76851, 9.91122], "lerp_mode": "catmullrom" }, "5.2083": { "post": [12.62651, 2.52475, 7.63634], "lerp_mode": "catmullrom" }, "6.0833": { "post": [12.72193, 1.97705, 9.85679], "lerp_mode": "catmullrom" }, "6.8333": { "post": [13.02221, -11.32548, 6.51638], "lerp_mode": "catmullrom" }, "9.4583": { "post": [13.94237, -10.16115, 2.00236], "lerp_mode": "catmullrom" }, "11.2083": { "post": [13.91816, 9.69816, 7.37622], "lerp_mode": "catmullrom" }, "11.9583": { "post": [13.67911, -1.33556, 4.39654], "lerp_mode": "catmullrom" }, "12.625": { "post": [14.23479, -14.567, 0.75339], "lerp_mode": "catmullrom" }, "13.0417": { "post": [14.52481, -3.30565, -5.63049], "lerp_mode": "catmullrom" }, "14.0": { "post": [5.23277, 26.96193, 10.51871], "lerp_mode": "catmullrom" } } }, "Big_Right11": { "rotation": { "0.0": { "post": [0, 11.42505, 6.85503], "lerp_mode": "catmullrom" }, "1.7083": { "post": [2.65057, 20.27902, 19.01915], "lerp_mode": "catmullrom" }, "2.6667": { "post": [2.47371, 6.58516, 18.32796], "lerp_mode": "catmullrom" }, "3.625": { "post": [1.617, 2.7382, -0.1729], "lerp_mode": "catmullrom" }, "5.2083": { "post": [1.11663, 2.97734, -9.32348], "lerp_mode": "catmullrom" }, "6.0833": { "post": [1.96067, 2.50375, 6.68672], "lerp_mode": "catmullrom" }, "6.8333": { "post": [2.02518, -13.47991, 6.07718], "lerp_mode": "catmullrom" }, "10.0417": { "post": [1.95845, 0.22034, 6.60122], "lerp_mode": "catmullrom" }, "11.2083": { "post": [2.00782, 11.63726, 7.03569], "lerp_mode": "catmullrom" }, "12.5833": { "post": [2.05067, -15.7632, 5.98471], "lerp_mode": "catmullrom" }, "13.0417": { "post": [4.83198, -15.16127, -3.54919], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 11.42505, 6.85503], "lerp_mode": "catmullrom" } } }, "Big_Right12": { "rotation": { "0.0": { "post": [0, 0, 9.14004], "lerp_mode": "catmullrom" }, "0.5": { "post": [0, 0, 2.28501], "lerp_mode": "catmullrom" }, "1.7083": { "post": [0, 6.85503, 11.42505], "lerp_mode": "catmullrom" }, "3.625": { "post": [-1.18707, -0.10295, 2.36398], "lerp_mode": "catmullrom" }, "5.2083": { "post": [-1.18145, -0.15463, 0.07955], "lerp_mode": "catmullrom" }, "6.8333": { "post": [-1.22408, -13.86112, 0.39634], "lerp_mode": "catmullrom" }, "9.4583": { "post": [-23.71678, -10.00504, 8.90574], "lerp_mode": "catmullrom" }, "10.0417": { "post": [-23.25451, 0.29798, 3.93864], "lerp_mode": "catmullrom" }, "12.5833": { "post": [-24.19007, -14.10582, 10.9781], "lerp_mode": "catmullrom" }, "13.0417": { "post": [-21.52978, -10.78749, 1.61843], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 9.14004], "lerp_mode": "catmullrom" } } }, "Big_Right14": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "5.2083": { "post": [0, 0, -4.57002], "lerp_mode": "catmullrom" }, "9.4583": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" } } } } }, "idle55": { "loop": true, "animation_length": 14, "bones": { "StageC_tentaclesRight": { "rotation": [-40.7711, 30.5316, 33.8177], "position": [0, -17, 21] }, "skM0_witherstormStageC_tentaclesRight": { "rotation": { "3.625": { "pre": [7.05877, -5.61569, -42.95602], "post": [7.05877, -5.61569, -42.95602], "lerp_mode": "catmullrom" }, "5.2083": { "post": [8.54449, -2.8732, -62.82406], "lerp_mode": "catmullrom" }, "8.6667": { "post": [3.20845, -7.98514, -13.68465], "lerp_mode": "catmullrom" }, "9.4583": { "post": [4.02425, -8.06939, -17.89335], "lerp_mode": "catmullrom" }, "12.125": { "post": [5.67918, -7.00788, -30.45741], "lerp_mode": "catmullrom" }, "14.0": { "post": [7.519, -4.98093, -47.93688], "lerp_mode": "catmullrom" } } }, "Big_Right": { "rotation": { "0.0": { "post": [0, 0, 15], "lerp_mode": "catmullrom" }, "0.5": { "post": [0, 0, 17.5], "lerp_mode": "catmullrom" }, "0.9167": { "post": [7.5, -10, 12.5], "lerp_mode": "catmullrom" }, "2.6667": { "post": [6.59701, -10.61395, 17.54363], "lerp_mode": "catmullrom" }, "4.75": { "post": [8.34307, -9.31047, 7.47654], "lerp_mode": "catmullrom" }, "6.5833": { "post": [6.1251, -10.89098, 20.07265], "lerp_mode": "catmullrom" }, "8.0417": { "post": [8.76092, -8.88667, 4.73915], "lerp_mode": "catmullrom" }, "8.8333": { "post": [7.5, -10, 12.5], "lerp_mode": "catmullrom" }, "10.3333": { "post": [6.1251, -10.89098, 20.07265], "lerp_mode": "catmullrom" }, "11.5": { "post": [8.34307, -9.31047, 7.47654], "lerp_mode": "catmullrom" }, "12.25": { "post": [9.48231, -8.14682, -0.01972], "lerp_mode": "catmullrom" }, "12.875": { "post": [16.62019, -8.55095, 2.47384], "lerp_mode": "catmullrom" }, "13.3333": { "post": [6.93772, -11.9105, 14.7111], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 15], "lerp_mode": "catmullrom" } } }, "Big_Right2": { "rotation": { "0.0": { "post": [0, 0, 17.5], "lerp_mode": "catmullrom" }, "0.5": { "post": [0, 0, 10], "lerp_mode": "catmullrom" }, "0.9167": { "post": [12.5, 0, 5], "lerp_mode": "catmullrom" }, "2.6667": { "post": [12.31594, -2.15393, 14.76758], "lerp_mode": "catmullrom" }, "3.625": { "post": [12.08681, -3.21132, 19.65993], "lerp_mode": "catmullrom" }, "5.2083": { "post": [12.45392, -1.08089, 9.88206], "lerp_mode": "catmullrom" }, "6.0833": { "post": [12.2127, -2.68507, 17.2127], "lerp_mode": "catmullrom" }, "6.8333": { "post": [24.52385, 2.06269, 27.4874], "lerp_mode": "catmullrom" }, "8.6667": { "post": [20.79063, 12.38906, 2.54655], "lerp_mode": "catmullrom" }, "9.4583": { "post": [21.12656, 12.91238, 1.95686], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 17.5], "lerp_mode": "catmullrom" } } }, "Big_Right3": { "rotation": { "0.0": { "post": [7.5, -7.5, 17.5], "lerp_mode": "catmullrom" }, "0.5": { "post": [8.68261, -6.0889, 7.5296], "lerp_mode": "catmullrom" }, "0.9167": { "post": [8.93784, -5.70594, 5.04596], "lerp_mode": "catmullrom" }, "1.7083": { "post": [1.43784, -5.70594, 5.04596], "lerp_mode": "catmullrom" }, "2.6667": { "post": [-7.33543, -5.88143, 17.60916], "lerp_mode": "catmullrom" }, "3.625": { "post": [-7.81748, -5.22177, 22.58885], "lerp_mode": "catmullrom" }, "5.2083": { "post": [-1.50779, -6.78657, 10.11811], "lerp_mode": "catmullrom" }, "6.0833": { "post": [-2.09594, -6.62925, 15.1501], "lerp_mode": "catmullrom" }, "6.8333": { "post": [-2.1773, 0.58667, 7.38114], "lerp_mode": "catmullrom" }, "9.4583": { "post": [-2.22012, 0.39472, 2.38464], "lerp_mode": "catmullrom" }, "10.375": { "post": [-17.10589, 1.41742, 12.26902], "lerp_mode": "catmullrom" }, "14.0": { "post": [7.5, -7.5, 17.5], "lerp_mode": "catmullrom" } } }, "Big_Right4": { "rotation": { "0.0": { "post": [0, 0, 17.5], "lerp_mode": "catmullrom" }, "0.5": { "post": [0, -10, 12.5], "lerp_mode": "catmullrom" }, "0.9167": { "post": [8.38045, -9.96156, 7.42327], "lerp_mode": "catmullrom" }, "1.7083": { "post": [8.65096, -17.37913, 6.28108], "lerp_mode": "catmullrom" }, "2.6667": { "post": [-8.89502, -9.38294, 22.83489], "lerp_mode": "catmullrom" }, "3.625": { "post": [-8.47821, -9.76057, 20.32867], "lerp_mode": "catmullrom" }, "5.2083": { "post": [2.40517, -10.46005, 15.29967], "lerp_mode": "catmullrom" }, "6.0833": { "post": [3.31645, -10.21034, 10.22349], "lerp_mode": "catmullrom" }, "8.6667": { "post": [3.8633, 0.2256, -2.35261], "lerp_mode": "catmullrom" }, "9.4583": { "post": [4.02622, 2.76289, 3.56954], "lerp_mode": "catmullrom" }, "10.375": { "post": [4.35178, 2.21426, 11.05654], "lerp_mode": "catmullrom" }, "11.5417": { "post": [-3.04874, 2.34941, 13.55487], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 17.5], "lerp_mode": "catmullrom" } } }, "Big_Right5": { "rotation": { "0.0": { "post": [0, 0, 27.5], "lerp_mode": "catmullrom" }, "0.5": { "post": [0, 0, 17.5], "lerp_mode": "catmullrom" }, "0.9167": { "post": [0, 0, 2.5], "lerp_mode": "catmullrom" }, "1.7083": { "post": [0, -10, 2.5], "lerp_mode": "catmullrom" }, "2.6667": { "post": [-5.12564, -13.62954, 33.33252], "lerp_mode": "catmullrom" }, "3.625": { "post": [-3.23828, -23.96579, 28.85406], "lerp_mode": "catmullrom" }, "5.2083": { "post": [-3.01413, 10.98536, 26.96265], "lerp_mode": "catmullrom" }, "6.0833": { "post": [-4.89313, 10.29403, 16.81154], "lerp_mode": "catmullrom" }, "6.8333": { "post": [0.4859, 8.99216, 4.20033], "lerp_mode": "catmullrom" }, "8.6667": { "post": [-0.45411, 2.09357, 5.96664], "lerp_mode": "catmullrom" }, "9.4583": { "post": [-0.86002, -0.88537, 6.72937], "lerp_mode": "catmullrom" }, "10.375": { "post": [-13.21832, -2.99703, 9.49569], "lerp_mode": "catmullrom" }, "11.5417": { "post": [-13.71955, -9.22712, 26.45031], "lerp_mode": "catmullrom" }, "12.125": { "post": [-13.54652, -1.93784, 24.67531], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 27.5], "lerp_mode": "catmullrom" } } }, "Big_Right6": { "rotation": { "0.0": { "post": [-12.5, 0, 22.5], "lerp_mode": "catmullrom" }, "0.9167": { "post": [-12.19099, -8.09966, 8.89631], "lerp_mode": "catmullrom" }, "1.7083": { "post": [-4.64657, 1.86733, 8.08217], "lerp_mode": "catmullrom" }, "2.6667": { "post": [-28.63061, -27.16073, 20.42786], "lerp_mode": "catmullrom" }, "3.625": { "post": [-14.9269, -12.60225, 27.40376], "lerp_mode": "catmullrom" }, "4.0417": { "post": [-7.4269, -12.60225, 27.40376], "lerp_mode": "catmullrom" }, "5.2083": { "post": [-5.69988, -13.46083, 19.75573], "lerp_mode": "catmullrom" }, "6.0833": { "post": [-2.5984, -14.36916, 6.91014], "lerp_mode": "catmullrom" }, "8.6667": { "post": [-1.73663, -5.10445, -1.63759], "lerp_mode": "catmullrom" }, "9.4583": { "post": [-2.59804, -1.76991, 8.8464], "lerp_mode": "catmullrom" }, "10.375": { "post": [-2.96729, -1.03751, 23.83313], "lerp_mode": "catmullrom" }, "11.8333": { "post": [-3.09336, 16.4384, 22.9032], "lerp_mode": "catmullrom" }, "12.5833": { "post": [-2.97389, 3.95578, 23.57401], "lerp_mode": "catmullrom" }, "14.0": { "post": [-12.5, 0, 22.5], "lerp_mode": "catmullrom" } } }, "Big_Right7": { "rotation": { "0.0": { "post": [0, 0, 20], "lerp_mode": "catmullrom" }, "0.5": { "post": [12.39638, -1.61888, 27.32417], "lerp_mode": "catmullrom" }, "0.9167": { "post": [12.08681, -3.21132, 34.65993], "lerp_mode": "catmullrom" }, "1.7083": { "post": [12.5, 0, 20], "lerp_mode": "catmullrom" }, "2.6667": { "post": [-4.3261, 21.5941, 29.7469], "lerp_mode": "catmullrom" }, "3.625": { "post": [-9.12076, 4.04301, 8.61937], "lerp_mode": "catmullrom" }, "4.0417": { "post": [-6.24055, 7.7905, 36.01665], "lerp_mode": "catmullrom" }, "5.2083": { "post": [-8.70662, -0.12268, 14.33217], "lerp_mode": "catmullrom" }, "6.0833": { "post": [-8.66342, -0.87816, 9.38935], "lerp_mode": "catmullrom" }, "6.8333": { "post": [-8.61742, -1.2538, 6.9173], "lerp_mode": "catmullrom" }, "8.9167": { "post": [-9.6737, -6.19187, -1.64848], "lerp_mode": "catmullrom" }, "9.8333": { "post": [-15.97167, -27.13538, 21.57644], "lerp_mode": "catmullrom" }, "10.4167": { "post": [-18.34462, -25.65915, 26.91026], "lerp_mode": "catmullrom" }, "11.0": { "post": [-16.11676, -5.57155, 15.15843], "lerp_mode": "catmullrom" }, "11.5833": { "post": [-18.22828, 27.96292, 4.77303], "lerp_mode": "catmullrom" }, "12.3333": { "post": [-16.11676, -5.57155, 15.15843], "lerp_mode": "catmullrom" }, "12.9583": { "post": [-17.70812, -24.72474, 21.15826], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 20], "lerp_mode": "catmullrom" } } }, "Big_Right8": { "rotation": { "0.0": { "post": [0, 17.5, 5], "lerp_mode": "catmullrom" }, "0.5": { "post": [5.90405, -0.99101, 24.04067], "lerp_mode": "catmullrom" }, "1.7083": { "post": [5.98616, 0.04736, 14.09425], "lerp_mode": "catmullrom" }, "2.6667": { "post": [-15.03311, 27.70448, -16.18567], "lerp_mode": "catmullrom" }, "3.625": { "post": [38.83457, -13.5857, -5.79978], "lerp_mode": "catmullrom" }, "4.0417": { "post": [37.77255, -16.68619, -1.73552], "lerp_mode": "catmullrom" }, "5.2083": { "post": [30.89966, -28.06605, 16.10554], "lerp_mode": "catmullrom" }, "6.0833": { "post": [33.03834, -25.41708, 11.35601], "lerp_mode": "catmullrom" }, "7.7917": { "post": [101.82288, -40.59481, -44.09597], "lerp_mode": "catmullrom" }, "8.5833": { "post": [105.62945, -47.04851, -35.06141], "lerp_mode": "catmullrom" }, "9.5": { "post": [37.2593, -54.04429, -5.80191], "lerp_mode": "catmullrom" }, "10.0833": { "post": [8.78475, -38.28976, 14.62477], "lerp_mode": "catmullrom" }, "10.6667": { "post": [6.00261, 11.86526, 16.4057], "lerp_mode": "catmullrom" }, "11.25": { "post": [5.88229, -3.05506, 14.85255], "lerp_mode": "catmullrom" }, "12.0": { "post": [5.35947, -11.49663, 24.12397], "lerp_mode": "catmullrom" }, "12.625": { "post": [6.1558, -31.39822, 21.97909], "lerp_mode": "catmullrom" }, "13.0833": { "post": [32.29427, 8.98197, -1.56317], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 17.5, 5], "lerp_mode": "catmullrom" } } }, "Big_Right9": { "rotation": { "0.0": { "post": [0, 17.5, 10], "lerp_mode": "catmullrom" }, "0.5": { "post": [8.28342, 15.46973, 38.62702], "lerp_mode": "catmullrom" }, "1.7083": { "post": [-7.41661, 45.76, 15.96674], "lerp_mode": "catmullrom" }, "2.6667": { "post": [-5.63132, 23.39937, 19.05215], "lerp_mode": "catmullrom" }, "3.625": { "post": [-4.34882, -3.16952, 1.48267], "lerp_mode": "catmullrom" }, "4.0417": { "post": [-4.60797, -2.77885, 6.47413], "lerp_mode": "catmullrom" }, "5.2083": { "post": [-5.16864, -1.49334, 21.42971], "lerp_mode": "catmullrom" }, "6.0833": { "post": [-5.36869, -0.34097, 33.87829], "lerp_mode": "catmullrom" }, "6.8333": { "post": [-5.44531, 9.61476, 32.93408], "lerp_mode": "catmullrom" }, "7.9583": { "post": [1.30865, -25.91259, 21.39954], "lerp_mode": "catmullrom" }, "8.75": { "post": [4.12769, -30.51795, 16.67647], "lerp_mode": "catmullrom" }, "9.6667": { "post": [-0.06882, -43.46247, 4.43333], "lerp_mode": "catmullrom" }, "10.25": { "post": [-0.05556, -25.96248, 4.41031], "lerp_mode": "catmullrom" }, "10.8333": { "post": [-0.05088, -10.96249, 4.39566], "lerp_mode": "catmullrom" }, "11.4167": { "post": [-0.05058, 9.0375, 4.37804], "lerp_mode": "catmullrom" }, "12.1667": { "post": [1.12799, 3.96712, 11.87184], "lerp_mode": "catmullrom" }, "12.7917": { "post": [1.18682, -18.52841, 11.4166], "lerp_mode": "catmullrom" }, "13.25": { "post": [6.56916, 2.57813, -4.58745], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 17.5, 10], "lerp_mode": "catmullrom" } } }, "Big_Right10": { "rotation": { "0.0": { "post": [5.72511, 29.4987, 11.50839], "lerp_mode": "catmullrom" }, "0.5": { "post": [-0.53562, 11.46932, 25.2061], "lerp_mode": "catmullrom" }, "0.9167": { "post": [1.49091, 11.38573, 35.40852], "lerp_mode": "catmullrom" }, "1.7083": { "post": [1.56963, 21.38218, 35.68653], "lerp_mode": "catmullrom" }, "2.6667": { "post": [-6.2044, 5.24771, 8.0844], "lerp_mode": "catmullrom" }, "3.625": { "post": [-6.40159, 2.21385, 3.38028], "lerp_mode": "catmullrom" }, "4.0417": { "post": [-6.05975, 3.02899, 10.84374], "lerp_mode": "catmullrom" }, "5.2083": { "post": [13.8145, 2.7623, 8.35482], "lerp_mode": "catmullrom" }, "6.0833": { "post": [13.9189, 2.16306, 10.78419], "lerp_mode": "catmullrom" }, "6.8333": { "post": [14.24743, -12.39106, 7.12949], "lerp_mode": "catmullrom" }, "9.4583": { "post": [15.25417, -11.11718, 2.19076], "lerp_mode": "catmullrom" }, "11.2083": { "post": [15.22768, 10.61063, 8.07023], "lerp_mode": "catmullrom" }, "11.9583": { "post": [14.96614, -1.46122, 4.8102], "lerp_mode": "catmullrom" }, "12.625": { "post": [15.5741, -15.93757, 0.82427], "lerp_mode": "catmullrom" }, "13.0417": { "post": [15.89141, -3.61667, -6.16025], "lerp_mode": "catmullrom" }, "14.0": { "post": [5.72511, 29.4987, 11.50839], "lerp_mode": "catmullrom" } } }, "Big_Right11": { "rotation": { "0.0": { "post": [0, 12.5, 7.5], "lerp_mode": "catmullrom" }, "1.7083": { "post": [2.89995, 22.18701, 20.80861], "lerp_mode": "catmullrom" }, "2.6667": { "post": [2.70645, 7.20474, 20.05238], "lerp_mode": "catmullrom" }, "3.625": { "post": [1.76914, 2.99583, -0.18917], "lerp_mode": "catmullrom" }, "5.2083": { "post": [1.22169, 3.25747, -10.2007], "lerp_mode": "catmullrom" }, "6.0833": { "post": [2.14514, 2.73932, 7.31585], "lerp_mode": "catmullrom" }, "6.8333": { "post": [2.21572, -14.7482, 6.64896], "lerp_mode": "catmullrom" }, "10.0417": { "post": [2.14271, 0.24107, 7.22231], "lerp_mode": "catmullrom" }, "11.2083": { "post": [2.19673, 12.73218, 7.69766], "lerp_mode": "catmullrom" }, "12.5833": { "post": [2.24361, -17.24631, 6.54779], "lerp_mode": "catmullrom" }, "13.0417": { "post": [5.28661, -16.58775, -3.88312], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 12.5, 7.5], "lerp_mode": "catmullrom" } } }, "Big_Right12": { "rotation": { "0.0": { "post": [0, 0, 10], "lerp_mode": "catmullrom" }, "0.5": { "post": [0, 0, 2.5], "lerp_mode": "catmullrom" }, "1.7083": { "post": [0, 7.5, 12.5], "lerp_mode": "catmullrom" }, "3.625": { "post": [-1.29876, -0.11264, 2.5864], "lerp_mode": "catmullrom" }, "5.2083": { "post": [-1.29261, -0.16918, 0.08703], "lerp_mode": "catmullrom" }, "6.8333": { "post": [-1.33925, -15.16527, 0.43363], "lerp_mode": "catmullrom" }, "9.4583": { "post": [-25.94822, -10.94638, 9.74365], "lerp_mode": "catmullrom" }, "10.0417": { "post": [-25.44246, 0.32602, 4.30922], "lerp_mode": "catmullrom" }, "12.5833": { "post": [-26.46604, -15.433, 12.011], "lerp_mode": "catmullrom" }, "13.0417": { "post": [-23.55546, -11.80245, 1.7707], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 10], "lerp_mode": "catmullrom" } } }, "Big_Right14": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "5.2083": { "post": [0, 0, -5], "lerp_mode": "catmullrom" }, "9.4583": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" } } } } }, "damage": { "5": { "loop": true, "animation_length": 16.5, "bones": { "skM0_witherstormStageC_tentaclesRight": { "position": [-89, 0, 0] }, "Big_Right9": { "scale": 0 } } }, "6": { "loop": true, "animation_length": 16.5, "bones": { "skM0_witherstormStageC_tentaclesRight": { "position": [-89, 0, 0] }, "Big_Right7": { "scale": 0 }, "Big_Right8": { "scale": 0 } } }, "7": { "loop": true, "animation_length": 16.5, "bones": { "skM0_witherstormStageC_tentaclesRight": { "position": [-89, 0, 0] }, "Big_Right5": { "scale": 0 }, "Big_Right7": { "scale": 0 }, "Big_Right9": { "scale": 0 } } }, "8": { "loop": true, "animation_length": 16.5, "bones": { "skM0_witherstormStageC_tentaclesRight": { "position": [-89, 0, 0] }, "Big_Right5": { "scale": 0 }, "Big_Right7": { "scale": 0 }, "Big_Right9": { "scale": 0 } } } }, "smack": { "loop": "hold_on_last_frame", "animation_length": 6.9583, "anim_time_update": "v.g_6_smack_time", "bones": { "skM0_witherstormStageC_tentaclesRight": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "1.75": { "post": [-25.46147, -24.98678, -0.94052], "lerp_mode": "catmullrom" }, "3.0833": { "post": [-19.29485, -26.88085, 22.30274], "lerp_mode": "catmullrom" }, "5.2083": { "post": [-4.88825, -7.14525, 6.62787], "lerp_mode": "catmullrom" }, "6.5833": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.9583": [0, 0, 0] } }, "Big_Right": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "1.75": { "post": [0, 0, -19.7625], "lerp_mode": "catmullrom" }, "6.2917": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.875": [0, 0, 0] } }, "Big_Right2": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "1.75": { "post": [9.98234, -13.12436, -30.80374], "lerp_mode": "catmullrom" }, "6.2917": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.875": [0, 0, 0] } }, "Big_Right3": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "1.75": { "post": [0, -23.05625, -16.46875], "lerp_mode": "catmullrom" }, "3.75": { "post": [0, 19.7625, -16.46875], "lerp_mode": "catmullrom" }, "6.2917": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.875": [0, 0, 0] } }, "Big_Right4": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "1.75": { "post": [0, -13.175, -23.05625], "lerp_mode": "catmullrom" }, "3.75": { "post": [0, 16.46875, -23.05625], "lerp_mode": "catmullrom" }, "5.2917": { "post": [2.88319, -13.40792, -10.69713], "lerp_mode": "catmullrom" }, "6.2917": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.875": [0, 0, 0] } }, "Big_Right5": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "1.75": { "post": [29.64375, -32.9375, -29.64375], "lerp_mode": "catmullrom" }, "2.125": { "post": [-1.44564, -2.26838, 11.20353], "lerp_mode": "catmullrom" }, "3.75": { "post": [0, 39.525, -29.64375], "lerp_mode": "catmullrom" }, "5.2917": { "post": [7.59302, 32.10524, -11.53421], "lerp_mode": "catmullrom" }, "6.2917": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.875": [0, 0, 0] } }, "Big_Right6": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "1.75": { "post": [19.7625, -39.525, 26.35], "lerp_mode": "catmullrom" }, "2.125": { "post": [49.52958, -23.53679, 32.84161], "lerp_mode": "catmullrom" }, "3.75": { "post": [17.07166, 2.0961, 36.88572], "lerp_mode": "catmullrom" }, "6.2917": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.875": [0, 0, 0] } }, "Big_Right7": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "1.75": { "post": [39.525, -23.05625, 13.175], "lerp_mode": "catmullrom" }, "3.75": { "post": [30.56433, 27.65202, 6.43814], "lerp_mode": "catmullrom" }, "5.2917": { "post": [32.75205, 24.9679, 12.83954], "lerp_mode": "catmullrom" }, "6.2917": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.875": [0, 0, 0] } }, "Big_Right8": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "1.1667": { "post": [0, 0, 43.24035], "lerp_mode": "catmullrom" }, "1.75": { "post": [0, 0, 13.175], "lerp_mode": "catmullrom" }, "2.125": { "post": [2.00591, 2.6128, 42.88767], "lerp_mode": "catmullrom" }, "3.75": { "post": [0, 0, -26.35], "lerp_mode": "catmullrom" }, "5.2917": { "post": [0, 0, 39.525], "lerp_mode": "catmullrom" }, "6.2917": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.875": [0, 0, 0] } }, "Big_Right9": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "1.1667": { "post": [0, 0, 52.0149], "lerp_mode": "catmullrom" }, "1.75": { "post": [0, 0, 29.64375], "lerp_mode": "catmullrom" }, "2.125": { "post": [0, 0, 39.39325], "lerp_mode": "catmullrom" }, "3.75": { "post": [0, 0, 3.29375], "lerp_mode": "catmullrom" }, "5.2917": { "post": [0, 0, 32.9375], "lerp_mode": "catmullrom" }, "6.2917": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.875": [0, 0, 0] } }, "Big_Right10": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "0.4167": { "post": [0, 0, 36.85048], "lerp_mode": "catmullrom" }, "1.1667": { "post": [0, 0, 36.23125], "lerp_mode": "catmullrom" }, "2.125": { "post": [0, 0, 23.89945], "lerp_mode": "catmullrom" }, "2.6667": { "post": [0, 0, 14.55838], "lerp_mode": "catmullrom" }, "3.75": { "post": [0, 0, -9.88125], "lerp_mode": "catmullrom" }, "4.5833": { "post": [0, 0, -30.4606], "lerp_mode": "catmullrom" }, "5.2917": { "post": [0, 0, 32.9375], "lerp_mode": "catmullrom" }, "6.2917": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.875": [0, 0, 0] } }, "Big_Right11": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "0.4167": { "post": [0.2395, 0.5136, 39.86154], "lerp_mode": "catmullrom" }, "1.1667": { "post": [-0.01534, 17.46595, 19.62452], "lerp_mode": "catmullrom" }, "1.875": { "post": [0, -9.88125, 25.54133], "lerp_mode": "catmullrom" }, "2.125": { "post": [0, 0, 24.16295], "lerp_mode": "catmullrom" }, "2.6667": { "post": [0.12266, 0.55327, 9.26091], "lerp_mode": "catmullrom" }, "3.75": { "post": [0, 0, -32.9375], "lerp_mode": "catmullrom" }, "4.5833": { "post": [0.03267, -0.48952, -41.99896], "lerp_mode": "catmullrom" }, "5.2917": { "post": [0, 0, -3.29375], "lerp_mode": "catmullrom" }, "6.2917": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.875": [0, 0, 0] } }, "Big_Right12": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "0.4167": { "post": [0.34533, 2.62196, 24.8119], "lerp_mode": "catmullrom" }, "1.1667": { "post": [0.93552, 46.41161, 34.09807], "lerp_mode": "catmullrom" }, "1.875": { "post": [0, -46.1125, 32.28253], "lerp_mode": "catmullrom" }, "2.125": { "post": [0, 0, 20.7111], "lerp_mode": "catmullrom" }, "2.6667": { "post": [0.90483, 2.48504, 11.59673], "lerp_mode": "catmullrom" }, "3.75": { "post": [0, 0, -42.81875], "lerp_mode": "catmullrom" }, "5.0": { "post": [0.01366, -0.04333, -26.77595], "lerp_mode": "catmullrom" }, "5.2917": { "post": [0, 0, 36.23125], "lerp_mode": "catmullrom" }, "6.2917": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.875": [0, 0, 0] } }, "Big_Right14": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "0.4167": { "post": [0.87238, 1.67552, 40.07655], "lerp_mode": "catmullrom" }, "1.1667": { "post": [-0.05876, 34.06793, 13.33958], "lerp_mode": "catmullrom" }, "1.875": { "post": [0, -32.9375, 20.87512], "lerp_mode": "catmullrom" }, "2.125": { "post": [0, 0, 22.67418], "lerp_mode": "catmullrom" }, "2.6667": { "post": [0.489, 1.82462, 15.67953], "lerp_mode": "catmullrom" }, "3.75": { "post": [0, 0, -26.35], "lerp_mode": "catmullrom" }, "4.5833": { "post": [937e-5, -0.10706, -35.0912], "lerp_mode": "catmullrom" }, "5.0": { "post": [0.02269, -0.04867, -36.89651], "lerp_mode": "catmullrom" }, "5.2917": { "post": [0, 0, 9.88125], "lerp_mode": "catmullrom" }, "6.2917": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.875": [0, 0, 0] } }, "Big_Right15": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "0.4167": { "post": [0.79535, 1.91969, 32.20465], "lerp_mode": "catmullrom" }, "1.1667": { "post": [-0.05371, 35.49367, 8.49254], "lerp_mode": "catmullrom" }, "1.875": { "post": [0, -36.23125, 14.02646], "lerp_mode": "catmullrom" }, "2.125": { "post": [0, 0, 16.83765], "lerp_mode": "catmullrom" }, "2.6667": { "post": [0.53792, 2.00708, 25.73611], "lerp_mode": "catmullrom" }, "3.75": { "post": [0, 0, -3.29375], "lerp_mode": "catmullrom" }, "4.5833": { "post": [515e-5, -0.11811, -11.63796], "lerp_mode": "catmullrom" }, "5.0": { "post": [0.02727, -0.0524, -23.89684], "lerp_mode": "catmullrom" }, "5.2917": { "post": [0, 0, 26.35], "lerp_mode": "catmullrom" }, "6.2917": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.875": [0, 0, 0] } }, "StageC_tentaclesRight": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "1.2917": { "post": [-20, -75, 0], "lerp_mode": "catmullrom" }, "1.9167": { "post": [-20, -75, 0], "lerp_mode": "catmullrom" }, "6.875": [0, 0, 0] } } } }, "visibleVariants": [7, 8, 9, 10, 11, 12] }, { "id": "giant_left", "channel": "large_left", "slot": 6, "side": true, "joints": ["Big_Left", "Big_Left2", "Big_Left3", "Big_Left4", "Big_Left5", "Big_Left6", "Big_Left7", "Big_Left8", "Big_Left9", "Big_Left10", "Big_Left11", "Big_Left12", "Big_Left14", "Big_Left15"], "controls": [{ "name": "Big_Left", "yaw": 0.65, "pitch": 0.65, "bend": [0, 0, 0], "smack": { "yaw": 0.5, "pitch": 0.5, "bend": [0, 0, 0] }, "slam": { "yaw": 0.5, "pitch": 0.5, "bend": [0, 0, 0] }, "stab": { "yaw": 0.5, "pitch": 0.5, "bend": [0, 0, 0] } }, { "name": "Big_Left2", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0], "smack": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0] }, "slam": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0] }, "stab": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0] } }, { "name": "Big_Left3", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0], "smack": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0] }, "slam": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0] }, "stab": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 0] } }, { "name": "Big_Left4", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 6.363636363636363], "smack": { "yaw": 0.07, "pitch": 0.07, "bend": [2, 2, 8.181818181818182] }, "slam": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 9.090909090909092] }, "stab": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 2.5454545454545454] } }, { "name": "Big_Left5", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 6.363636363636363], "smack": { "yaw": 0.07, "pitch": 0.07, "bend": [-2, -2, 8.181818181818182] }, "slam": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 9.090909090909092] }, "stab": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 2.5454545454545454] } }, { "name": "Big_Left6", "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 6.363636363636363], "smack": { "yaw": 0.07, "pitch": 0.07, "bend": [2, 2, 8.181818181818182] }, "slam": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 9.090909090909092] }, "stab": { "yaw": 0.07, "pitch": 0.07, "bend": [0, 0, 2.5454545454545454] } }, { "name": "Big_Left7", "yaw": 0, "pitch": 0, "bend": [0, 0, 6.363636363636363], "smack": { "yaw": 0.018, "pitch": 0.018, "bend": [-2, -2, 8.181818181818182] }, "slam": { "yaw": 0.018, "pitch": 0.03, "bend": [0, 0, 9.090909090909092] }, "stab": { "yaw": 0.025, "pitch": 0.018, "bend": [0, 0, 2.5454545454545454] } }, { "name": "Big_Left8", "yaw": 0, "pitch": 0, "bend": [0, 0, 6.363636363636363], "smack": { "yaw": 0.018, "pitch": 0.018, "bend": [2, 2, 8.181818181818182] }, "slam": { "yaw": 0.018, "pitch": 0.03, "bend": [0, 0, 9.090909090909092] }, "stab": { "yaw": 0.025, "pitch": 0.018, "bend": [0, 0, 2.5454545454545454] } }, { "name": "Big_Left9", "yaw": 0, "pitch": 0, "bend": [0, 0, 6.363636363636363], "smack": { "yaw": 0.018, "pitch": 0.018, "bend": [-2, -2, 8.181818181818182] }, "slam": { "yaw": 0.018, "pitch": 0.03, "bend": [0, 0, 9.090909090909092] }, "stab": { "yaw": 0.025, "pitch": 0.018, "bend": [0, 0, 2.5454545454545454] } }, { "name": "Big_Left10", "yaw": 0, "pitch": 0, "bend": [0, 0, 6.363636363636363], "smack": { "yaw": 0.018, "pitch": 0.018, "bend": [2, 2, 8.181818181818182] }, "slam": { "yaw": 0.018, "pitch": 0.03, "bend": [0, 0, 9.090909090909092] }, "stab": { "yaw": 0.025, "pitch": 0.018, "bend": [0, 0, 2.5454545454545454] } }, { "name": "Big_Left11", "yaw": 0, "pitch": 0, "bend": [0, 0, 6.363636363636363], "smack": { "yaw": 0.018, "pitch": 0.018, "bend": [-2, -2, 8.181818181818182] }, "slam": { "yaw": 0.018, "pitch": 0.03, "bend": [0, 0, 9.090909090909092] }, "stab": { "yaw": 0.025, "pitch": 0.018, "bend": [0, 0, 2.5454545454545454] } }, { "name": "Big_Left12", "yaw": 0, "pitch": 0, "bend": [0, 0, 6.363636363636363], "smack": { "yaw": 0.018, "pitch": 0.018, "bend": [2, 2, 8.181818181818182] }, "slam": { "yaw": 0.018, "pitch": 0.03, "bend": [0, 0, 9.090909090909092] }, "stab": { "yaw": 0.025, "pitch": 0.018, "bend": [0, 0, 2.5454545454545454] } }, { "name": "Big_Left14", "yaw": 0, "pitch": 0, "bend": [0, 0, 6.363636363636363], "smack": { "yaw": 0.018, "pitch": 0.018, "bend": [-2, -2, 8.181818181818182] }, "slam": { "yaw": 0.018, "pitch": 0.03, "bend": [0, 0, 9.090909090909092] }, "stab": { "yaw": 0.025, "pitch": 0.018, "bend": [0, 0, 2.5454545454545454] } }, { "name": "Big_Left15", "yaw": 0, "pitch": 0, "bend": [0, 0, 6.363636363636363], "smack": { "yaw": 0.018, "pitch": 0.018, "bend": [2, 2, 8.181818181818182] }, "slam": { "yaw": 0.018, "pitch": 0.03, "bend": [0, 0, 9.090909090909092] }, "stab": { "yaw": 0.025, "pitch": 0.018, "bend": [0, 0, 2.5454545454545454] } }], "bones": [{ "name": "Big_Left", "parent": "skM0_witherstormStageC_tentaclesLeft", "pivot": [-776.45913, 462.52109, 737.44698], "rotation": [0, 0, 0] }, { "name": "skM0_witherstormStageC_tentaclesLeft", "parent": "StageC_tentaclesLeft", "pivot": [-830.35868, 486.14932, 726.58687], "rotation": [0, 90, 0] }, { "name": "StageC_tentaclesLeft", "parent": "huge_tentacles", "pivot": [-830.35868, 442.87137, 782.87203], "rotation": [0, 0, 0] }, { "name": "huge_tentacles", "parent": "tentacles", "pivot": [-804.3283, 445.50178, 852.23395], "rotation": [0, 0, 0] }, { "name": "tentacles", "parent": "main_body", "pivot": [5204.28814, 372.8064, 895.54195], "rotation": [0, 0, 0] }, { "name": "main_body", "parent": "wither_storm", "pivot": [-24.76271, 42.17543, 868.24765], "rotation": [0, -90, 0] }, { "name": "wither_storm", "parent": null, "pivot": [-1.677, -34.1472, -2.6], "rotation": [0, 0, 0] }, { "name": "Big_Left2", "parent": "Big_Left", "pivot": [-658.3515, 477.51271, 729.38302], "rotation": [0, 0, 0] }, { "name": "Big_Left3", "parent": "Big_Left2", "pivot": [-547.54111, 479.83379, 729.38302], "rotation": [0, 0, 0] }, { "name": "Big_Left4", "parent": "Big_Left3", "pivot": [-439.85807, 482.87094, 713.25511], "rotation": [0, 0, 0] }, { "name": "Big_Left5", "parent": "Big_Left4", "pivot": [-304.5801, 465.53486, 713.25511], "rotation": [0, 0, 0] }, { "name": "Big_Left6", "parent": "Big_Left5", "pivot": [-181.81162, 466.43137, 721.31907], "rotation": [0, 0, 0] }, { "name": "Big_Left7", "parent": "Big_Left6", "pivot": [-48.61858, 464.34645, 713.25511], "rotation": [0, 0, 0] }, { "name": "Big_Left8", "parent": "Big_Left7", "pivot": [78.31973, 460.52531, 703.21625], "rotation": [0, 0, 0] }, { "name": "Big_Left9", "parent": "Big_Left8", "pivot": [210.47034, 456.01039, 711.2802], "rotation": [0, 0, 0] }, { "name": "Big_Left10", "parent": "Big_Left9", "pivot": [323.36565, 449.75565, 715.74193], "rotation": [0, 0, 0] }, { "name": "Big_Left11", "parent": "Big_Left10", "pivot": [405.04762, 455.73468, 716.85735], "rotation": [0, 0, 0] }, { "name": "Big_Left12", "parent": "Big_Left11", "pivot": [483.60223, 449.82861, 720.20364], "rotation": [0, 0, 0] }, { "name": "Big_Left14", "parent": "Big_Left12", "pivot": [557.85551, 440.78073, 721.31907], "rotation": [0, 0, 0] }, { "name": "Big_Left15", "parent": "Big_Left14", "pivot": [622.71048, 449.87799, 715.74193], "rotation": [0, 0, 0] }], "tip": [686.03601, 455.29386999999997, 715.8349450000001], "tipBone": "Big_Left15", "radius": 0.65519634375, "radii": [4.870037677093911, 4.6687730316350144, 4.382921145560345, 3.699576510630083, 5.119662730452285, 3.4926071793207565, 3.283539298648835, 2.45688493021001, 2.5883498503804176, 1.910297079521021, 1.6114054132998965, 1.4528033598832804, 1.4288871515361357, 0.8581700386834172], "idle": { "loop": true, "animation_length": 14, "bones": { "StageC_tentaclesLeft": { "rotation": { "0.0": [88.12032, 0, 0], "2.6667": { "pre": [81.69527, 0, 0], "post": [81.69527, 0, 0], "lerp_mode": "catmullrom" }, "6.5": { "post": [75.40533, 0, 0], "lerp_mode": "catmullrom" }, "9.25": { "post": [87.69034, 0, 0], "lerp_mode": "catmullrom" }, "11.4167": { "post": [85.40533, 0, 0], "lerp_mode": "catmullrom" }, "13.3333": [88.12032, 0, 0] }, "position": [0, -68.5503, -36.56016] }, "Big_Left": { "rotation": { "0.0": { "post": [0, 0, 4.9996], "lerp_mode": "catmullrom" }, "2.2917": { "post": [0, 0, 6.85503], "lerp_mode": "catmullrom" }, "5.5": { "post": [0, 0, -9.14004], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 4.9996], "lerp_mode": "catmullrom" } } }, "Big_Left2": { "rotation": { "0.0": { "post": [-1.30703, 0.70378, -13.19822], "lerp_mode": "catmullrom" }, "4.75": { "post": [-0.11133, 9.03398, -5.28165], "lerp_mode": "catmullrom" }, "5.5": { "post": [0, 0, -4.57002], "lerp_mode": "catmullrom" }, "9.3333": { "post": [-1.38361, 11.31852, 6.54549], "lerp_mode": "catmullrom" }, "11.8333": { "post": [-1.67357, -0.78153, -13.82185], "lerp_mode": "catmullrom" }, "14.0": { "post": [-1.30703, 0.70378, -13.19822], "lerp_mode": "catmullrom" } } }, "Big_Left3": { "rotation": { "0.0": { "post": [-2.74201, 4.06732, -23.80066], "lerp_mode": "catmullrom" }, "4.6667": { "post": [0, 0, -4.57002], "lerp_mode": "catmullrom" }, "6.75": { "post": [-0.2416, 9.4265, -6.27877], "lerp_mode": "catmullrom" }, "9.3333": { "post": [0, 11.42366, -13.83363], "lerp_mode": "catmullrom" }, "11.0833": { "post": [-3.16989, 5.19624, -26.1677], "lerp_mode": "catmullrom" }, "13.2917": { "post": [-2.95177, 3.6601, -25.22147], "lerp_mode": "catmullrom" }, "14.0": { "post": [-2.74201, 4.06732, -23.80066], "lerp_mode": "catmullrom" } } }, "Big_Left4": { "rotation": { "0.0": { "post": [0, 11.42505, -18.28008], "lerp_mode": "catmullrom" }, "5.5833": { "post": [0, 11.42505, -18.28008], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 11.42505, -18.28008], "lerp_mode": "catmullrom" } } }, "Big_Left5": { "rotation": { "0.0": { "post": [1.53553, 3.50978, -28.83683], "lerp_mode": "catmullrom" }, "0.6667": { "post": [5.96822, 10.95141, -43.59961], "lerp_mode": "catmullrom" }, "4.25": { "post": [12.23885, 3.86984, -20.45992], "lerp_mode": "catmullrom" }, "5.8333": { "post": [0, 0, -20.56509], "lerp_mode": "catmullrom" }, "11.2917": { "post": [0, 0, -36.56016], "lerp_mode": "catmullrom" }, "13.6667": { "post": [0, 0, -22.8501], "lerp_mode": "catmullrom" }, "14.0": { "post": [1.53553, 3.50978, -28.83683], "lerp_mode": "catmullrom" } } }, "Big_Left6": { "rotation": { "0.0": { "post": [0, 0, -43.55229], "lerp_mode": "catmullrom" }, "0.9583": { "post": [0, 0, -43.41519], "lerp_mode": "catmullrom" }, "3.0833": { "post": [0, 0, -12.34819], "lerp_mode": "catmullrom" }, "5.5": { "post": [0, 0, -25.13511], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, -43.55229], "lerp_mode": "catmullrom" } } }, "Big_Left7": { "rotation": { "0.0": { "post": [0, 0, -20.56509], "lerp_mode": "catmullrom" }, "5.5": { "post": [0, 0, -20.56509], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, -20.56509], "lerp_mode": "catmullrom" } } }, "Big_Left8": { "rotation": { "0.0": { "post": [0, 0, -0.01828], "lerp_mode": "catmullrom" }, "0.9583": { "post": [0, 0, 0.15538], "lerp_mode": "catmullrom" }, "5.5": { "post": [0, 0, -34.27515], "lerp_mode": "catmullrom" }, "9.7083": { "post": [0, 0, -18.28008], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, -0.01828], "lerp_mode": "catmullrom" } } }, "Big_Left9": { "rotation": { "0.0": { "post": [0, 0, 22.27428], "lerp_mode": "catmullrom" }, "1.0": { "post": [0, 0, 41.08448], "lerp_mode": "catmullrom" }, "1.8333": { "post": [0, 0, 17.2107], "lerp_mode": "catmullrom" }, "4.25": { "post": [0, 0, -19.46829], "lerp_mode": "catmullrom" }, "5.5": { "post": [0, 0, 2.28501], "lerp_mode": "catmullrom" }, "11.8333": { "post": [0, 0, -6.85503], "lerp_mode": "catmullrom" }, "12.375": { "post": [0, 0, -15.99507], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 22.27428], "lerp_mode": "catmullrom" } } }, "Big_Left10": { "rotation": { "0.0": { "post": [0, 0, 35.06119], "lerp_mode": "catmullrom" }, "1.0833": { "post": [0, 0, 66.81369], "lerp_mode": "catmullrom" }, "2.125": { "post": [0, 0, 23.24312], "lerp_mode": "catmullrom" }, "4.4167": { "post": [0, 0, -5.89533], "lerp_mode": "catmullrom" }, "5.5": { "post": [0, 0, 20.56509], "lerp_mode": "catmullrom" }, "11.5833": { "post": [0, 0, -4.57002], "lerp_mode": "catmullrom" }, "12.9583": { "post": [0, 0, -0.85002], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 35.06119], "lerp_mode": "catmullrom" } } }, "Big_Left11": { "rotation": { "0.0": { "post": [0, 0, 13.23478], "lerp_mode": "catmullrom" }, "1.1667": { "post": [0, 0, 36.95318], "lerp_mode": "catmullrom" }, "2.2083": { "post": [0, 0, 16.24185], "lerp_mode": "catmullrom" }, "4.5": { "post": [0, 0, -17.08273], "lerp_mode": "catmullrom" }, "5.5": { "post": [0, 0, 15.99507], "lerp_mode": "catmullrom" }, "11.7917": { "post": [0, 0, -9.14004], "lerp_mode": "catmullrom" }, "12.9583": { "post": [0, 0, -9.56962], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 13.23478], "lerp_mode": "catmullrom" } } }, "Big_Left12": { "rotation": { "0.0": { "post": [0, 0, 5.14584], "lerp_mode": "catmullrom" }, "1.2917": { "post": [0, 0, 11.60785], "lerp_mode": "catmullrom" }, "4.5833": { "post": [0, 0, -12.88746], "lerp_mode": "catmullrom" }, "5.5": { "post": [0, 0, 18.28008], "lerp_mode": "catmullrom" }, "12.0833": { "post": [0, 0, -6.85503], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 5.14584], "lerp_mode": "catmullrom" } } }, "Big_Left14": { "rotation": { "0.0": { "post": [0, 0, 10.30997], "lerp_mode": "catmullrom" }, "1.375": { "post": [0, 0, 22.05492], "lerp_mode": "catmullrom" }, "4.7083": { "post": [0, 0, -15.21817], "lerp_mode": "catmullrom" }, "5.5": { "post": [0, 0, 15.99507], "lerp_mode": "catmullrom" }, "12.375": { "post": [0, 0, -6.85503], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 10.30997], "lerp_mode": "catmullrom" } } }, "Big_Left15": { "rotation": { "0.0": { "post": [0, 0, -3.72914], "lerp_mode": "catmullrom" }, "1.5": { "post": [0, 0, 10.08146], "lerp_mode": "catmullrom" }, "4.7917": { "post": [0, 0, -10.0449], "lerp_mode": "catmullrom" }, "5.5": { "post": [0, 0, 9.14004], "lerp_mode": "catmullrom" }, "12.375": { "post": [0, 0, -18.28008], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, -3.72914], "lerp_mode": "catmullrom" } } } } }, "idle55": { "loop": true, "animation_length": 14, "bones": { "StageC_tentaclesLeft": { "rotation": { "0.0": [80, 0, 0], "2.6667": { "pre": [67.5, 0, 0], "post": [67.5, 0, 0], "lerp_mode": "catmullrom" }, "6.5": { "post": [82.5, 0, 0], "lerp_mode": "catmullrom" }, "9.25": { "post": [85, 0, 0], "lerp_mode": "catmullrom" }, "11.4167": { "post": [82.5, 0, 0], "lerp_mode": "catmullrom" }, "13.4167": [80, 0, 0] }, "position": [0, -75, -40] }, "Big_Left": { "rotation": { "0.0": { "post": [0, 0, 5.47], "lerp_mode": "catmullrom" }, "2.2917": { "post": [0, 0, 7.5], "lerp_mode": "catmullrom" }, "5.5": { "post": [0, 0, -10], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 5.47], "lerp_mode": "catmullrom" } } }, "Big_Left2": { "rotation": { "0.0": { "post": [-1.43, 0.77, -14.44], "lerp_mode": "catmullrom" }, "4.75": { "post": [-0.1218, 9.88396, -5.77859], "lerp_mode": "catmullrom" }, "5.5": { "post": [0, 0, -5], "lerp_mode": "catmullrom" }, "9.3333": { "post": [-1.51379, 12.38345, 7.16134], "lerp_mode": "catmullrom" }, "11.8333": { "post": [-1.83103, -0.85506, -15.12231], "lerp_mode": "catmullrom" }, "14.0": { "post": [-1.43, 0.77, -14.44], "lerp_mode": "catmullrom" } } }, "Big_Left3": { "rotation": { "0.0": { "post": [-3, 4.45, -26.04], "lerp_mode": "catmullrom" }, "4.6667": { "post": [0, 0, -5], "lerp_mode": "catmullrom" }, "6.75": { "post": [-0.26433, 10.31341, -6.86952], "lerp_mode": "catmullrom" }, "9.3333": { "post": [0, 12.49848, -15.1352], "lerp_mode": "catmullrom" }, "11.0833": { "post": [-3.46814, 5.68514, -28.62974], "lerp_mode": "catmullrom" }, "13.2917": { "post": [-3.22949, 4.00447, -27.59449], "lerp_mode": "catmullrom" }, "14.0": { "post": [-3, 4.45, -26.04], "lerp_mode": "catmullrom" } } }, "Big_Left4": { "rotation": { "0.0": { "post": [0, 12.5, -20], "lerp_mode": "catmullrom" }, "5.5833": { "post": [0, 12.5, -20], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 12.5, -20], "lerp_mode": "catmullrom" } } }, "Big_Left5": { "rotation": { "0.0": { "post": [1.68, 3.84, -31.55], "lerp_mode": "catmullrom" }, "0.6667": { "post": [6.52975, 11.9818, -47.70177], "lerp_mode": "catmullrom" }, "4.25": { "post": [13.39037, 4.23394, -22.38494], "lerp_mode": "catmullrom" }, "5.8333": { "post": [0, 0, -22.5], "lerp_mode": "catmullrom" }, "11.2917": { "post": [0, 0, -40], "lerp_mode": "catmullrom" }, "13.6667": { "post": [0, 0, -25], "lerp_mode": "catmullrom" }, "14.0": { "post": [1.68, 3.84, -31.55], "lerp_mode": "catmullrom" } } }, "Big_Left6": { "rotation": { "0.0": { "post": [0, 0, -47.65], "lerp_mode": "catmullrom" }, "0.9583": { "post": [0, 0, -47.5], "lerp_mode": "catmullrom" }, "3.0833": { "post": [0, 0, -13.51], "lerp_mode": "catmullrom" }, "5.5": { "post": [0, 0, -27.5], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, -47.65], "lerp_mode": "catmullrom" } } }, "Big_Left7": { "rotation": { "0.0": { "post": [0, 0, -22.5], "lerp_mode": "catmullrom" }, "5.5": { "post": [0, 0, -22.5], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, -22.5], "lerp_mode": "catmullrom" } } }, "Big_Left8": { "rotation": { "0.0": { "post": [0, 0, -0.02], "lerp_mode": "catmullrom" }, "0.9583": { "post": [0, 0, 0.17], "lerp_mode": "catmullrom" }, "5.5": { "post": [0, 0, -37.5], "lerp_mode": "catmullrom" }, "9.7083": { "post": [0, 0, -20], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, -0.02], "lerp_mode": "catmullrom" } } }, "Big_Left9": { "rotation": { "0.0": { "post": [0, 0, 24.37], "lerp_mode": "catmullrom" }, "1.0": { "post": [0, 0, 44.95], "lerp_mode": "catmullrom" }, "1.8333": { "post": [0, 0, 18.83], "lerp_mode": "catmullrom" }, "4.25": { "post": [0, 0, -21.3], "lerp_mode": "catmullrom" }, "5.5": { "post": [0, 0, 2.5], "lerp_mode": "catmullrom" }, "11.8333": { "post": [0, 0, -7.5], "lerp_mode": "catmullrom" }, "12.375": { "post": [0, 0, -17.5], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 24.37], "lerp_mode": "catmullrom" } } }, "Big_Left10": { "rotation": { "0.0": { "post": [0, 0, 38.36], "lerp_mode": "catmullrom" }, "1.0833": { "post": [0, 0, 73.1], "lerp_mode": "catmullrom" }, "2.125": { "post": [0, 0, 25.43], "lerp_mode": "catmullrom" }, "4.4167": { "post": [0, 0, -6.45], "lerp_mode": "catmullrom" }, "5.5": { "post": [0, 0, 22.5], "lerp_mode": "catmullrom" }, "11.5833": { "post": [0, 0, -5], "lerp_mode": "catmullrom" }, "12.9583": { "post": [0, 0, -0.93], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 38.36], "lerp_mode": "catmullrom" } } }, "Big_Left11": { "rotation": { "0.0": { "post": [0, 0, 14.48], "lerp_mode": "catmullrom" }, "1.1667": { "post": [0, 0, 40.43], "lerp_mode": "catmullrom" }, "2.2083": { "post": [0, 0, 17.77], "lerp_mode": "catmullrom" }, "4.5": { "post": [0, 0, -18.69], "lerp_mode": "catmullrom" }, "5.5": { "post": [0, 0, 17.5], "lerp_mode": "catmullrom" }, "11.7917": { "post": [0, 0, -10], "lerp_mode": "catmullrom" }, "12.9583": { "post": [0, 0, -10.47], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 14.48], "lerp_mode": "catmullrom" } } }, "Big_Left12": { "rotation": { "0.0": { "post": [0, 0, 5.63], "lerp_mode": "catmullrom" }, "1.2917": { "post": [0, 0, 12.7], "lerp_mode": "catmullrom" }, "4.5833": { "post": [0, 0, -14.1], "lerp_mode": "catmullrom" }, "5.5": { "post": [0, 0, 20], "lerp_mode": "catmullrom" }, "12.0833": { "post": [0, 0, -7.5], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 5.63], "lerp_mode": "catmullrom" } } }, "Big_Left14": { "rotation": { "0.0": { "post": [0, 0, 11.28], "lerp_mode": "catmullrom" }, "1.375": { "post": [0, 0, 24.13], "lerp_mode": "catmullrom" }, "4.7083": { "post": [0, 0, -16.65], "lerp_mode": "catmullrom" }, "5.5": { "post": [0, 0, 17.5], "lerp_mode": "catmullrom" }, "12.375": { "post": [0, 0, -7.5], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, 11.28], "lerp_mode": "catmullrom" } } }, "Big_Left15": { "rotation": { "0.0": { "post": [0, 0, -4.08], "lerp_mode": "catmullrom" }, "1.5": { "post": [0, 0, 11.03], "lerp_mode": "catmullrom" }, "4.7917": { "post": [0, 0, -10.99], "lerp_mode": "catmullrom" }, "5.5": { "post": [0, 0, 10], "lerp_mode": "catmullrom" }, "12.375": { "post": [0, 0, -20], "lerp_mode": "catmullrom" }, "14.0": { "post": [0, 0, -4.08], "lerp_mode": "catmullrom" } } } } }, "damage": { "5": { "loop": true, "animation_length": 16.5, "bones": { "skM0_witherstormStageC_tentaclesLeft": { "position": [-56, 0, 0] }, "Big_Left10": { "scale": 0 } } }, "6": { "loop": true, "animation_length": 16.5, "bones": { "skM0_witherstormStageC_tentaclesLeft": { "position": [-56, 0, 0] }, "Big_Left9": { "scale": 0 } } }, "7": { "loop": true, "animation_length": 16.5, "bones": { "skM0_witherstormStageC_tentaclesLeft": { "position": [-56, 0, 0] }, "Big_Left5": { "scale": 0 }, "Big_Left7": { "scale": 0 } } }, "8": { "loop": true, "animation_length": 16.5, "bones": { "skM0_witherstormStageC_tentaclesLeft": { "position": [-56, 0, 0] }, "Big_Left5": { "scale": 0 }, "Big_Left7": { "scale": 0 } } } }, "smack": { "loop": "hold_on_last_frame", "animation_length": 6.5, "anim_time_update": "v.g_7_smack_time", "bones": { "Big_Left": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "1.5417": { "post": [-0.33459, 1.2497, -29.97638], "lerp_mode": "catmullrom" }, "3.0": { "post": [-0.08227, -0.46724, 10.84661], "lerp_mode": "catmullrom" }, "4.3333": { "post": [-0.08508, -0.64686, 14.98637], "lerp_mode": "catmullrom" }, "5.875": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.125": [0, 0, 0] } }, "Big_Left2": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "5.875": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.125": [0, 0, 0] } }, "Big_Left3": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "1.5417": { "post": [0, 17.5, 0], "lerp_mode": "catmullrom" }, "3.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "5.875": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.125": [0, 0, 0] } }, "Big_Left4": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "5.875": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.125": [0, 0, 0] } }, "Big_Left5": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "1.5417": { "post": [3.21287, 62.83223, 12.19448], "lerp_mode": "catmullrom" }, "3.0": { "post": [0.24469, -10.48593, -1.88245], "lerp_mode": "catmullrom" }, "5.875": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.125": [0, 0, 0] } }, "Big_Left6": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "1.0833": { "post": [24.71091, 24.54142, 47.9145], "lerp_mode": "catmullrom" }, "3.6667": { "post": [0, -27.825, 0], "lerp_mode": "catmullrom" }, "5.875": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.125": [0, 0, 0] } }, "Big_Left7": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "1.5417": { "post": [0, 51.675, 0], "lerp_mode": "catmullrom" }, "3.6667": { "post": [0, -11.925, 0], "lerp_mode": "catmullrom" }, "5.875": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.125": [0, 0, 0] } }, "Big_Left8": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "1.5417": { "post": [0, 51.675, 0], "lerp_mode": "catmullrom" }, "3.0": { "post": [-17.0265, 21.72964, -49.43029], "lerp_mode": "catmullrom" }, "3.6667": { "post": [-5.36243, -32.43195, 55.35871], "lerp_mode": "catmullrom" }, "5.875": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.125": [0, 0, 0] } }, "Big_Left9": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "0.75": { "post": [0, -30.77621, 0], "lerp_mode": "catmullrom" }, "1.5417": { "post": [0, 31.8, 0], "lerp_mode": "catmullrom" }, "3.0": { "post": [5.75014, 31.29677, 16.89785], "lerp_mode": "catmullrom" }, "3.6667": { "post": [-2.54058, -36.51813, 34.25901], "lerp_mode": "catmullrom" }, "5.875": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.125": [0, 0, 0] } }, "Big_Left10": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "0.75": { "post": [0, -87.45, 0], "lerp_mode": "catmullrom" }, "2.2917": { "post": [-43.44392, -31.84016, 16.44074], "lerp_mode": "catmullrom" }, "3.0": { "post": [-73.58507, 30.29076, 57.89681], "lerp_mode": "catmullrom" }, "3.2917": { "post": [-69.11573, 27.27526, 61.87135], "lerp_mode": "catmullrom" }, "3.6667": { "post": [-88.15044, -46.63713, -2.04692], "lerp_mode": "catmullrom" }, "5.875": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.125": [0, 0, 0] } }, "Big_Left11": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "0.75": { "post": [0, -55.65, 0], "lerp_mode": "catmullrom" }, "3.0": { "post": [0, 7.95, 0], "lerp_mode": "catmullrom" }, "3.2917": { "post": [-0.97146, -14.26974, 35.7875], "lerp_mode": "catmullrom" }, "3.6667": { "post": [0, -35.775, 0], "lerp_mode": "catmullrom" }, "5.875": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.125": [0, 0, 0] } }, "Big_Left12": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "0.75": { "post": [0, -43.725, 0], "lerp_mode": "catmullrom" }, "2.2917": { "post": [-2.14408, -15.86939, -23.94398], "lerp_mode": "catmullrom" }, "3.0": { "post": [0, 7.95, 0], "lerp_mode": "catmullrom" }, "3.2917": { "post": [11.08798, -11.42477, 60.24413], "lerp_mode": "catmullrom" }, "3.6667": { "post": [-0.69068, -19.93542, -15.91483], "lerp_mode": "catmullrom" }, "5.875": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.125": [0, 0, 0] } }, "Big_Left14": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "0.75": { "post": [0, -39.75, 0], "lerp_mode": "catmullrom" }, "2.2917": { "post": [-1.87839, -5.08868, -20.42261], "lerp_mode": "catmullrom" }, "3.0": { "post": [0, 19.875, 0], "lerp_mode": "catmullrom" }, "3.2917": { "post": [10.28104, -1.84562, 52.11522], "lerp_mode": "catmullrom" }, "3.6667": { "post": [0, -11.925, -35.775], "lerp_mode": "catmullrom" }, "5.875": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.125": [0, 0, 0] } }, "Big_Left15": { "rotation": { "0.0": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "0.75": { "post": [0, -67.575, 0], "lerp_mode": "catmullrom" }, "3.0": { "post": [0, -7.95, 0], "lerp_mode": "catmullrom" }, "3.2917": { "post": [12.54836, -39.51905, 60.74062], "lerp_mode": "catmullrom" }, "3.6667": { "post": [0, -59.625, 0], "lerp_mode": "catmullrom" }, "5.875": { "post": [0, 0, 0], "lerp_mode": "catmullrom" }, "6.125": [0, 0, 0] } }, "StageC_tentaclesLeft": { "rotation": { "0.0": [0, 0, 0], "6.125": [0, 0, 0] } } } }, "visibleVariants": [7, 8, 9, 10, 11, 12] }];
@@ -41518,6 +42192,7 @@ var record4 = (storm) => {
 var tentacleHitsPerTier = () => Math.max(1, Math.min(100, Math.floor(Config.get("tentacles.damage.hits_per_tier", 10)) || 10));
 var readTentacleDamage = (storm, owner) => {
   const r = record4(storm), tier = r.preview[owner] ?? Math.min(stages[owner].length, Math.floor(r.hits[owner] / tentacleHitsPerTier())), local = tier ? stages[owner][tier - 1] : 0, global = giantDamageStage(storm.getComponent("minecraft:health")?.currentValue ?? 0);
+<<<<<<< HEAD
   return { hits: r.hits[owner], tier, local, global, effective: Math.max(local, global), reaction: Math.max(0, r.reaction[owner] - system85.currentTick) };
 };
 var hurtTentacle = (storm, owner) => {
@@ -41529,6 +42204,19 @@ var hurtTentacle = (storm, owner) => {
   r.last[owner] = system85.currentTick;
   r.hits[owner] = Math.min(1e4, r.hits[owner] + 1);
   if (r.reaction[owner] <= system85.currentTick) r.reaction[owner] = system85.currentTick + 85;
+=======
+  return { hits: r.hits[owner], tier, local, global, effective: Math.max(local, global), reaction: Math.max(0, r.reaction[owner] - system79.currentTick) };
+};
+var hurtTentacle = (storm, owner) => {
+  const at2 = Date.now(), r = record4(storm);
+  if (r.last[owner] === system79.currentTick) {
+    TENTACLE_DAMAGE_METRICS.duplicates++;
+    return false;
+  }
+  r.last[owner] = system79.currentTick;
+  r.hits[owner] = Math.min(1e4, r.hits[owner] + 1);
+  if (r.reaction[owner] <= system79.currentTick) r.reaction[owner] = system79.currentTick + 85;
+>>>>>>> parent of d0873d14 (bowels)
   countRuntimeOperation("dynamicWrites"), storm.setDynamicProperty(property2, JSON.stringify(r.hits));
   TENTACLE_DAMAGE_METRICS.writes++;
   TENTACLE_DAMAGE_METRICS.hits++;
@@ -41540,7 +42228,11 @@ var previewTentacleDamage = (storm, owner, tier) => {
 };
 var reactTentacle = (storm, owner) => {
   const r = record4(storm);
+<<<<<<< HEAD
   if (r.reaction[owner] <= system85.currentTick) r.reaction[owner] = system85.currentTick + 85;
+=======
+  if (r.reaction[owner] <= system79.currentTick) r.reaction[owner] = system79.currentTick + 85;
+>>>>>>> parent of d0873d14 (bowels)
 };
 var syncTentaclePresentation = (storm, holding, smacking, extending = []) => {
   const at2 = Date.now(), r = record4(storm);
@@ -41629,7 +42321,11 @@ var advanceGiantSearches = (tick4, budgetMs) => {
 import { LocationInUnloadedChunkError, LocationOutOfWorldBoundariesError as LocationOutOfWorldBoundariesError2 } from "@minecraft/server";
 
 // src/systems/stormTentacleCombat.ts
+<<<<<<< HEAD
 import { system as system86, world as world78 } from "@minecraft/server";
+=======
+import { system as system80, world as world67 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 
 // src/systems/stormTargetEligibility.ts
 var STORM_INTERNAL_FAMILIES = ["wither_storm", "wither_storm_head", "wither_storm_body", "main_wither_storm", "inanimate"];
@@ -41721,12 +42417,20 @@ var spawnStormAttackExplosions = (storm, attack2, allowed2, award, protectedTarg
   attack2.explosionsRequested = points.length;
   try {
     for (const p of points) if (!Number.isFinite(p.x + p.y + p.z) || p.y < storm.dimension.heightRange.min || p.y >= storm.dimension.heightRange.max || !storm.dimension.isChunkLoaded(p)) throw Error("Unloaded explosion position");
+<<<<<<< HEAD
     for (const [id, impact3] of impacts) if (impact3.until < system86.currentTick) impacts.delete(id);
+=======
+    for (const [id, impact3] of impacts) if (impact3.until < system80.currentTick) impacts.delete(id);
+>>>>>>> parent of d0873d14 (bowels)
     if (impacts.size + points.length > 128) throw Error("Explosion tracking budget exhausted");
     attack2.failure = void 0;
     if (!queueStormRewardExplosions(storm.id, storm.dimension, attack2, points, (entity) => {
       if (impacts.size >= 128) throw Error("Explosion tracking budget exhausted");
+<<<<<<< HEAD
       impacts.set(entity.id, { attack: attack2, until: system86.currentTick + 100, allowed: allowed2, award, protectedTarget, settled: options?.settled ?? false });
+=======
+      impacts.set(entity.id, { attack: attack2, until: system80.currentTick + 100, allowed: allowed2, award, protectedTarget, settled: options?.settled ?? false });
+>>>>>>> parent of d0873d14 (bowels)
     })) throw Error("Reward explosion queue unavailable");
     attack2.committed = true;
     if (!attack2.devourStab && queueStormTerrainExplosion(storm.id, storm.dimension, attack2, attack2.point)) queueStormStabContinuation(storm.id, storm.dimension, attack2);
@@ -41781,7 +42485,11 @@ world78.afterEvents.entityRemove?.subscribe(profileCallback("systems/stormTentac
   });
 }));
 var expireStormAttackExplosions = () => {
+<<<<<<< HEAD
   for (const [id, impact3] of impacts) if (impact3.until < system86.currentTick) {
+=======
+  for (const [id, impact3] of impacts) if (impact3.until < system80.currentTick) {
+>>>>>>> parent of d0873d14 (bowels)
     impacts.delete(id);
     impact3.attack.effectsFailure = "reward explosion completion timed out";
   }
@@ -41963,12 +42671,21 @@ var applyTentacleStrike = (owner, target, damage, scale, damageCreative = false,
 };
 
 // src/systems/tentacleFeedback.ts
+<<<<<<< HEAD
 import { Player as Player21, system as system87 } from "@minecraft/server";
 var shakes = /* @__PURE__ */ new WeakMap();
 var particles2 = /* @__PURE__ */ new WeakMap();
 var renewTentacleGrabShake = (victim) => {
   if (!(victim instanceof Player21) || !victim.isValid || system87.currentTick < (shakes.get(victim) ?? -1)) return;
   shakes.set(victim, system87.currentTick + 100);
+=======
+import { Player as Player21, system as system81 } from "@minecraft/server";
+var shakes = /* @__PURE__ */ new WeakMap();
+var particles2 = /* @__PURE__ */ new WeakMap();
+var renewTentacleGrabShake = (victim) => {
+  if (!(victim instanceof Player21) || !victim.isValid || system81.currentTick < (shakes.get(victim) ?? -1)) return;
+  shakes.set(victim, system81.currentTick + 100);
+>>>>>>> parent of d0873d14 (bowels)
   try {
     victim.runCommand("camerashake add @s 0.03 5 rotational");
   } catch (error) {
@@ -41976,8 +42693,13 @@ var renewTentacleGrabShake = (victim) => {
   }
 };
 var tentacleHitParticle = (entity, point3) => {
+<<<<<<< HEAD
   if (!entity.isValid || particles2.get(entity) === system87.currentTick) return;
   particles2.set(entity, system87.currentTick);
+=======
+  if (!entity.isValid || particles2.get(entity) === system81.currentTick) return;
+  particles2.set(entity, system81.currentTick);
+>>>>>>> parent of d0873d14 (bowels)
   try {
     entity.dimension.spawnParticle("decayed:flesh_break", { x: point3.x, y: point3.y - 0.8, z: point3.z });
   } catch (error) {
@@ -42041,7 +42763,11 @@ var emitDevourStabImpact = (dimension, attack2, retract = false) => {
 };
 
 // src/systems/stormTentacleProximity.ts
+<<<<<<< HEAD
 import { world as world79, system as system88 } from "@minecraft/server";
+=======
+import { world as world68, system as system82 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 var bodies = /* @__PURE__ */ new Map();
 var players2 = /* @__PURE__ */ new Map();
 var sampled = -1;
@@ -42078,7 +42804,11 @@ var evaluate = (body) => {
   }
   body.active = active9;
   body.nearest = Math.sqrt(nearest3);
+<<<<<<< HEAD
   body.checked = system88.currentTick;
+=======
+  body.checked = system82.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   metrics3.evaluations++;
 };
 var refreshStormTentacleProximity = () => {
@@ -42098,8 +42828,13 @@ var refreshStormTentacleProximity = () => {
   } catch (error) {
     reportCaughtError("stormTentacleProximity", "sample valid player", error, { cooldownTicks: 100 });
   }
+<<<<<<< HEAD
   players2 = snapshot5;
   sampled = system88.currentTick;
+=======
+  players2 = snapshot4;
+  sampled = system82.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   for (const body of bodies.values()) try {
     evaluate(body);
   } catch (error) {
@@ -42173,7 +42908,11 @@ var admitGiantHosts = (candidates2) => {
 };
 var rigIndex = (s) => s.owner + (s.severed ? 16 + (s.severed === "right" ? 6 : 0) : s.devour ? 8 : 0);
 var rig = (s) => (s.severed ? severedRigs[s.severed] : s.devour ? STORM_DEVOUR_RIGS : STORM_GIANT_RIGS)[s.owner];
+<<<<<<< HEAD
 var playbackTime = (s, tick4 = system89.currentTick) => (tick4 - 1) % (s.devour || s.severed ? 300 : 280) / 20;
+=======
+var playbackTime = (s, tick4 = system83.currentTick) => (tick4 - 1) % (s.devour || s.severed ? 300 : 280) / 20;
+>>>>>>> parent of d0873d14 (bowels)
 var profile = (s) => rig(s).side ? STORM_GIANT.side : STORM_GIANT.lower;
 var channel = (s) => rig(s).channel;
 var stormGiantEligible = (storm) => {
@@ -42185,7 +42924,11 @@ var stormGiantEligible = (storm) => {
 };
 var contextTick;
 var context = (s) => {
+<<<<<<< HEAD
   const tick4 = contextTick ?? system89.currentTick;
+=======
+  const tick4 = contextTick ?? system83.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   let c = contexts.get(s.storm.id);
   if (c?.tick === tick4) return c;
   const storm = s.storm, origin = storm.location, rotation = storm.getRotation(), growth2 = storm.getProperty("decayed:proc_active") ? ["x", "y", "z"].map((axis2) => 1 + Number(storm.getProperty("decayed:proc_scale_" + axis2) ?? 0) * 0.1) : void 0;
@@ -42196,10 +42939,17 @@ var context = (s) => {
 };
 var stampAttack = (s) => {
   const a = s.attack;
+<<<<<<< HEAD
   s.attackStats ?? (s.attackStats = { since: system89.currentTick, starts: 0, completed: 0, cancelled: 0, cancelledTicks: 0, lastStart: system89.currentTick, retryGap: 0, terrainRays: 0 });
   const stats2 = s.attackStats;
   stats2.retryGap = system89.currentTick - stats2.lastStart;
   stats2.lastStart = system89.currentTick;
+=======
+  s.attackStats ?? (s.attackStats = { since: system83.currentTick, starts: 0, completed: 0, cancelled: 0, cancelledTicks: 0, lastStart: system83.currentTick, retryGap: 0, terrainRays: 0 });
+  const stats2 = s.attackStats;
+  stats2.retryGap = system83.currentTick - stats2.lastStart;
+  stats2.lastStart = system83.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   stats2.starts++;
   a.id = s.key + "/" + a.started + "/" + s.generation;
   a.source = s.attackSource;
@@ -42207,10 +42957,14 @@ var stampAttack = (s) => {
   a.expectedTicks = rig(s).side && a.kind === "smack" ? giantSmackTiming(rig(s).smack.animation_length).duration : profile(s).windupTicks + profile(s).strikeTicks + STORM_GIANT.penetrationTicks + profile(s).followTicks;
   configureGiantContact(a, rig(s).id, rig(s).joints);
 };
+<<<<<<< HEAD
 var authoredSmack = (s, tick4) => {
   const attack2 = s.attack ?? s.lastAttack;
   return giantSmackPlayback(attack2?.kind === "smack" ? (tick4 ?? system89.currentTick) - attack2.started : -1, rig(s).smack?.animation_length ?? 1);
 };
+=======
+var authoredSmack = (s, tick4) => giantSmackPlayback(s.mode === "attack" && s.attack?.kind === "smack" ? (tick4 ?? system83.currentTick) - s.attack.started : -1, rig(s).smack?.animation_length ?? 1);
+>>>>>>> parent of d0873d14 (bowels)
 var fk = (s, pose = s.motion, planned = false, lookAhead = 0, c = context(s)) => {
   const key13 = planned ? "planned" : "live";
   if (!lookAhead && pose === GIANT_REST && s.baseline?.tick === c.tick && s.baseline[key13]) return s.baseline[key13];
@@ -42270,7 +43024,11 @@ var limitedTarget = (s) => measureGiant(s.key, "limitedScan", () => {
   const bases = limitedBasis(s);
   countRuntimeOperation("entityQueries");
   giantCount(s.key, "limitedQueries");
+<<<<<<< HEAD
   const choices = s.storm.dimension.getEntities({ location: bases[0].center, maxDistance: DEVOUR_GRAB.volume, closest: STORM_GIANT.targetLimit, excludeFamilies: [...STORM_INTERNAL_FAMILIES], excludeTypes: [...STORM_INTERNAL_TYPES] }).filter((e) => validTarget(s, e) && !claimed(s, e) && (escaped.get(e.id) ?? 0) <= system89.currentTick && !(s.retry?.target === e.id && system89.currentTick < s.retry.until) && (!(e instanceof Player22) || Config.get("tentacles.player_grabbing", true))).filter((target) => bases.some((basis3) => devourGrabPose(target.getAABB().center, basis3))).sort((a, b2) => Number(b2 instanceof Player22) - Number(a instanceof Player22) || tentacleDistance(a.getAABB().center, bases[0].center) - tentacleDistance(b2.getAABB().center, bases[0].center));
+=======
+  const choices = s.storm.dimension.getEntities({ location: bases[0].center, maxDistance: DEVOUR_GRAB.volume, closest: STORM_GIANT.targetLimit, excludeFamilies: [...STORM_INTERNAL_FAMILIES], excludeTypes: [...STORM_INTERNAL_TYPES] }).filter((e) => validTarget(s, e) && !claimed(s, e) && (escaped.get(e.id) ?? 0) <= system83.currentTick && !(s.retry?.target === e.id && system83.currentTick < s.retry.until) && (!(e instanceof Player22) || Config.get("tentacles.player_grabbing", true))).filter((target) => bases.some((basis3) => devourGrabPose(target.getAABB().center, basis3))).sort((a, b2) => Number(b2 instanceof Player22) - Number(a instanceof Player22) || tentacleDistance(a.getAABB().center, bases[0].center) - tentacleDistance(b2.getAABB().center, bases[0].center));
+>>>>>>> parent of d0873d14 (bowels)
   for (const target of choices.slice(0, 3)) {
     const bounds = target.getAABB(), plan = limitedPose(s, bounds);
     if (!plan) continue;
@@ -42282,7 +43040,11 @@ var limitedTarget = (s) => measureGiant(s.key, "limitedScan", () => {
     if (!clear2.clear) continue;
     s.limitedGoal = pose;
     s.limitedGrab = true;
+<<<<<<< HEAD
     s.limitedPlanAt = system89.currentTick + DEVOUR_GRAB.poseTicks;
+=======
+    s.limitedPlanAt = system83.currentTick + DEVOUR_GRAB.poseTicks;
+>>>>>>> parent of d0873d14 (bowels)
     return target;
   }
 });
@@ -42307,7 +43069,11 @@ var gripState = (s, state3) => {
   s.gripState = state3;
   const history = s.gripHistory ?? (s.gripHistory = []);
   if (history.length === 64) history.shift();
+<<<<<<< HEAD
   history.push({ tick: system89.currentTick, state: state3, target: s.target?.id });
+=======
+  history.push({ tick: system83.currentTick, state: state2, target: s.target?.id });
+>>>>>>> parent of d0873d14 (bowels)
 };
 var dropHitbox = (s) => {
   if (s.hitbox?.isValid) s.hitbox.remove();
@@ -42327,14 +43093,22 @@ var release2 = (s, reason) => {
   gripState(s, "RELEASE");
   if (s.attack) {
     finishStormGiantTrajectory(s.attack);
+<<<<<<< HEAD
     s.attack.ended = system89.currentTick;
+=======
+    s.attack.ended = system83.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
     s.attack.completion = reason === "strike recovery" ? "completed" : reason === "strike missed" ? "missed" : "cancelled";
     if (s.attack.completion === "cancelled") {
       s.attack.cancelReason = reason;
       s.lastCancelledAttack = s.attack;
       if (s.attackStats) {
         s.attackStats.cancelled++;
+<<<<<<< HEAD
         s.attackStats.cancelledTicks += system89.currentTick - s.attack.started;
+=======
+        s.attackStats.cancelledTicks += system83.currentTick - s.attack.started;
+>>>>>>> parent of d0873d14 (bowels)
       }
     } else {
       s.lastCompletedAttack = s.attack;
@@ -42354,8 +43128,13 @@ var release2 = (s, reason) => {
     STORM_GIANT_METRICS.cancellations++;
     giantCount(s.key, "cancelledAttacks");
   }
+<<<<<<< HEAD
   s.retry = s.storm.isValid && (oldTarget || oldBlock) ? { target: oldTarget?.id, position: oldTarget && { ...oldTarget.location }, origin: { ...s.storm.location }, block: oldBlock && { ...oldBlock }, until: system89.currentTick + (s.devour && reason === "reach made no progress" ? 200 : 100) } : void 0;
   if (s.victim && ["escaped", "hit escape", "manual"].includes(reason)) escaped.set(s.victim.id, system89.currentTick + 100);
+=======
+  s.retry = s.storm.isValid && (oldTarget || oldBlock) ? { target: oldTarget?.id, position: oldTarget && { ...oldTarget.location }, origin: { ...s.storm.location }, block: oldBlock && { ...oldBlock }, until: system83.currentTick + (s.devour && reason === "reach made no progress" ? 200 : 100) } : void 0;
+  if (s.victim && ["escaped", "hit escape", "manual"].includes(reason)) escaped.set(s.victim.id, system83.currentTick + 100);
+>>>>>>> parent of d0873d14 (bowels)
   for (const e of [s.target, s.victim]) if (e) {
     if (stormTentacleVictims.get(e.id) === s.key) stormTentacleVictims.delete(e.id);
     const map = stormTentacleMobClaims.get(s.storm.id);
@@ -42385,8 +43164,13 @@ var release2 = (s, reason) => {
   s.sampled = { ...s.motion };
   s.velocity = { ...GIANT_REST };
   s.mode = "recovery";
+<<<<<<< HEAD
   s.entered = system89.currentTick;
   s.nextScan = Math.max(system89.currentTick + STORM_GIANT.recoveryTicks, rig(s).side && s.lastAttack?.kind === "smack" ? s.lastAttack.started + Math.ceil((rig(s).smack?.animation_length ?? 0) * 20) : 0);
+=======
+  s.entered = system83.currentTick;
+  s.nextScan = system83.currentTick + STORM_GIANT.recoveryTicks;
+>>>>>>> parent of d0873d14 (bowels)
 };
 var forget2 = (s, reason) => {
   clearGiantContactDebug(s.storm.id);
@@ -42419,6 +43203,7 @@ var cancelPlanning = (s) => {
 };
 var solve = (s, point3, tipOnly = true, bend, tracking = false, deferred = true) => {
   if (deferred && (s.devour || s.severed || !rig(s).side && (s.mode === "idle" || s.mode === "recovery"))) {
+<<<<<<< HEAD
     const c2 = context(s), index2 = rigIndex(s), generation3 = s.generation, mode = s.mode, play2 = { time: playbackTime(s, c2.tick), weight: 1, extra: s.extra, growth: c2.growth, damage: s.damage, grab: s.grabWeight ?? 0, extension: s.extension ?? 1, attack: s.jointProfile, ...authoredSmack(s, c2.tick) }, key14 = s.key + "/" + (s.jointProfile ?? "idle") + "/" + tipOnly + "/" + bend + "/" + tracking;
     const result2 = requestGiantSearch(key14, s.key, point3, system89.currentTick, () => states8.get(s.key) === s && s.storm.isValid && s.generation === generation3 && s.mode === mode && s.damage === play2.damage, () => {
       s.solveTick = system89.currentTick;
@@ -42426,6 +43211,15 @@ var solve = (s, point3, tipOnly = true, bend, tracking = false, deferred = true)
       let samples = 0;
       return solveGiantSteps(index2, { ...point3 }, { ...rig(s).terminalGrip ? s.motion : s.command }, (pose) => {
         s.solveTick = system89.currentTick;
+=======
+    const c2 = context(s), index2 = rigIndex(s), generation3 = s.generation, mode = s.mode, play2 = { time: playbackTime(s, c2.tick), weight: 1, extra: s.extra, growth: c2.growth, damage: s.damage, grab: s.grabWeight ?? 0, extension: s.extension ?? 1, attack: s.jointProfile, ...authoredSmack(s, c2.tick) }, key10 = s.key + "/" + (s.jointProfile ?? "idle") + "/" + tipOnly + "/" + bend + "/" + tracking;
+    const result2 = requestGiantSearch(key10, s.key, point3, system83.currentTick, () => states8.get(s.key) === s && s.storm.isValid && s.generation === generation3 && s.mode === mode && s.damage === play2.damage, () => {
+      s.solveTick = system83.currentTick;
+      STORM_GIANT_METRICS.solves++;
+      let samples = 0;
+      return solveGiantSteps(index2, { ...point3 }, { ...rig(s).terminalGrip ? s.motion : s.command }, (pose) => {
+        s.solveTick = system83.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
         if (samples++) {
           STORM_GIANT_METRICS.evaluations++;
           giantCount(s.key, "ikEvaluations");
@@ -42448,20 +43242,33 @@ var solve = (s, point3, tipOnly = true, bend, tracking = false, deferred = true)
     s.plans = /* @__PURE__ */ new Map();
   }
   if (!tipOnly && bend === void 0 && s.mode === "reaching") {
+<<<<<<< HEAD
     if (s.searchAt === void 0 || system89.currentTick >= s.searchAt && s.ikError > radius2(s) + 1) s.searchAt = system89.currentTick + 20;
+=======
+    if (s.searchAt === void 0 || system83.currentTick >= s.searchAt && s.ikError > radius2(s) + 1) s.searchAt = system83.currentTick + 20;
+>>>>>>> parent of d0873d14 (bowels)
     else {
       bend = s.command.bend;
       tracking = true;
     }
   }
+<<<<<<< HEAD
   const key13 = JSON.stringify([point3, tipOnly, bend, tracking]), cached5 = s.plans?.get(key13);
   if (cached5 && system89.currentTick - cached5.tick < (!cached5.result.valid ? 20 : cached5.result.error < radius2(s) + 1 ? Infinity : s.failedSince !== void 0 ? 5 : 0)) {
+=======
+  const key9 = JSON.stringify([point3, tipOnly, bend, tracking]), cached5 = s.plans?.get(key9);
+  if (cached5 && system83.currentTick - cached5.tick < (!cached5.result.valid ? 20 : cached5.result.error < radius2(s) + 1 ? Infinity : s.failedSince !== void 0 ? 5 : 0)) {
+>>>>>>> parent of d0873d14 (bowels)
     s.ikError = cached5.result.error;
     STORM_GIANT_METRICS.reusedPlans++;
     giantCount(s.key, "reusedPlans");
     return cached5.result;
   }
+<<<<<<< HEAD
   s.solveTick = system89.currentTick;
+=======
+  s.solveTick = system83.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   STORM_GIANT_METRICS.solves++;
   const result = measureGiant(s.key, "ik", () => solveGiant(rigIndex(s), point3, rig(s).terminalGrip ? s.motion : s.command, (p) => fk(s, p, true, tracking && rig(s).side && s.attack?.kind === "smack" ? 3 : 0, c), tipOnly, tracking ? STORM_GIANT.trackingSteps : STORM_GIANT.solveSteps, bend));
   STORM_GIANT_METRICS.evaluations += result.evaluations;
@@ -42479,26 +43286,46 @@ var solve = (s, point3, tipOnly = true, bend, tracking = false, deferred = true)
     giantCount(s.key, "solverFailures");
   }
   if ((s.plans?.size ?? 0) >= 3) s.plans?.clear();
+<<<<<<< HEAD
   s.plans?.set(key13, { tick: system89.currentTick, result });
   return result;
 };
 var surface2 = (s, stab = false) => {
   if (s.terrainCache?.tick === system89.currentTick) return s.surface = (stab ? s.terrainCache.stab : s.terrainCache.surface) ?? s.terrainCache.surface;
+=======
+  s.plans?.set(key9, { tick: system83.currentTick, result });
+  return result;
+};
+var surface2 = (s, stab = false) => {
+  if (s.terrainCache?.tick === system83.currentTick) return s.surface = (stab ? s.terrainCache.stab : s.terrainCache.surface) ?? s.terrainCache.surface;
+>>>>>>> parent of d0873d14 (bowels)
   const chain = s.chain ?? fk(s), range2 = rig(s).side ? Math.min(128, chain.points.slice(1).reduce((sum, p, i2) => sum + tentacleDistance(p, chain.points[i2]), 0)) : STORM_GIANT.terrainDistance, workspace = rig(s).side ? fk(s, { yaw: s.command.yaw, pitch: s.owner === 6 ? -60 : 60, bend: 0 }, true) : void 0, paths = workspace ? workspace.points.slice(-4).slice(1).map((p, i2) => [workspace.points[workspace.points.length - 4 + i2], p]) : void 0, probe = workspace?.tip, origins = probe ? [chain.tip, { ...probe, y: Math.min(s.storm.dimension.heightRange.max - 0.01, probe.y + range2 * 0.25) }, chain.points[Math.floor(chain.points.length / 2)]] : void 0, result = measureGiant(s.key, "terrain", () => detectGiantSurface(s.storm, chain.points, s.surface, stab, STORM_GIANT.surfaceHysteresis, range2, origins, paths));
   STORM_GIANT_METRICS.rays += result.rays;
   giantCount(s.key, "raycasts", result.rays);
   if (s.attackStats) s.attackStats.terrainRays += result.rays;
+<<<<<<< HEAD
   s.terrainCache = { tick: system89.currentTick, surface: result.surface, stab: result.stabSurface };
+=======
+  s.terrainCache = { tick: system83.currentTick, surface: result.surface, stab: result.stabSurface };
+>>>>>>> parent of d0873d14 (bowels)
   return s.surface = result.surface;
 };
 var freeSurface = (s, p) => !rig(s).side || ![...states8.values()].some((other) => other !== s && other.storm.id === s.storm.id && rig(other).side && other.mode === "attack" && other.attack && tentacleDistance(other.attack.point, p) < Math.max(4, radius2(s) * 4));
 var startAttack = (s, kind, hit, forced = false) => {
   if (proximityBlocked(s)) return false;
+<<<<<<< HEAD
   if (s.severed || !forced && s.retry?.block && system89.currentTick < s.retry.until && tentacleDistance(s.retry.block, hit.block) < 1 || s.victim || s.mode === "attack" || kind === "stab" && Config.get("tentacles.contact.enabled", true) === false || !giantChainVisible(rigIndex(s), s.damage) || !giantSurfaceValid(s.storm, hit) || !freeSurface(s, hit.point) || !forced && system89.currentTick < s.nextAttack) return false;
   const chain = s.devour && rig(s).side && kind === "stab" ? fk(s, GIANT_REST, true) : s.chain ?? fk(s), cfg2 = profile(s), priorProfile = s.jointProfile;
   s.jointProfile = kind;
   s.baseline = void 0;
   s.nextAttack = system89.currentTick + 40;
+=======
+  if (s.severed || !forced && s.retry?.block && system83.currentTick < s.retry.until && tentacleDistance(s.retry.block, hit.block) < 1 || s.victim || s.mode === "attack" || kind === "stab" && Config.get("tentacles.contact.enabled", true) === false || !giantChainVisible(rigIndex(s), s.damage) || !giantSurfaceValid(s.storm, hit) || !freeSurface(s, hit.point) || !forced && system83.currentTick < s.nextAttack) return false;
+  const chain = s.devour && rig(s).side && kind === "stab" ? fk(s, GIANT_REST, true) : s.chain ?? fk(s), cfg2 = profile(s), priorProfile = s.jointProfile;
+  s.jointProfile = kind;
+  s.baseline = void 0;
+  s.nextAttack = system83.currentTick + 40;
+>>>>>>> parent of d0873d14 (bowels)
   const length = chain.points.slice(1).reduce((sum, p, i2) => sum + tentacleDistance(p, chain.points[i2]), 0);
   if (tentacleDistance(chain.root, kind === "stab" ? giantOffset(hit.point, hit.normal, -cfg2.penetration) : hit.point) > length + radius2(s)) {
     s.reason = "terrain beyond physical chain reach";
@@ -42509,8 +43336,13 @@ var startAttack = (s, kind, hit, forced = false) => {
   const strikePoint = kind === "stab" ? giantOffset(hit.point, hit.normal, -cfg2.penetration) : giantOffset(hit.point, hit.normal, radius2(s) * 0.5), windupPoint = kind === "smack" ? { x: hit.point.x + hit.normal.z * 8, y: hit.point.y + 4, z: hit.point.z - hit.normal.x * 8 } : giantOffset(hit.point, hit.normal, rig(s).side ? 10 : 5), strike = solve(s, strikePoint, kind === "stab", rig(s).side ? 0 : void 0, false, !forced), windup = rig(s).side && kind === "smack" ? { pose: { ...GIANT_REST }, valid: true, error: 0 } : solve(s, windupPoint, true, rig(s).side ? 1 : 1 / 3, false, !forced);
   if (strike.pending || "pending" in windup && windup.pending) {
     planningKinds.set(s.key, kind);
+<<<<<<< HEAD
     s.nextScan = system89.currentTick + 1;
     s.nextAttack = system89.currentTick;
+=======
+    s.nextScan = system83.currentTick + 1;
+    s.nextAttack = system83.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
     s.jointProfile = priorProfile;
     s.baseline = void 0;
     return false;
@@ -42534,23 +43366,38 @@ var startAttack = (s, kind, hit, forced = false) => {
     s.stabExtending = (extended.tip.x - base.tip.x) * hit.normal.x + (extended.tip.y - base.tip.y) * hit.normal.y + (extended.tip.z - base.tip.z) * hit.normal.z < -0.02;
   }
   const normal = { ...hit.normal };
+<<<<<<< HEAD
   s.attack = { kind, stage: "preparing", started: system89.currentTick, dimension: s.storm.dimension.id, point: { ...hit.point }, normal, block: { ...hit.block }, blockType: (countRuntimeOperation("blockQueries"), s.storm.dimension.getBlock(hit.block))?.typeId, origin: { ...s.storm.location }, rotation: s.storm.getRotation(), windup: { ...windup.pose, curl: windup.pose.bend, extension: 1 }, strike: { ...strike.pose, curl: strike.pose.bend, extension: 1 }, solverError: strike.error, impactValid: false, explosionsRequested: 0, explosionsSpawned: 0, explosionsCompleted: 0, growthAwarded: 0, executionMs: 0, committed: false };
+=======
+  s.attack = { kind, stage: "preparing", started: system83.currentTick, dimension: s.storm.dimension.id, point: { ...hit.point }, normal, block: { ...hit.block }, blockType: (countRuntimeOperation("blockQueries"), s.storm.dimension.getBlock(hit.block))?.typeId, origin: { ...s.storm.location }, rotation: s.storm.getRotation(), windup: { ...windup.pose, curl: windup.pose.bend, extension: 1 }, strike: { ...strike.pose, curl: strike.pose.bend, extension: 1 }, solverError: strike.error, impactValid: false, explosionsRequested: 0, explosionsSpawned: 0, explosionsCompleted: 0, growthAwarded: 0, executionMs: 0, committed: false };
+>>>>>>> parent of d0873d14 (bowels)
   s.attackSource = "terrain";
   stampAttack(s);
   s.autonomous = void 0;
   s.surface = hit;
   s.target = void 0;
   s.mode = "attack";
+<<<<<<< HEAD
   s.entered = system89.currentTick;
   s.hitEntities.clear();
   s.reason = (forced ? "forced " : "") + kind;
   s.nextAttack = system89.currentTick + Math.ceil(cfg2.cooldownTicks * (rig(s).side ? STORM_GIANT.side.attackIntervalMultiplier : 1));
+=======
+  s.entered = system83.currentTick;
+  s.hitEntities.clear();
+  s.reason = (forced ? "forced " : "") + kind;
+  s.nextAttack = system83.currentTick + Math.ceil(cfg2.cooldownTicks * (rig(s).side ? STORM_GIANT.side.attackIntervalMultiplier : 1));
+>>>>>>> parent of d0873d14 (bowels)
   return true;
 };
 var attackPose = (p) => ({ yaw: p.yaw, pitch: p.pitch, bend: p.curl });
 var startEntitySmack = (s, target, forced = false) => {
   if (proximityBlocked(s)) return false;
+<<<<<<< HEAD
   if (s.victim || s.mode === "attack" || !giantChainVisible(rigIndex(s), s.damage) || !validTarget(s, target) || claimed(s, target) || !forced && system89.currentTick < s.nextAttack) return false;
+=======
+  if (s.victim || s.mode === "attack" || !giantChainVisible(rigIndex(s), s.damage) || !validTarget(s, target) || claimed(s, target) || !forced && system83.currentTick < s.nextAttack) return false;
+>>>>>>> parent of d0873d14 (bowels)
   const chain = s.chain ?? fk(s), point3 = target.getAABB().center, cfg2 = profile(s);
   if (closestTentacleDistalContact(chain.points, point3, chain.points.length - 5).distance > STORM_GIANT.terrainDistance) return false;
   const priorProfile = s.jointProfile;
@@ -42558,7 +43405,11 @@ var startEntitySmack = (s, target, forced = false) => {
   s.baseline = void 0;
   const result = solve(s, point3, false, 0, false, !forced);
   if (result.pending) {
+<<<<<<< HEAD
     s.nextScan = system89.currentTick + 1;
+=======
+    s.nextScan = system83.currentTick + 1;
+>>>>>>> parent of d0873d14 (bowels)
     s.jointProfile = priorProfile;
     s.baseline = void 0;
     return false;
@@ -42574,11 +43425,19 @@ var startEntitySmack = (s, target, forced = false) => {
   let windup = quantizeGiantPose({ yaw: result.pose.yaw + (s.owner % 2 ? 15 : -15), pitch: result.pose.pitch - 12, bend: rig(s).side ? 1 : 1 / 3 });
   const windupChain = fk(s, windup, true);
   if (stormBodyPenalty(windupChain, fk(s, GIANT_REST, true)) > 0.01 || giantSelfPenalty(windupChain.points, radius2(s)) > 0.01) windup = { ...result.pose };
+<<<<<<< HEAD
   s.attack = { kind: "smack", stage: "preparing", started: system89.currentTick, dimension: s.storm.dimension.id, point: { ...point3 }, normal: { x: 0, y: 1, z: 0 }, origin: { ...s.storm.location }, rotation: s.storm.getRotation(), windup: { ...windup, curl: windup.bend, extension: 1 }, strike: { ...result.pose, curl: 0, extension: 1 }, solverError: result.error, impactValid: false, explosionsRequested: 0, explosionsSpawned: 0, explosionsCompleted: 0, growthAwarded: 0, executionMs: 0, committed: false };
   s.hitEntities.clear();
   s.mode = "attack";
   s.entered = system89.currentTick;
   s.nextAttack = system89.currentTick + Math.ceil(cfg2.cooldownTicks * (rig(s).side ? STORM_GIANT.side.attackIntervalMultiplier : 1));
+=======
+  s.attack = { kind: "smack", stage: "preparing", started: system83.currentTick, dimension: s.storm.dimension.id, point: { ...point3 }, normal: { x: 0, y: 1, z: 0 }, origin: { ...s.storm.location }, rotation: s.storm.getRotation(), windup: { ...windup, curl: windup.bend, extension: 1 }, strike: { ...result.pose, curl: 0, extension: 1 }, solverError: result.error, impactValid: false, explosionsRequested: 0, explosionsSpawned: 0, explosionsCompleted: 0, growthAwarded: 0, executionMs: 0, committed: false };
+  s.hitEntities.clear();
+  s.mode = "attack";
+  s.entered = system83.currentTick;
+  s.nextAttack = system83.currentTick + Math.ceil(cfg2.cooldownTicks * (rig(s).side ? STORM_GIANT.side.attackIntervalMultiplier : 1));
+>>>>>>> parent of d0873d14 (bowels)
   s.attackSource = "targeted";
   stampAttack(s);
   s.autonomous = void 0;
@@ -42588,7 +43447,11 @@ var startEntitySmack = (s, target, forced = false) => {
 var autonomousTimer = (s) => {
   const cfg2 = STORM_GIANT.side;
   s.lastRandom = Math.random();
+<<<<<<< HEAD
   s.nextAutonomous = system89.currentTick + Math.ceil((cfg2.autonomousMinTicks + Math.floor(s.lastRandom * (cfg2.autonomousMaxTicks - cfg2.autonomousMinTicks + 1))) * cfg2.attackIntervalMultiplier);
+=======
+  s.nextAutonomous = system83.currentTick + Math.ceil((cfg2.autonomousMinTicks + Math.floor(s.lastRandom * (cfg2.autonomousMaxTicks - cfg2.autonomousMinTicks + 1))) * cfg2.attackIntervalMultiplier);
+>>>>>>> parent of d0873d14 (bowels)
 };
 var startAutonomousSmack = (s, forced = false) => {
   if (!rig(s).side) {
@@ -42603,7 +43466,11 @@ var startAutonomousSmack = (s, forced = false) => {
     s.reason = "damaged attacking segments hidden";
     return false;
   }
+<<<<<<< HEAD
   if (!forced && (system89.currentTick < s.nextAttack || system89.currentTick < (s.nextAutonomous ?? Infinity))) return false;
+=======
+  if (!forced && (system83.currentTick < s.nextAttack || system83.currentTick < (s.nextAutonomous ?? Infinity))) return false;
+>>>>>>> parent of d0873d14 (bowels)
   autonomousTimer(s);
   const priorProfile = s.jointProfile;
   s.jointProfile = "smack";
@@ -42617,22 +43484,39 @@ var startAutonomousSmack = (s, forced = false) => {
     return false;
   }
   const tip = chains[1].tip, root = chains[1].root, length = tentacleDistance(root, tip) || 1, direction = { x: (tip.x - root.x) / length, y: (tip.y - root.y) / length, z: (tip.z - root.z) / length };
+<<<<<<< HEAD
   s.attack = { kind: "smack", stage: "preparing", started: system89.currentTick, dimension: s.storm.dimension.id, point: { ...tip }, normal: { x: 0, y: 1, z: 0 }, origin: { ...s.storm.location }, rotation: s.storm.getRotation(), windup: { ...windup, curl: windup.bend, extension: 1 }, strike: { ...strike, curl: strike.bend, extension: 1 }, solverError: 0, impactValid: false, explosionsRequested: 0, explosionsSpawned: 0, explosionsCompleted: 0, growthAwarded: 0, executionMs: 0, committed: false };
   s.autonomous = { windup, strike, follow, direction };
   s.attackSource = "autonomous";
   stampAttack(s);
   s.lastAutonomous = system89.currentTick;
+=======
+  s.attack = { kind: "smack", stage: "preparing", started: system83.currentTick, dimension: s.storm.dimension.id, point: { ...tip }, normal: { x: 0, y: 1, z: 0 }, origin: { ...s.storm.location }, rotation: s.storm.getRotation(), windup: { ...windup, curl: windup.bend, extension: 1 }, strike: { ...strike, curl: strike.bend, extension: 1 }, solverError: 0, impactValid: false, explosionsRequested: 0, explosionsSpawned: 0, explosionsCompleted: 0, growthAwarded: 0, executionMs: 0, committed: false };
+  s.autonomous = { windup, strike, follow, direction };
+  s.attackSource = "autonomous";
+  stampAttack(s);
+  s.lastAutonomous = system83.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   s.autonomousCount = (s.autonomousCount ?? 0) + 1;
   s.surface = s.target = void 0;
   s.hitEntities.clear();
   s.mode = "attack";
+<<<<<<< HEAD
   s.entered = system89.currentTick;
   s.nextAttack = system89.currentTick + STORM_GIANT.side.autonomousRecoveryTicks;
+=======
+  s.entered = system83.currentTick;
+  s.nextAttack = system83.currentTick + STORM_GIANT.side.autonomousRecoveryTicks;
+>>>>>>> parent of d0873d14 (bowels)
   s.reason = "autonomous targetless smack";
   return true;
 };
 var smackImpact = (s, point3, normal, terrain, chain) => {
+<<<<<<< HEAD
   const a = s.attack, cfg2 = STORM_GIANT.side, age = system89.currentTick - a.started, end3 = a.expectedTicks ?? giantSmackTiming(rig(s).smack.animation_length).duration;
+=======
+  const a = s.attack, cfg2 = STORM_GIANT.side, age = system83.currentTick - a.started, end3 = a.expectedTicks ?? giantSmackTiming(rig(s).smack.animation_length).duration;
+>>>>>>> parent of d0873d14 (bowels)
   const rejected = age < cfg2.windupTicks ? "windup" : age > end3 ? "finished" : void 0;
   if (rejected) {
     a.rejections ?? (a.rejections = {});
@@ -42642,11 +43526,19 @@ var smackImpact = (s, point3, normal, terrain, chain) => {
   a.point = { ...point3 };
   a.normal = { ...normal };
   a.impactValid = true;
+<<<<<<< HEAD
   a.contactTick = system89.currentTick;
   const allowed2 = () => stormGiantEligible(s.storm) && s.devour === isDevourTentacleForm(s.storm) && giantChainVisible(rigIndex(s), readTentacleDamage(s.storm, s.owner).effective);
   if (!measureGiant(s.key, "explosion", () => spawnStormAttackExplosions(s.storm, a, allowed2, () => 0, () => true, { settled: true, separation: cfg2.explosionSeparation, offset: cfg2.explosionOffset, repeat: true }))) return false;
   a.smackContacts ?? (a.smackContacts = []);
   a.smackContacts.push({ tick: system89.currentTick, point: { ...point3 }, terrain });
+=======
+  a.contactTick = system83.currentTick;
+  const allowed2 = () => stormGiantEligible(s.storm) && s.devour === isDevourTentacleForm(s.storm) && giantChainVisible(rigIndex(s), readTentacleDamage(s.storm, s.owner).effective);
+  if (!measureGiant(s.key, "explosion", () => spawnStormAttackExplosions(s.storm, a, allowed2, () => 0, () => true, { settled: true, separation: cfg2.explosionSeparation, offset: cfg2.explosionOffset, repeat: true }))) return false;
+  a.smackContacts ?? (a.smackContacts = []);
+  a.smackContacts.push({ tick: system83.currentTick, point: { ...point3 }, terrain });
+>>>>>>> parent of d0873d14 (bowels)
   a.physicalContacts = (a.physicalContacts ?? 0) + 1;
   STORM_TERRAIN_EFFECTS.contacts++;
   a.stage = "impact";
@@ -42669,7 +43561,11 @@ var impact = (s, chain, physical) => {
   attack2.tipPosition = { ...chain.tip };
   attack2.penetration = Math.max(0, depth.depth);
   attack2.impactValid = true;
+<<<<<<< HEAD
   attack2.contactTick = system89.currentTick;
+=======
+  attack2.contactTick = system83.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   const protectedTarget = (entity) => stormTentacleVictims.has(entity.id) || stormInternalTargetReason(entity, s.storm) !== void 0;
   if (!attack2.physicalContacts) {
     attack2.physicalContacts = 1;
@@ -42696,7 +43592,11 @@ var impact = (s, chain, physical) => {
   return true;
 };
 var updateAttack = (s) => {
+<<<<<<< HEAD
   const a = s.attack, cfg2 = profile(s), age = system89.currentTick - a.started, hit = s.surface, sideSmack = rig(s).side && a.kind === "smack", end3 = a.expectedTicks ?? (sideSmack ? giantSmackTiming(rig(s).smack.animation_length).duration : cfg2.windupTicks + cfg2.strikeTicks + STORM_GIANT.penetrationTicks + cfg2.followTicks), strikeEnd = sideSmack ? end3 : end3 - cfg2.followTicks;
+=======
+  const a = s.attack, cfg2 = profile(s), age = system83.currentTick - a.started, hit = s.surface, sideSmack = rig(s).side && a.kind === "smack", end3 = a.expectedTicks ?? (sideSmack ? giantSmackTiming(rig(s).smack.animation_length).duration : cfg2.windupTicks + cfg2.strikeTicks + STORM_GIANT.penetrationTicks + cfg2.followTicks), strikeEnd = sideSmack ? end3 : end3 - cfg2.followTicks;
+>>>>>>> parent of d0873d14 (bowels)
   if (!sideSmack && (a.block ? !hit || !giantSurfaceValid(s.storm, hit) && !a.committed : !s.autonomous && !validTarget(s, s.target))) {
     release2(s, "surface or target unavailable");
     return;
@@ -42707,7 +43607,11 @@ var updateAttack = (s) => {
   }
   const devourStab = s.devour && rig(s).side && a.kind === "stab";
   if (a.devourStab) {
+<<<<<<< HEAD
     const elapsed = system89.currentTick - a.contactTick;
+=======
+    const elapsed = system83.currentTick - a.contactTick;
+>>>>>>> parent of d0873d14 (bowels)
     s.command = elapsed < 3 ? quantizeGiantPose(a.devourStab.recoil, true) : attackPose(a.windup);
     if (elapsed >= 8 && !a.devourStab.retracted) {
       a.devourStab.retracted = true;
@@ -42725,7 +43629,11 @@ var updateAttack = (s) => {
     a.stage = a.committed ? "impact" : "extending";
     if (sideSmack) {
       const point3 = a.block ? hit?.point : validTarget(s, s.target) ? s.target.getAABB().center : void 0;
+<<<<<<< HEAD
       if (point3 && s.solveTick !== system89.currentTick) {
+=======
+      if (point3 && s.solveTick !== system83.currentTick) {
+>>>>>>> parent of d0873d14 (bowels)
         const result = solve(s, point3, false, 0, true);
         if (result.valid) {
           s.command = result.pose;
@@ -42759,7 +43667,11 @@ var updateAttack = (s) => {
         a.physicalContacts = (a.physicalContacts ?? 0) + 1;
         a.entityCollisions = (a.entityCollisions ?? 0) + 1;
         a.committed = a.impactValid = true;
+<<<<<<< HEAD
         a.contactTick = system89.currentTick;
+=======
+        a.contactTick = system83.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
         a.stage = "impact";
         emitDevourStabImpact(s.storm.dimension, a);
         s.reason = "validated Devour stab entity impact";
@@ -42783,7 +43695,11 @@ var updateAttack = (s) => {
             spawnStormAttackExplosions(s.storm, a, () => validTarget(s, e), () => 0, () => true, { settled: true, separation: cfg2.explosionSeparation, offset: cfg2.explosionOffset, repeat: true });
           }
           a.committed = a.impactValid = true;
+<<<<<<< HEAD
           a.contactTick = system89.currentTick;
+=======
+          a.contactTick = system83.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
           a.stage = "impact";
         }
       }
@@ -42809,9 +43725,15 @@ var candidates = (s, root, length) => {
     return s.storm.dimension.getEntities({ location: root, maxDistance: length + 8, closest: STORM_GIANT.targetLimit, excludeFamilies: [...STORM_INTERNAL_FAMILIES], excludeTypes: [...STORM_INTERNAL_TYPES] });
   }
   const previous = devourCandidates.get(s.storm.id);
+<<<<<<< HEAD
   if (previous?.tick === system89.currentTick) return previous.entities;
   if (devourCandidates.size >= STORM_GIANT.devourMaxStorms) {
     for (const [id, entry] of devourCandidates) if (entry.tick < system89.currentTick) devourCandidates.delete(id);
+=======
+  if (previous?.tick === system83.currentTick) return previous.entities;
+  if (devourCandidates.size >= STORM_GIANT.devourMaxStorms) {
+    for (const [id, entry] of devourCandidates) if (entry.tick < system83.currentTick) devourCandidates.delete(id);
+>>>>>>> parent of d0873d14 (bowels)
   }
   const owners4 = [...states8.values()].filter((owner) => owner.storm.id === s.storm.id && !proximityBlocked(owner)), reach2 = owners4.reduce((max, owner) => {
     const chain = owner.chain ?? fk(owner), length2 = chain.points.slice(1).reduce((sum, p, i2) => sum + tentacleDistance(p, chain.points[i2]), 0);
@@ -42819,7 +43741,11 @@ var candidates = (s, root, length) => {
   }, 0);
   countRuntimeOperation("entityQueries");
   const entities = s.storm.dimension.getEntities({ location: s.storm.location, maxDistance: reach2, closest: STORM_GIANT.targetLimit, excludeFamilies: [...STORM_INTERNAL_FAMILIES], excludeTypes: [...STORM_INTERNAL_TYPES] });
+<<<<<<< HEAD
   devourCandidates.set(s.storm.id, { tick: system89.currentTick, entities });
+=======
+  devourCandidates.set(s.storm.id, { tick: system83.currentTick, entities });
+>>>>>>> parent of d0873d14 (bowels)
   return entities;
 };
 var findTarget2 = (s) => measureGiant(s.key, "target", () => {
@@ -42827,7 +43753,11 @@ var findTarget2 = (s) => measureGiant(s.key, "target", () => {
   const chain = s.chain ?? fk(s), length = chain.points.slice(1).reduce((sum, p, i2) => sum + tentacleDistance(p, chain.points[i2]), 0);
   let best, player, grip, distance8 = Infinity, playerDistance = Infinity;
   for (const e of candidates(s, chain.root, length)) {
+<<<<<<< HEAD
     if (!validTarget(s, e) || claimed(s, e) || (escaped.get(e.id) ?? 0) > system89.currentTick || s.retry?.target === e.id && system89.currentTick < s.retry.until && (!s.devour && !s.severed || !s.retry.position || tentacleDistance(e.location, s.retry.position) < 2 && (!s.retry.origin || tentacleDistance(s.storm.location, s.retry.origin) < 2))) continue;
+=======
+    if (!validTarget(s, e) || claimed(s, e) || (escaped.get(e.id) ?? 0) > system83.currentTick || s.retry?.target === e.id && system83.currentTick < s.retry.until && (!s.devour && !s.severed || !s.retry.position || tentacleDistance(e.location, s.retry.position) < 2 && (!s.retry.origin || tentacleDistance(s.storm.location, s.retry.origin) < 2))) continue;
+>>>>>>> parent of d0873d14 (bowels)
     const bounds = e.getAABB();
     if ((s.devour || s.severed) && tentacleDistance(bounds.center, chain.root) > length + Math.hypot(bounds.extent.x, bounds.extent.y, bounds.extent.z) + radius2(s)) continue;
     grip ?? (grip = rig(s).terminalGrip ? fk(s, GIANT_REST, true).grip : chain.grip);
@@ -42851,6 +43781,7 @@ var acquire = (s) => {
   const hit = s.severed || limited ? void 0 : surface2(s), cfg2 = profile(s), target = findTarget2(s);
   if (rig(s).side && target && cfg2.terrainPriority < 1 && startEntitySmack(s, target)) return;
   if (planningOwners.has(s.key)) return;
+<<<<<<< HEAD
   if (rig(s).side && hit && system89.currentTick >= s.nextAttack) {
     const cliff = Math.abs(hit.normal.y) < 0.7, total = cfg2.smackWeight + cfg2.slamWeight * (cliff ? 0.4 : 1) + cfg2.stabWeight * (cliff ? 2 : 1), roll = Math.random() * total, kind = planningKinds.get(s.key) ?? (roll < cfg2.smackWeight ? "smack" : roll < cfg2.smackWeight + cfg2.slamWeight * (cliff ? 0.4 : 1) ? "slam" : "stab"), nextAttack = s.nextAttack;
     for (const candidate of [kind, ...["slam", "stab", "smack"].filter((k) => k !== kind)]) {
@@ -42859,6 +43790,16 @@ var acquire = (s) => {
       if (planningOwners.has(s.key)) return;
     }
     s.retry = { block: { ...hit.block }, until: system89.currentTick + 100 };
+=======
+  if (rig(s).side && hit && system83.currentTick >= s.nextAttack) {
+    const cliff = Math.abs(hit.normal.y) < 0.7, total = cfg2.smackWeight + cfg2.slamWeight * (cliff ? 0.4 : 1) + cfg2.stabWeight * (cliff ? 2 : 1), roll = Math.random() * total, kind = planningKinds.get(s.key) ?? (roll < cfg2.smackWeight ? "smack" : roll < cfg2.smackWeight + cfg2.slamWeight * (cliff ? 0.4 : 1) ? "slam" : "stab"), nextAttack = s.nextAttack;
+    for (const candidate of [kind, ...["slam", "stab", "smack"].filter((k) => k !== kind)]) {
+      s.nextAttack = system83.currentTick;
+      if (startAttack(s, candidate, candidate === "stab" ? surface2(s, true) ?? hit : hit)) return;
+      if (planningOwners.has(s.key)) return;
+    }
+    s.retry = { block: { ...hit.block }, until: system83.currentTick + 100 };
+>>>>>>> parent of d0873d14 (bowels)
     s.nextAttack = nextAttack;
   }
   if (rig(s).side) {
@@ -42868,7 +43809,11 @@ var acquire = (s) => {
     return;
   }
   if (rig(s).side || !target) {
+<<<<<<< HEAD
     if (hit && system89.currentTick >= s.nextAttack) {
+=======
+    if (hit && system83.currentTick >= s.nextAttack) {
+>>>>>>> parent of d0873d14 (bowels)
       const cliff = Math.abs(hit.normal.y) < 0.7, weights2 = [cfg2.smackWeight, cfg2.slamWeight * (cliff ? 0.4 : 2), cfg2.stabWeight * (cliff ? 2 : 1)], roll = Math.random() * weights2.reduce((a, b2) => a + b2, 0), kind = roll < weights2[0] ? "smack" : roll < weights2[0] + weights2[1] ? "slam" : "stab";
       startAttack(s, planningKinds.get(s.key) ?? kind, (planningKinds.get(s.key) ?? kind) === "stab" ? surface2(s, true) ?? hit : hit);
     }
@@ -42881,7 +43826,11 @@ var acquire = (s) => {
   s.failedSince = void 0;
   s.bestError = void 0;
   s.mode = "reaching";
+<<<<<<< HEAD
   s.entered = system89.currentTick;
+=======
+  s.entered = system83.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   s.reason = "eligible target reserved";
   s.closing = 0;
   if (s.limitedGrab) {
@@ -42917,11 +43866,19 @@ var tryCapture = (s, target) => {
     return;
   }
   if (!s.closing) {
+<<<<<<< HEAD
     s.closing = system89.currentTick;
     s.detour = void 0;
   }
   gripState(s, "CONTACT");
   if (!s.limitedGrab && (system89.currentTick - s.closing < 12 || Math.abs(s.motion.bend - s.command.bend) > 0.05) || tentacleDistance(chain.grip, bounds.center) > gripRange(s, chain)) return;
+=======
+    s.closing = system83.currentTick;
+    s.detour = void 0;
+  }
+  gripState(s, "CONTACT");
+  if (!s.limitedGrab && (system83.currentTick - s.closing < 12 || Math.abs(s.motion.bend - s.command.bend) > 0.05) || tentacleDistance(chain.grip, bounds.center) > gripRange(s, chain)) return;
+>>>>>>> parent of d0873d14 (bowels)
   if (s.attack) {
     if (!s.attack.committed) {
       s.attack.cancelledBeforeImpact = 1;
@@ -42942,9 +43899,15 @@ var tryCapture = (s, target) => {
   claim(s, target, true);
   s.mode = "holding";
   s.reason = "validated capture capsule";
+<<<<<<< HEAD
   s.entered = system89.currentTick;
   s.effort = 0;
   s.nextDamage = system89.currentTick + 20;
+=======
+  s.entered = system83.currentTick;
+  s.effort = 0;
+  s.nextDamage = system83.currentTick + 20;
+>>>>>>> parent of d0873d14 (bowels)
   renewTentacleGrabShake(target);
   sicknessExposure.add(target, 100, "tentacle", s.storm);
   if (rig(s).terminalGrip) hold(s);
@@ -42953,6 +43916,7 @@ var reach = (s) => {
   if (s.limitedGrab) {
     measureGiant(s.key, "limitedReach", () => {
       const target2 = s.target;
+<<<<<<< HEAD
       if (!validTarget(s, target2) || claimed(s, target2) || system89.currentTick - s.entered > STORM_GIANT.reachTimeout) {
         release2(s, "limited target invalid or reach timed out");
         return;
@@ -42960,6 +43924,15 @@ var reach = (s) => {
       if (system89.currentTick >= (s.limitedPlanAt ?? 0)) {
         const pose = measureGiant(s.key, "limitedPose", () => limitedPose(s, target2.getAABB())?.pose);
         s.limitedPlanAt = system89.currentTick + DEVOUR_GRAB.poseTicks;
+=======
+      if (!validTarget(s, target2) || claimed(s, target2) || system83.currentTick - s.entered > STORM_GIANT.reachTimeout) {
+        release2(s, "limited target invalid or reach timed out");
+        return;
+      }
+      if (system83.currentTick >= (s.limitedPlanAt ?? 0)) {
+        const pose = measureGiant(s.key, "limitedPose", () => limitedPose(s, target2.getAABB())?.pose);
+        s.limitedPlanAt = system83.currentTick + DEVOUR_GRAB.poseTicks;
+>>>>>>> parent of d0873d14 (bowels)
         if (!pose) {
           release2(s, "target outside limited Devour volume");
           return;
@@ -42978,7 +43951,11 @@ var reach = (s) => {
   }
   if (!s.closing) gripState(s, "REACH");
   const target = s.target;
+<<<<<<< HEAD
   if (!validTarget(s, target) || claimed(s, target) || system89.currentTick - s.entered > STORM_GIANT.reachTimeout) {
+=======
+  if (!validTarget(s, target) || claimed(s, target) || system83.currentTick - s.entered > STORM_GIANT.reachTimeout) {
+>>>>>>> parent of d0873d14 (bowels)
     release2(s, "target invalid or reach timed out");
     return;
   }
@@ -42990,7 +43967,11 @@ var reach = (s) => {
     release2(s, "target beyond chain length");
     return;
   }
+<<<<<<< HEAD
   if (s.detour && system89.currentTick >= s.detour.until) {
+=======
+  if (s.detour && system83.currentTick >= s.detour.until) {
+>>>>>>> parent of d0873d14 (bowels)
     release2(s, "blocked reach timed out");
     return;
   }
@@ -43031,8 +44012,13 @@ var reach = (s) => {
     s.bestError = error;
     s.failedSince = void 0;
   } else if (error > radius2(s) * 2 + 1) {
+<<<<<<< HEAD
     s.failedSince ?? (s.failedSince = system89.currentTick);
     if (system89.currentTick - s.failedSince >= 40) {
+=======
+    s.failedSince ?? (s.failedSince = system83.currentTick);
+    if (system83.currentTick - s.failedSince >= 40) {
+>>>>>>> parent of d0873d14 (bowels)
       release2(s, "reach made no progress");
       return;
     }
@@ -43042,7 +44028,11 @@ var reach = (s) => {
   tryCapture(s, target);
 };
 var hold = (s) => {
+<<<<<<< HEAD
   if (s.limitedGrab && system89.currentTick - s.entered >= clamp17(Config.get("tentacles.devour_grab.hold_ticks", 120), 60, 400)) {
+=======
+  if (s.limitedGrab && system83.currentTick - s.entered >= clamp17(Config.get("tentacles.devour_grab.hold_ticks", 120), 60, 400)) {
+>>>>>>> parent of d0873d14 (bowels)
     release2(s, "limited hold complete");
     return;
   }
@@ -43062,7 +44052,11 @@ var hold = (s) => {
     return;
   }
   if (target instanceof Player22) {
+<<<<<<< HEAD
     const move = target.inputInfo.getMovementVector(), jump = target.inputInfo.getButtonState(InputButton.Jump) === ButtonState.Pressed, now2 = system89.currentTick;
+=======
+    const move = target.inputInfo.getMovementVector(), jump = target.inputInfo.getButtonState(InputButton.Jump) === ButtonState.Pressed, now2 = system83.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
     if (now2 - s.struggle > 30) s.effort = 0;
     if (now2 - s.struggle >= 2 && (jump && !s.jump || Math.hypot(move.x, move.y) > 0.2 && now2 - s.struggle >= 4)) {
       s.effort += jump && !s.jump ? 2 : 1;
@@ -43100,9 +44094,15 @@ var hold = (s) => {
   }
   s.lastAnchor = { ...chain.grip };
   renewTentacleGrabShake(target);
+<<<<<<< HEAD
   if (system89.currentTick >= s.nextDamage) {
     s.nextDamage = system89.currentTick + 20;
     if (!(target instanceof Player22) || target.getGameMode() !== GameMode11.Creative) target.applyDamage(2, { cause: EntityDamageCause10.entityAttack, damagingEntity: s.storm });
+=======
+  if (system83.currentTick >= s.nextDamage) {
+    s.nextDamage = system83.currentTick + 20;
+    if (!(target instanceof Player22) || target.getGameMode() !== GameMode10.Creative) target.applyDamage(2, { cause: EntityDamageCause7.entityAttack, damagingEntity: s.storm });
+>>>>>>> parent of d0873d14 (bowels)
   }
 };
 var proximityUpdate = (s, active9) => {
@@ -43128,13 +44128,21 @@ var proximityUpdate = (s, active9) => {
     }
     gate2.phase = "active";
     s.tick = -1;
+<<<<<<< HEAD
     s.nextScan = system89.currentTick + 1 + s.owner * 2;
+=======
+    s.nextScan = system83.currentTick + 1 + s.owner * 2;
+>>>>>>> parent of d0873d14 (bowels)
     s.reason = "player proximity activated";
     proximityMetrics.activations++;
     sleepingBodies.delete(s.storm.id);
   } else if (!active9 && gate2.phase === "active") {
     gate2.phase = "draining";
+<<<<<<< HEAD
     gate2.until = system89.currentTick + TENTACLE_PROXIMITY.graceTicks;
+=======
+    gate2.until = system83.currentTick + TENTACLE_PROXIMITY.graceTicks;
+>>>>>>> parent of d0873d14 (bowels)
     s.nextScan = Infinity;
     proximityMetrics.deactivations++;
     sleepingBodies.delete(s.storm.id);
@@ -43142,7 +44150,11 @@ var proximityUpdate = (s, active9) => {
   }
   if (gate2.phase === "active") return true;
   if (gate2.phase === "draining") {
+<<<<<<< HEAD
     if ((s.mode === "holding" || s.mode === "attack") && system89.currentTick < gate2.until) {
+=======
+    if ((s.mode === "holding" || s.mode === "attack") && system83.currentTick < gate2.until) {
+>>>>>>> parent of d0873d14 (bowels)
       proximityMetrics.graceUpdates++;
       return true;
     }
@@ -43172,14 +44184,23 @@ var proximityUpdate = (s, active9) => {
     s.reason = "player proximity inactive";
   }
   proximityMetrics.inactiveOwnerTicks++;
+<<<<<<< HEAD
   if (system89.currentTick % STORM_GIANT.detectionTicks === s.owner * 2) {
+=======
+  if (system83.currentTick % STORM_GIANT.detectionTicks === s.owner * 2) {
+>>>>>>> parent of d0873d14 (bowels)
     proximityMetrics.scanOpportunitiesAvoided++;
     proximityMetrics.minimumFkPassesAvoided++;
   }
   return false;
 };
+<<<<<<< HEAD
 var update4 = (s) => {
   const tick4 = system89.currentTick;
+=======
+var update3 = (s) => {
+  const tick4 = system83.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   if (s.mode === "recovery") gripState(s, "RECOVER");
   else if (s.mode === "idle") gripState(s, "IDLE");
   if (s.tick === tick4) {
@@ -43384,11 +44405,19 @@ var update4 = (s) => {
 };
 var attackLifecycle = (s, a = s.attack ?? s.lastAttack) => {
   if (!a) return null;
+<<<<<<< HEAD
   return { id: a.id, source: a.source, kind: a.kind, status: a.completion ?? "active", stage: a.stage, owner: rig(s).id, authoredAnimationProgress: Math.min(1, ((a.ended ?? system89.currentTick) - a.started) / (a.expectedTicks ?? 1)), proceduralRootWeight: a.poseWeight ?? s.weight, proceduralDistalWeight: rig(s).side && a.kind === "smack" ? 1 - giantSmackPlayback((a.ended ?? system89.currentTick) - a.started, rig(s).smack.animation_length).smackWeight : s.weight, costs: a.costs ?? {}, totalExecutionMs: a.totalExecutionMs ?? null, blocksDestroyed: null, spawnAttempts: a.explosionSpawnAttempts ?? 0, effectsPending: a.effectsPending ?? 0, terrainCollisions: a.terrainCollisions ?? 0, entityCollisions: a.entityCollisions ?? 0, ignoredWindupSamples: a.ignoredWindupSamples ?? 0, ignoredShaftSamples: a.ignoredShaftSamples ?? 0, rejections: a.rejections ?? {}, elapsedTicks: (a.ended ?? system89.currentTick) - a.started, expectedTicks: a.expectedTicks, finalTicks: a.ended === void 0 ? null : a.ended - a.started, validSweptFrames: a.validSweptFrames ?? 0, collisionSamples: a.collisionSamples ?? 0, contacts: a.physicalContacts ?? 0, terrainEffects: stormTerrainExplosionDiagnostic(a), effectsSpawned: a.explosionsSpawned, effectsCompleted: a.explosionsCompleted, contactEvents: a.smackContacts ?? [], cancelReason: a.cancelReason ?? null, failure: a.effectsFailure ?? a.failure ?? null };
 };
 var attackEffects = (a) => a && { terrain: stormTerrainExplosionDiagnostic(a), kind: a.kind, stage: a.stage, committed: a.committed, physicalContacts: a.physicalContacts ?? 0, destroyedBlocks: null, spawnAttempts: a.explosionSpawnAttempts ?? 0, spawned: a.explosionsSpawned, spawnedTotal: a.explosionsSpawnedTotal ?? 0, completed: a.explosionsCompleted, removedEarly: a.explosionsRemovedEarly ?? 0, growthAwarded: a.growthAwarded, cancelledBeforeImpact: a.cancelledBeforeImpact ?? 0, cancelledAfterImpact: a.cancelledAfterImpact ?? 0, pending: a.effectsPending ?? 0, failure: a.effectsFailure ?? a.failure };
 var finishProfile = (s) => {
   if (!giantProfileActive(s.key, system89.currentTick)) return;
+=======
+  return { id: a.id, source: a.source, kind: a.kind, status: a.completion ?? "active", stage: a.stage, owner: rig(s).id, authoredAnimationProgress: Math.min(1, ((a.ended ?? system83.currentTick) - a.started) / (a.expectedTicks ?? 1)), proceduralRootWeight: a.poseWeight ?? s.weight, proceduralDistalWeight: rig(s).side && a.kind === "smack" ? 1 - giantSmackPlayback((a.ended ?? system83.currentTick) - a.started, rig(s).smack.animation_length).smackWeight : s.weight, costs: a.costs ?? {}, totalExecutionMs: a.totalExecutionMs ?? null, blocksDestroyed: null, spawnAttempts: a.explosionSpawnAttempts ?? 0, effectsPending: a.effectsPending ?? 0, terrainCollisions: a.terrainCollisions ?? 0, entityCollisions: a.entityCollisions ?? 0, ignoredWindupSamples: a.ignoredWindupSamples ?? 0, ignoredShaftSamples: a.ignoredShaftSamples ?? 0, rejections: a.rejections ?? {}, elapsedTicks: (a.ended ?? system83.currentTick) - a.started, expectedTicks: a.expectedTicks, finalTicks: a.ended === void 0 ? null : a.ended - a.started, validSweptFrames: a.validSweptFrames ?? 0, collisionSamples: a.collisionSamples ?? 0, contacts: a.physicalContacts ?? 0, terrainEffects: stormTerrainExplosionDiagnostic(a), effectsSpawned: a.explosionsSpawned, effectsCompleted: a.explosionsCompleted, contactEvents: a.smackContacts ?? [], cancelReason: a.cancelReason ?? null, failure: a.effectsFailure ?? a.failure ?? null };
+};
+var attackEffects = (a) => a && { terrain: stormTerrainExplosionDiagnostic(a), kind: a.kind, stage: a.stage, committed: a.committed, physicalContacts: a.physicalContacts ?? 0, destroyedBlocks: null, spawnAttempts: a.explosionSpawnAttempts ?? 0, spawned: a.explosionsSpawned, spawnedTotal: a.explosionsSpawnedTotal ?? 0, completed: a.explosionsCompleted, removedEarly: a.explosionsRemovedEarly ?? 0, growthAwarded: a.growthAwarded, cancelledBeforeImpact: a.cancelledBeforeImpact ?? 0, cancelledAfterImpact: a.cancelledAfterImpact ?? 0, pending: a.effectsPending ?? 0, failure: a.effectsFailure ?? a.failure };
+var finishProfile = (s) => {
+  if (!giantProfileActive(s.key, system83.currentTick)) return;
+>>>>>>> parent of d0873d14 (bowels)
   const c = context(s), time = playbackTime(s), angles = rig(s).joints.map((name) => giantBoneTransform(rigIndex(s), name, s.motion, { time, weight: s.weight, extra: s.extra, growth: c.growth, damage: s.damage, grab: s.grabWeight ?? 0, extension: s.extension ?? 1, attack: s.jointProfile, ...authoredSmack(s) }).rotation);
   let largest = 0;
   for (let i2 = 0; i2 < angles.length; i2++) for (let axis2 = 0; axis2 < 3; axis2++) largest = Math.max(largest, Math.abs(angles[i2][axis2] - (s.jointAngles?.[i2][axis2] ?? angles[i2][axis2])));
@@ -43399,15 +44428,26 @@ var finishProfile = (s) => {
   if (largest > GIANT_MOTION.maxJointStep) STORM_GIANT_METRICS.discontinuities++;
   const stage2 = s.mode + "/" + (s.attack?.stage ?? "none");
   if (stage2 !== s.stage) {
+<<<<<<< HEAD
     if (s.stageSince !== void 0 && system89.currentTick - s.stageSince < 4) giantCount(s.key, "repeatedTransitions");
     giantCount(s.key, "transitions");
     s.stage = stage2;
     s.stageSince = system89.currentTick;
+=======
+    if (s.stageSince !== void 0 && system83.currentTick - s.stageSince < 4) giantCount(s.key, "repeatedTransitions");
+    giantCount(s.key, "transitions");
+    s.stage = stage2;
+    s.stageSince = system83.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   }
   const bendDirection = Math.sign(s.velocity.bend);
   if (bendDirection && s.lastBendDirection && bendDirection !== s.lastBendDirection) giantCount(s.key, "bendDirectionChanges");
   if (bendDirection) s.lastBendDirection = bendDirection;
+<<<<<<< HEAD
   endGiantProfile(s.key, { destructionMs: STORM_GIANT_METRICS.effectMs, effects: attackEffects(s.attack ?? s.lastAttack), collisionContact: s.collisionContact, totalExecutionMs: STORM_GIANT_METRICS.currentMs, tick: system89.currentTick, mode: s.mode, stage: s.attack?.stage, stageTicks: system89.currentTick - (s.stageSince ?? system89.currentTick), tickGap: s.tickGap, updates: s.updateCount, executionMs: s.executionMs, pose: { ...s.motion }, previousPose: s.previousPose, jointAngles: angles, previousJointAngles: s.previousJointAngles, jointVelocity: s.jointVelocity, tip: s.chain?.tip, surface: s.surface, collision: s.collision, command: { ...s.command }, velocity: { ...s.velocity }, largestJointDelta: largest, animationTime: (system89.currentTick - 1) / 20, idlePhase: time, weight: s.weight, ikError: s.ikError, reason: s.reason });
+=======
+  endGiantProfile(s.key, { destructionMs: STORM_GIANT_METRICS.effectMs, effects: attackEffects(s.attack ?? s.lastAttack), collisionContact: s.collisionContact, totalExecutionMs: STORM_GIANT_METRICS.currentMs, tick: system83.currentTick, mode: s.mode, stage: s.attack?.stage, stageTicks: system83.currentTick - (s.stageSince ?? system83.currentTick), tickGap: s.tickGap, updates: s.updateCount, executionMs: s.executionMs, pose: { ...s.motion }, previousPose: s.previousPose, jointAngles: angles, previousJointAngles: s.previousJointAngles, jointVelocity: s.jointVelocity, tip: s.chain?.tip, surface: s.surface, collision: s.collision, command: { ...s.command }, velocity: { ...s.velocity }, largestJointDelta: largest, animationTime: (system83.currentTick - 1) / 20, idlePhase: time, weight: s.weight, ikError: s.ikError, reason: s.reason });
+>>>>>>> parent of d0873d14 (bowels)
 };
 var advanceSearches = profileCallback("giant/search", advanceGiantSearches);
 var processPlanning = profileCallback("giant/planning", (tick4) => {
@@ -43447,7 +44487,11 @@ var processPlanning = profileCallback("giant/planning", (tick4) => {
 var publishFrame = profileCallback("giant/publication", (run4) => run4());
 var processEffects = profileCallback("giant/effects", () => runStormTerrainExplosions());
 var runStormGiantTentacles = () => {
+<<<<<<< HEAD
   const tick4 = system89.currentTick;
+=======
+  const tick4 = system83.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   const previousContextTick = contextTick;
   contextTick = tick4;
   try {
@@ -43628,10 +44672,17 @@ var gripDiagnostic = (s) => {
 };
 var readStormGiant = (id, owner) => {
   const s = states8.get(id + "/" + owner) ?? states8.get(id + "/devour_" + owner) ?? states8.get(id + "/severed_left_" + owner) ?? states8.get(id + "/severed_right_" + owner);
+<<<<<<< HEAD
   return s ? { proximity: proximityStates.get(s.key), contactDebug: readGiantContactDebug(id, owner), attackStats: s.attackStats && { ...s.attackStats, startsPerMinute: s.attackStats.starts * 1200 / Math.max(1200, system89.currentTick - s.attackStats.since), meanCancelledTicks: s.attackStats.cancelledTicks / Math.max(1, s.attackStats.cancelled) }, attackLifecycle: attackLifecycle(s), currentAttack: s.attack ? attackLifecycle(s, s.attack) : null, lastCompletedAttack: s.lastCompletedAttack ? attackLifecycle(s, s.lastCompletedAttack) : null, lastCancelledAttack: s.lastCancelledAttack ? attackLifecycle(s, s.lastCancelledAttack) : null, attackSource: s.attackSource ?? null, smackSelectionWeight: STORM_GIANT.side.smackWeight, previousSmackMultiplier: 4, smackMultiplier: STORM_GIANT.side.smackFrequencyMultiplier, autonomousSmackTimer: Math.max(0, (s.nextAutonomous ?? 0) - system89.currentTick), lastRandomRoll: s.lastRandom ?? null, timeSinceAutonomous: s.lastAutonomous === void 0 ? null : system89.currentTick - s.lastAutonomous, sweepDirection: s.autonomous?.direction ?? null, autonomousSmacks: s.autonomousCount ?? 0, terrainCollisions: s.terrainCollisions ?? 0, entityCollisions: s.entityCollisions ?? 0, harmlessMisses: s.harmlessMisses ?? 0, participatingJoints: rig(s).controls.filter((c) => {
     const profile2 = s.jointProfile && c[s.jointProfile] || c;
     return profile2.yaw !== 0 || profile2.pitch !== 0 || profile2.bend.some((v) => v !== 0);
   }).length, jointProfile: s.jointProfile ?? "idle", blocksDestroyed: null, explosionImpacts: (s.attack ?? s.lastAttack)?.explosionsSpawnedTotal ?? 0, owner, phase: s.storm.getProperty("decayed:storm_phases"), variant: s.storm.getComponent("minecraft:variant")?.value, presentation: readTentacleDamage(s.storm, s.owner), form: s.severed ? "severed_" + s.severed : s.devour ? "devour" : "destroyer", devourOwnership: s.devour ? devourOwnershipDiagnostics(s.storm, s.lastPublicationTick) : void 0, authoredClip: s.mode === "holding" ? `animation.wither_storm.tentacles.${s.severed ? rig(s).id : rig(s).channel + "." + (s.devour ? "devour_procedural" : "giant")}.grab` : s.attack?.kind === "smack" ? `animation.wither_storm.tentacles.${s.severed ? rig(s).id : rig(s).channel + "." + (s.devour ? "devour_procedural" : "giant")}.smack` : `animation.wither_storm.tentacles.${s.severed ? rig(s).id : rig(s).channel + "." + (s.devour ? "devour_procedural" : "giant")}.${s.weight >= 0.99 ? "pose" : s.extra > 0.5 ? "idle55" : "idle"}`, grabWeight: s.grabWeight ?? 0, extension: s.extension ?? 1, layoutSource: s.severed ? "Severed ancestry + persistent authored position/scale layout" : s.devour ? "Devour ancestry + authored body layout" : "animation.wither_storm.giant_attachment + retained phase_procedural growth/attachment layout", presentationMetrics: TENTACLE_DAMAGE_METRICS, diagnosticVersion: GIANT_DIAGNOSTIC_VERSION, impactVersion: "tentacle-explosions-1", effects: STORM_TERRAIN_EFFECTS, stateAgeTicks: system89.currentTick - s.entered, attackAgeTicks: s.attack ? system89.currentTick - s.attack.started : void 0, simulationSeconds: (system89.currentTick - 1) / 20, idlePhaseSeconds: playbackTime(s), blendProgress: s.weight, tick: system89.currentTick, lastProcessedTick: s.tick, tickGap: s.tickGap, updatesThisTick: s.tick === system89.currentTick ? s.updateCount : 0, chain: rig(s).joints, mode: s.mode, gripState: s.gripState, gripHistory: s.gripHistory, target: s.target?.id, victim: s.victim?.id, escapeEffort: s.effort, pose: s.motion, command: s.command, idleWeight: 1 - s.weight, gripDebug: rig(s).terminalGrip ? gripDiagnostic(s) : void 0, rootBone: rig(s).joints[0], terminalBone: rig(s).tipBone, root: s.chain?.root, tip: s.chain?.tip, grip: s.chain?.grip, gripDistance: s.target?.isValid && s.chain ? tentacleDistance(s.target.getAABB().center, s.chain.grip) : void 0, retry: s.retry, surface: s.surface, terrainDistance: s.surface?.distance, ikError: s.ikError, collision: s.collision, collisionContact: s.collisionContact, attack: s.attack, lastAttack: s.lastAttack, previousPose: s.previousPose, angularVelocity: s.velocity, largestJointDelta: s.largestJointDelta, jointAngles: s.jointAngles, profile: (() => {
+=======
+  return s ? { proximity: proximityStates.get(s.key), contactDebug: readGiantContactDebug(id, owner), attackStats: s.attackStats && { ...s.attackStats, startsPerMinute: s.attackStats.starts * 1200 / Math.max(1200, system83.currentTick - s.attackStats.since), meanCancelledTicks: s.attackStats.cancelledTicks / Math.max(1, s.attackStats.cancelled) }, attackLifecycle: attackLifecycle(s), currentAttack: s.attack ? attackLifecycle(s, s.attack) : null, lastCompletedAttack: s.lastCompletedAttack ? attackLifecycle(s, s.lastCompletedAttack) : null, lastCancelledAttack: s.lastCancelledAttack ? attackLifecycle(s, s.lastCancelledAttack) : null, attackSource: s.attackSource ?? null, smackSelectionWeight: STORM_GIANT.side.smackWeight, previousSmackMultiplier: 4, smackMultiplier: STORM_GIANT.side.smackFrequencyMultiplier, autonomousSmackTimer: Math.max(0, (s.nextAutonomous ?? 0) - system83.currentTick), lastRandomRoll: s.lastRandom ?? null, timeSinceAutonomous: s.lastAutonomous === void 0 ? null : system83.currentTick - s.lastAutonomous, sweepDirection: s.autonomous?.direction ?? null, autonomousSmacks: s.autonomousCount ?? 0, terrainCollisions: s.terrainCollisions ?? 0, entityCollisions: s.entityCollisions ?? 0, harmlessMisses: s.harmlessMisses ?? 0, participatingJoints: rig(s).controls.filter((c) => {
+    const profile2 = s.jointProfile && c[s.jointProfile] || c;
+    return profile2.yaw !== 0 || profile2.pitch !== 0 || profile2.bend.some((v) => v !== 0);
+  }).length, jointProfile: s.jointProfile ?? "idle", blocksDestroyed: null, explosionImpacts: (s.attack ?? s.lastAttack)?.explosionsSpawnedTotal ?? 0, owner, phase: s.storm.getProperty("decayed:storm_phases"), variant: s.storm.getComponent("minecraft:variant")?.value, presentation: readTentacleDamage(s.storm, s.owner), form: s.severed ? "severed_" + s.severed : s.devour ? "devour" : "destroyer", devourOwnership: s.devour ? devourOwnershipDiagnostics(s.storm, s.lastPublicationTick) : void 0, authoredClip: s.mode === "holding" ? `animation.wither_storm.tentacles.${s.severed ? rig(s).id : rig(s).channel + "." + (s.devour ? "devour_procedural" : "giant")}.grab` : s.attack?.kind === "smack" ? `animation.wither_storm.tentacles.${s.severed ? rig(s).id : rig(s).channel + "." + (s.devour ? "devour_procedural" : "giant")}.smack` : `animation.wither_storm.tentacles.${s.severed ? rig(s).id : rig(s).channel + "." + (s.devour ? "devour_procedural" : "giant")}.${s.weight >= 0.99 ? "pose" : s.extra > 0.5 ? "idle55" : "idle"}`, grabWeight: s.grabWeight ?? 0, extension: s.extension ?? 1, layoutSource: s.severed ? "Severed ancestry + persistent authored position/scale layout" : s.devour ? "Devour ancestry + authored body layout" : "animation.wither_storm.giant_attachment + retained phase_procedural growth/attachment layout", presentationMetrics: TENTACLE_DAMAGE_METRICS, diagnosticVersion: GIANT_DIAGNOSTIC_VERSION, impactVersion: "tentacle-explosions-1", effects: STORM_TERRAIN_EFFECTS, stateAgeTicks: system83.currentTick - s.entered, attackAgeTicks: s.attack ? system83.currentTick - s.attack.started : void 0, simulationSeconds: (system83.currentTick - 1) / 20, idlePhaseSeconds: playbackTime(s), blendProgress: s.weight, tick: system83.currentTick, lastProcessedTick: s.tick, tickGap: s.tickGap, updatesThisTick: s.tick === system83.currentTick ? s.updateCount : 0, chain: rig(s).joints, mode: s.mode, gripState: s.gripState, gripHistory: s.gripHistory, target: s.target?.id, victim: s.victim?.id, escapeEffort: s.effort, pose: s.motion, command: s.command, idleWeight: 1 - s.weight, gripDebug: rig(s).terminalGrip ? gripDiagnostic(s) : void 0, rootBone: rig(s).joints[0], terminalBone: rig(s).tipBone, root: s.chain?.root, tip: s.chain?.tip, grip: s.chain?.grip, gripDistance: s.target?.isValid && s.chain ? tentacleDistance(s.target.getAABB().center, s.chain.grip) : void 0, retry: s.retry, surface: s.surface, terrainDistance: s.surface?.distance, ikError: s.ikError, collision: s.collision, collisionContact: s.collisionContact, attack: s.attack, lastAttack: s.lastAttack, previousPose: s.previousPose, angularVelocity: s.velocity, largestJointDelta: s.largestJointDelta, jointAngles: s.jointAngles, profile: (() => {
+>>>>>>> parent of d0873d14 (bowels)
     const p = readGiantProfile(s.key);
     return p && { enabled: p.enabled, until: p.until, thresholdMs: p.thresholdMs, peakMs: p.peakMs, last: p.last };
   })(), timingUnits: "synchronous wall ms; attack.executionMs is cumulative attack-handler wall ms", reason: s.reason, executionMs: s.executionMs } : void 0;
@@ -43705,7 +44756,11 @@ registerGiantTentacleControl((message, sourceEntity) => {
       reply4("Spike threshold must be 1..1000 ms");
       return;
     }
+<<<<<<< HEAD
     for (const s of selected2) giantProfile(s.key, system89.currentTick, command === "profile_on", threshold);
+=======
+    for (const s of selected) giantProfile(s.key, system83.currentTick, command === "profile_on", threshold);
+>>>>>>> parent of d0873d14 (bowels)
     reply4(GIANT_DIAGNOSTIC_VERSION + ": " + owner + " " + command + "; 600 ticks, threshold " + threshold + " ms");
     return;
   }
@@ -43725,7 +44780,11 @@ registerGiantTentacleControl((message, sourceEntity) => {
     return;
   }
   if (command === "summary" || owner === "all" && command === "status") {
+<<<<<<< HEAD
     reply4(JSON.stringify({ version: GIANT_DIAGNOSTIC_VERSION, tick: system89.currentTick, metrics: STORM_GIANT_METRICS, proximity: readStormGiantRuntime().proximity, impactVersion: "tentacle-explosions-1", effects: STORM_TERRAIN_EFFECTS, recentSpikes: readGiantSpikes(), owners: selected2.map((s) => ({ owner: rig(s).id, mode: s.mode, stage: s.attack?.stage, effectCounts: attackEffects(s.attack ?? s.lastAttack), attackLifecycle: attackLifecycle(s), executionMs: s.executionMs, profile: !!readGiantProfile(s.key)?.enabled, ikError: s.ikError, reason: s.reason })) }));
+=======
+    reply4(JSON.stringify({ version: GIANT_DIAGNOSTIC_VERSION, tick: system83.currentTick, metrics: STORM_GIANT_METRICS, proximity: readStormGiantRuntime().proximity, impactVersion: "tentacle-explosions-1", effects: STORM_TERRAIN_EFFECTS, recentSpikes: readGiantSpikes(), owners: selected.map((s) => ({ owner: rig(s).id, mode: s.mode, stage: s.attack?.stage, effectCounts: attackEffects(s.attack ?? s.lastAttack), attackLifecycle: attackLifecycle(s), executionMs: s.executionMs, profile: !!readGiantProfile(s.key)?.enabled, ikError: s.ikError, reason: s.reason })) }));
+>>>>>>> parent of d0873d14 (bowels)
     return;
   }
   for (const s of selected2) {
@@ -43753,7 +44812,11 @@ registerGiantTentacleControl((message, sourceEntity) => {
       s.target = target;
       claim(s, target);
       s.mode = "reaching";
+<<<<<<< HEAD
       s.entered = system89.currentTick;
+=======
+      s.entered = system83.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
       s.reason = "forced validated grab approach";
     } else if (command === "debug_on" || command === "debug_off") {
       s.debug = command === "debug_on";
@@ -43767,9 +44830,15 @@ world80.beforeEvents.entityHurt.subscribe(profileCallback("systems/stormGiantTen
   if (!s) return;
   event.cancel = true;
   const source = event.damageSource.damagingEntity;
+<<<<<<< HEAD
   if (event.damage !== void 0 && (!Number.isFinite(event.damage) || event.damage <= 0) || event.damageSource.cause !== void 0 && ![EntityDamageCause10.entityAttack, EntityDamageCause10.projectile].includes(event.damageSource.cause) || !source?.isValid || stormInternalTargetReason(source, s.storm) || event.damageSource.damagingProjectile && stormInternalTargetReason(event.damageSource.damagingProjectile, s.storm) || s.hitTick === system89.currentTick || !event.damageSource.damagingProjectile && tentacleDistance(source.location, s.chain?.grip ?? s.storm.location) > 6) return;
   if (system89.currentTick - s.hitTick > TENTACLE_DEFENSE.ESCAPE_COMBO_TIMEOUT) s.hits = 0;
   s.hitTick = system89.currentTick;
+=======
+  if (event.damage !== void 0 && (!Number.isFinite(event.damage) || event.damage <= 0) || event.damageSource.cause !== void 0 && ![EntityDamageCause7.entityAttack, EntityDamageCause7.projectile].includes(event.damageSource.cause) || !source?.isValid || stormInternalTargetReason(source, s.storm) || event.damageSource.damagingProjectile && stormInternalTargetReason(event.damageSource.damagingProjectile, s.storm) || s.hitTick === system83.currentTick || !event.damageSource.damagingProjectile && tentacleDistance(source.location, s.chain?.grip ?? s.storm.location) > 6) return;
+  if (system83.currentTick - s.hitTick > TENTACLE_DEFENSE.ESCAPE_COMBO_TIMEOUT) s.hits = 0;
+  s.hitTick = system83.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   const generation3 = s.generation, entity = event.hurtEntity, point3 = s.chain?.grip ?? entity.location;
   scheduleNextTick("systems/stormGiantTentacle", "critical", () => measureGiant(s.key, "hitboxDamage", () => {
     const at2 = Date.now();
@@ -43805,7 +44874,11 @@ registerTentacleCandidates(() => [...states8.values()].flatMap((s) => {
 }));
 
 // src/systems/stormTentacle.ts
+<<<<<<< HEAD
 import { ButtonState as ButtonState2, EntityDamageCause as EntityDamageCause11, GameMode as GameMode12, InputButton as InputButton2, Player as Player23, system as system90, world as world81 } from "@minecraft/server";
+=======
+import { ButtonState as ButtonState2, EntityDamageCause as EntityDamageCause8, GameMode as GameMode11, InputButton as InputButton2, Player as Player23, system as system84, world as world70 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 
 // src/systems/proceduralTentacleTerrain.ts
 var TENTACLE_TERRAIN = { WAYPOINT_TICKS: 40, WAYPOINT_MOVE: 2, WAYPOINT_CLEARANCE: 1.5, MAX_PROBES: 24, IDLE_PROBES: 18, PRESSURE_PROBES: 10, IDLE_INTERVAL: 8, PRESSURE_INTERVAL: 16, GROUND_INTERVAL: 20, AVOID_TICKS: 12, MARGIN: 0.35, CLEARANCE: 0.5, SEARCH_RADIUS: 10, GROUND_TOP: 6, GROUND_DEPTH: 14, ANGLE_SPEED: 40, CONTROL_SPEED: 0.4, DAMPING: 6 };
@@ -44027,15 +45100,26 @@ var HITBOX = "decayed:storm_tentacle_hitbox";
 var hitboxOwners = /* @__PURE__ */ new Map();
 var nextCleanup = 0;
 var tickStats = { tick: -1, solves: 0, ms: 0 };
+<<<<<<< HEAD
 var noteSolve = (state3) => {
   if (tickStats.tick !== system90.currentTick) {
     tickStats.tick = system90.currentTick;
+=======
+var noteSolve = (state2) => {
+  if (tickStats.tick !== system84.currentTick) {
+    tickStats.tick = system84.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
     tickStats.solves = 0;
     tickStats.ms = 0;
   }
   tickStats.solves++;
+<<<<<<< HEAD
   state3.lastIKTick = system90.currentTick;
   state3.stats.solves++;
+=======
+  state2.lastIKTick = system84.currentTick;
+  state2.stats.solves++;
+>>>>>>> parent of d0873d14 (bowels)
   STORM_A1_METRICS.solves++;
 };
 var blendGoal = (state3) => state3.mode === "idle" || state3.mode === "recovery" || state3.mode === "panic" || state3.mode === "tracking" && state3.reason === "tracked outside physical reach; authored idle" ? 0 : 1;
@@ -44078,16 +45162,27 @@ var targetFor = (state3) => {
   }
   return byId(state3.target);
 };
+<<<<<<< HEAD
 var record5 = (state3, event, detail = "") => {
   if (system90.currentTick >= state3.historyUntil) {
     state3.history = state3.timeline = void 0;
+=======
+var record5 = (state2, event, detail = "") => {
+  if (system84.currentTick >= state2.historyUntil) {
+    state2.history = state2.timeline = void 0;
+>>>>>>> parent of d0873d14 (bowels)
     return;
   }
   const history = state3.history ?? (state3.history = []);
   if (history[history.length - 1]?.event === event && history[history.length - 1]?.detail === detail) return;
   const previous = [...history].reverse().find((e) => e.event === event);
+<<<<<<< HEAD
   if (previous && (previous.detail === detail && system90.currentTick - previous.tick < 20 || event === "contact" && system90.currentTick - previous.tick < 10)) return;
   const entry = { tick: system90.currentTick, event, detail };
+=======
+  if (previous && (previous.detail === detail && system84.currentTick - previous.tick < 20 || event === "contact" && system84.currentTick - previous.tick < 10)) return;
+  const entry = { tick: system84.currentTick, event, detail };
+>>>>>>> parent of d0873d14 (bowels)
   history.push(entry);
   if (history.length > 48) history.shift();
   if (["transition", "acquired", "release"].includes(event)) {
@@ -44112,6 +45207,7 @@ var reserve = (target, state3) => {
   if (!claims2) mobClaims.set(state3.storm.id, claims2 = /* @__PURE__ */ new Map());
   claims2.set(target.id, state3.key);
 };
+<<<<<<< HEAD
 var retrying = (target, state3) => !(target instanceof Player23) && (retryTargets.get(state3.storm.id)?.get(target.id) ?? 0) > system90.currentTick;
 var coolDown = (state3) => {
   if (!state3.target) return;
@@ -44120,6 +45216,16 @@ var coolDown = (state3) => {
   for (const [id, until] of retries) if (until <= system90.currentTick) retries.delete(id);
   if (retries.size >= STORM_A1.targetLimit) retries.delete(retries.keys().next().value);
   retries.set(state3.target, system90.currentTick + STORM_A1.retryTicks);
+=======
+var retrying = (target, state2) => !(target instanceof Player23) && (retryTargets.get(state2.storm.id)?.get(target.id) ?? 0) > system84.currentTick;
+var coolDown = (state2) => {
+  if (!state2.target) return;
+  let retries = retryTargets.get(state2.storm.id);
+  if (!retries) retryTargets.set(state2.storm.id, retries = /* @__PURE__ */ new Map());
+  for (const [id, until] of retries) if (until <= system84.currentTick) retries.delete(id);
+  if (retries.size >= STORM_A1.targetLimit) retries.delete(retries.keys().next().value);
+  retries.set(state2.target, system84.currentTick + STORM_A1.retryTicks);
+>>>>>>> parent of d0873d14 (bowels)
 };
 var checkTarget = (state3) => {
   const target = targetFor(state3), failure2 = validity(target, state3.storm);
@@ -44161,11 +45267,19 @@ var transition2 = (state3, mode) => {
     state3.recoveryFrom = { ...state3.motion };
     state3.recoveryStretch = state3.stretchMotion;
   }
+<<<<<<< HEAD
   state3.mode = mode;
   state3.blendGoal = blendGoal(state3);
   state3.entered = system90.currentTick;
   state3.previous = void 0;
   state3.chain = void 0;
+=======
+  state2.mode = mode;
+  state2.blendGoal = blendGoal(state2);
+  state2.entered = system84.currentTick;
+  state2.previous = void 0;
+  state2.chain = void 0;
+>>>>>>> parent of d0873d14 (bowels)
 };
 var release3 = (state3, reason) => {
   if (state3.combat && (["preparing", "extending", "impact"].includes(state3.combat.stage) || state3.combat.explosionsCompleted < state3.combat.explosionsRequested)) {
@@ -44174,7 +45288,11 @@ var release3 = (state3, reason) => {
   }
   if (state3.victim && ["manual", "player escaped", "four valid hitbox hits"].includes(reason)) {
     if (contactEscapes.size >= 256) contactEscapes.delete(contactEscapes.keys().next().value);
+<<<<<<< HEAD
     contactEscapes.set(state3.victim, system90.currentTick + STORM_A1.recoveryTicks);
+=======
+    contactEscapes.set(state2.victim, system84.currentTick + STORM_A1.recoveryTicks);
+>>>>>>> parent of d0873d14 (bowels)
   }
   if (state3.target && !state3.victim && ["solver_unreachable", "terrain_blocked", "contact_failed", "closing_failed", "attachment_failed", "target_out_of_range"].includes(reason)) STORM_A1_METRICS.failedReaches++;
   clearTentaclePoseContact(state3.storm, state3.channel);
@@ -44194,6 +45312,7 @@ var release3 = (state3, reason) => {
     if (victims.get(id) === state3.key) victims.delete(id);
     if (claims2?.get(id) === state3.key) claims2.delete(id);
   }
+<<<<<<< HEAD
   if (claims2?.size === 0) mobClaims.delete(state3.storm.id);
   if (state3.victim) state3.idleResumeAt = system90.currentTick;
   state3.capturePrevious = void 0;
@@ -44221,6 +45340,35 @@ var release3 = (state3, reason) => {
   if (state3.storm.isValid) try {
     write2(state3, state3.command);
     syncAction(state3);
+=======
+  if (claims2?.size === 0) mobClaims.delete(state2.storm.id);
+  if (state2.victim) state2.idleResumeAt = system84.currentTick;
+  state2.capturePrevious = void 0;
+  state2.capture = void 0;
+  state2.captureValidated = false;
+  state2.reason = reason;
+  state2.detourSide = void 0;
+  state2.victim = void 0;
+  state2.target = void 0;
+  state2.targetEntity = void 0;
+  state2.anchor = void 0;
+  state2.hits = 0;
+  state2.breach = void 0;
+  state2.escapeEffort = 0;
+  state2.lastStruggle = -Infinity;
+  state2.lastJump = false;
+  state2.lastHit = -Infinity;
+  state2.lastSolve = void 0;
+  state2.solvePose = void 0;
+  state2.previous = void 0;
+  state2.impact = false;
+  state2.failedSince = void 0;
+  state2.nextScan = system84.currentTick + 10;
+  transition2(state2, "recovery");
+  if (state2.storm.isValid) try {
+    write2(state2, state2.command);
+    syncAction(state2);
+>>>>>>> parent of d0873d14 (bowels)
   } catch (error) {
     reportCaughtError("systems/stormTentacle", "clear A1 properties", error, { cooldownTicks: 100 });
   }
@@ -44246,12 +45394,20 @@ var setStormA1Enabled = (enabled7) => {
 var idlePlayerDiagnostic = (s) => {
   const chain = s.chain ?? s.passiveChain ?? fk2(s), players4 = targetPools.get(s.storm.id)?.players.filter((p) => validTarget2(p, s.storm) && tentacleDistance(targetPoint2(p), chain.root) <= detectionRadius(s)) ?? [];
   if (!players4.length || s.mode !== "idle") return null;
+<<<<<<< HEAD
   const player = players4[0], reservation = victims.get(player.id), reason = stormA1CombatDisabled(s.storm, s.owner) ? "severed or combat disabled" : reservation && reservation !== s.key ? "reserved by " + reservation : system90.currentTick < s.nextScan ? "scan cooldown" : playerOwner(player, s) !== s ? "closer reachable owner" : "awaiting control scan";
+=======
+  const player = players4[0], reservation = victims.get(player.id), reason = stormA1CombatDisabled(s.storm, s.owner) ? "severed or combat disabled" : reservation && reservation !== s.key ? "reserved by " + reservation : system84.currentTick < s.nextScan ? "scan cooldown" : playerOwner(player, s) !== s ? "closer reachable owner" : "awaiting control scan";
+>>>>>>> parent of d0873d14 (bowels)
   return { message: "valid player detected but A-tentacle idle", player: player.id, reason };
 };
 var readStormA1 = (id, owner = 1) => {
   const s = states9.get(`${id}/${owner}`);
+<<<<<<< HEAD
   return s ? { attackPlanResult: s.attackPlanResult ?? null, idlePlayer: idlePlayerDiagnostic(s), lastSuccessfulControlTick: s.lastControlTick ?? null, controlDriver: "native interval", controlCadenceTicks: 1, schedulerDeferrals: 0, ownerRegistered: true, controlGapTicks: system90.currentTick - (s.lastControlTick ?? s.controlTick), playerHandoffs: s.handoffs ?? 0, successfulSlams: s.successfulSlams ?? 0, successfulStabs: s.successfulStabs ?? 0, profile: { active: system90.currentTick < (s.profileUntil ?? 0), remaining: Math.max(0, (s.profileUntil ?? 0) - system90.currentTick), thresholdMs: s.profileThreshold ?? 50, peakMs: s.profilePeak ?? 0 }, detectionResult: s.detectionResult ?? "awaiting scan", acquisitionReason: s.acquisitionReason ?? null, lossReason: s.lossReason ?? null, failedReachCount: s.failedReaches ?? 0, reacquisitionCount: s.reacquisitions ?? 0, targetDropCount: s.targetDrops ?? 0, successfulGrabs: s.successfulGrabs ?? 0, validTargetNearbyButIdle: s.mode === "idle" && (targetPools.get(s.storm.id)?.players.some((p) => validTarget2(p, s.storm) && !claimed2(p, s) && tentacleDistance(targetPoint2(p), (s.chain ?? s.passiveChain ?? fk2(s)).root) <= detectionRadius(s)) ?? false), attackSelectionReason: s.selectionReason ?? "none", terrainEligible: !!s.attackSurface && s.attackSurface.distance <= STORM_TENTACLE_COMBAT.terrainDistance, terrainDistance: s.attackSurface?.distance ?? null, animationState: s.mode, idleAnimationWeight: s.mode === "holding" ? 0 : 1 - (s.idleSuppression ?? 0), grabEligible: !s.victim && !stormA1CombatDisabled(s.storm, s.owner), poseDiscontinuity: s.poseDiscontinuity ?? 0, executionMs: (s.executionMs ?? 0) + (s.anchorExecutionMs ?? 0), penetrationDepth: s.combat?.penetration ?? 0, attackCancellation: s.combat?.failure ?? null, attack: s.combat ?? null, attackCooldown: Math.max(0, (s.nextAttack ?? 0) - system90.currentTick), actualProceduralReach: effectiveReach(s), targetExclusionReason: stormInternalTargetReason(targetFor(s), s.storm) ?? s.lastTargetExclusion ?? s.failure ?? null, staleTargetReleased: s.staleTargetReleased ?? false, terrainActivationReason: s.terrainReason ?? "none", terrainContact: s.terrainContact ?? null, bodyClearance: stormBodyClearance(s.chain ?? s.passiveChain ?? fk2(s)), requestedBodyClearance: s.bodyClearance ?? null, owner: s.owner, mode: s.mode, age: system90.currentTick - s.entered, target: s.target, victim: s.victim, command: { ...s.command }, motion: { ...s.motion }, anchor: s.anchor, reason: s.reason, hits: s.hits, escapeEffort: s.escapeEffort, localHealth: s.localHealth, hitboxHealth: s.localHealth, extensionFactor: s.stretchMotion, playbackEffects: { stretch: s.stretchMotion, distalScale: s.distalMotion, time: ((system90.currentTick - 1) % 7200 + 7200) % 7200 / 20, sleep: s.blendProgress > 0 && s.sleepAmount > 0, influence: stormBlendWeight(s.blendProgress), sleepAmount: s.sleepAmount, idleSuppression: s.idleSuppression ?? 0, idleTime: s.mode === "holding" ? s.holdIdleTime : ((system90.currentTick - 1) % 7200 + 7200) % 7200 / 20, idleFrom: s.holdIdleTime, idleBlend: s.mode === "holding" ? 0 : s.idleResumeAt === void 0 ? 1 : clamp17((system90.currentTick - s.idleResumeAt) / STORM_A1_BLEND_TICKS, 0, 1) }, feedbackAge: Math.max(0, system90.currentTick - s.feedbackAt - 1), severed: stormA1Condition(s.storm, Date.now(), s.owner).severed, regrowthRemaining: stormA1Condition(s.storm, Date.now(), s.owner).remaining, regrowing: stormA1Condition(s.storm, Date.now(), s.owner).regrowing, lastSolverResult: s.lastSolverResult ?? null, blendProgress: s.blendProgress, blendDirection: s.blendGoal > s.blendProgress ? "in" : s.blendGoal < s.blendProgress ? "out" : "stable", blendRemaining: Math.ceil(Math.abs(s.blendGoal - s.blendProgress) * STORM_VISUAL_BLEND_TICKS), proceduralInfluence: stormBlendWeight(s.blendProgress), idleInfluence: 1 - stormBlendWeight(s.blendProgress), proceduralActive: s.blendProgress > 0 || s.mode === "attack" || s.mode === "holding", ikActive: s.lastIKTick === system90.currentTick, proceduralUpdates: s.stats.updates, skippedUpdates: s.stats.skipped, unnecessaryUpdates: 0, idleDetectionChecks: s.stats.idle, reusedPlans: s.stats.plans, captureResult: s.capture ?? null, lastAttachmentFailure: s.failure === "attachment_failed" ? s.reason : null, rays: s.terrain.raycasts, blocked: s.terrain.blocked, tip: (s.chain ?? s.passiveChain)?.tip, root: (s.chain ?? s.passiveChain)?.root, grip: (s.chain ?? s.passiveChain)?.grip, phaseMix: s.phaseMix, probes: s.terrain.probes, breach: s.breach, failure: s.failure, hitbox: s.hitbox?.id, hitboxCenter: s.hitbox?.isValid ? s.hitbox.getAABB().center : void 0, visual: s.visual, history: s.history, timeline: s.timeline } : void 0;
+=======
+  return s ? { attackPlanResult: s.attackPlanResult ?? null, idlePlayer: idlePlayerDiagnostic(s), lastSuccessfulControlTick: s.lastControlTick ?? null, controlDriver: "native interval", controlCadenceTicks: 1, schedulerDeferrals: 0, ownerRegistered: true, controlGapTicks: system84.currentTick - (s.lastControlTick ?? s.controlTick), playerHandoffs: s.handoffs ?? 0, successfulSlams: s.successfulSlams ?? 0, successfulStabs: s.successfulStabs ?? 0, profile: { active: system84.currentTick < (s.profileUntil ?? 0), remaining: Math.max(0, (s.profileUntil ?? 0) - system84.currentTick), thresholdMs: s.profileThreshold ?? 50, peakMs: s.profilePeak ?? 0 }, detectionResult: s.detectionResult ?? "awaiting scan", acquisitionReason: s.acquisitionReason ?? null, lossReason: s.lossReason ?? null, failedReachCount: s.failedReaches ?? 0, reacquisitionCount: s.reacquisitions ?? 0, targetDropCount: s.targetDrops ?? 0, successfulGrabs: s.successfulGrabs ?? 0, validTargetNearbyButIdle: s.mode === "idle" && (targetPools.get(s.storm.id)?.players.some((p) => validTarget2(p, s.storm) && !claimed2(p, s) && tentacleDistance(targetPoint2(p), (s.chain ?? s.passiveChain ?? fk2(s)).root) <= detectionRadius(s)) ?? false), attackSelectionReason: s.selectionReason ?? "none", terrainEligible: !!s.attackSurface && s.attackSurface.distance <= STORM_TENTACLE_COMBAT.terrainDistance, terrainDistance: s.attackSurface?.distance ?? null, animationState: s.mode, idleAnimationWeight: s.mode === "holding" ? 0 : 1 - (s.idleSuppression ?? 0), grabEligible: !s.victim && !stormA1CombatDisabled(s.storm, s.owner), poseDiscontinuity: s.poseDiscontinuity ?? 0, executionMs: (s.executionMs ?? 0) + (s.anchorExecutionMs ?? 0), penetrationDepth: s.combat?.penetration ?? 0, attackCancellation: s.combat?.failure ?? null, attack: s.combat ?? null, attackCooldown: Math.max(0, (s.nextAttack ?? 0) - system84.currentTick), actualProceduralReach: effectiveReach(s), targetExclusionReason: stormInternalTargetReason(targetFor(s), s.storm) ?? s.lastTargetExclusion ?? s.failure ?? null, staleTargetReleased: s.staleTargetReleased ?? false, terrainActivationReason: s.terrainReason ?? "none", terrainContact: s.terrainContact ?? null, bodyClearance: stormBodyClearance(s.chain ?? s.passiveChain ?? fk2(s)), requestedBodyClearance: s.bodyClearance ?? null, owner: s.owner, mode: s.mode, age: system84.currentTick - s.entered, target: s.target, victim: s.victim, command: { ...s.command }, motion: { ...s.motion }, anchor: s.anchor, reason: s.reason, hits: s.hits, escapeEffort: s.escapeEffort, localHealth: s.localHealth, hitboxHealth: s.localHealth, extensionFactor: s.stretchMotion, playbackEffects: { stretch: s.stretchMotion, distalScale: s.distalMotion, time: ((system84.currentTick - 1) % 7200 + 7200) % 7200 / 20, sleep: s.blendProgress > 0 && s.sleepAmount > 0, influence: stormBlendWeight(s.blendProgress), sleepAmount: s.sleepAmount, idleSuppression: s.idleSuppression ?? 0, idleTime: s.mode === "holding" ? s.holdIdleTime : ((system84.currentTick - 1) % 7200 + 7200) % 7200 / 20, idleFrom: s.holdIdleTime, idleBlend: s.mode === "holding" ? 0 : s.idleResumeAt === void 0 ? 1 : clamp17((system84.currentTick - s.idleResumeAt) / STORM_A1_BLEND_TICKS, 0, 1) }, feedbackAge: Math.max(0, system84.currentTick - s.feedbackAt - 1), severed: stormA1Condition(s.storm, Date.now(), s.owner).severed, regrowthRemaining: stormA1Condition(s.storm, Date.now(), s.owner).remaining, regrowing: stormA1Condition(s.storm, Date.now(), s.owner).regrowing, lastSolverResult: s.lastSolverResult ?? null, blendProgress: s.blendProgress, blendDirection: s.blendGoal > s.blendProgress ? "in" : s.blendGoal < s.blendProgress ? "out" : "stable", blendRemaining: Math.ceil(Math.abs(s.blendGoal - s.blendProgress) * STORM_VISUAL_BLEND_TICKS), proceduralInfluence: stormBlendWeight(s.blendProgress), idleInfluence: 1 - stormBlendWeight(s.blendProgress), proceduralActive: s.blendProgress > 0 || s.mode === "attack" || s.mode === "holding", ikActive: s.lastIKTick === system84.currentTick, proceduralUpdates: s.stats.updates, skippedUpdates: s.stats.skipped, unnecessaryUpdates: 0, idleDetectionChecks: s.stats.idle, reusedPlans: s.stats.plans, captureResult: s.capture ?? null, lastAttachmentFailure: s.failure === "attachment_failed" ? s.reason : null, rays: s.terrain.raycasts, blocked: s.terrain.blocked, tip: (s.chain ?? s.passiveChain)?.tip, root: (s.chain ?? s.passiveChain)?.root, grip: (s.chain ?? s.passiveChain)?.grip, phaseMix: s.phaseMix, probes: s.terrain.probes, breach: s.breach, failure: s.failure, hitbox: s.hitbox?.id, hitboxCenter: s.hitbox?.isValid ? s.hitbox.getAABB().center : void 0, visual: s.visual, history: s.history, timeline: s.timeline } : void 0;
+>>>>>>> parent of d0873d14 (bowels)
 };
 var effectiveReach = (state3) => {
   const cached5 = state3.reachCache;
@@ -44266,6 +45422,7 @@ var stormA1Diagnostic = (storm, owner = 1) => {
 };
 var stormTentacleOverview = (storm) => {
   const owners4 = [...states9.values()].filter((s) => !storm || s.storm.id === storm.id), recent2 = owners4.flatMap((s) => (s.timeline ?? []).map((event) => ({ tentacle: `A${s.owner}`, storm: s.storm.id, ...event }))).sort((a, b2) => a.tick - b2.tick).slice(-16);
+<<<<<<< HEAD
   return { activeProcedural: owners4.filter((s) => s.blendProgress > 0 || s.mode === "holding" || s.mode === "attack").length, idle: owners4.filter((s) => s.mode === "idle" || s.mode === "tracking" && s.blendProgress === 0).length, activeTargets: new Set(owners4.map((s) => s.target).filter(Boolean)).size, successfulGrabs: STORM_A1_METRICS.captures, unsuccessfulReachAttempts: STORM_A1_METRICS.failedReaches, failedSolverPlans: STORM_A1_METRICS.failedSolves, solverExecutionsThisTick: tickStats.tick === system90.currentTick ? tickStats.solves : 0, approximateScriptMsThisTick: tickStats.tick === system90.currentTick ? tickStats.ms : 0, recentTransitions: recent2, owners: owners4.map((s) => stormA1Diagnostic(s.storm, s.owner)) };
 };
 var fk2 = (state3, pose = state3.motion, age, stretch = state3.stretchMotion, sleepOverride, planned = false) => {
@@ -44273,6 +45430,15 @@ var fk2 = (state3, pose = state3.motion, age, stretch = state3.stretchMotion, sl
   const effects2 = { stretch, distalScale: state3.distalMotion, time, sleep, influence: planned ? 1 : stormBlendWeight(age !== void 0 && state3.mode !== "attack" ? advanceStormBlend(state3.blendProgress, 1, age) : state3.blendProgress), sleepAmount: planned ? 0 : state3.sleepAmount, idleSuppression: planned ? 1 : state3.idleSuppression ?? 0, idleTime: state3.mode === "holding" ? state3.holdIdleTime ?? time : time, idleFrom: state3.holdIdleTime, idleBlend: state3.mode === "holding" ? 0 : state3.idleResumeAt === void 0 ? 1 : clamp17((system90.currentTick - state3.idleResumeAt) / STORM_A1_BLEND_TICKS, 0, 1) };
   if (!effects2.sleep) effects2.time = 0;
   const frame = state3.fkCache?.tick === system90.currentTick ? state3.fkCache : state3.fkCache = { tick: system90.currentTick, origin: state3.storm.location, rotation: state3.storm.getRotation(), chains: /* @__PURE__ */ new Map() };
+=======
+  return { activeProcedural: owners4.filter((s) => s.blendProgress > 0 || s.mode === "holding" || s.mode === "attack").length, idle: owners4.filter((s) => s.mode === "idle" || s.mode === "tracking" && s.blendProgress === 0).length, activeTargets: new Set(owners4.map((s) => s.target).filter(Boolean)).size, successfulGrabs: STORM_A1_METRICS.captures, unsuccessfulReachAttempts: STORM_A1_METRICS.failedReaches, failedSolverPlans: STORM_A1_METRICS.failedSolves, solverExecutionsThisTick: tickStats.tick === system84.currentTick ? tickStats.solves : 0, approximateScriptMsThisTick: tickStats.tick === system84.currentTick ? tickStats.ms : 0, recentTransitions: recent2, owners: owners4.map((s) => stormA1Diagnostic(s.storm, s.owner)) };
+};
+var fk2 = (state2, pose = state2.motion, age, stretch = state2.stretchMotion, sleepOverride, planned = false) => {
+  const sleep = sleepOverride ?? (state2.blendProgress > 0 && state2.sleepAmount > 0), playbackTick = age === void 0 ? system84.currentTick - 1 : state2.mode === "attack" ? state2.entered + age : system84.currentTick + age, time = (playbackTick % 7200 + 7200) % 7200 / 20;
+  const effects2 = { stretch, distalScale: state2.distalMotion, time, sleep, influence: planned ? 1 : stormBlendWeight(age !== void 0 && state2.mode !== "attack" ? advanceStormBlend(state2.blendProgress, 1, age) : state2.blendProgress), sleepAmount: planned ? 0 : state2.sleepAmount, idleSuppression: planned ? 1 : state2.idleSuppression ?? 0, idleTime: state2.mode === "holding" ? state2.holdIdleTime ?? time : time, idleFrom: state2.holdIdleTime, idleBlend: state2.mode === "holding" ? 0 : state2.idleResumeAt === void 0 ? 1 : clamp17((system84.currentTick - state2.idleResumeAt) / STORM_A1_BLEND_TICKS, 0, 1) };
+  if (!effects2.sleep) effects2.time = 0;
+  const frame = state2.fkCache?.tick === system84.currentTick ? state2.fkCache : state2.fkCache = { tick: system84.currentTick, origin: state2.storm.location, rotation: state2.storm.getRotation(), chains: /* @__PURE__ */ new Map() };
+>>>>>>> parent of d0873d14 (bowels)
   const tiltFrame = frame;
   if (!tiltFrame.tiltRead) {
     tiltFrame.tilt = stormTiltFrame(state3.storm, frame.origin, frame.rotation);
@@ -44282,8 +45448,13 @@ var fk2 = (state3, pose = state3.motion, age, stretch = state3.stretchMotion, sl
   const cached5 = frame.chains.get(key13);
   if (cached5) return cached5;
   STORM_A1_METRICS.fk++;
+<<<<<<< HEAD
   const chain = stormA1Articulation(frame.origin, frame.rotation, pose, state3.variant, state3.phase, state3.scale, age, state3.phaseMix, state3.visual >= 4 && state3.visual <= 6 ? { kind: state3.visual === 4 ? "hurt_low" : state3.visual === 6 ? "panic" : "hurt", age: Math.max(0, system90.currentTick - state3.feedbackAt - 1) } : void 0, effects2, state3.owner, tiltFrame.tilt);
   frame.chains.set(key13, chain);
+=======
+  const chain = stormA1Articulation(frame.origin, frame.rotation, pose, state2.variant, state2.phase, state2.scale, age, state2.phaseMix, state2.visual >= 4 && state2.visual <= 6 ? { kind: state2.visual === 4 ? "hurt_low" : state2.visual === 6 ? "panic" : "hurt", age: Math.max(0, system84.currentTick - state2.feedbackAt - 1) } : void 0, effects2, state2.owner, tiltFrame.tilt);
+  frame.chains.set(key9, chain);
+>>>>>>> parent of d0873d14 (bowels)
   return chain;
 };
 var flushFrames = () => {
@@ -44291,6 +45462,7 @@ var flushFrames = () => {
     if (!storm.isValid) continue;
     if (isDevourTentacleForm(storm) || storm.getComponent("minecraft:skin_id")?.value === 1 && (storm.getComponent("minecraft:variant")?.value ?? 0) >= 7) continue;
     if (!storm.isValid || !STORM_POSE_PROPERTIES.every((p) => typeof storm.getProperty(p) === "number")) continue;
+<<<<<<< HEAD
     const active9 = Array.from({ length: 5 }, (_, i2) => states9.get(`${storm.id}/${i2 + 1}`)).some((s) => s?.entered === system90.currentTick) || Array.from({ length: 5 }, (_, index2) => index2 + 1).some((owner) => (() => {
       const s = states9.get(`${storm.id}/${owner}`);
       return !!s && (s.blendProgress > 0 || s.blendGoal > 0 || s.mode === "holding" || s.mode === "attack");
@@ -44300,6 +45472,17 @@ var flushFrames = () => {
       const state3 = states9.get(`${storm.id}/${index2 + 1}`), condition = stormA1Condition(storm, Date.now(), index2 + 1);
       return { pose: state3?.command ?? STORM_POSE_REST, stretch: state3?.stretch ?? 1, distalScale: condition.distalScale, disabled: condition.disabled };
     }), system90.currentTick - 1) : Array(8).fill(0);
+=======
+    const active7 = Array.from({ length: 5 }, (_, i2) => states9.get(`${storm.id}/${i2 + 1}`)).some((s) => s?.entered === system84.currentTick) || Array.from({ length: 5 }, (_, index2) => index2 + 1).some((owner) => (() => {
+      const s = states9.get(`${storm.id}/${owner}`);
+      return !!s && (s.blendProgress > 0 || s.blendGoal > 0 || s.mode === "holding" || s.mode === "attack");
+    })() || stormA1CombatDisabled(storm, owner));
+    if (!active7 && STORM_A1.enabled) continue;
+    const frame = active7 ? encodeStormFrame(Array.from({ length: 5 }, (_, index2) => {
+      const state2 = states9.get(`${storm.id}/${index2 + 1}`), condition = stormA1Condition(storm, Date.now(), index2 + 1);
+      return { pose: state2?.command ?? STORM_POSE_REST, stretch: state2?.stretch ?? 1, distalScale: condition.distalScale, disabled: condition.disabled };
+    }), system84.currentTick - 1) : Array(8).fill(0);
+>>>>>>> parent of d0873d14 (bowels)
     for (let i2 = 0; i2 < 3; i2++) if (storm.getProperty(STORM_POSE_PROPERTIES[i2]) !== frame[i2]) {
       countRuntimeOperation("propertyWrites"), storm.setProperty(STORM_POSE_PROPERTIES[i2], frame[i2]);
       STORM_A1_METRICS.writes++;
@@ -44307,6 +45490,7 @@ var flushFrames = () => {
     setTentacleFrameBanks(storm, frame.slice(3));
   }
 };
+<<<<<<< HEAD
 var advanceMotion = (state3) => {
   const elapsed = Math.max(0, system90.currentTick - state3.motionTick), delay = Math.min(1, elapsed);
   state3.blendGoal = blendGoal(state3);
@@ -44327,6 +45511,28 @@ var advanceMotion = (state3) => {
 var begin2 = (state3) => {
   beginTentacleTerrain(state3.terrain, system90.currentTick, false, 0);
   state3.terrain.limit = 24;
+=======
+var advanceMotion = (state2) => {
+  const elapsed = Math.max(0, system84.currentTick - state2.motionTick), delay = Math.min(1, elapsed);
+  state2.blendGoal = blendGoal(state2);
+  state2.blendProgress = advanceStormBlend(state2.blendProgress, state2.blendGoal, elapsed);
+  state2.sleepAmount = clamp17(state2.sleepAmount + (state2.mode === "holding" || offensive(state2) ? -1 : 1) * elapsed / (offensive(state2) ? STORM_TENTACLE_COMBAT.idleFadeTicks : STORM_A1_BLEND_TICKS), 0, 1);
+  if (state2.mode !== "holding") state2.idleSuppression = clamp17((state2.idleSuppression ?? 0) + (offensive(state2) ? 1 : -1) * elapsed / (offensive(state2) ? STORM_TENTACLE_COMBAT.idleFadeTicks : STORM_A1_BLEND_TICKS), 0, 1);
+  const distal = Math.round(stormA1Condition(state2.storm, Date.now(), state2.owner).distalScale * 15) / 15;
+  state2.distalMotion += (distal - state2.distalMotion) * (1 - Math.pow(0.5, elapsed * 0.9));
+  if (state2.distalMotion < 1e-5) state2.distalMotion = 0;
+  else if (state2.distalMotion > 0.99999) state2.distalMotion = 1;
+  state2.stretchMotion += (state2.stretch - state2.stretchMotion) * (1 - Math.pow(0.5, elapsed * 0.9));
+  state2.phaseMix = advanceStormBlend(state2.phaseMix, state2.phase === "phase4_extras" ? 1 : 0, elapsed);
+  state2.motion = smoothTentaclePose(state2.motion, state2.sampled, delay / 20);
+  state2.motion = smoothTentaclePose(state2.motion, state2.command, (elapsed - delay) / 20);
+  state2.sampled = { ...state2.command };
+  state2.motionTick = system84.currentTick;
+};
+var begin2 = (state2) => {
+  beginTentacleTerrain(state2.terrain, system84.currentTick, false, 0);
+  state2.terrain.limit = 24;
+>>>>>>> parent of d0873d14 (bowels)
 };
 var blocked2 = (state3, from, to, kind) => {
   const before = state3.terrain.raycasts, result = probeTentacle(state3.storm, state3.terrain, from, to, kind);
@@ -44356,6 +45562,7 @@ var clearPose = (state3, pose) => {
   for (let i2 = 1; i2 < samples.length; i2++) if (motionBlocked(state3, chain.points[samples[i2 - 1]], chain.points[samples[i2]], "a1/chain", i2 === samples.length - 1)) return false;
   return true;
 };
+<<<<<<< HEAD
 var applyIntent = (state3, intent) => {
   const step3 = (goal) => Object.fromEntries(Object.entries(state3.command).map(([key13, value4]) => [key13, value4 + clamp17(goal[key13] - value4, key13 === "yaw" || key13 === "pitch" ? -6 : key13 === "extension" ? -0.13 : -0.08, key13 === "yaw" || key13 === "pitch" ? 6 : key13 === "extension" ? 0.13 : 0.08)]));
   const candidate = quantize(state3, step3(intent));
@@ -44365,10 +45572,22 @@ var applyIntent = (state3, intent) => {
     if (system90.currentTick - (state3.lastBlocked ?? -Infinity) > 20) {
       state3.blockedSince = 0;
       state3.detourSide = void 0;
+=======
+var applyIntent = (state2, intent) => {
+  const step3 = (goal) => Object.fromEntries(Object.entries(state2.command).map(([key9, value4]) => [key9, value4 + clamp17(goal[key9] - value4, key9 === "yaw" || key9 === "pitch" ? -6 : key9 === "extension" ? -0.13 : -0.08, key9 === "yaw" || key9 === "pitch" ? 6 : key9 === "extension" ? 0.13 : 0.08)]));
+  const candidate = quantize(state2, step3(intent));
+  state2.poseDiscontinuity = Math.hypot(candidate.yaw - state2.command.yaw, candidate.pitch - state2.command.pitch);
+  if (clearPose(state2, candidate)) {
+    state2.terrain.blocked = false;
+    if (system84.currentTick - (state2.lastBlocked ?? -Infinity) > 20) {
+      state2.blockedSince = 0;
+      state2.detourSide = void 0;
+>>>>>>> parent of d0873d14 (bowels)
     }
     write2(state3, candidate);
     return true;
   }
+<<<<<<< HEAD
   state3.terrain.blocked = !state3.bodyBlocked;
   state3.lastBlocked = system90.currentTick;
   state3.blockedSince || (state3.blockedSince = system90.currentTick);
@@ -44380,6 +45599,19 @@ var applyIntent = (state3, intent) => {
   if (state3.terrain.probes.some((p) => p.unknown)) state3.reason = "unknown terrain; retaining pose";
   else if (!state3.reason.startsWith("protected") && !state3.reason.startsWith("obstruction outside")) state3.reason = "blocked reach; retaining pose";
   state3.blockedSince || (state3.blockedSince = system90.currentTick);
+=======
+  state2.terrain.blocked = !state2.bodyBlocked;
+  state2.lastBlocked = system84.currentTick;
+  state2.blockedSince || (state2.blockedSince = system84.currentTick);
+  const side2 = STORM_TENTACLE_COMBAT.enabled ? state2.detourSide ?? (state2.detourSide = intent.yaw >= state2.command.yaw ? 1 : 2) : Math.floor(system84.currentTick / 12) % 3, alternative = step3({ ...state2.command, yaw: clamp17(state2.command.yaw + (side2 === 1 ? 24 : side2 === 2 ? -24 : 0), -90, 90), pitch: clamp17(state2.command.pitch - 24, -90, 90), extension: Math.max(0, state2.command.extension - 0.15) });
+  if (state2.terrain.limit - state2.terrain.probes.length >= 8 && clearPose(state2, quantize(state2, alternative))) {
+    write2(state2, alternative);
+    return true;
+  }
+  if (state2.terrain.probes.some((p) => p.unknown)) state2.reason = "unknown terrain; retaining pose";
+  else if (!state2.reason.startsWith("protected") && !state2.reason.startsWith("obstruction outside")) state2.reason = "blocked reach; retaining pose";
+  state2.blockedSince || (state2.blockedSince = system84.currentTick);
+>>>>>>> parent of d0873d14 (bowels)
   return false;
 };
 var surfaceContact = (points, target, start = 8) => {
@@ -44394,6 +45626,7 @@ var offenseContact = (state3, points, target, start) => {
   }
   return best;
 };
+<<<<<<< HEAD
 var attack = (state3, breach) => {
   if (stormA1CombatDisabled(state3.storm, state3.owner)) return;
   state3.breach = breach;
@@ -44409,6 +45642,23 @@ var tryBreach = (state3) => {
   if (STORM_A1.grabOnly || system90.currentTick < state3.nextBreach || !state3.blockedSince || system90.currentTick - state3.blockedSince < 20 || state3.terrain.probes.some((p) => p.unknown)) return;
   state3.nextBreach = system90.currentTick + 40;
   const hit = state3.terrain.probes.find((p) => p.hit && p.block);
+=======
+var attack = (state2, breach) => {
+  if (stormA1CombatDisabled(state2.storm, state2.owner)) return;
+  state2.breach = breach;
+  state2.stretch = breach.stretch;
+  state2.solveTick = system84.currentTick;
+  write2(state2, breach.pose);
+  setTentacleActions(state2.storm, { [state2.channel]: "attack" }, stormTentacleAttackTicks(state2.owner));
+  state2.impact = false;
+  state2.reason = "breaching blocking surface";
+  transition2(state2, "attack");
+};
+var tryBreach = (state2) => {
+  if (STORM_A1.grabOnly || system84.currentTick < state2.nextBreach || !state2.blockedSince || system84.currentTick - state2.blockedSince < 20 || state2.terrain.probes.some((p) => p.unknown)) return;
+  state2.nextBreach = system84.currentTick + 40;
+  const hit = state2.terrain.probes.find((p) => p.hit && p.block);
+>>>>>>> parent of d0873d14 (bowels)
   if (!hit?.hit || !hit.block) return;
   const normal = stormSurfaceNormal(hit.face);
   if (STORM_TENTACLE_COMBAT.enabled) {
@@ -44437,10 +45687,17 @@ var tryBreach = (state3) => {
   if (best && error <= STORM_A1.hitDistance * state3.scale && [0, 0.25, 0.5, 0.75, 1].every((t) => bodyPenalty(state3, fk2(state3, best.pose, Math.floor(t * stormTentacleAttackTicks(state3.owner)), best.stretch)) <= 0.01)) attack(state3, best);
   else state3.reason = `obstruction outside authored attack envelope (${error.toFixed(2)} blocks)`;
 };
+<<<<<<< HEAD
 var sampleBreach = (state3) => {
   const chain = state3.chain, breach = state3.breach, age = system90.currentTick - state3.entered;
   if (!breach || age < 5 || state3.impact) {
     state3.previous = chain.points;
+=======
+var sampleBreach = (state2) => {
+  const chain = state2.chain, breach = state2.breach, age = system84.currentTick - state2.entered;
+  if (!breach || age < 5 || state2.impact) {
+    state2.previous = chain.points;
+>>>>>>> parent of d0873d14 (bowels)
     return;
   }
   const sweeps2 = [];
@@ -44455,6 +45712,7 @@ var sampleBreach = (state3) => {
   }, impact3, breach.block);
   state3.previous = chain.points;
 };
+<<<<<<< HEAD
 var idleTerrain = (state3) => {
   if (!TENTACLE_TERRAIN_AVOIDANCE_ENABLED) {
     state3.terrainContact = void 0;
@@ -44474,6 +45732,22 @@ var idleTerrain = (state3) => {
   state3.terrain.limit = 2;
   if (blocked2(state3, previous[previous.length - 1], chain.tip, "a/idle-terrain") && !state3.terrain.probes.some((p) => p.unknown) && state3.terrain.probes.some((p) => p.block)) {
     const hit = state3.terrain.probes.find((p) => p.block).block, prior = state3.terrainContact, now2 = system90.currentTick;
+=======
+var idleTerrain = (state2) => {
+  if (system84.currentTick < state2.nextIdleTerrain) return;
+  state2.nextIdleTerrain = system84.currentTick + 20;
+  const chain = state2.passiveChain ?? fk2(state2, STORM_POSE_REST), previous = state2.passivePrevious;
+  state2.passivePrevious = chain.points;
+  if (!previous || tentacleDistance(previous[previous.length - 1], chain.tip) < 0.1 * state2.scale) {
+    state2.terrainContact = void 0;
+    state2.terrainReason = "no swept tip contact";
+    return;
+  }
+  begin2(state2);
+  state2.terrain.limit = 2;
+  if (blocked2(state2, previous[previous.length - 1], chain.tip, "a/idle-terrain") && !state2.terrain.probes.some((p) => p.unknown) && state2.terrain.probes.some((p) => p.block)) {
+    const hit = state2.terrain.probes.find((p) => p.block).block, prior = state2.terrainContact, now2 = system84.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
     if (!prior || now2 - prior.last > 25) {
       state3.terrainContact = { point: { ...hit }, since: now2, last: now2 };
       state3.terrainReason = "confirming swept tip contact";
@@ -44488,12 +45762,21 @@ var idleTerrain = (state3) => {
     state3.terrainReason = state3.terrain.probes.some((p) => p.unknown) ? "unknown terrain" : "no swept tip contact";
   }
 };
+<<<<<<< HEAD
 var targetPool = (state3, chain) => {
   let pool = targetPools.get(state3.storm.id);
   if (!pool || system90.currentTick - pool.tick >= 10) {
     const maxDistance = detectionRadius(state3) + tentacleDistance(chain.root, state3.storm.location) + 40 * state3.scale;
     pool = { tick: system90.currentTick, players: (countRuntimeOperation("entityQueries"), world81.getAllPlayers()).filter((player) => player.isValid && player.dimension.id === state3.storm.dimension.id && tentacleDistance(player.location, state3.storm.location) <= maxDistance).slice(0, STORM_A1.targetLimit), entities: (countRuntimeOperation("entityQueries"), state3.storm.dimension.getEntities({ location: state3.storm.location, maxDistance, closest: STORM_A1.targetLimit, excludeFamilies: [...STORM_INTERNAL_FAMILIES], excludeTypes: [...STORM_INTERNAL_TYPES] })) };
     targetPools.set(state3.storm.id, pool);
+=======
+var targetPool = (state2, chain) => {
+  let pool = targetPools.get(state2.storm.id);
+  if (!pool || system84.currentTick - pool.tick >= 10) {
+    const maxDistance = detectionRadius(state2) + tentacleDistance(chain.root, state2.storm.location) + 40 * state2.scale;
+    pool = { tick: system84.currentTick, players: (countRuntimeOperation("entityQueries"), world70.getAllPlayers()).filter((player) => player.isValid && player.dimension.id === state2.storm.dimension.id && tentacleDistance(player.location, state2.storm.location) <= maxDistance).slice(0, STORM_A1.targetLimit), entities: (countRuntimeOperation("entityQueries"), state2.storm.dimension.getEntities({ location: state2.storm.location, maxDistance, closest: STORM_A1.targetLimit, excludeFamilies: [...STORM_INTERNAL_FAMILIES], excludeTypes: [...STORM_INTERNAL_TYPES] })) };
+    targetPools.set(state2.storm.id, pool);
+>>>>>>> parent of d0873d14 (bowels)
   }
   return pool;
 };
@@ -44507,6 +45790,7 @@ var playerOwner = (player, current2) => {
   if (!best) return current2;
   if (current2.target !== player.id) return best.state;
   const own = score(current2);
+<<<<<<< HEAD
   return own.within && (current2.failedSince === void 0 || system90.currentTick - current2.failedSince < 60) || best.within === own.within && best.grip + 4 * current2.scale >= own.grip ? current2 : best.state;
 };
 var pursuePlayer = (state3) => {
@@ -44518,6 +45802,19 @@ var pursuePlayer = (state3) => {
     if (owner !== state3) {
       state3.handoffs = (state3.handoffs ?? 0) + 1;
       release3(state3, "player handed to reachable A" + owner.owner);
+=======
+  return own.within && (current2.failedSince === void 0 || system84.currentTick - current2.failedSince < 60) || best.within === own.within && best.grip + 4 * current2.scale >= own.grip ? current2 : best.state;
+};
+var pursuePlayer = (state2) => {
+  if (state2.victim || system84.currentTick < state2.nextScan) return;
+  const target = targetFor(state2);
+  if (target instanceof Player23) {
+    state2.nextScan = system84.currentTick + 2;
+    const owner = playerOwner(target, state2);
+    if (owner !== state2) {
+      state2.handoffs = (state2.handoffs ?? 0) + 1;
+      release3(state2, "player handed to reachable A" + owner.owner);
+>>>>>>> parent of d0873d14 (bowels)
       owner.nextScan = 0;
     }
     return;
@@ -44529,6 +45826,7 @@ var pursuePlayer = (state3) => {
     acquire2(state3);
   }
 };
+<<<<<<< HEAD
 var acquire2 = (state3) => {
   if (state3.target || state3.victim) return;
   if (stormA1CombatDisabled(state3.storm, state3.owner)) return;
@@ -44536,10 +45834,20 @@ var acquire2 = (state3) => {
   const chain = state3.chain ?? state3.passiveChain ?? fk2(state3), range2 = detectionRadius(state3);
   const pool = targetPool(state3, chain);
   const available2 = (t) => validTarget2(t, state3.storm) && !claimed2(t, state3) && !retrying(t, state3) && tentacleDistance(targetPoint2(t), chain.root) <= range2, players4 = pool.players.filter((t) => available2(t) && playerOwner(t, state3) === state3), targets2 = players4.length ? players4 : pool.entities.filter(available2);
+=======
+var acquire2 = (state2) => {
+  if (state2.target || state2.victim) return;
+  if (stormA1CombatDisabled(state2.storm, state2.owner)) return;
+  state2.nextScan = system84.currentTick + 2;
+  const chain = state2.chain ?? state2.passiveChain ?? fk2(state2), range2 = detectionRadius(state2);
+  const pool = targetPool(state2, chain);
+  const available2 = (t) => validTarget2(t, state2.storm) && !claimed2(t, state2) && !retrying(t, state2) && tentacleDistance(targetPoint2(t), chain.root) <= range2, players4 = pool.players.filter((t) => available2(t) && playerOwner(t, state2) === state2), targets2 = players4.length ? players4 : pool.entities.filter(available2);
+>>>>>>> parent of d0873d14 (bowels)
   targets2.sort((a, b2) => tentacleDistance(targetPoint2(a), chain.grip) - tentacleDistance(targetPoint2(b2), chain.grip));
   const target = targets2[0];
   state3.detectionResult = target ? "eligible target detected" : "no unclaimed eligible target";
   if (!target) return;
+<<<<<<< HEAD
   if (state3.lastAcquired === target.id) state3.reacquisitions = (state3.reacquisitions ?? 0) + 1;
   state3.lastAcquired = target.id;
   state3.acquisitionReason = target instanceof Player23 ? "player priority" : "nearest eligible mob";
@@ -44564,16 +45872,50 @@ var acquire2 = (state3) => {
   write2(state3, state3.command);
   setTentacleActions(state3.storm, { [state3.channel]: "grab" });
   transition2(state3, "reaching");
+=======
+  if (state2.lastAcquired === target.id) state2.reacquisitions = (state2.reacquisitions ?? 0) + 1;
+  state2.lastAcquired = target.id;
+  state2.acquisitionReason = target instanceof Player23 ? "player priority" : "nearest eligible mob";
+  state2.nextReachRetry = 0;
+  state2.staleTargetReleased = false;
+  state2.lastTargetExclusion = void 0;
+  state2.target = target.id;
+  state2.targetEntity = target;
+  reserve(target, state2);
+  record5(state2, "acquired", `${target.typeId}/${target instanceof Player23 ? target.getGameMode() : "mob"}/${target.id}`);
+  state2.failure = void 0;
+  state2.failedSince = void 0;
+  state2.bestGripDistance = Infinity;
+  state2.progressAt = system84.currentTick;
+  state2.activeAt = system84.currentTick;
+  state2.motionTick = system84.currentTick;
+  state2.hits = 0;
+  state2.lastContact = 0;
+  state2.lastSolve = void 0;
+  state2.reason = "target acquired";
+  state2.blockedSince = 0;
+  write2(state2, state2.command);
+  setTentacleActions(state2.storm, { [state2.channel]: "grab" });
+  transition2(state2, "reaching");
+>>>>>>> parent of d0873d14 (bowels)
 };
 var anchor = (state3) => {
   const victim = checkTarget(state3);
   if (!victim) return;
   if (victim instanceof Player23) {
+<<<<<<< HEAD
     const now2 = system90.currentTick, move = victim.inputInfo.getMovementVector(), jump = victim.inputInfo.getButtonState(InputButton2.Jump) === ButtonState2.Pressed;
     if (now2 - state3.lastStruggle > 30) state3.escapeEffort = 0;
     if (now2 - state3.lastStruggle >= 2 && (jump && !state3.lastJump || Math.hypot(move.x, move.y) > 0.2 && now2 - state3.lastStruggle >= 4)) {
       state3.escapeEffort += jump && !state3.lastJump ? 2 : 1;
       state3.lastStruggle = now2;
+=======
+    const now2 = system84.currentTick, move = victim.inputInfo.getMovementVector(), jump = victim.inputInfo.getButtonState(InputButton2.Jump) === ButtonState2.Pressed;
+    if (now2 - state2.lastStruggle > 30) state2.escapeEffort = 0;
+    if (now2 - state2.lastStruggle >= 2 && (jump && !state2.lastJump || Math.hypot(move.x, move.y) > 0.2 && now2 - state2.lastStruggle >= 4)) {
+      state2.escapeEffort += jump && !state2.lastJump ? 2 : 1;
+      state2.lastStruggle = now2;
+>>>>>>> parent of d0873d14 (bowels)
     }
     state3.lastJump = jump;
     if (state3.escapeEffort >= TENTACLE_DEFENSE.PLAYER_ESCAPE_REQUIRED) {
@@ -44589,10 +45931,17 @@ var anchor = (state3) => {
     release3(state3, state3.failure);
     return;
   }
+<<<<<<< HEAD
   begin2(state3);
   if (blocked2(state3, point3, chain.grip, "a1/anchor")) {
     fail3(state3, "terrain_blocked", "blocked anchor; retaining victim");
     if (system90.currentTick - (state3.anchorBlockedSince ?? (state3.anchorBlockedSince = system90.currentTick)) > 20) release3(state3, "terrain_blocked");
+=======
+  begin2(state2);
+  if (blocked2(state2, point3, chain.grip, "a1/anchor")) {
+    fail3(state2, "terrain_blocked", "blocked anchor; retaining victim");
+    if (system84.currentTick - (state2.anchorBlockedSince ?? (state2.anchorBlockedSince = system84.currentTick)) > 20) release3(state2, "terrain_blocked");
+>>>>>>> parent of d0873d14 (bowels)
     return;
   }
   state3.anchorBlockedSince = void 0;
@@ -44608,15 +45957,26 @@ var anchor = (state3) => {
     }
   }
   renewTentacleGrabShake(victim);
+<<<<<<< HEAD
   if (system90.currentTick >= state3.nextDamage) {
     state3.nextDamage = system90.currentTick + 20;
     if (!(victim instanceof Player23) || victim.getGameMode() !== GameMode12.Creative) victim.applyDamage(2, { cause: EntityDamageCause11.entityAttack, damagingEntity: state3.storm });
+=======
+  if (system84.currentTick >= state2.nextDamage) {
+    state2.nextDamage = system84.currentTick + 20;
+    if (!(victim instanceof Player23) || victim.getGameMode() !== GameMode11.Creative) victim.applyDamage(2, { cause: EntityDamageCause8.entityAttack, damagingEntity: state2.storm });
+>>>>>>> parent of d0873d14 (bowels)
   }
 };
 var runStormA1Anchors = () => {
   const started11 = Date.now();
+<<<<<<< HEAD
   if (tickStats.tick !== system90.currentTick) {
     tickStats.tick = system90.currentTick;
+=======
+  if (tickStats.tick !== system84.currentTick) {
+    tickStats.tick = system84.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
     tickStats.solves = 0;
     tickStats.ms = 0;
   }
@@ -44627,6 +45987,7 @@ var runStormA1Anchors = () => {
         forget3(state3, "owner phase or validity");
         continue;
       }
+<<<<<<< HEAD
       state3.poseCondition = stormA1Condition(state3.storm, Date.now(), state3.owner);
       const variant2 = state3.storm.getComponent("minecraft:variant").value, phase3 = String(state3.storm.getProperty("decayed:storm_phases")), scale = scaleOf(state3.storm);
       if (state3.variant !== variant2 || state3.phase !== phase3 || state3.scale !== scale) {
@@ -44646,6 +46007,27 @@ var runStormA1Anchors = () => {
           transition2(state3, "recovery");
           state3.activeAt = system90.currentTick;
           syncAction(state3);
+=======
+      state2.poseCondition = stormA1Condition(state2.storm, Date.now(), state2.owner);
+      const variant2 = state2.storm.getComponent("minecraft:variant").value, phase3 = String(state2.storm.getProperty("decayed:storm_phases")), scale = scaleOf(state2.storm);
+      if (state2.variant !== variant2 || state2.phase !== phase3 || state2.scale !== scale) {
+        state2.variant = variant2;
+        state2.phase = phase3;
+        state2.scale = scale;
+        state2.chain = void 0;
+        state2.previous = void 0;
+        state2.lastSolve = void 0;
+        state2.reason = "eligible geometry profile updated";
+        if (["smacking", "slamming", "stabbing"].includes(state2.mode)) release3(state2, "attack geometry profile changed");
+        if (state2.mode === "attack") {
+          clearTentaclePoseContact(state2.storm, state2.channel);
+          state2.breach = void 0;
+          write2(state2, state2.command);
+          setTentacleActions(state2.storm, { [state2.channel]: "grab" });
+          transition2(state2, "recovery");
+          state2.activeAt = system84.currentTick;
+          syncAction(state2);
+>>>>>>> parent of d0873d14 (bowels)
         }
       }
       const condition = state3.poseCondition;
@@ -44654,12 +46036,21 @@ var runStormA1Anchors = () => {
           release3(state3, "A1 severed");
           transition2(state3, "panic");
         }
+<<<<<<< HEAD
         state3.localHealth = 0;
         advanceMotion(state3);
         if (condition.regrowing || state3.blendProgress > 0 || system90.currentTick - state3.passiveTick >= 10) {
           state3.chain = fk2(state3);
           state3.passiveTick = system90.currentTick;
           syncHitbox(state3);
+=======
+        state2.localHealth = 0;
+        advanceMotion(state2);
+        if (condition.regrowing || state2.blendProgress > 0 || system84.currentTick - state2.passiveTick >= 10) {
+          state2.chain = fk2(state2);
+          state2.passiveTick = system84.currentTick;
+          syncHitbox(state2);
+>>>>>>> parent of d0873d14 (bowels)
         }
         syncAction(state3);
         continue;
@@ -44692,6 +46083,7 @@ var runStormA1Anchors = () => {
         syncAction(state3);
         continue;
       }
+<<<<<<< HEAD
       if (!isTentacleManaged(state3.storm, state3.channel) || isTentacleDebugActive(state3.storm)) {
         forget3(state3, "ownership changed");
         continue;
@@ -44716,6 +46108,34 @@ var runStormA1Anchors = () => {
       if (state3.mode === "holding") anchor(state3);
       if (state3.mode === "hurt" && system90.currentTick - state3.entered >= TENTACLE_DEFENSE.HURT_TICKS) transition2(state3, "recovery");
       syncAction(state3);
+=======
+      const expected = state2.visual;
+      if (getTentacleActionValues(state2.storm)[state2.owner - 1] !== expected && !(state2.mode === "attack" && system84.currentTick - state2.entered >= stormTentacleAttackTicks(state2.owner))) {
+        release3(state2, "action changed");
+        continue;
+      }
+      advanceMotion(state2);
+      const passive = state2.mode === "idle" || state2.mode === "tracking" && state2.blendProgress === 0 && state2.blendGoal === 0;
+      if (!passive) state2.chain = fk2(state2, state2.motion, state2.mode === "attack" ? system84.currentTick - state2.entered - 1 : void 0);
+      if (passive) {
+        state2.chain = void 0;
+        state2.passiveChain = fk2(state2, STORM_POSE_REST);
+        state2.passiveTick = system84.currentTick;
+      }
+      syncHitbox(state2);
+      const proximityChain = state2.chain ?? state2.passiveChain;
+      if (proximityChain) refreshTentacleWither(state2.storm, proximityChain.points, STORM_TENTACLE_COMBAT.contactRadius * state2.scale);
+      if (state2.mode === "attack") sampleBreach(state2);
+      if (state2.mode === "holding") anchor(state2);
+      if (system84.currentTick >= state2.nextRegen && state2.localHealth < STORM_A1_MAX_HEALTH) {
+        state2.localHealth = Math.min(STORM_A1_MAX_HEALTH, state2.localHealth + 1);
+        state2.nextRegen = system84.currentTick + TENTACLE_DEFENSE.REGEN_INTERVAL;
+        countRuntimeOperation("dynamicWrites"), state2.storm.setDynamicProperty(`decayed:a${state2.owner}_health`, state2.localHealth);
+        record5(state2, "regeneration", String(state2.localHealth));
+      }
+      if (state2.mode === "hurt" && system84.currentTick - state2.entered >= TENTACLE_DEFENSE.HURT_TICKS) transition2(state2, "recovery");
+      syncAction(state2);
+>>>>>>> parent of d0873d14 (bowels)
     } catch (error) {
       forget3(state3, "runtime error");
       reportCaughtError("systems/stormTentacle", "anchor A1", error, { cooldownTicks: 100 });
@@ -44731,8 +46151,13 @@ var runStormA1Anchors = () => {
 };
 var captureContact = (state3, target, chain) => {
   if (!STORM_TENTACLE_TUNING.enabled || target instanceof Player23 && STORM_TENTACLE_TUNING.grabPlayers === false) return false;
+<<<<<<< HEAD
   if (!validTarget2(target, state3.storm) || claimed2(target, state3) || (contactEscapes.get(target.id) ?? 0) > system90.currentTick || tentacleDistance(chain.grip, targetPoint2(target)) > STORM_A1.breakDistance * state3.scale) return false;
   const bounds = target.getAABB(), previous = target.id === state3.target ? state3.capturePrevious : void 0, capture = stormCaptureContact(chain.points, bounds, gripIndex(state3), previous, STORM_A1.breakDistance * state3.scale), box = state3.hitbox?.isValid ? state3.hitbox.getAABB() : void 0;
+=======
+  if (!validTarget2(target, state2.storm) || claimed2(target, state2) || (contactEscapes.get(target.id) ?? 0) > system84.currentTick || tentacleDistance(chain.grip, targetPoint2(target)) > STORM_A1.breakDistance * state2.scale) return false;
+  const bounds = target.getAABB(), previous = target.id === state2.target ? state2.capturePrevious : void 0, capture = stormCaptureContact(chain.points, bounds, gripIndex(state2), previous, STORM_A1.breakDistance * state2.scale), box = state2.hitbox?.isValid ? state2.hitbox.getAABB() : void 0;
+>>>>>>> parent of d0873d14 (bowels)
   const touching = !!box && ["x", "y", "z"].every((axis2) => Math.abs(bounds.center[axis2] - box.center[axis2]) <= bounds.extent[axis2] + box.extent[axis2]);
   if (target.id === state3.target) {
     state3.capturePrevious = { points: chain.points, bounds };
@@ -44752,6 +46177,7 @@ var captureContact = (state3, target, chain) => {
     state3.combat.stage = "cancelled";
     state3.combat.failure = "capture preempted attack";
   }
+<<<<<<< HEAD
   state3.capture = capture;
   state3.captureValidated = true;
   state3.victim = target.id;
@@ -44766,6 +46192,22 @@ var captureContact = (state3, target, chain) => {
   state3.failedSince = void 0;
   state3.staleTargetReleased = false;
   state3.lastTargetExclusion = void 0;
+=======
+  state2.capture = capture;
+  state2.captureValidated = true;
+  state2.victim = target.id;
+  victims.set(target.id, state2.key);
+  state2.holdIdleTime = ((system84.currentTick - 1) % 7200 + 7200) % 7200 / 20;
+  state2.nextDamage = system84.currentTick + 20;
+  state2.escapeEffort = 0;
+  state2.lastStruggle = -Infinity;
+  state2.lastJump = false;
+  state2.reason = touching ? "hitbox contact attached" : capture.swept ? "swept capsule attached" : "physical capsule attached";
+  state2.failure = void 0;
+  state2.failedSince = void 0;
+  state2.staleTargetReleased = false;
+  state2.lastTargetExclusion = void 0;
+>>>>>>> parent of d0873d14 (bowels)
   STORM_A1_METRICS.captures++;
   state3.successfulGrabs = (state3.successfulGrabs ?? 0) + 1;
   record5(state3, "attached", target.id);
@@ -44790,6 +46232,7 @@ var scanContact = (state3) => {
   return false;
 };
 var offsetAttackPoint = (point3, normal, distance8) => ({ x: point3.x + normal.x * distance8, y: point3.y + normal.y * distance8, z: point3.z + normal.z * distance8 });
+<<<<<<< HEAD
 var attackSurface = (state3, force = false, tipOnly = false) => {
   const chain = state3.chain ?? state3.passiveChain ?? fk2(state3), now2 = system90.currentTick;
   const planned = fk2(state3, STORM_POSE_REST, void 0, 1, void 0, true), terrainDistance = (point3) => Math.min(closestTentacleDistalContact(chain.points, point3, STORM_TENTACLE_COMBAT.smackSegmentStart).distance, closestTentacleDistalContact(planned.points, point3, STORM_TENTACLE_COMBAT.smackSegmentStart).distance);
@@ -44798,6 +46241,16 @@ var attackSurface = (state3, force = false, tipOnly = false) => {
     state3.attackSurface = result.surface;
     state3.stabSurface = result.stabSurface;
     state3.nextSurface = now2 + STORM_TENTACLE_COMBAT.terrainQueryTicks;
+=======
+var attackSurface = (state2, force = false, tipOnly = false) => {
+  const chain = state2.chain ?? state2.passiveChain ?? fk2(state2), now2 = system84.currentTick;
+  const planned = fk2(state2, STORM_POSE_REST, void 0, 1, void 0, true), terrainDistance = (point3) => Math.min(closestTentacleDistalContact(chain.points, point3, STORM_TENTACLE_COMBAT.smackSegmentStart).distance, closestTentacleDistalContact(planned.points, point3, STORM_TENTACLE_COMBAT.smackSegmentStart).distance);
+  if (force || now2 >= (state2.nextSurface ?? 0)) {
+    const result = findStormAttackSurface(state2.storm, planned.points, { range: STORM_TENTACLE_COMBAT.terrainDistance, segmentStart: STORM_TENTACLE_COMBAT.smackSegmentStart, origins: [chain.tip, chain.points[Math.max(3, chain.points.length - 4)], chain.points[Math.floor(chain.points.length / 2)], planned.tip], root: planned.root, reach: effectiveReach(state2) + STORM_TENTACLE_COMBAT.contactRadius * state2.scale });
+    state2.attackSurface = result.surface;
+    state2.stabSurface = result.stabSurface;
+    state2.nextSurface = now2 + STORM_TENTACLE_COMBAT.terrainQueryTicks;
+>>>>>>> parent of d0873d14 (bowels)
     STORM_A1_METRICS.rays += result.rays;
   }
   const surface3 = tipOnly ? state3.stabSurface : state3.attackSurface;
@@ -44810,12 +46263,21 @@ var attackSurface = (state3, force = false, tipOnly = false) => {
   }
   return tipOnly ? state3.stabSurface : state3.attackSurface;
 };
+<<<<<<< HEAD
 var startOffense = (state3, kind, point3, normal, block2, forced = false) => {
   const cfg2 = STORM_TENTACLE_COMBAT, now2 = system90.currentTick;
   if (!cfg2.enabled || kind === "stab" && Config.get("tentacles.contact.enabled", true) === false || STORM_A1.grabOnly || !forced && now2 < (state3.nextAttack ?? 0) || state3.victim || stormA1CombatDisabled(state3.storm, state3.owner)) return false;
   const chain = state3.chain ?? state3.passiveChain ?? fk2(state3);
   state3.nextAttack = Math.max(state3.nextAttack ?? 0, now2 + cfg2.failedCooldown);
   const planned = fk2(state3, STORM_POSE_REST, void 0, kind === "stab" ? 1.2 : 1, void 0, true), surfaceOpportunity = block2 ? { distance: Math.min(closestTentacleDistalContact(chain.points, point3, cfg2.smackSegmentStart).distance, closestTentacleDistalContact(planned.points, point3, cfg2.smackSegmentStart).distance) } : attackSurface(state3, forced);
+=======
+var startOffense = (state2, kind, point3, normal, block2, forced = false) => {
+  const cfg2 = STORM_TENTACLE_COMBAT, now2 = system84.currentTick;
+  if (!cfg2.enabled || kind === "stab" && Config.get("tentacles.contact.enabled", true) === false || STORM_A1.grabOnly || !forced && now2 < (state2.nextAttack ?? 0) || state2.victim || stormA1CombatDisabled(state2.storm, state2.owner)) return false;
+  const chain = state2.chain ?? state2.passiveChain ?? fk2(state2);
+  state2.nextAttack = Math.max(state2.nextAttack ?? 0, now2 + cfg2.failedCooldown);
+  const planned = fk2(state2, STORM_POSE_REST, void 0, kind === "stab" ? 1.2 : 1, void 0, true), surfaceOpportunity = block2 ? { distance: Math.min(closestTentacleDistalContact(chain.points, point3, cfg2.smackSegmentStart).distance, closestTentacleDistalContact(planned.points, point3, cfg2.smackSegmentStart).distance) } : attackSurface(state2, forced);
+>>>>>>> parent of d0873d14 (bowels)
   if (!surfaceOpportunity || surfaceOpportunity.distance > cfg2.terrainDistance) {
     state3.reason = "terrain beyond attack distance";
     return false;
@@ -44857,12 +46319,21 @@ var startOffense = (state3, kind, point3, normal, block2, forced = false) => {
   transition2(state3, kind === "smack" ? "smacking" : kind === "slam" ? "slamming" : "stabbing");
   return true;
 };
+<<<<<<< HEAD
 var selectOffense = (state3, target, chain) => {
   const cfg2 = STORM_TENTACLE_COMBAT, now2 = system90.currentTick;
   if (!cfg2.enabled || STORM_A1.grabOnly || now2 < (state3.nextAttack ?? 0) || now2 < (state3.nextSelection ?? 0)) return false;
   state3.nextSelection = now2 + cfg2.selectionTicks;
   if (target && surfaceContact(chain.points, target).distance <= (STORM_A1.attachmentRadius + cfg2.grabPreference) * state3.scale) {
     state3.selectionReason = "physical grab preferred";
+=======
+var selectOffense = (state2, target, chain) => {
+  const cfg2 = STORM_TENTACLE_COMBAT, now2 = system84.currentTick;
+  if (!cfg2.enabled || STORM_A1.grabOnly || now2 < (state2.nextAttack ?? 0) || now2 < (state2.nextSelection ?? 0)) return false;
+  state2.nextSelection = now2 + cfg2.selectionTicks;
+  if (target && surfaceContact(chain.points, target).distance <= (STORM_A1.attachmentRadius + cfg2.grabPreference) * state2.scale) {
+    state2.selectionReason = "physical grab preferred";
+>>>>>>> parent of d0873d14 (bowels)
     return false;
   }
   const surface3 = attackSurface(state3);
@@ -44905,7 +46376,11 @@ var updateOffense = (state3) => {
     return;
   }
   if (attack2.committed || attack2.stage === "cancelled") return;
+<<<<<<< HEAD
   const started11 = Date.now(), cfg2 = STORM_TENTACLE_COMBAT, age = system90.currentTick - attack2.started;
+=======
+  const started11 = Date.now(), cfg2 = STORM_TENTACLE_COMBAT, age = system84.currentTick - attack2.started;
+>>>>>>> parent of d0873d14 (bowels)
   try {
     const tracked4 = attack2.kind === "smack" || !attack2.block ? state3.target : void 0, target = tracked4 ? checkTarget(state3) : void 0;
     if (tracked4 && !target) return;
@@ -44928,6 +46403,7 @@ var updateOffense = (state3) => {
     begin2(state3);
     const previousStage = attack2.stage;
     attack2.stage = age < cfg2.prepareTicks ? "preparing" : "extending";
+<<<<<<< HEAD
     const depth = attack2.kind === "stab" && attack2.contactTick !== void 0 ? Math.min(cfg2.penetrationDepth, (system90.currentTick - attack2.contactTick) / cfg2.penetrationTicks * cfg2.penetrationDepth) : 0;
     const aim = attack2.stage === "preparing" ? attack2.kind === "smack" ? { x: attack2.point.x + attack2.normal.z * 3 * state3.scale, y: attack2.point.y + state3.scale, z: attack2.point.z - attack2.normal.x * 3 * state3.scale } : offsetAttackPoint(attack2.point, attack2.normal, 4 * state3.scale) : attack2.block ? offsetAttackPoint(attack2.point, attack2.normal, depth ? -depth : 0.05) : target ? targetPoint2(target) : attack2.point;
     const rotation = state3.storm.getRotation();
@@ -44936,6 +46412,16 @@ var updateOffense = (state3) => {
       state3.stretch = attack2.kind === "stab" && attack2.stage === "extending" ? 1.2 : 1;
       noteSolve(state3);
       let plan = solveStormA1(aim, state3.command, (pose) => fk2(state3, quantize(state3, pose, state3.stretch), void 0, state3.stretch, void 0, true), 0, false, 0, attack2.kind !== "stab", void 0, [7.5, 3], false, constraint, attack2.kind === "smack" ? cfg2.smackSegmentStart : 8, attack2.kind === "stab", 0.035);
+=======
+    const depth = attack2.kind === "stab" && attack2.contactTick !== void 0 ? Math.min(cfg2.penetrationDepth, (system84.currentTick - attack2.contactTick) / cfg2.penetrationTicks * cfg2.penetrationDepth) : 0;
+    const aim = attack2.stage === "preparing" ? attack2.kind === "smack" ? { x: attack2.point.x + attack2.normal.z * 3 * state2.scale, y: attack2.point.y + state2.scale, z: attack2.point.z - attack2.normal.x * 3 * state2.scale } : offsetAttackPoint(attack2.point, attack2.normal, 4 * state2.scale) : attack2.block ? offsetAttackPoint(attack2.point, attack2.normal, depth ? -depth : 0.05) : target ? targetPoint2(target) : attack2.point;
+    const rotation = state2.storm.getRotation();
+    if (!attack2.solvePoint || previousStage !== attack2.stage || tentacleDistance(aim, attack2.solvePoint) > 0.2 * state2.scale || attack2.solveOrigin && tentacleDistance(state2.storm.location, attack2.solveOrigin) > 0.2 * state2.scale || attack2.solveRotation && Math.hypot(shortestAngle(rotation.x, attack2.solveRotation.x), shortestAngle(rotation.y, attack2.solveRotation.y)) > 2) {
+      const constraint = (chain2) => bodyPenalty(state2, chain2) + (depth > 0 ? Math.max(0, (chain2.tip.x - aim.x) * attack2.normal.x + (chain2.tip.y - aim.y) * attack2.normal.y + (chain2.tip.z - aim.z) * attack2.normal.z) * 3e-3 : 0);
+      state2.stretch = attack2.kind === "stab" && attack2.stage === "extending" ? 1.2 : 1;
+      noteSolve(state2);
+      let plan = solveStormA1(aim, state2.command, (pose) => fk2(state2, quantize(state2, pose, state2.stretch), void 0, state2.stretch, void 0, true), 0, false, 0, attack2.kind !== "stab", void 0, [7.5, 3], false, constraint, attack2.kind === "smack" ? cfg2.smackSegmentStart : 8, attack2.kind === "stab", 0.035);
+>>>>>>> parent of d0873d14 (bowels)
       if (depth > 0 && plan.error > 0.85) {
         noteSolve(state3);
         const extended = solveStormA1(aim, state3.command, (pose) => fk2(state3, quantize(state3, pose, 1.2), void 0, 1.2, void 0, true), 0, false, 0, false, void 0, void 0, false, constraint, 8, true, 0.035);
@@ -44978,7 +46464,11 @@ var updateOffense = (state3) => {
           blocked2(state3, attack2.kind === "stab" ? offsetAttackPoint(attack2.point, attack2.normal, 0.4) : contact3.point, offsetAttackPoint(attack2.point, attack2.normal, -0.15), "combat/impact");
           const hit = state3.terrain.probes[state3.terrain.probes.length - 1];
           if (hit?.kind === "combat/impact" && hit.hit && hit.block && tentacleDistance(hit.block, attack2.block) < 0.01 && !hit.unknown) {
+<<<<<<< HEAD
             if (attack2.kind === "stab") attack2.contactTick = system90.currentTick;
+=======
+            if (attack2.kind === "stab") attack2.contactTick = system84.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
             else point3 = attack2.point;
           }
         }
@@ -45023,10 +46513,17 @@ var updateOffense = (state3) => {
     attack2.executionMs += Date.now() - started11;
   }
 };
+<<<<<<< HEAD
 var update5 = (state3) => {
   const now2 = system90.currentTick, age = now2 - state3.entered;
   if (state3.controlTick === now2) {
     state3.stats.skipped++;
+=======
+var update4 = (state2) => {
+  const now2 = system84.currentTick, age = now2 - state2.entered;
+  if (state2.controlTick === now2) {
+    state2.stats.skipped++;
+>>>>>>> parent of d0873d14 (bowels)
     STORM_A1_METRICS.duplicateUpdates++;
     return;
   }
@@ -45223,10 +46720,17 @@ var update5 = (state3) => {
 var runStormA1Control = () => {
   if (!STORM_A1.enabled) return;
   const started11 = Date.now();
+<<<<<<< HEAD
   if (system90.currentTick % 10 === 0) {
     for (const storm of cache.mainStormDragons.slice(0, STORM_A1.maxStorms)) for (const owner of STORM_A1.owners) if (!states9.has(`${storm.id}/${owner}`) && stormA1Eligible(storm) && stormTentacleVisible(owner, storm.getComponent("minecraft:variant")?.value ?? 0) && !isTentacleDebugActive(storm)) {
       const key13 = `${storm.id}/${owner}`, channel2 = `destroyer_a${owner}`;
       const state3 = { blendProgress: 0, blendGoal: 0, sleepAmount: 1, controlTick: -1, passiveTick: system90.currentTick, nextIdleTerrain: system90.currentTick + 20, stats: { updates: 0, solves: 0, skipped: 0, idle: 0, plans: 0 }, owner, key: key13, channel: channel2, distalMotion: stormA1Condition(storm, Date.now(), owner).distalScale, stretch: 1, stretchMotion: 1, nextEffects: 0, lastClosing: -Infinity, hurtUntil: 0, feedbackAt: 0, visual: 0, historyUntil: 0, storm, variant: storm.getComponent("minecraft:variant").value, phase: String(storm.getProperty("decayed:storm_phases")), phaseMix: storm.getProperty("decayed:storm_phases") === "phase4_extras" ? 1 : 0, scale: scaleOf(storm), mode: "idle", entered: system90.currentTick, activeAt: 0, nextScan: 0, command: { ...STORM_POSE_REST }, motion: { ...STORM_POSE_REST }, sampled: { ...STORM_POSE_REST }, motionTick: system90.currentTick, terrain: createTentacleTerrain(key13), impact: false, nextDamage: 0, hits: 0, lastHit: -Infinity, localHealth: clamp17(Number((countRuntimeOperation("dynamicReads"), storm.getDynamicProperty(`decayed:a${owner}_health`)) ?? STORM_A1_MAX_HEALTH), 0, STORM_A1_MAX_HEALTH), nextRegen: system90.currentTick + TENTACLE_DEFENSE.REGEN_DELAY, debugUntil: 0, reason: "enrolled", lastContact: 0, blockedSince: 0, nextBreach: 0, breachStep: 0, escapeEffort: 0, lastStruggle: -Infinity, lastJump: false, solveCurl: 0, solveTick: 0 };
+=======
+  if (system84.currentTick % 10 === 0) {
+    for (const storm of cache.mainStormDragons.slice(0, STORM_A1.maxStorms)) for (const owner of STORM_A1.owners) if (!states9.has(`${storm.id}/${owner}`) && stormA1Eligible(storm) && stormTentacleVisible(owner, storm.getComponent("minecraft:variant")?.value ?? 0) && !isTentacleDebugActive(storm)) {
+      const key9 = `${storm.id}/${owner}`, channel2 = `destroyer_a${owner}`;
+      const state2 = { blendProgress: 0, blendGoal: 0, sleepAmount: 1, controlTick: -1, passiveTick: system84.currentTick, nextIdleTerrain: system84.currentTick + 20, stats: { updates: 0, solves: 0, skipped: 0, idle: 0, plans: 0 }, owner, key: key9, channel: channel2, distalMotion: stormA1Condition(storm, Date.now(), owner).distalScale, stretch: 1, stretchMotion: 1, nextEffects: 0, lastClosing: -Infinity, hurtUntil: 0, feedbackAt: 0, visual: 0, historyUntil: 0, storm, variant: storm.getComponent("minecraft:variant").value, phase: String(storm.getProperty("decayed:storm_phases")), phaseMix: storm.getProperty("decayed:storm_phases") === "phase4_extras" ? 1 : 0, scale: scaleOf(storm), mode: "idle", entered: system84.currentTick, activeAt: 0, nextScan: 0, command: { ...STORM_POSE_REST }, motion: { ...STORM_POSE_REST }, sampled: { ...STORM_POSE_REST }, motionTick: system84.currentTick, terrain: createTentacleTerrain(key9), impact: false, nextDamage: 0, hits: 0, lastHit: -Infinity, localHealth: clamp17(Number((countRuntimeOperation("dynamicReads"), storm.getDynamicProperty(`decayed:a${owner}_health`)) ?? STORM_A1_MAX_HEALTH), 0, STORM_A1_MAX_HEALTH), nextRegen: system84.currentTick + TENTACLE_DEFENSE.REGEN_DELAY, debugUntil: 0, reason: "enrolled", lastContact: 0, blockedSince: 0, nextBreach: 0, breachStep: 0, escapeEffort: 0, lastStruggle: -Infinity, lastJump: false, solveCurl: 0, solveTick: 0 };
+>>>>>>> parent of d0873d14 (bowels)
       if (stormA1CombatDisabled(storm, owner)) {
         state3.mode = "panic";
         state3.localHealth = 0;
@@ -45246,13 +46750,20 @@ var runStormA1Control = () => {
     if (!tentacleSelected(state3.key)) continue;
     const ownerStarted = Date.now();
     try {
+<<<<<<< HEAD
       update5(state3);
       syncAction(state3);
       state3.lastControlTick = system90.currentTick;
+=======
+      update4(state2);
+      syncAction(state2);
+      state2.lastControlTick = system84.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
     } catch (error) {
       forget3(state3, "control error");
       reportCaughtError("systems/stormTentacle", "control A1", error, { cooldownTicks: 100 });
     } finally {
+<<<<<<< HEAD
       state3.executionMs = Date.now() - ownerStarted;
       if (system90.currentTick < (state3.profileUntil ?? 0)) {
         const ms = state3.executionMs + (state3.anchorExecutionMs ?? 0);
@@ -45260,19 +46771,37 @@ var runStormA1Control = () => {
         if (ms >= (state3.profileThreshold ?? 50) && system90.currentTick - (state3.profileLoggedAt ?? -Infinity) >= 20) {
           state3.profileLoggedAt = system90.currentTick;
           console.warn("[Storm A" + state3.owner + " spike] " + JSON.stringify(stormA1Diagnostic(state3.storm, state3.owner)));
+=======
+      state2.executionMs = Date.now() - ownerStarted;
+      if (system84.currentTick < (state2.profileUntil ?? 0)) {
+        const ms = state2.executionMs + (state2.anchorExecutionMs ?? 0);
+        state2.profilePeak = Math.max(state2.profilePeak ?? 0, ms);
+        if (ms >= (state2.profileThreshold ?? 50) && system84.currentTick - (state2.profileLoggedAt ?? -Infinity) >= 20) {
+          state2.profileLoggedAt = system84.currentTick;
+          console.warn("[Storm A" + state2.owner + " spike] " + JSON.stringify(stormA1Diagnostic(state2.storm, state2.owner)));
+>>>>>>> parent of d0873d14 (bowels)
         }
       }
     }
   }
+<<<<<<< HEAD
   if (system90.currentTick >= nextCleanup) {
     nextCleanup = system90.currentTick + 200;
+=======
+  if (system84.currentTick >= nextCleanup) {
+    nextCleanup = system84.currentTick + 200;
+>>>>>>> parent of d0873d14 (bowels)
     for (const id of targetPools.keys()) if (!cache.mainStormDragons.some((storm) => storm.id === id)) {
       targetPools.delete(id);
       mobClaims.delete(id);
       retryTargets.delete(id);
     }
     for (const [id, retries] of retryTargets) {
+<<<<<<< HEAD
       for (const [target, until] of retries) if (until <= system90.currentTick) retries.delete(target);
+=======
+      for (const [target, until] of retries) if (until <= system84.currentTick) retries.delete(target);
+>>>>>>> parent of d0873d14 (bowels)
       if (!retries.size) retryTargets.delete(id);
     }
     for (const dimension of /* @__PURE__ */ new Set([...cache.mainStormDragons.filter((e) => e.isValid).map((e) => e.dimension), ...["overworld", "nether", "the_end"].map((id) => world81.getDimension(id))])) for (const e of (countRuntimeOperation("entityQueries"), dimension.getEntities({ type: HITBOX }))) if (!hitboxOwners.has(e.id) && !(countRuntimeOperation("dynamicReads"), e.getDynamicProperty("decayed:giant_owner"))) e.remove();
@@ -45291,6 +46820,7 @@ var removeHitbox = (state3) => {
     state3.hitbox = void 0;
   }
 };
+<<<<<<< HEAD
 var visualAction = (state3) => state3.hurtUntil > system90.currentTick && stormA1CombatDisabled(state3.storm, state3.owner) ? 4 : stormA1CombatDisabled(state3.storm, state3.owner) ? 6 : state3.mode === "holding" ? 7 : state3.mode === "attack" ? 1 : ["smacking", "slamming", "stabbing"].includes(state3.mode) ? 2 : state3.mode === "hurt" ? 5 : state3.hurtUntil > system90.currentTick ? 4 : state3.mode === "recovery" ? 0 : state3.mode === "tracking" && state3.blendGoal === 0 ? 0 : ["tracking", "reaching", "validating", "holding"].includes(state3.mode) ? 3 : 0;
 var syncAction = (state3) => {
   const value4 = visualAction(state3);
@@ -45300,6 +46830,17 @@ var syncAction = (state3) => {
   state3.visual = value4;
   setTentacleActions(state3.storm, { [state3.channel]: offensive(state3) ? "combat" : actions2[value4] }, value4 === 1 ? stormTentacleAttackTicks(state3.owner) : 80);
   if (value4 >= 4 && value4 <= 6) write2(state3, state3.command);
+=======
+var visualAction = (state2) => state2.hurtUntil > system84.currentTick && stormA1CombatDisabled(state2.storm, state2.owner) ? 4 : stormA1CombatDisabled(state2.storm, state2.owner) ? 6 : state2.mode === "holding" ? 7 : state2.mode === "attack" ? 1 : ["smacking", "slamming", "stabbing"].includes(state2.mode) ? 2 : state2.mode === "hurt" ? 5 : state2.hurtUntil > system84.currentTick ? 4 : state2.mode === "recovery" ? 0 : state2.mode === "tracking" && state2.blendGoal === 0 ? 0 : ["tracking", "reaching", "validating", "holding"].includes(state2.mode) ? 3 : 0;
+var syncAction = (state2) => {
+  const value4 = visualAction(state2);
+  if (value4 === state2.visual && getTentacleActionValues(state2.storm)[state2.owner - 1] === value4) return;
+  const actions2 = { 0: "auto", 2: "releasing", 1: "attack", 3: "grab", 4: "hurt_low", 5: "hurt", 6: "panic", 7: "holding" };
+  if (value4 >= 4 && value4 <= 6 && value4 !== state2.visual) state2.feedbackAt = system84.currentTick;
+  state2.visual = value4;
+  setTentacleActions(state2.storm, { [state2.channel]: offensive(state2) ? "combat" : actions2[value4] }, value4 === 1 ? stormTentacleAttackTicks(state2.owner) : 80);
+  if (value4 >= 4 && value4 <= 6) write2(state2, state2.command);
+>>>>>>> parent of d0873d14 (bowels)
 };
 var syncHitbox = (state3) => {
   const chain = state3.chain ?? (state3.mode === "idle" ? state3.passiveChain ?? fk2(state3, STORM_POSE_REST) : fk2(state3)), center2 = chain.grip, location = { x: center2.x, y: center2.y - 1.875, z: center2.z };
@@ -45315,9 +46856,15 @@ var syncHitbox = (state3) => {
     state3.hitbox.nameTag = `A${state3.owner}`;
     record5(state3, "hitbox_spawn", state3.hitbox.id);
   }
+<<<<<<< HEAD
   if (tentacleDistance(state3.hitbox.location, location) > 0.02) state3.hitbox.teleport(location, { checkForBlocks: false, keepVelocity: false });
   const debug2 = state3.debugUntil > system90.currentTick;
   if (state3.hitbox.getProperty("decayed:debug") !== debug2) countRuntimeOperation("propertyWrites"), state3.hitbox.setProperty("decayed:debug", debug2);
+=======
+  if (tentacleDistance(state2.hitbox.location, location) > 0.02) state2.hitbox.teleport(location, { checkForBlocks: false, keepVelocity: false });
+  const debug2 = state2.debugUntil > system84.currentTick;
+  if (state2.hitbox.getProperty("decayed:debug") !== debug2) countRuntimeOperation("propertyWrites"), state2.hitbox.setProperty("decayed:debug", debug2);
+>>>>>>> parent of d0873d14 (bowels)
 };
 world81.afterEvents.entityDie.subscribe(profileCallback("systems/stormTentacle/event:EntityDieAfterEventSignal", ({ deadEntity }) => {
   for (const state3 of states9.values()) if (state3.target === deadEntity.id || state3.victim === deadEntity.id) {
@@ -45335,8 +46882,13 @@ world81.beforeEvents.entityHurt.subscribe(profileCallback("systems/stormTentacle
     return;
   }
   event.cancel = true;
+<<<<<<< HEAD
   const owner = hitboxOwners.get(hurtEntity.id), state3 = owner ? states9.get(owner) : void 0, tick4 = system90.currentTick;
   if (!state3 || !stormA1Eligible(state3.storm) || !Number.isFinite(damage) || damage <= 0 || !attacker?.isValid || attacker.id === state3.storm.id || attacker.typeId === HITBOX || isWitherStormFamily(attacker) || attacker.dimension.id !== state3.storm.dimension.id || ![EntityDamageCause11.entityAttack, EntityDamageCause11.projectile].includes(damageSource.cause)) return;
+=======
+  const owner = hitboxOwners.get(hurtEntity.id), state2 = owner ? states9.get(owner) : void 0, tick4 = system84.currentTick;
+  if (!state2 || !stormA1Eligible(state2.storm) || !Number.isFinite(damage) || damage <= 0 || !attacker?.isValid || attacker.id === state2.storm.id || attacker.typeId === HITBOX || isWitherStormFamily(attacker) || attacker.dimension.id !== state2.storm.dimension.id || ![EntityDamageCause8.entityAttack, EntityDamageCause8.projectile].includes(damageSource.cause)) return;
+>>>>>>> parent of d0873d14 (bowels)
   try {
     if (damageSource.cause === EntityDamageCause11.entityAttack && tentacleDistance(attacker.getHeadLocation(), hurtEntity.getAABB().center) > 6) return;
     if (state3.damageTick !== tick4) {
@@ -45351,6 +46903,7 @@ world81.beforeEvents.entityHurt.subscribe(profileCallback("systems/stormTentacle
       if (!state3.storm.isValid || states9.get(state3.key) !== state3 || !hurtEntity.isValid || state3.hitbox?.id !== hurtEntity.id || !stormA1Eligible(state3.storm) || isWitherStormFamily(attacker)) return;
       try {
         tentacleHitParticle(hurtEntity, impact3);
+<<<<<<< HEAD
         if (stormA1CombatDisabled(state3.storm, state3.owner)) {
           state3.hurtUntil = system90.currentTick + TENTACLE_DEFENSE.HURT_LOW_TICKS;
           syncAction(state3);
@@ -45379,6 +46932,36 @@ world81.beforeEvents.entityHurt.subscribe(profileCallback("systems/stormTentacle
           release3(state3, "four valid hitbox hits");
           transition2(state3, "hurt");
           state3.feedbackAt = system90.currentTick;
+=======
+        if (stormA1CombatDisabled(state2.storm, state2.owner)) {
+          state2.hurtUntil = system84.currentTick + TENTACLE_DEFENSE.HURT_LOW_TICKS;
+          syncAction(state2);
+          return;
+        }
+        state2.localHealth = Math.max(0, state2.localHealth - damage);
+        countRuntimeOperation("dynamicWrites"), state2.storm.setDynamicProperty(`decayed:a${state2.owner}_health`, state2.localHealth);
+        state2.nextRegen = system84.currentTick + TENTACLE_DEFENSE.REGEN_DELAY;
+        state2.hits = tick4 - state2.lastHit > TENTACLE_DEFENSE.ESCAPE_COMBO_TIMEOUT ? 1 : state2.hits + 1;
+        state2.lastHit = tick4;
+        state2.hurtUntil = system84.currentTick + TENTACLE_DEFENSE.HURT_LOW_TICKS;
+        state2.storm.dimension.playSound("mob.tentacle.death", state2.chain?.grip ?? hurtEntity.location);
+        record5(state2, "hitbox_damage", `damage=${damage} combo=${state2.hits} health=${state2.localHealth}`);
+        if (state2.localHealth === 0) {
+          countRuntimeOperation("dynamicWrites"), state2.storm.setDynamicProperty(`decayed:a${state2.owner}_sever_until`, Date.now() + SEVER_DURATION_TICKS * 50);
+          state2.poseCondition = void 0;
+          state2.hurtUntil = 0;
+          release3(state2, "A1 severed");
+          clearTentaclePoseContact(state2.storm, state2.channel);
+          state2.breach = void 0;
+          state2.impact = false;
+          state2.stretch = 1;
+          transition2(state2, "panic");
+          write2(state2, state2.command);
+        } else if (state2.victim && state2.hits >= TENTACLE_DEFENSE.ESCAPE_HITS_REQUIRED) {
+          release3(state2, "four valid hitbox hits");
+          transition2(state2, "hurt");
+          state2.feedbackAt = system84.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
         }
         syncAction(state3);
       } catch (error) {
@@ -45389,8 +46972,13 @@ world81.beforeEvents.entityHurt.subscribe(profileCallback("systems/stormTentacle
     reportCaughtError("systems/stormTentacle", "attribute A1 hitbox damage", error, { cooldownTicks: 100 });
   }
 }));
+<<<<<<< HEAD
 system90.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/stormTentacle/event:ScriptEventCommandMessageAfterEventSignal", ({ id, message, sourceEntity }) => {
   if (false) return;
+=======
+system84.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/stormTentacle/event:ScriptEventCommandMessageAfterEventSignal", ({ id, message, sourceEntity }) => {
+  if (typeof __DECAYED_DEVELOPMENT__ !== "undefined" && !__DECAYED_DEVELOPMENT__ && /^(debug|profile_on|profile_off)( |$)/.test(message.trim())) return;
+>>>>>>> parent of d0873d14 (bowels)
   if (id === "decayed:storm_giant_tentacles") {
     routeGiantTentacleControl(message, sourceEntity);
     return;
@@ -45450,7 +47038,11 @@ system90.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/storm
   if (selectedOwner === 0 || command === "overview" || command === "diagnose all") {
     for (const storm of nearby) {
       for (const s of states9.values()) if (s.storm.id === storm.id) {
+<<<<<<< HEAD
         s.historyUntil = system90.currentTick + 600;
+=======
+        s.historyUntil = system84.currentTick + 600;
+>>>>>>> parent of d0873d14 (bowels)
         s.history ?? (s.history = []);
       }
       const d = stormTentacleOverview(storm);
@@ -45498,9 +47090,15 @@ system90.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/storm
         reply4("Spike threshold must be 1..1000 ms");
         continue;
       }
+<<<<<<< HEAD
       state3.profileUntil = state3.historyUntil = system90.currentTick + 600;
       state3.profileThreshold = threshold;
       state3.profilePeak = 0;
+=======
+      state2.profileUntil = state2.historyUntil = system84.currentTick + 600;
+      state2.profileThreshold = threshold;
+      state2.profilePeak = 0;
+>>>>>>> parent of d0873d14 (bowels)
       reply4("Profiling A" + selectedOwner + " for 600 ticks; threshold " + threshold + " ms.");
     }
     if (command === "profile_off" && state3) {
@@ -45511,14 +47109,21 @@ system90.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/storm
       reply4(JSON.stringify(state3.history ?? []));
     }
     if (command === "diagnose" || command === "dump") {
+<<<<<<< HEAD
       if (state3) {
         state3.historyUntil = system90.currentTick + 600;
         state3.history ?? (state3.history = []);
+=======
+      if (state2) {
+        state2.historyUntil = system84.currentTick + 600;
+        state2.history ?? (state2.history = []);
+>>>>>>> parent of d0873d14 (bowels)
       }
       const details = { metrics: STORM_A1_METRICS, ...stormA1Diagnostic(storm, selectedOwner) };
       reply4(`variant=${details.variant}; phase=${details.phase}; state=${details.currentMode}; target=${state3?.target ?? "none"}; HP=${state3?.localHealth ?? "-"}; severed=${stormA1Condition(storm, Date.now(), selectedOwner).severed}; regrowth=${stormA1Condition(storm, Date.now(), selectedOwner).remaining}; stretch=${state3?.stretch.toFixed(2) ?? "-"}; contact=${details.closestContactDistance?.toFixed(2) ?? "-"}; reason=${details.lastFailureReason}`);
       console.warn(`[Storm A${selectedOwner} diagnostic] ` + JSON.stringify(details));
     }
+<<<<<<< HEAD
     if (command === "release" && state3) release3(state3, "manual");
     if (command.startsWith("debug") && state3) {
       for (const other of states9.values()) if (other.storm.id === storm.id && other !== state3) other.debugUntil = 0;
@@ -45527,6 +47132,16 @@ system90.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/storm
       state3.debugUntil = command === "debug off" ? 0 : system90.currentTick + 1200;
       state3.historyUntil = state3.debugUntil;
       state3.history = command === "debug off" ? void 0 : state3.history ?? [];
+=======
+    if (command === "release" && state2) release3(state2, "manual");
+    if (command.startsWith("debug") && state2) {
+      for (const other of states9.values()) if (other.storm.id === storm.id && other !== state2) other.debugUntil = 0;
+      state2.bodyDebug = command === "debug body";
+      reply4(command === "debug off" ? `A${selectedOwner}: debug disabled.` : `A${selectedOwner}: ${state2.bodyDebug ? "blue protected body core, yellow chain joints" : "blue detection, yellow reach, red capture capsules, green terrain rays"}; 128-particle global cap.`);
+      state2.debugUntil = command === "debug off" ? 0 : system84.currentTick + 1200;
+      state2.historyUntil = state2.debugUntil;
+      state2.history = command === "debug off" ? void 0 : state2.history ?? [];
+>>>>>>> parent of d0873d14 (bowels)
     }
     if ((command === "acquire" || command === "grab") && state3) {
       if (command === "grab" && state3.mode !== "holding") release3(state3, "forced validated grab approach");
@@ -45540,16 +47155,26 @@ system90.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/storm
   }
 }));
 var movementTick = -1;
+<<<<<<< HEAD
 system90.runInterval(profileCallback("systems/stormTentacle/runInterval", () => {
   if (movementTick === system90.currentTick) return;
   movementTick = system90.currentTick;
+=======
+system84.runInterval(profileCallback("systems/stormTentacle/runInterval", () => {
+  if (movementTick === system84.currentTick) return;
+  movementTick = system84.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   runStormA1Anchors();
   runStormA1Control();
   runStormGiantTentacles();
 }), 1);
 registerTickTask({ id: "stormTentacle:A1:debug", interval: 10, lane: "visual", priority: 80, enabled: () => STORM_A1.enabled, run: () => {
   let budget2 = 128;
+<<<<<<< HEAD
   for (const s of states9.values()) if (s.debugUntil > system90.currentTick) {
+=======
+  for (const s of states9.values()) if (s.debugUntil > system84.currentTick) {
+>>>>>>> parent of d0873d14 (bowels)
     const chain = s.chain ?? s.passiveChain ?? fk2(s), emit2 = (p, color) => {
       if (budget2 <= 0 || !loaded12(s.storm, p)) return;
       budget2--;
@@ -45727,7 +47352,11 @@ var debugCommands_default = commandGroup({
     performance: {
       description: "Print a small storm performance summary",
       run() {
+<<<<<<< HEAD
         return ok("[StormPerf] " + JSON.stringify({ tick: system91.currentTick, giant: readStormGiantRuntime(), scheduler: getSchedulerHealth(), scheduled: getSchedulerDiagnostics().filter((task) => task.scope.includes("stormGiant") || task.scope.includes("stormTentacleCombat")) }));
+=======
+        return ok("[StormPerf] " + JSON.stringify({ tick: system85.currentTick, giant: readStormGiantRuntime(), scheduler: getSchedulerHealth(), scheduled: getSchedulerDiagnostics().filter((task) => task.scope.includes("stormGiant") || task.scope.includes("stormTentacleCombat")) }));
+>>>>>>> parent of d0873d14 (bowels)
       }
     }
   }
@@ -46017,7 +47646,11 @@ var configCommands_default = commandGroup({
 });
 
 // src/commands/decadenceDiagnostics.ts
+<<<<<<< HEAD
 import { CommandPermissionLevel as CommandPermissionLevel3, Player as Player24, ScriptEventSource, system as system92 } from "@minecraft/server";
+=======
+import { CommandPermissionLevel as CommandPermissionLevel3, Player as Player24, ScriptEventSource, system as system86 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 import { ActionFormData as ActionFormData2 } from "@minecraft/server-ui";
 var open = /* @__PURE__ */ new Set();
 var diagnoseDecadence = (data) => {
@@ -46113,7 +47746,11 @@ External engine profiler required for total script time, TPS, other addons and n
     open.delete(player.id);
   }
 };
+<<<<<<< HEAD
 system92.afterEvents.scriptEventReceive.subscribe(profileCallback("decadence/debug-event", (event) => {
+=======
+system86.afterEvents.scriptEventReceive.subscribe(profileCallback("decadence/debug-event", (event) => {
+>>>>>>> parent of d0873d14 (bowels)
   if (event.id !== "decayed:decadence_debug") return;
   const player = event.sourceEntity instanceof Player24 ? event.sourceEntity : void 0;
   if (event.sourceType !== ScriptEventSource.Server && event.sourceType !== ScriptEventSource.Entity || player && !player.isValid) return;
@@ -46411,7 +48048,11 @@ function registerGroup(registry, group) {
     console.warn(`[Commands] failed to register group ${group.group}: ${String(e?.message ?? e)}`);
   }
 }
+<<<<<<< HEAD
 system93.beforeEvents.startup.subscribe(profileCallback("commands/registry/event:StartupBeforeEventSignal", (ev) => {
+=======
+system87.beforeEvents.startup.subscribe(profileCallback("commands/registry/event:StartupBeforeEventSignal", (ev) => {
+>>>>>>> parent of d0873d14 (bowels)
   if (registered) return;
   registered = true;
   try {
@@ -46425,10 +48066,17 @@ system93.beforeEvents.startup.subscribe(profileCallback("commands/registry/event
 }));
 
 // src/commands/stormSystemCommands.ts
+<<<<<<< HEAD
 import { CommandPermissionLevel as CommandPermissionLevel4, CustomCommandParamType as CustomCommandParamType4, CustomCommandStatus as CustomCommandStatus2, system as system97 } from "@minecraft/server";
 
 // src/systems/humanConversations.ts
 import { system as system94, world as world82, Player as Player25 } from "@minecraft/server";
+=======
+import { CommandPermissionLevel as CommandPermissionLevel4, CustomCommandParamType as CustomCommandParamType4, CustomCommandStatus as CustomCommandStatus2, system as system91 } from "@minecraft/server";
+
+// src/systems/humanConversations.ts
+import { system as system88, world as world71, Player as Player25 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 var HUMAN_CONVERSATION_CFG = { maxSessions: 8, discoveryTicks: 20, nearbyHumans: 6, dialogueDistance: 18, partnerDistance: 6 };
 var sessions3 = /* @__PURE__ */ new Map();
 var reserved2 = /* @__PURE__ */ new Map();
@@ -46441,7 +48089,11 @@ var human = (e) => e.typeId === "decayed:endertown_human" || e.typeId === "decay
 var awake = (e) => e.typeId !== "decayed:withered_human" || e.getProperty("decayed:human_awake") === 2;
 var busy = (e) => e.typeId === "decayed:withered_human" && e.getProperty("decayed:human_combat") === true;
 var distance5 = (a, b2) => Math.hypot(a.x - b2.x, a.y - b2.y, a.z - b2.z);
+<<<<<<< HEAD
 var available = (e) => e.isValid && human(e) && awake(e) && !busy(e) && cooldowns3.size + reserved2.size < 256 && !reserved2.has(e.id) && !idles.has(e.id) && system94.currentTick >= (cooldowns3.get(e.id) ?? 0) && (e.getComponent("minecraft:health")?.currentValue ?? 0) > 0 && !e.isSleeping && !e.isInWater;
+=======
+var available = (e) => e.isValid && human(e) && awake(e) && !busy(e) && cooldowns2.size + reserved.size < 256 && !reserved.has(e.id) && !idles.has(e.id) && system88.currentTick >= (cooldowns2.get(e.id) ?? 0) && (e.getComponent("minecraft:health")?.currentValue ?? 0) > 0 && !e.isSleeping && !e.isInWater;
+>>>>>>> parent of d0873d14 (bowels)
 var activity = (e, value4) => {
   if (e.isValid && e.getProperty("human:activity") !== value4) e.setProperty("human:activity", value4);
 };
@@ -46452,7 +48104,11 @@ var end2 = (id) => {
     reserved2.delete(e.id);
     if (human(e)) {
       activity(e, 0);
+<<<<<<< HEAD
       cooldowns3.set(e.id, system94.currentTick + 600 + Math.floor(Math.random() * 1e3));
+=======
+      cooldowns2.set(e.id, system88.currentTick + 600 + Math.floor(Math.random() * 1e3));
+>>>>>>> parent of d0873d14 (bowels)
     }
   }
   sessions3.delete(id);
@@ -46460,7 +48116,11 @@ var end2 = (id) => {
 var context2 = (e) => {
   if (e.typeId === "decayed:withered_human") return "casual";
   const blast = danger.get(e.dimension.id);
+<<<<<<< HEAD
   if (blast && blast.until > system94.currentTick && distance5(blast.point, e.location) < 32) return "explosion";
+=======
+  if (blast && blast.until > system88.currentTick && distance5(blast.point, e.location) < 32) return "explosion";
+>>>>>>> parent of d0873d14 (bowels)
   if (e.dimension.getEntities({ location: e.location, maxDistance: 100, closest: 1, families: ["wither_storm"] }).length) return "storm";
   if (e.dimension.getEntities({ location: e.location, maxDistance: 18, closest: 1, families: ["monster"] }).length) return "monster";
   return e.getProperty("human:personality") === "bookworm" || Math.random() < 0.3 ? "question" : "casual";
@@ -46478,8 +48138,13 @@ var say = (speaker, category, _respond = false) => {
   if (visible2 && speaker.dimension.isChunkLoaded(point3)) speaker.dimension.spawnParticle("decayed:human_speech", point3);
 };
 var beginHumanConversation = (first, second, category) => {
+<<<<<<< HEAD
   if (sessions3.size >= HUMAN_CONVERSATION_CFG.maxSessions || !available(first) || !second.isValid || !(second instanceof Player25) && !available(second) || reserved2.has(second.id) || first.id === second.id || first.dimension.id !== second.dimension.id || distance5(first.location, second.location) > HUMAN_CONVERSATION_CFG.partnerDistance) return false;
   const scene = category === "greeting" ? context2(first) : category ?? context2(first), chosen = category === "greeting" && ["casual", "question"].includes(scene) ? "greeting" : scene, duration = chosen === "storm" || chosen === "monster" || chosen === "explosion" ? 60 : 100 + Math.floor(Math.random() * 100), s = { first, second, category: chosen, until: system94.currentTick + duration, cue: system94.currentTick + 40 + Math.floor(Math.random() * 25), turn: 0 };
+=======
+  if (sessions3.size >= HUMAN_CONVERSATION_CFG.maxSessions || !available(first) || !second.isValid || !(second instanceof Player25) && !available(second) || reserved.has(second.id) || first.id === second.id || first.dimension.id !== second.dimension.id || distance5(first.location, second.location) > HUMAN_CONVERSATION_CFG.partnerDistance) return false;
+  const scene = category === "greeting" ? context2(first) : category ?? context2(first), chosen = category === "greeting" && ["casual", "question"].includes(scene) ? "greeting" : scene, duration = chosen === "storm" || chosen === "monster" || chosen === "explosion" ? 60 : 100 + Math.floor(Math.random() * 100), s = { first, second, category: chosen, until: system88.currentTick + duration, cue: system88.currentTick + 40 + Math.floor(Math.random() * 25), turn: 0 };
+>>>>>>> parent of d0873d14 (bowels)
   sessions3.set(first.id, s);
   reserved2.set(first.id, first.id);
   reserved2.set(second.id, first.id);
@@ -46503,15 +48168,25 @@ var face = (e, other) => {
 };
 var tickHumanConversations = () => {
   for (const [id, s] of sessions3) try {
+<<<<<<< HEAD
     if (!s.first.isValid || !s.second.isValid || !awake(s.first) || !awake(s.second) || busy(s.first) || busy(s.second) || s.first.dimension.id !== s.second.dimension.id || distance5(s.first.location, s.second.location) > 8 || system94.currentTick >= s.until || s.first.isSleeping || s.first.isInWater) {
+=======
+    if (!s.first.isValid || !s.second.isValid || !awake(s.first) || !awake(s.second) || busy(s.first) || busy(s.second) || s.first.dimension.id !== s.second.dimension.id || distance5(s.first.location, s.second.location) > 8 || system88.currentTick >= s.until || s.first.isSleeping || s.first.isInWater) {
+>>>>>>> parent of d0873d14 (bowels)
       end2(id);
       continue;
     }
     face(s.first, s.second);
     face(s.second, s.first);
+<<<<<<< HEAD
     if (system94.currentTick >= s.cue) {
       s.turn++;
       s.cue = system94.currentTick + 40 + Math.floor(Math.random() * 25);
+=======
+    if (system88.currentTick >= s.cue) {
+      s.turn++;
+      s.cue = system88.currentTick + 40 + Math.floor(Math.random() * 25);
+>>>>>>> parent of d0873d14 (bowels)
       const speaker = s.turn % 2 && human(s.second) ? s.second : s.first, listener = speaker === s.first ? s.second : s.first;
       if (human(listener)) activity(listener, ["monster", "storm", "explosion"].includes(s.category) ? 9 : 8);
       say(speaker, s.category, speaker === s.second);
@@ -46520,6 +48195,7 @@ var tickHumanConversations = () => {
     end2(id);
     reportCaughtError("systems/humanConversations", "advance bounded conversation", error);
   }
+<<<<<<< HEAD
   for (const [id, idle] of idles) if (!idle.entity.isValid || system94.currentTick >= idle.until) {
     activity(idle.entity, 0);
     idles.delete(id);
@@ -46529,6 +48205,17 @@ var tickHumanConversations = () => {
   if (system94.currentTick < nextDiscovery || sessions3.size >= HUMAN_CONVERSATION_CFG.maxSessions) return;
   nextDiscovery = system94.currentTick + HUMAN_CONVERSATION_CFG.discoveryTicks;
   const players4 = world82.getPlayers();
+=======
+  for (const [id, idle] of idles) if (!idle.entity.isValid || system88.currentTick >= idle.until) {
+    activity(idle.entity, 0);
+    idles.delete(id);
+  }
+  for (const [id, until] of cooldowns2) if (until <= system88.currentTick) cooldowns2.delete(id);
+  for (const [id, event] of danger) if (event.until <= system88.currentTick) danger.delete(id);
+  if (system88.currentTick < nextDiscovery || sessions3.size >= HUMAN_CONVERSATION_CFG.maxSessions) return;
+  nextDiscovery = system88.currentTick + HUMAN_CONVERSATION_CFG.discoveryTicks;
+  const players4 = world71.getPlayers();
+>>>>>>> parent of d0873d14 (bowels)
   if (!players4.length) return;
   const player = players4[playerCursor6++ % players4.length], nearby = player.dimension.getEntities({ families: ["human"], location: player.location, maxDistance: 32, closest: HUMAN_CONVERSATION_CFG.nearbyHumans });
   for (const e of nearby) {
@@ -46551,8 +48238,13 @@ var tickHumanConversations = () => {
       if (e.typeId !== "decayed:withered_human" && idles.size < 16 && Math.random() < 0.12) {
         const choices = [10, 10, 10, 10, 11, 11, 12, 13, 14, 15], pose = choices[Math.floor(Math.random() * choices.length)];
         activity(e, pose);
+<<<<<<< HEAD
         idles.set(e.id, { entity: e, until: system94.currentTick + 40 + (pose - 10) * 8 });
         cooldowns3.set(e.id, system94.currentTick + 300 + (pose - 10) * 100);
+=======
+        idles.set(e.id, { entity: e, until: system88.currentTick + 40 + (pose - 10) * 8 });
+        cooldowns2.set(e.id, system88.currentTick + 300 + (pose - 10) * 100);
+>>>>>>> parent of d0873d14 (bowels)
       }
       break;
     } catch (error) {
@@ -46576,10 +48268,17 @@ world82.afterEvents.entityHurt.subscribe(({ hurtEntity }) => {
   if (id) end2(id);
   activity(hurtEntity, 0);
   idles.delete(hurtEntity.id);
+<<<<<<< HEAD
   cooldowns3.set(hurtEntity.id, system94.currentTick + 200);
 });
 world82.afterEvents.explosion.subscribe(({ dimension, source }) => {
   if (source?.isValid) danger.set(dimension.id, { point: { ...source.location }, until: system94.currentTick + 100 });
+=======
+  cooldowns2.set(hurtEntity.id, system88.currentTick + 200);
+});
+world71.afterEvents.explosion.subscribe(({ dimension, source }) => {
+  if (source?.isValid) danger.set(dimension.id, { point: { ...source.location }, until: system88.currentTick + 100 });
+>>>>>>> parent of d0873d14 (bowels)
 });
 for (const signal of [world82.afterEvents.entitySpawn, world82.afterEvents.entityLoad]) signal.subscribe(({ entity }) => {
   if (human(entity)) {
@@ -46589,10 +48288,17 @@ for (const signal of [world82.afterEvents.entitySpawn, world82.afterEvents.entit
   }
 });
 scheduleInterval("systems/humanConversations", "gameplay", tickHumanConversations, 5, 40);
+<<<<<<< HEAD
 var humanConversationDiagnostics = () => ({ active: sessions3.size, idles: idles.size, cooldowns: cooldowns3.size, sessions: [...sessions3.values()].map((s) => ({ human: s.first.id, partner: s.second.id, animation: s.first.getProperty("human:activity"), category: s.category, remaining: s.until - system94.currentTick })), cooldownTicks: [...cooldowns3] });
 
 // src/systems/legacyTentacleExplosion.ts
 import { system as system95 } from "@minecraft/server";
+=======
+var humanConversationDiagnostics = () => ({ active: sessions3.size, idles: idles.size, cooldowns: cooldowns2.size, sessions: [...sessions3.values()].map((s) => ({ human: s.first.id, partner: s.second.id, animation: s.first.getProperty("human:activity"), category: s.category, remaining: s.until - system88.currentTick })), cooldownTicks: [...cooldowns2] });
+
+// src/systems/legacyTentacleExplosion.ts
+import { system as system89 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 var manual = [];
 var LEGACY_TENTACLE_EXPLOSIONS = { actorRequests: 0, actorAccepted: 0, manualRequests: 0, manualSpawned: 0, rejected: 0, lastRadius: 0, lastMs: 0 };
 var requestLegacyTentacleExplosion = (source, point3, radius3, breaksBlocks) => {
@@ -46602,7 +48308,11 @@ var requestLegacyTentacleExplosion = (source, point3, radius3, breaksBlocks) => 
   }
   if (breaksBlocks) {
     LEGACY_TENTACLE_EXPLOSIONS.actorRequests++;
+<<<<<<< HEAD
     const attack2 = { kind: "smack", stage: "impact", started: system95.currentTick, dimension: source.dimension.id, point: { ...point3 }, normal: { x: 0, y: 1, z: 0 }, origin: { ...source.location }, rotation: source.getRotation(), windup: { yaw: 0, pitch: 0, curl: 0, extension: 1 }, strike: { yaw: 0, pitch: 0, curl: 0, extension: 1 }, solverError: 0, impactValid: true, explosionsRequested: 0, explosionsSpawned: 0, explosionsCompleted: 0, growthAwarded: 0, executionMs: 0, committed: true };
+=======
+    const attack2 = { kind: "smack", stage: "impact", started: system89.currentTick, dimension: source.dimension.id, point: { ...point3 }, normal: { x: 0, y: 1, z: 0 }, origin: { ...source.location }, rotation: source.getRotation(), windup: { yaw: 0, pitch: 0, curl: 0, extension: 1 }, strike: { yaw: 0, pitch: 0, curl: 0, extension: 1 }, solverError: 0, impactValid: true, explosionsRequested: 0, explosionsSpawned: 0, explosionsCompleted: 0, growthAwarded: 0, executionMs: 0, committed: true };
+>>>>>>> parent of d0873d14 (bowels)
     const accepted = queueStormTerrainExplosion(source.id, source.dimension, attack2, point3);
     if (accepted) LEGACY_TENTACLE_EXPLOSIONS.actorAccepted++;
     else LEGACY_TENTACLE_EXPLOSIONS.rejected++;
@@ -46612,14 +48322,22 @@ var requestLegacyTentacleExplosion = (source, point3, radius3, breaksBlocks) => 
     LEGACY_TENTACLE_EXPLOSIONS.rejected++;
     return false;
   }
+<<<<<<< HEAD
   manual.push({ source, dimension: source.dimension, point: { ...point3 }, radius: Math.min(12, radius3) * 3, expires: system95.currentTick + 20 });
+=======
+  manual.push({ source, dimension: source.dimension, point: { ...point3 }, radius: Math.min(12, radius3) * 3, expires: system89.currentTick + 20 });
+>>>>>>> parent of d0873d14 (bowels)
   LEGACY_TENTACLE_EXPLOSIONS.manualRequests++;
   return true;
 };
 var tickLegacyTentacleExplosions = () => {
   const job = manual.shift();
   if (!job) return;
+<<<<<<< HEAD
   if (!job.source.isValid || system95.currentTick > job.expires || job.source.dimension.id !== job.dimension.id || !job.dimension.isChunkLoaded(job.point)) {
+=======
+  if (!job.source.isValid || system89.currentTick > job.expires || job.source.dimension.id !== job.dimension.id || !job.dimension.isChunkLoaded(job.point)) {
+>>>>>>> parent of d0873d14 (bowels)
     LEGACY_TENTACLE_EXPLOSIONS.rejected++;
     return;
   }
@@ -46639,7 +48357,11 @@ var tickLegacyTentacleExplosions = () => {
 scheduleInterval("systems/legacyTentacleExplosion", "gameplay", tickLegacyTentacleExplosions, 1, 65);
 
 // src/procedural/stormWeather.ts
+<<<<<<< HEAD
 import { MolangVariableMap as MolangVariableMap6, system as system96, world as world83 } from "@minecraft/server";
+=======
+import { MolangVariableMap as MolangVariableMap7, system as system90, world as world72 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 var states10 = /* @__PURE__ */ new Map();
 var impacts2 = [];
 var explosions = /* @__PURE__ */ new Map();
@@ -46653,24 +48375,46 @@ var visuals = () => {
   const storms = cache.mainStormDragons.filter((storm) => active8(storm) && near(storm)), alive3 = new Set(storms.map((storm) => storm.id));
   for (const id of states10.keys()) if (!alive3.has(id)) states10.delete(id);
   for (let i2 = 0; i2 < Math.min(2, storms.length); i2++) {
+<<<<<<< HEAD
     const storm = storms[cursor8++ % storms.length], dimension = storm.dimension, origin = storm.location, state3 = states10.get(storm.id) ?? { next: system96.currentTick + 140 + Math.random() * 260, recent: [] };
     states10.set(storm.id, state3);
+=======
+    const storm = storms[cursor10++ % storms.length], dimension = storm.dimension, origin = storm.location, state2 = states10.get(storm.id) ?? { next: system90.currentTick + 140 + Math.random() * 260, recent: [] };
+    states10.set(storm.id, state2);
+>>>>>>> parent of d0873d14 (bowels)
     try {
       const angle = Math.random() * Math.PI * 2, distance8 = 24 + Math.random() * 72, cloud = { x: origin.x + Math.cos(angle) * distance8, y: Math.min(dimension.heightRange.max - 2, origin.y + 24 + Math.random() * 24), z: origin.z + Math.sin(angle) * distance8 };
       if (cloud.y < dimension.heightRange.min || !dimension.isChunkLoaded(cloud)) continue;
       countRuntimeOperation("particleSpawns");
       dimension.spawnParticle("decayed:storm_dark_cloud", cloud);
       STORM_WEATHER.cloudEmitters++;
+<<<<<<< HEAD
       if (system96.currentTick < state3.next || impacts2.length >= 4 || !isProceduralMilestoneActive(storm, "acid_rain")) continue;
       state3.next = system96.currentTick + 140 + Math.random() * 260;
+=======
+      if (system90.currentTick < state2.next || impacts2.length >= 4) continue;
+      state2.next = system90.currentTick + 140 + Math.random() * 260;
+>>>>>>> parent of d0873d14 (bowels)
       countRuntimeOperation("raycasts");
       const hit = dimension.getBlockFromRay(cloud, { x: 0, y: -1, z: 0 }, { maxDistance: Math.min(128, cloud.y - dimension.heightRange.min - 1), includeLiquidBlocks: false, includePassableBlocks: false });
       if (!hit || !safeStormAttackBlock(hit.block)) continue;
       const point3 = { x: hit.block.x + 0.5, y: hit.block.y + 1, z: hit.block.z + 0.5 };
+<<<<<<< HEAD
       if (state3.recent.some((p) => Math.hypot(p.x - point3.x, p.z - point3.z) < 8)) continue;
       state3.recent.push(point3);
       if (state3.recent.length > 8) state3.recent.shift();
       impacts2.push({ storm, dimension: dimension.id, point: point3, cloud, expires: system96.currentTick + 20 });
+=======
+      if (state2.recent.some((p) => Math.hypot(p.x - point3.x, p.z - point3.z) < 8)) continue;
+      state2.recent.push(point3);
+      if (state2.recent.length > 8) state2.recent.shift();
+      const map = new MolangVariableMap7();
+      map.setVector3("variable.bolt", { x: point3.x - cloud.x, y: point3.y - cloud.y, z: point3.z - cloud.z });
+      countRuntimeOperation("particleSpawns");
+      dimension.spawnParticle("decayed:storm_purple_lightning", cloud, map);
+      STORM_WEATHER.bolts++;
+      impacts2.push({ storm, dimension: dimension.id, point: point3, expires: system90.currentTick + 20 });
+>>>>>>> parent of d0873d14 (bowels)
     } catch (error) {
       reportCaughtError("procedural/stormWeather", "bounded cloud and lightning cue", error, { cooldownTicks: 200 });
     }
@@ -46679,21 +48423,38 @@ var visuals = () => {
   setRuntimeGauge("procedural/stormWeather", "queueDepth", impacts2.length);
 };
 var tickStormWeatherImpact = () => {
+<<<<<<< HEAD
   for (const [id, event] of explosions) if (system96.currentTick > event.until) explosions.delete(id);
   const job = impacts2.shift();
   if (!job) return;
   const { storm, point: point3, cloud } = job;
   if (!enabled6() || !active8(storm) || !isProceduralMilestoneActive(storm, "acid_rain") || storm.dimension.id !== job.dimension || system96.currentTick > job.expires || !near(storm) || !storm.dimension.isChunkLoaded(point3)) {
+=======
+  for (const [id, event] of explosions) if (system90.currentTick > event.until) explosions.delete(id);
+  const job = impacts2.shift();
+  if (!job) return;
+  const { storm, point: point3 } = job;
+  if (!enabled6() || !active6(storm) || storm.dimension.id !== job.dimension || system90.currentTick > job.expires || !near(storm) || !storm.dimension.isChunkLoaded(point3)) {
+>>>>>>> parent of d0873d14 (bowels)
     STORM_WEATHER.rejected++;
     return;
   }
   try {
+<<<<<<< HEAD
     const breaksBlocks = world83.gameRules.mobGriefing && Config.get("procedural.destruction.enabled", true) !== false && storm.getDynamicProperty("decayed:procedural_destruction") === true;
     const dimension = storm.dimension;
     countRuntimeOperation("blockQueries");
     if (!safeStormAttackBlock(dimension.getBlock({ x: Math.floor(point3.x), y: point3.y - 1, z: Math.floor(point3.z) }))) {
       STORM_WEATHER.rejected++;
       return;
+=======
+    const breaksBlocks = world72.gameRules.mobGriefing && Config.get("procedural.destruction.enabled", true) !== false && storm.getDynamicProperty("decayed:procedural_destruction") === true;
+    explosions.set(storm.id, { point: point3, until: system90.currentTick + 2 });
+    countRuntimeOperation("explosions");
+    if (storm.dimension.createExplosion(point3, 2, { source: storm, breaksBlocks, causesFire: false })) {
+      storm.dimension.playSound("ambience.devour_thunder", point3, { volume: 1, pitch: 0.8 + Math.random() * 0.2 });
+      STORM_WEATHER.impacts++;
+>>>>>>> parent of d0873d14 (bowels)
     }
     if (breaksBlocks) explosions.set(storm.id, { dimension: job.dimension, point: point3, until: system96.currentTick + 2 });
     countRuntimeOperation("explosions");
@@ -46719,6 +48480,7 @@ var tickStormWeatherImpact = () => {
     reportCaughtError("procedural/stormWeather", "localized lightning impact", error, { cooldownTicks: 100 });
   }
 };
+<<<<<<< HEAD
 world83.beforeEvents.explosion.subscribe(profileCallback("procedural/stormWeather/explosion", (event) => {
   const sourceId = event.source?.id;
   if (!sourceId) return;
@@ -46733,6 +48495,16 @@ world83.beforeEvents.explosion.subscribe(profileCallback("procedural/stormWeathe
     event.cancel = true;
     reportCaughtError("procedural/stormWeather", "filter lightning impact blocks", error, { cooldownTicks: 100 });
   }
+=======
+world72.beforeEvents.explosion.subscribe(profileCallback("procedural/stormWeather/explosion", (event) => {
+  const impact3 = event.source && explosions.get(event.source.id);
+  if (!impact3 || system90.currentTick > impact3.until) return;
+  const blocks = event.getImpactedBlocks();
+  if (!blocks.every((block2) => Math.hypot(block2.x + 0.5 - impact3.point.x, block2.y + 0.5 - impact3.point.y, block2.z + 0.5 - impact3.point.z) <= 4)) return;
+  const kept = blocks.filter(safeStormAttackBlock).slice(0, 12);
+  event.setImpactedBlocks(kept);
+  STORM_WEATHER.affectedBlocks += kept.length;
+>>>>>>> parent of d0873d14 (bowels)
 }));
 scheduleInterval("procedural/stormWeather/visuals", "visual", visuals, 20);
 scheduleInterval("procedural/stormWeather/impact", "background", tickStormWeatherImpact, 2);
@@ -46868,7 +48640,11 @@ var execute = (origin, actionRaw, valueRaw, targetRaw) => {
   }
   return failure("\xA7cUnknown stormsystem action.");
 };
+<<<<<<< HEAD
 system97.beforeEvents.startup.subscribe(profileCallback("commands/stormSystemCommands/event:StartupBeforeEventSignal", (event) => {
+=======
+system91.beforeEvents.startup.subscribe(profileCallback("commands/stormSystemCommands/event:StartupBeforeEventSignal", (event) => {
+>>>>>>> parent of d0873d14 (bowels)
   try {
     event.customCommandRegistry.registerEnum(ACTION_ENUM, ACTIONS);
   } catch (error) {
@@ -47031,7 +48807,11 @@ var setStormFogPriority = (id, active9) => {
 var hasStormFogPriority = (id) => stormPlayers.has(id);
 
 // src/systems/skybox.ts
+<<<<<<< HEAD
 import { Player as Player26, system as system99, world as world85 } from "@minecraft/server";
+=======
+import { Player as Player26, system as system93, world as world74 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 
 // src/systems/skyboxMotion.ts
 var skyboxFollowPosition = (position3, previous, gap) => {
@@ -47056,8 +48836,13 @@ var DARK_SKY_EVENT = "dark_sky_ambient";
 var DEBUG = false;
 var followSamples = /* @__PURE__ */ new Map();
 var followSkybox = (player, skybox) => {
+<<<<<<< HEAD
   const position3 = copy3(player.location), sample3 = followSamples.get(player.id), target = skyboxFollowPosition(position3, sample3?.entity === skybox.id ? sample3.position : void 0, system99.currentTick - (sample3?.tick ?? system99.currentTick));
   followSamples.set(player.id, { position: position3, tick: system99.currentTick, entity: skybox.id });
+=======
+  const position3 = copy3(player.location), sample3 = followSamples.get(player.id), target = skyboxFollowPosition(position3, sample3?.entity === skybox.id ? sample3.position : void 0, system93.currentTick - (sample3?.tick ?? system93.currentTick));
+  followSamples.set(player.id, { position: position3, tick: system93.currentTick, entity: skybox.id });
+>>>>>>> parent of d0873d14 (bowels)
   const current2 = skybox.location;
   if (Math.hypot(current2.x - target.x, current2.y - target.y, current2.z - target.z) < 0.02) return;
   skybox.teleport(target, { keepVelocity: false });
@@ -47423,9 +49208,15 @@ var syncSkybox = (player, mode, stormDistance, enabled7) => {
 };
 var darkSkyEligible = (mode) => mode === "phase4_3" || mode === "phase5" || mode === "phase5_2" || mode === "phase5_5" || mode === "deadbody" || mode === "devour";
 var cleanupDarkSkies = () => {
+<<<<<<< HEAD
   const tick4 = system99.currentTick;
   for (const [id, state3] of trackedDarkSkies) {
     if (!valid24(state3.entity)) {
+=======
+  const tick4 = system93.currentTick;
+  for (const [id, state2] of trackedDarkSkies) {
+    if (!valid24(state2.entity)) {
+>>>>>>> parent of d0873d14 (bowels)
       trackedDarkSkies.delete(id);
       continue;
     }
@@ -47446,7 +49237,11 @@ var pulseDarkSky = (player, mode, alpha, stormDistance, skyboxEnabled) => {
   }
   try {
     const entity = player.dimension.spawnEntity(DARK_SKY_ENTITY, { x: location.x, y: location.y + 10, z: location.z }, { spawnEvent: DARK_SKY_EVENT });
+<<<<<<< HEAD
     trackedDarkSkies.set(entity.id, { entity, expiresTick: system99.currentTick + AMBIENT_LIFETIME });
+=======
+    trackedDarkSkies.set(entity.id, { entity, expiresTick: system93.currentTick + AMBIENT_LIFETIME });
+>>>>>>> parent of d0873d14 (bowels)
   } catch (error) {
     reportCaughtError("systems/skybox", "spawn dark sky continuity entity", error);
   }
@@ -47496,8 +49291,13 @@ var applyFog = (player, fogId) => {
   }
 };
 var clearLegacyFog = () => {
+<<<<<<< HEAD
   if (system99.currentTick - lastLegacyCleanup < 20) return;
   lastLegacyCleanup = system99.currentTick;
+=======
+  if (system93.currentTick - lastLegacyCleanup < 20) return;
+  lastLegacyCleanup = system93.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   for (const player of cache.players ?? []) {
     if (!player?.isValid) continue;
     try {
@@ -47554,8 +49354,13 @@ var cleanupOwnedSkyboxes = (dimension, playerId) => {
   }
 };
 var cleanupDuplicates = () => {
+<<<<<<< HEAD
   if (system99.currentTick - lastDuplicateCleanup < 40) return;
   lastDuplicateCleanup = system99.currentTick;
+=======
+  if (system93.currentTick - lastDuplicateCleanup < 40) return;
+  lastDuplicateCleanup = system93.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   for (const player of cache.players ?? []) {
     if (!valid24(player)) continue;
     try {
@@ -47578,7 +49383,11 @@ var tickSkyboxVisualContinuity = () => {
       reportCaughtError("systems/skybox", "follow owner position", error, { cooldownTicks: 100 });
     }
   }
+<<<<<<< HEAD
   if (system99.currentTick % UPDATE_INTERVAL !== 0 || lastFullUpdateTick === system99.currentTick) return;
+=======
+  if (system93.currentTick % UPDATE_INTERVAL !== 0 || lastFullUpdateTick === system93.currentTick) return;
+>>>>>>> parent of d0873d14 (bowels)
   for (const player of cache.players ?? []) {
     if (!valid24(player)) continue;
     clearPlayerDome(player);
@@ -47667,7 +49476,11 @@ world85.afterEvents.entityDie.subscribe(profileCallback("systems/skybox/event:En
 scheduleInterval("systems/skybox", "visual", () => {
   ownerIndexes = /* @__PURE__ */ new Map();
   try {
+<<<<<<< HEAD
     lastFullUpdateTick = system99.currentTick;
+=======
+    lastFullUpdateTick = system93.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
     clearLegacyFog();
     cleanupDuplicates();
     const alive3 = /* @__PURE__ */ new Set(), night = isSkyboxNight();
@@ -47696,7 +49509,11 @@ scheduleVisualContinuity("systems/skybox/continuity", tickSkyboxVisualContinuity
 scheduleVisualContinuity("systems/skybox/dark-sky", tickDarkSkyContinuity, UPDATE_INTERVAL, -110);
 
 // src/systems/severedOrbit.ts
+<<<<<<< HEAD
 import { system as system100 } from "@minecraft/server";
+=======
+import { system as system94 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 var TICK_INTERVAL2 = 1;
 var MAX_RADIUS = 160;
 var SOFT_RADIUS = 105;
@@ -48142,7 +49959,11 @@ var cleanup4 = (tick4) => {
   for (const [id, state3] of formations) if (tick4 - state3.lastSeenTick > 400) formations.delete(id);
 };
 scheduleInterval("systems/severedOrbit", "gameplay", () => {
+<<<<<<< HEAD
   const tick4 = system100.currentTick;
+=======
+  const tick4 = system94.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   if (tick4 % TICK_INTERVAL2 !== 0) return;
   const dragons = cache.dragons ?? [];
   if (!dragons.length) {
@@ -48173,7 +49994,11 @@ scheduleInterval("systems/severedOrbit", "gameplay", () => {
   cleanup4(tick4);
 }, 1);
 scheduleVisualContinuity("systems/severedOrbit/facing", () => {
+<<<<<<< HEAD
   const tick4 = system100.currentTick;
+=======
+  const tick4 = system94.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   for (const entity of cache.dragons ?? []) {
     if (!valid25(entity) || !activeSevered(entity) || getStormMotionOwner(entity, tick4) === STORM_MOTION_OWNER.SIDE) continue;
     let state3 = states11.get(entity.id);
@@ -48208,7 +50033,11 @@ onStormReloadCleanup((ids2) => {
 });
 
 // src/systems/tentacleattacks.ts
+<<<<<<< HEAD
 import { system as system101 } from "@minecraft/server";
+=======
+import { system as system95 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 var PROP2 = "decayed:tentacle_attack";
 var SHOCK = "decayed:shockwave";
 var DISABLE_EV = "decayed:tentacle_attack_disable";
@@ -48521,7 +50350,11 @@ function getMark(w) {
   }
 }
 function getHitResult(st, p) {
+<<<<<<< HEAD
   const k = `${st.id}_${p.id}`, now2 = system101.currentTick, c = obsCache.get(k);
+=======
+  const k = `${st.id}_${p.id}`, now2 = system95.currentTick, c = obsCache.get(k);
+>>>>>>> parent of d0873d14 (bowels)
   if (c && now2 - c.t < 10 && !c.o) return null;
   try {
     const tp = p.location, s = { x: st.location.x, y: st.location.y + 2, z: st.location.z };
@@ -48665,7 +50498,11 @@ function underSlam(st, tick4) {
   }
 }
 scheduleInterval("systems/tentacleattacks", "gameplay", () => {
+<<<<<<< HEAD
   const tick4 = system101.currentTick;
+=======
+  const tick4 = system95.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   if (tick4 % 100 === 0) obsCache.clear();
   const dragons = (cache.dragons || []).filter(isSkin1), cws = cache.commandedWithers || [], pls = cache.players || [];
   if (!dragons.length && !cws.length || !pls.length) return;
@@ -48910,15 +50747,25 @@ scheduleInterval("systems/tentacleattacks", "gameplay", () => {
 }, 2);
 
 // src/systems/proceduralTentacle.ts
+<<<<<<< HEAD
 import { ButtonState as ButtonState3, InputButton as InputButton3, EntityDamageCause as EntityDamageCause12, GameMode as GameMode13, Player as Player27, system as system102, world as world86 } from "@minecraft/server";
+=======
+import { ButtonState as ButtonState3, InputButton as InputButton3, EntityDamageCause as EntityDamageCause9, GameMode as GameMode12, Player as Player27, system as system96, world as world75 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 var TENTACLE_TEST = { RETURN_TO_REST: false, PUNCH_YAW_IMPULSE: 15, PUNCH_PITCH_IMPULSE: 15, CURL_STEP: 0.1, EXTENSION_STEP: 0.1, WRITE_EPSILON: 1e-3, MAX_ENTITIES: 8, DEBUG_INTERVAL: 5, REST_INTERVAL: 4, REST_FACTOR: 0.1 };
 var TENTACLE_GRAB = { ENABLED: true, DEBUG: false, DEBUG_DETAILS: false, TARGET_RANGE: 17, TARGET_CREATIVE_PLAYERS: true, DAMAGE_CREATIVE_PLAYERS: false, TARGET_HEIGHT: 0.9, SCAN_INTERVAL: 10, SOLVE_INTERVAL: 4, UPDATE_INTERVAL: 2, GRAB_RADIUS: 2.5, GRAB_DURATION_TICKS: TENTACLE_TIMING.CLOSE, RELEASE_DURATION_TICKS: 20, GRAB_COOLDOWN_TICKS: 5, GRAB_DAMAGE: 2, GRAB_DAMAGE_INTERVAL: 20, BREAK_DISTANCE: 8, MANUAL_OVERRIDE_TICKS: 40, ANGLE_STEP: 10, BODY_YAW_STEP: 14, CONTROL_STEP: 0.1, HOLD_RISE: 3, HOLD_PULL: 0.1, GRAB_TIP_OFFSET: { x: 0, y: 0, z: 0 } };
 var TENTACLE_ATTACK = { GRAB_WEIGHT: 0.7, SLAM_WEIGHT: 0.3, SLAM_RADIUS: 3.5, AREA_RADIUS: 4, AREA_COSINE: 0.5, ATTACK_AREA_DAMAGE: 4, SLAM_AREA_DAMAGE: TENTACLE_STRIKE.slamDamage, AREA_TARGET_LIMIT: 8, ATTACH_STEP: 0.25, ATTACH_PROGRESS: 0.65, ARRIVAL_ERROR: 0.35, CROWD_THRESHOLD: 3 };
 var chooseTentacleAttack = (random3 = Math.random(), grabPriority = false, attackPriority = false) => attackPriority ? "slam" : grabPriority && TENTACLE_ATTACK.GRAB_WEIGHT > 0 ? "grab" : random3 * (Math.max(0, TENTACLE_ATTACK.GRAB_WEIGHT) + Math.max(0, TENTACLE_ATTACK.SLAM_WEIGHT)) < Math.max(0, TENTACLE_ATTACK.GRAB_WEIGHT) ? "grab" : "slam";
 var TENTACLE_RESPONSE = { hurt: 2, close_sweep: 4, idle: 1, tracking: 3, reaching: 3, grabbing: 2, holding: 1.5, slam_windup: 4, slam_strike: 6, slam_follow: 3, slam_recover: 2, releasing: 1.5, cooldown: 1.5 };
+<<<<<<< HEAD
 var tentacleVisualState = (state3) => state3 === "hurt" ? 3 : state3 === "close_sweep" ? 1 : state3 === "holding" ? 2 : state3 === "grabbing" ? 1 : state3 === "tracking" || state3 === "reaching" || state3.startsWith("slam_") ? 1 : 0;
 var visualBlend = (state3) => state3 === "hurt" ? 0.2 : tentacleVisualState(state3) === 2 ? 0.4 : tentacleVisualState(state3) === 1 ? 0.25 : 0.35;
 var transitionProgress = (state3) => clamp17((system102.currentTick - state3.visualEnteredAt) / state3.visualBlendTicks, 0, 1);
+=======
+var tentacleVisualState = (state2) => state2 === "hurt" ? 3 : state2 === "close_sweep" ? 1 : state2 === "holding" ? 2 : state2 === "grabbing" ? 1 : state2 === "tracking" || state2 === "reaching" || state2.startsWith("slam_") ? 1 : 0;
+var visualBlend = (state2) => state2 === "hurt" ? 0.2 : tentacleVisualState(state2) === 2 ? 0.4 : tentacleVisualState(state2) === 1 ? 0.25 : 0.35;
+var transitionProgress = (state2) => clamp17((system96.currentTick - state2.visualEnteredAt) / state2.visualBlendTicks, 0, 1);
+>>>>>>> parent of d0873d14 (bowels)
 var slamChain = tentacleArticulation({ x: 0, y: 0, z: 0 }, { x: 0, y: 0 }, { yaw: 0, pitch: 90, curl: 0, extension: 1, profile: 1 });
 var controls = ["yaw", "pitch", "curl", "extension"];
 var tracked2 = /* @__PURE__ */ new Map();
@@ -48929,11 +50776,19 @@ var states12 = /* @__PURE__ */ new Map();
 var victimOwners = standaloneTentacleVictims;
 var cursor9 = 0;
 var readTentaclePose = (entity) => {
+<<<<<<< HEAD
   const pending13 = written.get(entity.id);
   if (pending13 && writtenAt.get(entity.id) === system102.currentTick) return { ...pending13 };
   const read9 = (key13) => {
     const value4 = entity.getProperty(`decayed:tentacle_${key13}`);
     return typeof value4 === "number" && Number.isFinite(value4) ? value4 : TENTACLE_REST[key13];
+=======
+  const pending9 = written.get(entity.id);
+  if (pending9 && writtenAt.get(entity.id) === system96.currentTick) return { ...pending9 };
+  const read7 = (key9) => {
+    const value4 = entity.getProperty(`decayed:tentacle_${key9}`);
+    return typeof value4 === "number" && Number.isFinite(value4) ? value4 : TENTACLE_REST[key9];
+>>>>>>> parent of d0873d14 (bowels)
   };
   const profile2 = entity.getProperty("decayed:tentacle_profile");
   return clampTentaclePose({ yaw: read9("yaw"), pitch: read9("pitch"), curl: read9("curl"), extension: read9("extension"), ...typeof profile2 === "number" && profile2 !== 0 ? { profile: profile2 } : {} });
@@ -48956,15 +50811,24 @@ var writeTentaclePose = (entity, input) => {
     count++;
   }
   written.set(entity.id, { ...previous });
+<<<<<<< HEAD
   if (count) writtenAt.set(entity.id, system102.currentTick);
+=======
+  if (count) writtenAt.set(entity.id, system96.currentTick);
+>>>>>>> parent of d0873d14 (bowels)
   return count;
 };
 var stateFor5 = (entity) => {
   let state3 = states12.get(entity.id);
   if (!state3) {
     const pose = readTentaclePose(entity);
+<<<<<<< HEAD
     state3 = { nearbyTargets: 0, hurtLowUntil: 0, escapeEffort: 0, lastStruggleTick: -Infinity, lastJump: false, nextEscapePrompt: 0, grabEscapeHits: 0, lastEscapeHitTick: -Infinity, lastDamageTick: system102.currentTick, nextRegen: system102.currentTick + TENTACLE_DEFENSE.REGEN_DELAY, targetingMode: "normal", closestDistalContact: Infinity, nextSweep: 0, sweepHit: false, visualEnteredAt: system102.currentTick - 8, visualBlendTicks: 7, visualState: 0, metrics: { ...tentacleMetrics, raycasts: 0 }, targetClass: "normal", consecutiveSolveFailures: 0, lastSuccessfulReachTick: system102.currentTick, targetCommitUntil: 0, lastSolvedTick: 0, grabCandidateUntil: 0, lastReachError: Infinity, tipVelocity: { x: 0, y: 0, z: 0 }, strikeVelocity: { yaw: 0, pitch: 0, curl: 0, extension: 0 }, impactSpeed: 0, recoil: 0, slamTrajectory: [], progress: 0, attached: false, impactDone: false, terrain: createTentacleTerrain(entity.id), entityId: entity.id, scale: scaleOf2(entity), idle: Number(entity.getProperty("decayed:tentacle_idle") ?? 1), shakePending: false, state: "idle", enteredAt: system102.currentTick, nextScan: 0, nextSolve: 0, nextDamage: 0, overrideUntil: 0, motion: { ...pose }, sampled: { ...pose }, motionTick: system102.currentTick, desired: { ...pose }, lastMoveTick: -1, tipError: 0, anchorError: 0 };
     states12.set(entity.id, state3);
+=======
+    state2 = { nearbyTargets: 0, hurtLowUntil: 0, escapeEffort: 0, lastStruggleTick: -Infinity, lastJump: false, nextEscapePrompt: 0, grabEscapeHits: 0, lastEscapeHitTick: -Infinity, lastDamageTick: system96.currentTick, nextRegen: system96.currentTick + TENTACLE_DEFENSE.REGEN_DELAY, targetingMode: "normal", closestDistalContact: Infinity, nextSweep: 0, sweepHit: false, visualEnteredAt: system96.currentTick - 8, visualBlendTicks: 7, visualState: 0, metrics: { ...tentacleMetrics, raycasts: 0 }, targetClass: "normal", consecutiveSolveFailures: 0, lastSuccessfulReachTick: system96.currentTick, targetCommitUntil: 0, lastSolvedTick: 0, grabCandidateUntil: 0, lastReachError: Infinity, tipVelocity: { x: 0, y: 0, z: 0 }, strikeVelocity: { yaw: 0, pitch: 0, curl: 0, extension: 0 }, impactSpeed: 0, recoil: 0, slamTrajectory: [], progress: 0, attached: false, impactDone: false, terrain: createTentacleTerrain(entity.id), entityId: entity.id, scale: scaleOf2(entity), idle: Number(entity.getProperty("decayed:tentacle_idle") ?? 1), shakePending: false, state: "idle", enteredAt: system96.currentTick, nextScan: 0, nextSolve: 0, nextDamage: 0, overrideUntil: 0, motion: { ...pose }, sampled: { ...pose }, motionTick: system96.currentTick, desired: { ...pose }, lastMoveTick: -1, tipError: 0, anchorError: 0 };
+    states12.set(entity.id, state2);
+>>>>>>> parent of d0873d14 (bowels)
     if (entity.getProperty("decayed:tentacle_state") !== 0) countRuntimeOperation("propertyWrites"), entity.setProperty("decayed:tentacle_state", 0);
   }
   return state3;
@@ -48975,12 +50839,21 @@ var setIdle = (state3, amount) => {
   if (entity?.isValid) countRuntimeOperation("propertyWrites"), entity.setProperty("decayed:tentacle_idle", amount);
   state3.idle = amount;
 };
+<<<<<<< HEAD
 var syncVisual = (state3, blend = visualBlend(state3.state)) => {
   const visual = state3.state === "hurt" ? 3 : system102.currentTick < state3.hurtLowUntil ? 4 : tentacleVisualState(state3.state);
   if (state3.visualState !== visual) {
     state3.visualEnteredAt = system102.currentTick;
     state3.visualBlendTicks = blend * 20;
     const entity = tracked2.get(state3.entityId);
+=======
+var syncVisual = (state2, blend = visualBlend(state2.state)) => {
+  const visual = state2.state === "hurt" ? 3 : system96.currentTick < state2.hurtLowUntil ? 4 : tentacleVisualState(state2.state);
+  if (state2.visualState !== visual) {
+    state2.visualEnteredAt = system96.currentTick;
+    state2.visualBlendTicks = blend * 20;
+    const entity = tracked2.get(state2.entityId);
+>>>>>>> parent of d0873d14 (bowels)
     if (entity?.isValid) countRuntimeOperation("propertyWrites"), entity.setProperty("decayed:tentacle_state", visual);
     state3.visualState = visual;
   }
@@ -48991,6 +50864,7 @@ var transition3 = (state3, next3) => {
     state3.grabEscapeHits = 0;
     state3.lastEscapeHitTick = -Infinity;
   }
+<<<<<<< HEAD
   state3.state = next3;
   state3.enteredAt = system102.currentTick;
   state3.terrain.avoidPose = void 0;
@@ -48999,6 +50873,16 @@ var transition3 = (state3, next3) => {
   state3.terrain.routeTarget = void 0;
   state3.progress = 0;
   syncVisual(state3, blend);
+=======
+  state2.state = next2;
+  state2.enteredAt = system96.currentTick;
+  state2.terrain.avoidPose = void 0;
+  state2.terrain.avoidUntil = 0;
+  state2.terrain.waypoints = [];
+  state2.terrain.routeTarget = void 0;
+  state2.progress = 0;
+  syncVisual(state2, blend);
+>>>>>>> parent of d0873d14 (bowels)
 };
 var entityById = (id) => {
   if (!id) return;
@@ -49062,6 +50946,7 @@ var releaseTentacle = (id) => {
   state3.overrideUntil = 0;
   return true;
 };
+<<<<<<< HEAD
 var visualState = (state3) => state3.state === "hurt" ? "hurt" : system102.currentTick < state3.hurtLowUntil ? "hurt_low" : (tracked2.get(state3.entityId)?.getComponent("minecraft:health")?.currentValue ?? Infinity) <= TENTACLE_DEFENSE.PANIC_HEALTH ? "panic" : ["asleep", "attack", "grab"][state3.visualState];
 var readTentacleGrabState = (id) => {
   const state3 = states12.get(id);
@@ -49070,6 +50955,16 @@ var readTentacleGrabState = (id) => {
 var describeTentacle = (entity) => {
   const state3 = stateFor5(entity), pose = readTentaclePose(entity), metrics4 = tentacleReachMetrics(entity.location, entity.getRotation(), pose, state3.scale), physical = tentaclePhysics(entity), tip = motionTip(entity, state3), target = entityById(state3.targetId ?? state3.victimId), distance8 = target ? tentacleDistance(entity.location, targetPoint3(target)) : void 0;
   return `[TentacleProcedural] scale=${physical.scale.toFixed(2)} gameplayState=${state3.state} visualState=${visualState(state3)} health=${entity.getComponent("minecraft:health")?.currentValue ?? 0} panic=${(entity.getComponent("minecraft:health")?.currentValue ?? Infinity) <= TENTACLE_DEFENSE.PANIC_HEALTH} escapeHits=${state3.grabEscapeHits}/${TENTACLE_DEFENSE.ESCAPE_HITS_REQUIRED} struggle=${state3.escapeEffort}/${TENTACLE_DEFENSE.PLAYER_ESCAPE_REQUIRED} closeRange=${state3.targetingMode === "close_quarters"} closestDistalContact=${Number.isFinite(state3.closestDistalContact) ? state3.closestDistalContact.toFixed(3) : "none"} grabCommitted=${Number(state3.attack === "grab" && !!state3.targetId && system102.currentTick <= state3.targetCommitUntil)} transitionProgress=${transitionProgress(state3).toFixed(2)} idleAmount=${state3.idle.toFixed(2)} attackChoice=${state3.attack ?? "none"} grabProgress=${state3.progress.toFixed(2)} yaw=${pose.yaw.toFixed(1)} pitch=${pose.pitch.toFixed(1)} curl=${pose.curl.toFixed(2)} extension=${pose.extension.toFixed(2)} tip=(${tip.x.toFixed(2)},${tip.y.toFixed(2)},${tip.z.toFixed(2)}) grabRadius=${physical.radius.toFixed(2)} targetDistance=${distance8?.toFixed(2) ?? "none"} target=${state3.targetId ?? "none"} victim=${state3.victimId ?? "none"} targetTipLag=${state3.tipError.toFixed(3)} anchorError=${state3.anchorError.toFixed(3)} estimatedMaxReach=${metrics4.estimatedMaxReach.toFixed(2)} effectiveReach=${metrics4.effectiveReach.toFixed(2)} totalBend=${metrics4.totalBend.toFixed(1)} tipSpeed=${Math.hypot(state3.tipVelocity.x, state3.tipVelocity.y, state3.tipVelocity.z).toFixed(2)} impactSpeed=${state3.impactSpeed.toFixed(2)} targetClass=${state3.targetClass} solveCandidates=${state3.metrics.solveCandidates} solveTimeMs=${state3.metrics.solveTimeMs.toFixed(2)} fkEvaluations=${state3.metrics.fkEvaluations} articulationCacheHits=${state3.metrics.articulationCacheHits} raycasts=${state3.metrics.raycasts} consecutiveSolveFailures=${state3.consecutiveSolveFailures} targetCommitted=${Number(system102.currentTick <= state3.targetCommitUntil)} slamVelocity=${state3.strikeVelocity.pitch.toFixed(2)} updateMs=${TENTACLE_PROFILE.lastUpdateMs.toFixed(2)} meanUpdateMs=${(TENTACLE_PROFILE.totalUpdateMs / Math.max(1, TENTACLE_PROFILE.updates)).toFixed(2)} peakUpdateMs=${TENTACLE_PROFILE.peakUpdateMs.toFixed(2)} cpuMs=${JSON.stringify(state3.metrics.sections)} routeWaypoints=${state3.terrain.waypoints.length} probes=${state3.terrain.probes.length} blocked=${Number(state3.terrain.blocked)} avoidance=${state3.terrain.avoidance}`;
+=======
+var visualState = (state2) => state2.state === "hurt" ? "hurt" : system96.currentTick < state2.hurtLowUntil ? "hurt_low" : (tracked2.get(state2.entityId)?.getComponent("minecraft:health")?.currentValue ?? Infinity) <= TENTACLE_DEFENSE.PANIC_HEALTH ? "panic" : ["asleep", "attack", "grab"][state2.visualState];
+var readTentacleGrabState = (id) => {
+  const state2 = states12.get(id);
+  return state2 ? { gameplayState: state2.state, visualState: visualState(state2), health: tracked2.get(id)?.getComponent("minecraft:health")?.currentValue, panic: (tracked2.get(id)?.getComponent("minecraft:health")?.currentValue ?? Infinity) <= TENTACLE_DEFENSE.PANIC_HEALTH, escapeEffort: state2.escapeEffort, grabEscapeHits: state2.grabEscapeHits, lastEscapeHitTick: state2.lastEscapeHitTick, closeRange: state2.targetingMode === "close_quarters", targetingMode: state2.targetingMode, closestDistalContact: state2.closestDistalContact, targetDistance: entityById(state2.targetId ?? state2.victimId) ? tentacleDistance(tracked2.get(id).location, targetPoint3(entityById(state2.targetId ?? state2.victimId))) : void 0, attackChoice: state2.attack, grabCommitted: state2.attack === "grab" && !!state2.targetId && system96.currentTick <= state2.targetCommitUntil, transitionProgress: transitionProgress(state2), idleAmount: state2.idle, curl: state2.motion.curl, metrics: { ...state2.metrics, sections: { ...state2.metrics.sections } }, targetClass: state2.targetClass, consecutiveSolveFailures: state2.consecutiveSolveFailures, targetCommitted: system96.currentTick <= state2.targetCommitUntil, tipVelocity: { ...state2.tipVelocity }, tipSpeed: Math.hypot(state2.tipVelocity.x, state2.tipVelocity.y, state2.tipVelocity.z), impactSpeed: state2.impactSpeed, recoil: state2.recoil, strikeVelocity: { ...state2.strikeVelocity }, reach: tentacleReachMetrics(tracked2.get(id).location, tracked2.get(id).getRotation(), state2.motion, state2.scale), attack: state2.attack, progress: state2.progress, attached: state2.attached, impact: state2.impact, slamTrajectory: state2.slamTrajectory.map((point3) => ({ ...point3 })), slamPoint: state2.slamPoint, scale: state2.scale, idle: state2.idle, terrain: { waypoints: state2.terrain.waypoints.map((point3) => ({ ...point3 })), probes: state2.terrain.probes.length, blocked: state2.terrain.blocked, avoidance: state2.terrain.avoidance, joints: state2.terrain.joints.map((p) => ({ ...p })), desiredTip: state2.terrain.desiredTip, correctedTip: state2.terrain.correctedTip, rays: state2.terrain.probes.map((ray) => ({ ...ray })) }, state: state2.state, targetId: state2.targetId, victimId: state2.victimId, motion: { ...state2.motion }, anchor: state2.anchor ? { ...state2.anchor } : void 0, tipError: state2.tipError, anchorError: state2.anchorError } : void 0;
+};
+var describeTentacle = (entity) => {
+  const state2 = stateFor4(entity), pose = readTentaclePose(entity), metrics4 = tentacleReachMetrics(entity.location, entity.getRotation(), pose, state2.scale), physical = tentaclePhysics(entity), tip = motionTip(entity, state2), target = entityById(state2.targetId ?? state2.victimId), distance8 = target ? tentacleDistance(entity.location, targetPoint3(target)) : void 0;
+  return `[TentacleProcedural] scale=${physical.scale.toFixed(2)} gameplayState=${state2.state} visualState=${visualState(state2)} health=${entity.getComponent("minecraft:health")?.currentValue ?? 0} panic=${(entity.getComponent("minecraft:health")?.currentValue ?? Infinity) <= TENTACLE_DEFENSE.PANIC_HEALTH} escapeHits=${state2.grabEscapeHits}/${TENTACLE_DEFENSE.ESCAPE_HITS_REQUIRED} struggle=${state2.escapeEffort}/${TENTACLE_DEFENSE.PLAYER_ESCAPE_REQUIRED} closeRange=${state2.targetingMode === "close_quarters"} closestDistalContact=${Number.isFinite(state2.closestDistalContact) ? state2.closestDistalContact.toFixed(3) : "none"} grabCommitted=${Number(state2.attack === "grab" && !!state2.targetId && system96.currentTick <= state2.targetCommitUntil)} transitionProgress=${transitionProgress(state2).toFixed(2)} idleAmount=${state2.idle.toFixed(2)} attackChoice=${state2.attack ?? "none"} grabProgress=${state2.progress.toFixed(2)} yaw=${pose.yaw.toFixed(1)} pitch=${pose.pitch.toFixed(1)} curl=${pose.curl.toFixed(2)} extension=${pose.extension.toFixed(2)} tip=(${tip.x.toFixed(2)},${tip.y.toFixed(2)},${tip.z.toFixed(2)}) grabRadius=${physical.radius.toFixed(2)} targetDistance=${distance8?.toFixed(2) ?? "none"} target=${state2.targetId ?? "none"} victim=${state2.victimId ?? "none"} targetTipLag=${state2.tipError.toFixed(3)} anchorError=${state2.anchorError.toFixed(3)} estimatedMaxReach=${metrics4.estimatedMaxReach.toFixed(2)} effectiveReach=${metrics4.effectiveReach.toFixed(2)} totalBend=${metrics4.totalBend.toFixed(1)} tipSpeed=${Math.hypot(state2.tipVelocity.x, state2.tipVelocity.y, state2.tipVelocity.z).toFixed(2)} impactSpeed=${state2.impactSpeed.toFixed(2)} targetClass=${state2.targetClass} solveCandidates=${state2.metrics.solveCandidates} solveTimeMs=${state2.metrics.solveTimeMs.toFixed(2)} fkEvaluations=${state2.metrics.fkEvaluations} articulationCacheHits=${state2.metrics.articulationCacheHits} raycasts=${state2.metrics.raycasts} consecutiveSolveFailures=${state2.consecutiveSolveFailures} targetCommitted=${Number(system96.currentTick <= state2.targetCommitUntil)} slamVelocity=${state2.strikeVelocity.pitch.toFixed(2)} updateMs=${TENTACLE_PROFILE.lastUpdateMs.toFixed(2)} meanUpdateMs=${(TENTACLE_PROFILE.totalUpdateMs / Math.max(1, TENTACLE_PROFILE.updates)).toFixed(2)} peakUpdateMs=${TENTACLE_PROFILE.peakUpdateMs.toFixed(2)} cpuMs=${JSON.stringify(state2.metrics.sections)} routeWaypoints=${state2.terrain.waypoints.length} probes=${state2.terrain.probes.length} blocked=${Number(state2.terrain.blocked)} avoidance=${state2.terrain.avoidance}`;
+>>>>>>> parent of d0873d14 (bowels)
 };
 var forget4 = (id) => {
   const state3 = states12.get(id);
@@ -49080,6 +50975,7 @@ var forget4 = (id) => {
   restAt.delete(id);
   states12.delete(id);
 };
+<<<<<<< HEAD
 var advanceMotion2 = (entity, state3, pose) => {
   const elapsed = Math.max(0, system102.currentTick - state3.motionTick), first = Math.min(1, elapsed);
   const previous = motionTip(entity, state3);
@@ -49090,6 +50986,18 @@ var advanceMotion2 = (entity, state3, pose) => {
   const tip = motionTip(entity, state3), seconds = Math.max(0.05, elapsed / 20);
   state3.tipVelocity = { x: (tip.x - previous.x) / seconds, y: (tip.y - previous.y) / seconds, z: (tip.z - previous.z) / seconds };
   state3.tipError = tentacleDistance(tentacleTip(entity.location, entity.getRotation(), pose, scaleOf2(entity)), tentacleTip(entity.location, entity.getRotation(), state3.motion, scaleOf2(entity)));
+=======
+var advanceMotion2 = (entity, state2, pose) => {
+  const elapsed = Math.max(0, system96.currentTick - state2.motionTick), first = Math.min(1, elapsed);
+  const previous = motionTip(entity, state2);
+  state2.motion = smoothTentaclePose(state2.motion, state2.sampled, first / 20);
+  state2.motion = smoothTentaclePose(state2.motion, pose, (elapsed - first) / 20);
+  state2.sampled = { ...pose };
+  state2.motionTick = system96.currentTick;
+  const tip = motionTip(entity, state2), seconds = Math.max(0.05, elapsed / 20);
+  state2.tipVelocity = { x: (tip.x - previous.x) / seconds, y: (tip.y - previous.y) / seconds, z: (tip.z - previous.z) / seconds };
+  state2.tipError = tentacleDistance(tentacleTip(entity.location, entity.getRotation(), pose, scaleOf2(entity)), tentacleTip(entity.location, entity.getRotation(), state2.motion, scaleOf2(entity)));
+>>>>>>> parent of d0873d14 (bowels)
 };
 var stepPose = (current2, target, response = 1) => {
   const pose = { ...current2 };
@@ -49100,9 +51008,15 @@ var stepPose = (current2, target, response = 1) => {
   }
   return pose;
 };
+<<<<<<< HEAD
 var applyTentacleIntent = (entity, state3, desired, response, search, direct = false, rotation = entity.getRotation(), allowAvoidance = true) => {
   const idle = state3.idle + clamp17(search - state3.idle, -0.25, 0.25);
   const result = resolveTentacleTerrain(entity, state3.terrain, readTentaclePose(entity), desired, state3.motion, system102.currentTick, response * (TENTACLE_RESPONSE[state3.state] ?? 1), idle, 0, direct, rotation, allowAvoidance, state3.impactDone || state3.state === "slam_strike");
+=======
+var applyTentacleIntent = (entity, state2, desired, response, search, direct = false, rotation = entity.getRotation(), allowAvoidance = true) => {
+  const idle = state2.idle + clamp17(search - state2.idle, -0.25, 0.25);
+  const result = resolveTentacleTerrain(entity, state2.terrain, readTentaclePose(entity), desired, state2.motion, system96.currentTick, response * (TENTACLE_RESPONSE[state2.state] ?? 1), idle, 0, direct, rotation, allowAvoidance, state2.impactDone || state2.state === "slam_strike");
+>>>>>>> parent of d0873d14 (bowels)
   if (result.rotation.x !== entity.getRotation().x || result.rotation.y !== entity.getRotation().y) entity.setRotation(result.rotation);
   setIdle(state3, result.search);
   writeTentaclePose(entity, result.pose);
@@ -49125,7 +51039,11 @@ var distanceToChain = (points, hit) => Math.min(...points.slice(0, -1).map((poin
 }));
 var damageTentacleArea = (entity, point3, damage, excludedId) => {
   const scale = scaleOf2(entity), radius3 = TENTACLE_ATTACK.AREA_RADIUS * scale, yaw = entity.getRotation().y * Math.PI / 180, forward = { x: -Math.sin(yaw), z: Math.cos(yaw) }, terrain = createTentacleTerrain(entity.id + "/area");
+<<<<<<< HEAD
   beginTentacleTerrain(terrain, system102.currentTick, false, 0);
+=======
+  beginTentacleTerrain(terrain, system96.currentTick, false, 0);
+>>>>>>> parent of d0873d14 (bowels)
   terrain.limit = TENTACLE_ATTACK.AREA_TARGET_LIMIT;
   let hits = 0;
   const candidates2 = (countRuntimeOperation("entityQueries"), entity.dimension.getEntities({ location: point3, maxDistance: radius3 + 2, excludeFamilies: ["wither_storm"] })).filter((candidate) => {
@@ -49299,6 +51217,7 @@ var updateSlam = (entity, state3, physical, now2, pose) => {
     transition3(state3, "cooldown");
   }
 };
+<<<<<<< HEAD
 var playerStruggle = (player, state3, effort) => {
   const now2 = system102.currentTick;
   if (now2 - state3.lastStruggleTick < TENTACLE_DEFENSE.PLAYER_INPUT_INTERVAL) return false;
@@ -49321,6 +51240,30 @@ var updatePlayerEscape = (player, state3) => {
   if (now2 >= state3.nextEscapePrompt) {
     state3.nextEscapePrompt = now2 + 10;
     player.onScreenDisplay.setActionBar(`Move \uE08D or jump \uE01B to escape (${state3.escapeEffort}/${TENTACLE_DEFENSE.PLAYER_ESCAPE_REQUIRED})`);
+=======
+var playerStruggle = (player, state2, effort) => {
+  const now2 = system96.currentTick;
+  if (now2 - state2.lastStruggleTick < TENTACLE_DEFENSE.PLAYER_INPUT_INTERVAL) return false;
+  if (now2 - state2.lastStruggleTick > TENTACLE_DEFENSE.PLAYER_ESCAPE_TIMEOUT) state2.escapeEffort = 0;
+  state2.lastStruggleTick = now2;
+  state2.escapeEffort += effort;
+  if (state2.escapeEffort < TENTACLE_DEFENSE.PLAYER_ESCAPE_REQUIRED) return false;
+  dropVictim(tracked2.get(state2.entityId), state2);
+  state2.overrideUntil = 0;
+  transition3(state2, "hurt");
+  return true;
+};
+var updatePlayerEscape = (player, state2) => {
+  const now2 = system96.currentTick, move = player.inputInfo.getMovementVector(), jump = player.inputInfo.getButtonState(InputButton3.Jump) === ButtonState3.Pressed;
+  if (now2 - state2.lastStruggleTick > TENTACLE_DEFENSE.PLAYER_ESCAPE_TIMEOUT) state2.escapeEffort = 0;
+  const pressed = jump && !state2.lastJump;
+  state2.lastJump = jump;
+  if (pressed && playerStruggle(player, state2, TENTACLE_DEFENSE.PLAYER_JUMP_EFFORT)) return true;
+  if (Math.hypot(move.x, move.y) > 0.2 && now2 - state2.lastStruggleTick >= TENTACLE_DEFENSE.PLAYER_MOVE_INTERVAL && playerStruggle(player, state2, 1)) return true;
+  if (now2 >= state2.nextEscapePrompt) {
+    state2.nextEscapePrompt = now2 + 10;
+    player.onScreenDisplay.setActionBar(`Move \uE08D or jump \uE01B to escape (${state2.escapeEffort}/${TENTACLE_DEFENSE.PLAYER_ESCAPE_REQUIRED})`);
+>>>>>>> parent of d0873d14 (bowels)
   }
   return false;
 };
@@ -49333,6 +51276,7 @@ var pullPlayer = (player, state3, feet, anchor2, elapsed) => {
 };
 var updateGrab = (entity) => {
   beginTentacleFrame();
+<<<<<<< HEAD
   const state3 = stateFor5(entity), now2 = system102.currentTick, pose = readTentaclePose(entity), physical = tentaclePhysics(entity);
   if (state3.scale !== physical.scale) {
     state3.scale = physical.scale;
@@ -49340,6 +51284,15 @@ var updateGrab = (entity) => {
     state3.terrain.safe = void 0;
     state3.terrain.nextIdle = 0;
     if (state3.victimId || state3.state.startsWith("slam_")) releaseTentacle(entity.id);
+=======
+  const state2 = stateFor4(entity), now2 = system96.currentTick, pose = readTentaclePose(entity), physical = tentaclePhysics(entity);
+  if (state2.scale !== physical.scale) {
+    state2.scale = physical.scale;
+    state2.nextSolve = 0;
+    state2.terrain.safe = void 0;
+    state2.terrain.nextIdle = 0;
+    if (state2.victimId || state2.state.startsWith("slam_")) releaseTentacle(entity.id);
+>>>>>>> parent of d0873d14 (bowels)
   }
   advanceMotion2(entity, state3, pose);
   syncVisual(state3);
@@ -49654,9 +51607,15 @@ var enroll5 = (entity) => {
   tracked2.set(entity.id, entity);
   stateFor5(entity);
 };
+<<<<<<< HEAD
 world86.afterEvents.entitySpawn.subscribe(profileCallback("systems/proceduralTentacle/event:EntitySpawnAfterEventSignal", ({ entity }) => enroll5(entity)));
 world86.afterEvents.entityLoad.subscribe(profileCallback("systems/proceduralTentacle/event:EntityLoadAfterEventSignal", ({ entity }) => enroll5(entity)));
 system102.run(profileCallback("systems/proceduralTentacle/run", () => {
+=======
+world75.afterEvents.entitySpawn.subscribe(profileCallback("systems/proceduralTentacle/event:EntitySpawnAfterEventSignal", ({ entity }) => enroll5(entity)));
+world75.afterEvents.entityLoad.subscribe(profileCallback("systems/proceduralTentacle/event:EntityLoadAfterEventSignal", ({ entity }) => enroll5(entity)));
+system96.run(profileCallback("systems/proceduralTentacle/run", () => {
+>>>>>>> parent of d0873d14 (bowels)
   if (!PROCEDURAL_TENTACLE_TEST.enabled) return;
   for (const dimension of ["overworld", "nether", "the_end"]) try {
     for (const entity of (countRuntimeOperation("entityQueries"), world86.getDimension(dimension).getEntities({ type: "decayed:tentacle" })).slice(0, TENTACLE_TEST.MAX_ENTITIES)) enroll5(entity);
@@ -49691,8 +51650,13 @@ world86.afterEvents.entityHurt.subscribe(profileCallback("systems/proceduralTent
   const held = states12.get(hurtEntity.id);
   if (!held) return;
   if (damage > 0) {
+<<<<<<< HEAD
     held.lastDamageTick = system102.currentTick;
     held.nextRegen = system102.currentTick + TENTACLE_DEFENSE.REGEN_DELAY;
+=======
+    held.lastDamageTick = system96.currentTick;
+    held.nextRegen = system96.currentTick + TENTACLE_DEFENSE.REGEN_DELAY;
+>>>>>>> parent of d0873d14 (bowels)
   }
   const attacker = damageSource.damagingEntity, external = damage > 0 && attacker?.isValid && attacker.id !== hurtEntity.id && attacker.dimension.id === hurtEntity.dimension.id && (damageSource.cause === EntityDamageCause12.entityAttack || damageSource.cause === EntityDamageCause12.projectile);
   if (external) {
@@ -49700,13 +51664,22 @@ world86.afterEvents.entityHurt.subscribe(profileCallback("systems/proceduralTent
     tentacleHitParticle(hurtEntity, closestTentacleDistalContact(tentacleArticulation(hurtEntity.location, hurtEntity.getRotation(), held.motion, held.scale, held.idle), source, 0).point);
   }
   if (external && alive(attacker)) {
+<<<<<<< HEAD
     held.hurtLowUntil = system102.currentTick + TENTACLE_DEFENSE.HURT_LOW_TICKS;
+=======
+    held.hurtLowUntil = system96.currentTick + TENTACLE_DEFENSE.HURT_LOW_TICKS;
+>>>>>>> parent of d0873d14 (bowels)
     syncVisual(held, 0.2);
   }
   if (held.state === "grabbing" || held.state === "holding") {
     if (external) {
+<<<<<<< HEAD
       held.grabEscapeHits = system102.currentTick - held.lastEscapeHitTick > TENTACLE_DEFENSE.ESCAPE_COMBO_TIMEOUT ? 1 : held.grabEscapeHits + 1;
       held.lastEscapeHitTick = system102.currentTick;
+=======
+      held.grabEscapeHits = system96.currentTick - held.lastEscapeHitTick > TENTACLE_DEFENSE.ESCAPE_COMBO_TIMEOUT ? 1 : held.grabEscapeHits + 1;
+      held.lastEscapeHitTick = system96.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
       if (held.grabEscapeHits >= TENTACLE_DEFENSE.ESCAPE_HITS_REQUIRED) {
         dropVictim(hurtEntity, held);
         held.overrideUntil = 0;
@@ -49731,13 +51704,21 @@ world86.afterEvents.entityHurt.subscribe(profileCallback("systems/proceduralTent
     else if (player.isSprinting) pose.extension += TENTACLE_TEST.EXTENSION_STEP * sign;
     else Object.assign(pose, punchTentaclePose(pose, hurtEntity.location, hurtEntity.getRotation().y, player.location, player.getViewDirection().y, TENTACLE_TEST.PUNCH_YAW_IMPULSE, TENTACLE_TEST.PUNCH_PITCH_IMPULSE));
     writeTentaclePose(hurtEntity, pose);
+<<<<<<< HEAD
     stateFor5(hurtEntity).overrideUntil = system102.currentTick + TENTACLE_GRAB.MANUAL_OVERRIDE_TICKS;
+=======
+    stateFor4(hurtEntity).overrideUntil = system96.currentTick + TENTACLE_GRAB.MANUAL_OVERRIDE_TICKS;
+>>>>>>> parent of d0873d14 (bowels)
     player.sendMessage(describeTentacle(hurtEntity));
   } catch (error) {
     reportCaughtError("systems/proceduralTentacle", "apply punch", error, { cooldownTicks: 40 });
   }
 }), { entityTypes: ["decayed:tentacle"] });
+<<<<<<< HEAD
 system102.runInterval(profileCallback("systems/proceduralTentacle/runInterval", () => {
+=======
+system96.runInterval(profileCallback("systems/proceduralTentacle/runInterval", () => {
+>>>>>>> parent of d0873d14 (bowels)
   if (!PROCEDURAL_TENTACLE_TEST.enabled) {
     for (const id of [...tracked2.keys()]) forget4(id);
     return;
@@ -49749,8 +51730,13 @@ system102.runInterval(profileCallback("systems/proceduralTentacle/runInterval", 
       continue;
     }
     measureTentacle(states12.get(id)?.state.startsWith("slam_") ? "slam" : states12.get(id)?.victimId ? "grabAnchoring" : "tracking", () => updateGrab(entity));
+<<<<<<< HEAD
     const state3 = states12.get(id);
     if (state3) state3.metrics = { ...tentacleMetrics, sections: { ...tentacleMetrics.sections }, raycasts: state3.terrain.tick === system102.currentTick ? state3.terrain.raycasts : 0 };
+=======
+    const state2 = states12.get(id);
+    if (state2) state2.metrics = { ...tentacleMetrics, sections: { ...tentacleMetrics.sections }, raycasts: state2.terrain.tick === system96.currentTick ? state2.terrain.raycasts : 0 };
+>>>>>>> parent of d0873d14 (bowels)
   } catch (error) {
     releaseTentacle(id);
     reportCaughtError("systems/proceduralTentacle", "update grab", error, { cooldownTicks: 40 });
@@ -49762,8 +51748,13 @@ system102.runInterval(profileCallback("systems/proceduralTentacle/runInterval", 
     TENTACLE_PROFILE.peakUpdateMs = Math.max(TENTACLE_PROFILE.peakUpdateMs, TENTACLE_PROFILE.lastUpdateMs);
   }
 }), TENTACLE_GRAB.UPDATE_INTERVAL);
+<<<<<<< HEAD
 system102.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/proceduralTentacle/event:ScriptEventCommandMessageAfterEventSignal", ({ id, message, sourceEntity }) => {
   if (false) return;
+=======
+system96.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/proceduralTentacle/event:ScriptEventCommandMessageAfterEventSignal", ({ id, message, sourceEntity }) => {
+  if (typeof __DECAYED_DEVELOPMENT__ !== "undefined" && !__DECAYED_DEVELOPMENT__ && (id === "decayed:tentacle_profile" || id === "decayed:tentacle_debug")) return;
+>>>>>>> parent of d0873d14 (bowels)
   if (id === "decayed:tentacle_profile") {
     Object.assign(TENTACLE_PROFILE, { enabled: message.trim() !== "off", lastUpdateMs: 0, totalUpdateMs: 0, updates: 0, peakUpdateMs: 0 });
     return;
@@ -49796,7 +51787,11 @@ system102.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/proc
     }
   }
 }));
+<<<<<<< HEAD
 system102.runInterval(profileCallback("systems/proceduralTentacle/runInterval", () => {
+=======
+system96.runInterval(profileCallback("systems/proceduralTentacle/runInterval", () => {
+>>>>>>> parent of d0873d14 (bowels)
   if (!PROCEDURAL_TENTACLE_TEST.enabled || !TENTACLE_GRAB.DEBUG && !TENTACLE_TEST.RETURN_TO_REST) return;
   for (const [id, entity] of tracked2) if (!entity.isValid) forget4(id);
   const players4 = (countRuntimeOperation("entityQueries"), world86.getAllPlayers());
@@ -49805,12 +51800,21 @@ system102.runInterval(profileCallback("systems/proceduralTentacle/runInterval", 
     const entity = entities[cursor9++ % entities.length], started11 = TENTACLE_PROFILE.enabled ? Date.now() : 0;
     try {
       let pose = readTentaclePose(entity);
+<<<<<<< HEAD
       const state3 = stateFor5(entity);
       if (TENTACLE_TEST.RETURN_TO_REST && state3.state === "idle" && system102.currentTick >= (restAt.get(entity.id) ?? 0)) {
         restAt.set(entity.id, system102.currentTick + TENTACLE_TEST.REST_INTERVAL);
         const next3 = { ...pose };
         for (const key13 of controls) next3[key13] += Math.abs(TENTACLE_REST[key13] - pose[key13]) < TENTACLE_TEST.WRITE_EPSILON ? TENTACLE_REST[key13] - pose[key13] : (TENTACLE_REST[key13] - pose[key13]) * TENTACLE_TEST.REST_FACTOR;
         writeTentaclePose(entity, next3);
+=======
+      const state2 = stateFor4(entity);
+      if (TENTACLE_TEST.RETURN_TO_REST && state2.state === "idle" && system96.currentTick >= (restAt.get(entity.id) ?? 0)) {
+        restAt.set(entity.id, system96.currentTick + TENTACLE_TEST.REST_INTERVAL);
+        const next2 = { ...pose };
+        for (const key9 of controls) next2[key9] += Math.abs(TENTACLE_REST[key9] - pose[key9]) < TENTACLE_TEST.WRITE_EPSILON ? TENTACLE_REST[key9] - pose[key9] : (TENTACLE_REST[key9] - pose[key9]) * TENTACLE_TEST.REST_FACTOR;
+        writeTentaclePose(entity, next2);
+>>>>>>> parent of d0873d14 (bowels)
         pose = readTentaclePose(entity);
       }
       if (!players4.some((player) => player.dimension.id === entity.dimension.id && Math.hypot(player.location.x - entity.location.x, player.location.y - entity.location.y, player.location.z - entity.location.z) < 64)) continue;
@@ -49849,10 +51853,17 @@ system102.runInterval(profileCallback("systems/proceduralTentacle/runInterval", 
 }), TENTACLE_TEST.DEBUG_INTERVAL);
 
 // src/systems/formidibomb.ts
+<<<<<<< HEAD
 import { system as system104, GameMode as GameMode14, BlockPermutation as BlockPermutation14 } from "@minecraft/server";
 
 // src/systems/formidibombImpact.ts
 import { EntityDamageCause as EntityDamageCause13, world as world87, system as system103 } from "@minecraft/server";
+=======
+import { system as system98, GameMode as GameMode13, BlockPermutation as BlockPermutation13 } from "@minecraft/server";
+
+// src/systems/formidibombImpact.ts
+import { EntityDamageCause as EntityDamageCause10, world as world76, system as system97 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 var STORE3 = "decayed:formidibomb_hit_v1";
 var IMPACT = "decayed:formidibomb_impact_v1";
 var EXPLOSION = "decayed:formidi_explosion";
@@ -49937,7 +51948,11 @@ var impact2 = (bomb) => {
     reportCaughtError("systems/formidibombImpact", "apply growth-dependent impact", error, { level: "error" });
   }
 };
+<<<<<<< HEAD
 system103.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/formidibombImpact/event", ({ id, sourceEntity }) => {
+=======
+system97.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/formidibombImpact/event", ({ id, sourceEntity }) => {
+>>>>>>> parent of d0873d14 (bowels)
   if (id === "decayed:formidibomb_impact" && sourceEntity) impact2(sourceEntity);
 }));
 world87.afterEvents.entitySpawn.subscribe(profileCallback("systems/formidibombImpact/spawn", ({ entity }) => {
@@ -49966,7 +51981,11 @@ onStormReloadResume((actors) => {
 var FORMIDIBOMB_ID = "decayed:formidibomb";
 var PRIMED_FORMIDIBOMB_ID = "decayed:primed_formidibomb";
 var EXPLOSION_ENTITY_ID = "decayed:formidi_explosion";
+<<<<<<< HEAD
 system104.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/formidibomb/event:ScriptEventCommandMessageAfterEventSignal", ({ id, sourceEntity }) => {
+=======
+system98.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/formidibomb/event:ScriptEventCommandMessageAfterEventSignal", ({ id, sourceEntity }) => {
+>>>>>>> parent of d0873d14 (bowels)
   if (id !== "decayed:formidibomb_complete" || !sourceEntity?.isValid || sourceEntity.typeId !== PRIMED_FORMIDIBOMB_ID) return;
   const dimension = sourceEntity.dimension;
   scheduleTimeout("systems/formidibomb/craterCleanup", "gameplay", () => {
@@ -50162,7 +52181,11 @@ function handlePlayerFormidibomb(player) {
 }
 var nextRunTick = 0;
 scheduleInterval("systems/formidibomb", "gameplay", () => {
+<<<<<<< HEAD
   const now2 = system104.currentTick;
+=======
+  const now2 = system98.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   const interval2 = Math.max(1, Math.floor(Config.get("formidibomb.check_interval", DEF3.checkInterval)));
   if (now2 < nextRunTick) return;
   nextRunTick = now2 + interval2;
@@ -50173,7 +52196,11 @@ scheduleInterval("systems/formidibomb", "gameplay", () => {
 }, 10);
 
 // src/systems/destruction.ts
+<<<<<<< HEAD
 import { BlockPermutation as BlockPermutation15, BlockVolume as BlockVolume2, system as system105 } from "@minecraft/server";
+=======
+import { BlockPermutation as BlockPermutation14, BlockVolume as BlockVolume2, system as system99 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 var defaults2 = { enabled: false, overworldOnly: true, tick: 6, scanStep: 2, scanStartOffset: -10, worldMinY: -64, maxRadius: 28, attemptsPerBite: 20, particle: { enabled: true, id: "decayed:storm_cluster_fake", chance: 0.25 }, filters: { eatObsidian: false, eatLiquids: false, eatBedrock: false, eatCmdBlocks: false, eatBarrier: false, eatStructureBlocks: false }, groups: { classic: { radius: 14, maxBites: 4, columnHeight: 3, scanDepth: 40 }, huge: { radius: 21, maxBites: 6, columnHeight: 3, scanDepth: 48 }, devour: { radius: 28, maxBites: 8, columnHeight: 3, scanDepth: 56 } }, ai: { enabled: true, aggressive: { bitesMult: 1.3 }, defensive: { bitesMult: 0.5 }, siege: { radiusMult: 1.5, bitesMult: 1.5 }, useStormAI: true, alertnessRadiusScale: 0, alertnessBitesScale: 0 } };
 var cached4;
 var nextConfigTick = -1;
@@ -50193,8 +52220,13 @@ var biteSize = () => {
   return roll < 0.8 ? { x: 1, z: 1 } : roll < 0.9 ? { x: 2, z: 2 } : Math.random() < 0.5 ? { x: 3, z: 1 } : { x: 1, z: 3 };
 };
 var getConfig = () => {
+<<<<<<< HEAD
   if (cached4 && system105.currentTick < nextConfigTick) return cached4;
   nextConfigTick = system105.currentTick + 40;
+=======
+  if (cached4 && system99.currentTick < nextConfigTick) return cached4;
+  nextConfigTick = system99.currentTick + 40;
+>>>>>>> parent of d0873d14 (bowels)
   cached4 = {
     enabled: boolValue("stormBehavior.destruction.enabled", defaults2.enabled),
     overworldOnly: boolValue("stormBehavior.destruction.overworld_only", defaults2.overworldOnly),
@@ -50367,7 +52399,11 @@ registerTickTask({ id: "storm-destruction", scope: "Destruction", lane: "gamepla
 } });
 
 // src/systems/portal_break.ts
+<<<<<<< HEAD
 import { system as system106, world as world88, EntityDamageCause as EntityDamageCause14, BlockVolume as BlockVolume3, BlockPermutation as BlockPermutation16 } from "@minecraft/server";
+=======
+import { system as system100, world as world77, EntityDamageCause as EntityDamageCause11, BlockVolume as BlockVolume3, BlockPermutation as BlockPermutation15 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 var DP = "n:a39ff56c-3488-4ac6-b8c8-85f1eddbda2e";
 var PEBBLE_ID = "decayed:obsidian_pebbles";
 var PEBBLE_RADIUS = 6;
@@ -50434,7 +52470,11 @@ var findPortal = (id, dimension, origin) => {
     const next3 = state3.points.next();
     if (next3.done) {
       portalSearches.delete(id);
+<<<<<<< HEAD
       nextPortalCheck.set(id, system106.currentTick + 300);
+=======
+      nextPortalCheck.set(id, system100.currentTick + 300);
+>>>>>>> parent of d0873d14 (bowels)
       return null;
     }
     const pos = next3.value;
@@ -50454,7 +52494,11 @@ scheduleInterval("systems/portal_break", "gameplay", () => {
       portalSearches.delete(player.id);
       continue;
     }
+<<<<<<< HEAD
     if (system106.currentTick < (nextPortalCheck.get(player.id) ?? 0)) continue;
+=======
+    if (system100.currentTick < (nextPortalCheck.get(player.id) ?? 0)) continue;
+>>>>>>> parent of d0873d14 (bowels)
     let dimension, playerLocation;
     try {
       if (!player.isValid) continue;
@@ -50469,12 +52513,20 @@ scheduleInterval("systems/portal_break", "gameplay", () => {
       portal = findPortal(player.id, dimension, playerLocation);
     } catch (error) {
       portalSearches.delete(player.id);
+<<<<<<< HEAD
       nextPortalCheck.set(player.id, system106.currentTick + 300);
+=======
+      nextPortalCheck.set(player.id, system100.currentTick + 300);
+>>>>>>> parent of d0873d14 (bowels)
       reportCaughtError("systems/portal_break", "advance portal search", error, { cooldownTicks: 300 });
       continue;
     }
     if (!portal) continue;
+<<<<<<< HEAD
     nextPortalCheck.set(player.id, system106.currentTick + 300);
+=======
+    nextPortalCheck.set(player.id, system100.currentTick + 300);
+>>>>>>> parent of d0873d14 (bowels)
     if (Math.random() <= 0.67) continue;
     const portalBlock = (countRuntimeOperation("blockQueries"), dimension.getBlock(portal));
     if (!portalBlock) continue;
@@ -50549,7 +52601,11 @@ world88.afterEvents.playerLeave.subscribe(profileCallback("systems/portal_break/
 }));
 
 // src/systems/ambient_storm.ts
+<<<<<<< HEAD
 import { system as system107 } from "@minecraft/server";
+=======
+import { system as system101 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 var TPS3 = 20;
 var CHECK_INTERVAL2 = 20;
 var sq2 = (v) => v * v;
@@ -50806,7 +52862,11 @@ var updatePlayer2 = (player, storms, tick4) => {
   updateBowels(player, state3, distSq7, tick4);
 };
 scheduleInterval("systems/ambient_storm", "visual", () => {
+<<<<<<< HEAD
   const tick4 = system107.currentTick, players4 = cache.players ?? [], storms = activeStormData(), alive3 = /* @__PURE__ */ new Set();
+=======
+  const tick4 = system101.currentTick, players4 = cache.players ?? [], storms = activeStormData(), alive3 = /* @__PURE__ */ new Set();
+>>>>>>> parent of d0873d14 (bowels)
   for (const player of players4) {
     if (!player?.isValid) continue;
     alive3.add(player.id);
@@ -50820,7 +52880,11 @@ scheduleInterval("systems/ambient_storm", "visual", () => {
 }, CHECK_INTERVAL2);
 
 // src/systems/endermanStormTP.ts
+<<<<<<< HEAD
 import { system as system108 } from "@minecraft/server";
+=======
+import { system as system102 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 var EVENT_ID = "enderman:tp";
 var PULSE_BLOCK = "decayed:pulse";
 var RANGE = 35;
@@ -50983,7 +53047,11 @@ scheduleInterval("systems/endermanStormTP", "gameplay", () => {
     reportCaughtError("systems/endermanStormTP", 'const hp=cachedStorm.getComponent("minecraft:health"); if(!hp) return; const cur=hp.currentValue??hp.value??0; const dim=cachedStorm.dimensi at source line 139', error);
   }
 }, 20);
+<<<<<<< HEAD
 system108.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/endermanStormTP/event:ScriptEventCommandMessageAfterEventSignal", ({ id, sourceEntity: entity }) => {
+=======
+system102.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/endermanStormTP/event:ScriptEventCommandMessageAfterEventSignal", ({ id, sourceEntity: entity }) => {
+>>>>>>> parent of d0873d14 (bowels)
   if (id !== EVENT_ID) return;
   if (!entity || !entity.isValid) return;
   if (!hasShearedComponentTrue(entity)) return;
@@ -50991,8 +53059,13 @@ system108.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/ende
   if (!storm || !storm.isValid) return;
   try {
     const nextOk2 = recentTPCooldown.get(storm.id) ?? 0;
+<<<<<<< HEAD
     if (system108.currentTick < nextOk2) return;
     recentTPCooldown.set(storm.id, system108.currentTick + TP_COOLDOWN_TICKS);
+=======
+    if (system102.currentTick < nextOk2) return;
+    recentTPCooldown.set(storm.id, system102.currentTick + TP_COOLDOWN_TICKS);
+>>>>>>> parent of d0873d14 (bowels)
   } catch (error) {
     reportCaughtError("systems/endermanStormTP", "const nextOk=recentTPCooldown.get(storm.id)??0; if(system.currentTick<nextOk) return; recentTPCooldown.set(storm.id,system.currentTick+TP_CO at source line 154", error);
   }
@@ -51033,7 +53106,11 @@ system108.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/ende
 }));
 
 // src/systems/StormDynamicFlight.ts
+<<<<<<< HEAD
 import { system as system109, world as world89 } from "@minecraft/server";
+=======
+import { system as system103, world as world78 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 var DEF4 = {
   enabled: true,
   // Master switch for this secondary storm flight/drift helper.
@@ -51118,12 +53195,12 @@ var DEF4 = {
   emergencyTeleportCooldown: 80
   // Reserved cooldown between hard snaps.
 };
-var MAX_SCAN_RADIUS2 = 6;
+var MAX_SCAN_RADIUS = 6;
 var AIR_BLOCKS = /* @__PURE__ */ new Set(["minecraft:air", "minecraft:cave_air", "minecraft:void_air"]);
 var OFFSETS = [];
-for (let dx = -MAX_SCAN_RADIUS2; dx <= MAX_SCAN_RADIUS2; dx++) for (let dz = -MAX_SCAN_RADIUS2; dz <= MAX_SCAN_RADIUS2; dz++) {
+for (let dx = -MAX_SCAN_RADIUS; dx <= MAX_SCAN_RADIUS; dx++) for (let dz = -MAX_SCAN_RADIUS; dz <= MAX_SCAN_RADIUS; dz++) {
   const r2 = dx * dx + dz * dz;
-  if (r2 <= MAX_SCAN_RADIUS2 * MAX_SCAN_RADIUS2) OFFSETS.push({ dx, dz, r2 });
+  if (r2 <= MAX_SCAN_RADIUS * MAX_SCAN_RADIUS) OFFSETS.push({ dx, dz, r2 });
 }
 OFFSETS.sort((a, b2) => a.r2 - b2.r2);
 var states14 = /* @__PURE__ */ new Map();
@@ -51158,7 +53235,11 @@ var cfgInt = (keys, d) => {
   return d;
 };
 function readCfg() {
+<<<<<<< HEAD
   const tick4 = system109.currentTick;
+=======
+  const tick4 = system103.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   if (cfgMemo && tick4 - cfgTick < (cfgMemo.configRefreshInterval || DEF4.configRefreshInterval)) return cfgMemo;
   cfgTick = tick4;
   cfgMemo = {
@@ -51168,7 +53249,7 @@ function readCfg() {
     configRefreshInterval: clamp24(cfgInt(["flight.config_refresh_interval"], DEF4.configRefreshInterval), 5, 200),
     fallbackRefreshInterval: clamp24(cfgInt(["flight.fallback_refresh_interval"], DEF4.fallbackRefreshInterval), 10, 400),
     cleanupInterval: clamp24(cfgInt(["flight.cleanup_interval"], DEF4.cleanupInterval), 40, 1200),
-    groundScanRadius: clamp24(cfgInt(["flight.ground_scan_radius"], DEF4.groundScanRadius), 1, MAX_SCAN_RADIUS2),
+    groundScanRadius: clamp24(cfgInt(["flight.ground_scan_radius"], DEF4.groundScanRadius), 1, MAX_SCAN_RADIUS),
     groundScanDepth: clamp24(cfgInt(["flight.ground_scan_depth"], DEF4.groundScanDepth), 16, 192),
     hoverAmplitude: cfgNum(["flight.hover_amplitude", "flight.hover_base_amp"], DEF4.hoverAmplitude),
     hoverPeriodTicks: clamp24(cfgInt(["flight.hover_period_ticks"], DEF4.hoverPeriodTicks), 20, 600),
@@ -51488,7 +53569,11 @@ function cleanupStates(tick4, c, seen) {
 scheduleInterval("systems/StormDynamicFlight", "gameplay", () => {
   const c = readCfg();
   if (!c.enabled) return;
+<<<<<<< HEAD
   const tick4 = system109.currentTick;
+=======
+  const tick4 = system103.currentTick;
+>>>>>>> parent of d0873d14 (bowels)
   if (tick4 % c.tickInterval !== 0) return;
   const storms = collectStorms(tick4, c);
   if (!storms.length) {
@@ -51517,7 +53602,11 @@ onStormReloadCleanup((ids2) => {
 });
 
 // src/respawn.ts
+<<<<<<< HEAD
 import { system as system110 } from "@minecraft/server";
+=======
+import { system as system104 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 var BOWELS_DIMENSION_ID = "decayed:bowels";
 var pendingRepairs = /* @__PURE__ */ new Map();
 var activeRepairs = /* @__PURE__ */ new Map();
@@ -51569,7 +53658,11 @@ var repairOnce = async ({ player, dimension, shouldRespawn }) => {
       let complete2 = true;
       if (near2) {
         player.camera.setCamera("minecraft:free", { location });
+<<<<<<< HEAD
         await system110.waitTicks(20);
+=======
+        await system104.waitTicks(20);
+>>>>>>> parent of d0873d14 (bowels)
         player.camera.clear();
       } else complete2 = await visitStormBody(player, { id: original.id, dimension: original.dimension.id, location });
       if (complete2 && valid26(player) && valid26(original)) seen.add(original.id);
@@ -51607,10 +53700,17 @@ var fixStormDistance = (player, dimension, shouldRespawn = false) => {
 };
 
 // src/main.ts
+<<<<<<< HEAD
 import { Player as Player30, system as system121, world as world102 } from "@minecraft/server";
 
 // src/systems/endertownGenerator.ts
 import { StructureAnimationMode, StructureRotation, system as system111, world as world90 } from "@minecraft/server";
+=======
+import { Player as Player30, system as system114, world as world91 } from "@minecraft/server";
+
+// src/systems/endertownGenerator.ts
+import { StructureAnimationMode, StructureRotation, system as system105, world as world79 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 import { MessageFormData } from "@minecraft/server-ui";
 var GENERATED_PROP = "endertown_generated";
 var BASE_Y = 45;
@@ -51690,7 +53790,11 @@ var showTeleportPrompt = (player, dimension, retry = 0) => {
         const reason = result.cancelationReason ?? "Unknown";
         logDiagnostic("Endertown", "warn", "teleport prompt canceled", { player: player.name, reason, attempt: retry + 1, maxAttempts: FORM_MAX_RETRIES + 1 });
         if (reason === "UserBusy" && retry < FORM_MAX_RETRIES) {
+<<<<<<< HEAD
           system111.runTimeout(
+=======
+          system105.runTimeout(
+>>>>>>> parent of d0873d14 (bowels)
             profileCallback("systems/endertownGenerator/runTimeout", () => showTeleportPrompt(player, dimension, retry + 1)),
             FORM_RETRY_TICKS
           );
@@ -51734,7 +53838,11 @@ var complete = () => {
   reset();
   console.info("[Endertown] Generation completed successfully: 36/36 structures.");
   sendAll("\xA75[Endertown] \xA7aEndertown generated successfully! \xA77(36/36 sections placed)");
+<<<<<<< HEAD
   system111.runTimeout(profileCallback("systems/endertownGenerator/runTimeout", () => {
+=======
+  system105.runTimeout(profileCallback("systems/endertownGenerator/runTimeout", () => {
+>>>>>>> parent of d0873d14 (bowels)
     for (const player of players3()) {
       showTeleportPrompt(player, dimension);
     }
@@ -51768,10 +53876,17 @@ var placeNext = () => {
   }
   index++;
   if (index < STRUCTURE_GRID.length) {
+<<<<<<< HEAD
     system111.runTimeout(profileCallback("systems/endertownGenerator/runTimeout", placeNext), LAUNCH_INTERVAL_TICKS);
     return;
   }
   system111.runTimeout(profileCallback("systems/endertownGenerator/runTimeout", complete), ANIMATION_TICKS);
+=======
+    system105.runTimeout(profileCallback("systems/endertownGenerator/runTimeout", placeNext), LAUNCH_INTERVAL_TICKS);
+    return;
+  }
+  system105.runTimeout(profileCallback("systems/endertownGenerator/runTimeout", complete), ANIMATION_TICKS);
+>>>>>>> parent of d0873d14 (bowels)
 };
 function tryGenerateEndertown(dimension) {
   if (generating) return;
@@ -51805,11 +53920,19 @@ function tryGenerateEndertown(dimension) {
   index = 0;
   activeDimension = dimension;
   console.info("[Endertown] Starting 30-second animated generation.");
+<<<<<<< HEAD
   system111.run(profileCallback("systems/endertownGenerator/run", placeNext));
 }
 
 // src/content/phlegm.ts
 import { ItemStack as ItemStack10, Player as Player28, system as system112, world as world91 } from "@minecraft/server";
+=======
+  system105.run(profileCallback("systems/endertownGenerator/run", placeNext));
+}
+
+// src/content/phlegm.ts
+import { ItemStack as ItemStack10, Player as Player28, system as system106, world as world80 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 
 // src/content/inventory.ts
 var center = (p) => ({ x: Math.floor(p.x) + 0.5, y: Math.floor(p.y), z: Math.floor(p.z) + 0.5 });
@@ -51882,7 +54005,11 @@ world91.afterEvents.playerBreakBlock.subscribe(profileCallback("content/phlegm/e
     entity.remove();
   }
 }));
+<<<<<<< HEAD
 system112.beforeEvents.startup.subscribe(profileCallback("content/phlegm/event:StartupBeforeEventSignal", ({ blockComponentRegistry: registry }) => registry.registerCustomComponent(BLOCK, profileBlockComponent("content/phlegm/block", {
+=======
+system106.beforeEvents.startup.subscribe(profileCallback("content/phlegm/event:StartupBeforeEventSignal", ({ blockComponentRegistry: registry }) => registry.registerCustomComponent(BLOCK, profileBlockComponent("content/phlegm/block", {
+>>>>>>> parent of d0873d14 (bowels)
   onTick: ({ block: block2 }) => {
     if (!(countRuntimeOperation("entityQueries"), block2.dimension.getPlayers({ location: block2.location, maxDistance: 16 })).length) return;
     const entity = ensure2(block2, true), inventory = containerOf(entity);
@@ -51930,7 +54057,11 @@ scheduleInterval("content/phlegm", "gameplay", () => {
 }, 20);
 
 // src/content/superBeacon.ts
+<<<<<<< HEAD
 import { GameMode as GameMode15, ItemStack as ItemStack12, system as system113, world as world92 } from "@minecraft/server";
+=======
+import { GameMode as GameMode14, ItemStack as ItemStack12, system as system107, world as world81 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 
 // src/content/stormCatalystControls.ts
 var modes = ["Nearest eligible", "Main Storm only", "Severed only", "Commanded Wither only", "Any Storm"];
@@ -52190,7 +54321,11 @@ var foundationChanged = (block2) => {
 world92.afterEvents.playerPlaceBlock.subscribe(profileCallback("content/beacon/foundation", ({ block: block2 }) => {
   if (foundationMaterials.has(block2.typeId)) foundationChanged(block2);
 }));
+<<<<<<< HEAD
 system113.beforeEvents.startup.subscribe(profileCallback("content/superBeacon/event:StartupBeforeEventSignal", ({ blockComponentRegistry: r }) => {
+=======
+system107.beforeEvents.startup.subscribe(profileCallback("content/superBeacon/event:StartupBeforeEventSignal", ({ blockComponentRegistry: r }) => {
+>>>>>>> parent of d0873d14 (bowels)
   r.registerCustomComponent(BLOCK2, profileBlockComponent("content/superBeacon/block", {
     beforeOnPlayerPlace: (event) => {
       if (catalystPlacementClear(event.block)) return;
@@ -52251,7 +54386,11 @@ scheduleInterval("content/beacon", "gameplay", () => {
 }, 20);
 
 // src/content/witheredDust.ts
+<<<<<<< HEAD
 import { BlockPermutation as BlockPermutation18, ItemStack as ItemStack13, system as system114, world as world93 } from "@minecraft/server";
+=======
+import { BlockPermutation as BlockPermutation17, ItemStack as ItemStack13, system as system108, world as world82 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 
 // src/content/dustPower.ts
 var dustPower = (inputs) => Math.max(0, ...inputs.map((input) => Math.max(0, Math.min(15, input.power) - (input.wire || !input.source ? 1 : 0))));
@@ -52335,8 +54474,13 @@ var step = (dimension, pos) => {
   wake(block2);
   return true;
 };
+<<<<<<< HEAD
 onFallingTerrainChanged((dimension, pos) => wakeAt(world93.getDimension(dimension), pos));
 system114.beforeEvents.startup.subscribe(({ blockComponentRegistry, itemComponentRegistry }) => {
+=======
+onFallingTerrainChanged((dimension, pos) => wakeAt(world82.getDimension(dimension), pos));
+system108.beforeEvents.startup.subscribe(({ blockComponentRegistry, itemComponentRegistry }) => {
+>>>>>>> parent of d0873d14 (bowels)
   blockComponentRegistry.registerCustomComponent(ID, profileBlockComponent("content/withered-dust", { beforeOnPlayerPlace: (event) => {
     const below = event.block.below();
     if (!below || below.isAir || below.isLiquid || below.typeId === ID || below.typeId === "minecraft:redstone_wire") event.cancel = true;
@@ -52374,7 +54518,11 @@ scheduleInterval("content/withered-dust", "gameplay", () => {
 }, 1);
 
 // src/content/fluidExposure.ts
+<<<<<<< HEAD
 import { EntityDamageCause as EntityDamageCause15, GameMode as GameMode16, system as system115, world as world94 } from "@minecraft/server";
+=======
+import { EntityDamageCause as EntityDamageCause12, GameMode as GameMode15, system as system109, world as world83 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 
 // src/content/fluidContact.ts
 var fluids = {
@@ -52454,6 +54602,7 @@ var expose = (entity, player) => {
     updateFog(player, "");
     return;
   }
+<<<<<<< HEAD
   const p = entity.location;
   const head = entity.getHeadLocation();
   const feet = sample2(entity, { ...p, y: p.y + 0.05 });
@@ -52472,6 +54621,14 @@ var expose = (entity, player) => {
   }
   if (player?.isFlying) {
     return;
+=======
+  const p = entity.location, head = entity.getHeadLocation(), feet = sample2(entity, { ...p, y: p.y + 0.05 }), body = sample2(entity, { ...p, y: p.y + 0.65 }), eyes = sample2(entity, head), contact3 = body ?? feet ?? eyes;
+  if (player) updateFog(player, fluidKind(eyes?.id ?? "") ?? "");
+  if (!contact3) return;
+  if (!immune && entity.getComponent("minecraft:health") && system109.currentTick >= (damageAt.get(entity) ?? 0)) {
+    entity.applyDamage(fluidDamage(contact3.id), { cause: EntityDamageCause12.contact });
+    damageAt.set(entity, system109.currentTick + 20);
+>>>>>>> parent of d0873d14 (bowels)
   }
   const floatingHeight = entity.typeId === "minecraft:item" ? 0.1 : Math.max(0.3, Math.min(0.8, (head.y - p.y) * 0.6));
   entity.applyImpulse(fluidImpulse(entity.getVelocity(), contact3.top - p.y - floatingHeight, player?.isJumping ?? false, entity.isSneaking));
@@ -52501,9 +54658,13 @@ scheduleInterval("content/fluid-contact", "gameplay", () => {
       reportCaughtError("content/fluids", "player immersion", error);
     }
   }
+<<<<<<< HEAD
   if (system115.currentTick % 4 || !players4.length) {
     return;
   }
+=======
+  if (system109.currentTick % 4 || !players4.length) return;
+>>>>>>> parent of d0873d14 (bowels)
   const player = players4[entityCursor2++ % players4.length];
   countRuntimeOperation("entityQueries");
   for (const entity of player.dimension.getEntities({ location: player.location, maxDistance: 12, closest: 32 })) {
@@ -52595,8 +54756,13 @@ world96.afterEvents.entityHealthChanged.subscribe(profileCallback("biology/damag
 }));
 
 // src/biology/witheredRetaliation.ts
+<<<<<<< HEAD
 import { system as system116, world as world97 } from "@minecraft/server";
 var scope = "biology/witheredRetaliation";
+=======
+import { system as system110, world as world86 } from "@minecraft/server";
+var scope2 = "biology/witheredRetaliation";
+>>>>>>> parent of d0873d14 (bowels)
 var tag = (slot) => "decayed:aggro_target_" + slot;
 var snapshots = /* @__PURE__ */ new WeakMap();
 var cooldowns4 = /* @__PURE__ */ new WeakMap();
@@ -52622,9 +54788,15 @@ world97.afterEvents.entityHurt.subscribe(profileCallback(scope + "/hurt", ({ hur
   try {
     const attacker = damageSource.damagingEntity;
     if (!attacker || attacker.id === hurtEntity.id || !alive2(attacker)) return;
+<<<<<<< HEAD
     const previous = snapshots.get(hurtEntity), snapshot5 = previous ?? (withered(hurtEntity) ? { dimension: hurtEntity.dimension, location: { ...hurtEntity.location } } : void 0), cooldown2 = cooldowns4.get(hurtEntity);
     if (!snapshot5 || cooldown2?.attacker === attacker.id && system116.currentTick < cooldown2.until) return;
     cooldowns4.set(hurtEntity, { until: system116.currentTick + 10, attacker: attacker.id });
+=======
+    const previous = snapshots.get(hurtEntity), snapshot4 = previous ?? (withered(hurtEntity) ? { dimension: hurtEntity.dimension, location: { ...hurtEntity.location } } : void 0), cooldown2 = cooldowns3.get(hurtEntity);
+    if (!snapshot4 || cooldown2?.attacker === attacker.id && system110.currentTick < cooldown2.until) return;
+    cooldowns3.set(hurtEntity, { until: system110.currentTick + 10, attacker: attacker.id });
+>>>>>>> parent of d0873d14 (bowels)
     if (alerts.size >= 16 && !alerts.has(hurtEntity.id)) return;
     alerts.set(hurtEntity.id, { ...snapshot5, attacker });
   } catch (error) {
@@ -52651,7 +54823,11 @@ scheduleInterval(scope, "gameplay", () => {
     const lease = leases[slot];
     if (!lease) continue;
     try {
+<<<<<<< HEAD
       if (system116.currentTick < lease.until && alive2(lease.attacker)) continue;
+=======
+      if (system110.currentTick < lease.until && alive2(lease.attacker)) continue;
+>>>>>>> parent of d0873d14 (bowels)
       if (lease.attacker.isValid) lease.attacker.removeTag(tag(slot));
       leases[slot] = void 0;
     } catch (error) {
@@ -52674,7 +54850,11 @@ scheduleInterval(scope, "gameplay", () => {
           countRuntimeOperation("entityQueries");
           for (const old of alert.dimension.getEntities({ tags: [tag(slot)], location: alert.location, closest: 16 })) if (old.id !== alert.attacker.id) old.removeTag(tag(slot));
           alert.attacker.addTag(tag(slot));
+<<<<<<< HEAD
           leases[slot] = { attacker: alert.attacker, until: system116.currentTick + 600 };
+=======
+          leases[slot] = { attacker: alert.attacker, until: system110.currentTick + 600 };
+>>>>>>> parent of d0873d14 (bowels)
           countRuntimeOperation("entityQueries");
           const nearby = alert.dimension.getEntities({ families: ["withered"], location: alert.location, maxDistance: 50, closest: 1024 });
           for (const entity of nearby) {
@@ -52834,11 +55014,19 @@ var tickSporeSpreaders = () => {
 scheduleInterval("biology/sporeSpreader", "gameplay", tickSporeSpreaders, 5);
 
 // src/systems/stormDeathDeposits.ts
+<<<<<<< HEAD
 import { system as system118 } from "@minecraft/server";
 var stormDeathDepositCount = (growth2) => Number.isFinite(growth2) ? Math.min(160, Math.ceil(Math.max(0, growth2) / 100) * 2) : 0;
 var recorded2 = /* @__PURE__ */ new WeakSet();
 var jobs4 = [];
 system118.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/stormDeathDeposits/start", ({ id, sourceEntity }) => {
+=======
+import { system as system111 } from "@minecraft/server";
+var stormDeathDepositCount = (growth2) => Number.isFinite(growth2) ? Math.min(160, Math.ceil(Math.max(0, growth2) / 100) * 2) : 0;
+var recorded2 = /* @__PURE__ */ new WeakSet();
+var jobs4 = [];
+system111.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/stormDeathDeposits/start", ({ id, sourceEntity }) => {
+>>>>>>> parent of d0873d14 (bowels)
   if (id !== "decayed:storm_death_deposits" || !sourceEntity?.isValid || recorded2.has(sourceEntity) || !isPermanentMainStormDeath(sourceEntity)) return;
   try {
     const growth2 = Math.max(...["decayed:procedural_level", "decayed:mass"].map((key13) => {
@@ -52850,7 +55038,11 @@ system118.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/stor
       reportCaughtError("systems/stormDeathDeposits", "queue death debris", new Error("Eight death debris bursts already active"));
       return;
     }
+<<<<<<< HEAD
     jobs4.push({ dimension: sourceEntity.dimension, origin: { ...sourceEntity.location }, remaining: total, total, radius: Math.min(48, 6 + Math.sqrt(growth2) * 0.35), until: system118.currentTick + 600 });
+=======
+    jobs4.push({ dimension: sourceEntity.dimension, origin: { ...sourceEntity.location }, remaining: total, total, radius: Math.min(48, 6 + Math.sqrt(growth2) * 0.35), until: system111.currentTick + 600 });
+>>>>>>> parent of d0873d14 (bowels)
     recorded2.add(sourceEntity);
   } catch (error) {
     reportCaughtError("systems/stormDeathDeposits", "capture dying Storm growth", error);
@@ -52859,7 +55051,11 @@ system118.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/stor
 scheduleInterval("systems/stormDeathDeposits", "gameplay", () => {
   for (let n2 = 0; n2 < 2 && jobs4.length; n2++) {
     const job = jobs4.shift();
+<<<<<<< HEAD
     if (system118.currentTick > job.until) {
+=======
+    if (system111.currentTick > job.until) {
+>>>>>>> parent of d0873d14 (bowels)
       reportCaughtError("systems/stormDeathDeposits", "finish death debris", new Error("Death debris expired in unavailable chunks"));
       continue;
     }
@@ -53169,7 +55365,11 @@ scheduleInterval("decadence/atmosphere", "visual", () => {
 }, 5);
 
 // src/customComponents/witheredStalagmite.ts
+<<<<<<< HEAD
 import { BlockPermutation as BlockPermutation19, EntityDamageCause as EntityDamageCause16, ItemStack as ItemStack15, system as system119, world as world100 } from "@minecraft/server";
+=======
+import { BlockPermutation as BlockPermutation18, EntityDamageCause as EntityDamageCause13, ItemStack as ItemStack15, system as system112, world as world89 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 var STALAGMITE = "decayed:withered_stalagmite";
 var FALLING_STALAGMITE = "decayed:withered_stalagmite_falling";
 var SEGMENTS = ["tip", "frustum", "middle", "base", "merge"];
@@ -53342,7 +55542,11 @@ var stalagmiteComponent = {
     if (damage) entity.applyDamage(damage, { cause: EntityDamageCause16.fallingBlock });
   }
 };
+<<<<<<< HEAD
 system119.beforeEvents.startup.subscribe(profileCallback("stalagmite/startup", (event) => event.blockComponentRegistry.registerCustomComponent("decayed:stalagmite", profileBlockComponent("stalagmite/block", stalagmiteComponent))));
+=======
+system112.beforeEvents.startup.subscribe(profileCallback("stalagmite/startup", (event) => event.blockComponentRegistry.registerCustomComponent("decayed:stalagmite", profileBlockComponent("stalagmite/block", stalagmiteComponent))));
+>>>>>>> parent of d0873d14 (bowels)
 onFallingTerrainChanged(stalagmiteChanged);
 world100.afterEvents.playerBreakBlock.subscribe(profileCallback("stalagmite/player-break", ({ block: block2 }) => stalagmiteChanged(block2.dimension.id, block2.location)));
 world100.afterEvents.playerPlaceBlock.subscribe(profileCallback("stalagmite/player-place", ({ block: block2 }) => stalagmiteChanged(block2.dimension.id, block2.location)));
@@ -53390,7 +55594,11 @@ scheduleInterval("stalagmite/columns", "gameplay", () => {
       reportCaughtError("stalagmite", "update column", error, { cooldownTicks: 100 });
     }
   }
+<<<<<<< HEAD
   if (system119.currentTick % 20 === 0) {
+=======
+  if (system112.currentTick % 20 === 0) {
+>>>>>>> parent of d0873d14 (bowels)
     maintenance ?? (maintenance = tracked3.values());
     for (let i2 = 0; i2 < 4; i2++) {
       const point3 = maintenance.next();
@@ -53456,7 +55664,11 @@ scheduleInterval("stalagmite/persistence", "background", () => {
 }, 100);
 
 // src/customComponents/fluids.ts
+<<<<<<< HEAD
 import { BlockPermutation as BlockPermutation20, ItemStack as ItemStack16, GameMode as GameMode17, system as system120, world as world101 } from "@minecraft/server";
+=======
+import { BlockPermutation as BlockPermutation19, ItemStack as ItemStack16, GameMode as GameMode16, system as system113, world as world90 } from "@minecraft/server";
+>>>>>>> parent of d0873d14 (bowels)
 
 // src/content/fluidFlow.ts
 var FLUID_SIDES = [
@@ -53626,7 +55838,11 @@ scheduleInterval("content/fluids", "gameplay", () => {
   }
   setRuntimeGauge("content/fluids", "retainedEntries", pending12.size);
 }, 2);
+<<<<<<< HEAD
 system120.beforeEvents.startup.subscribe(({ blockComponentRegistry, itemComponentRegistry }) => {
+=======
+system113.beforeEvents.startup.subscribe(({ blockComponentRegistry, itemComponentRegistry }) => {
+>>>>>>> parent of d0873d14 (bowels)
   blockComponentRegistry.registerCustomComponent("decayed:fluid", profileBlockComponent("content/fluids", {
     onPlace: ({ block: block2 }) => wake2(block2.dimension, block2.location),
     onTick: ({ block: block2 }) => {
@@ -53714,6 +55930,7 @@ var useBucket = (player, dimension, slot, itemId, p, face2) => {
 };
 var queueUse = (player, hit) => {
   try {
+<<<<<<< HEAD
     const inventory = player.getComponent("minecraft:inventory")?.container;
     const slot = player.selectedSlotIndex;
     const held = inventory?.getItem(slot);
@@ -53723,6 +55940,11 @@ var queueUse = (player, hit) => {
     if (queued.get(player.id) === system120.currentTick) {
       return;
     }
+=======
+    const inventory = player.getComponent("minecraft:inventory")?.container, slot = player.selectedSlotIndex, held = inventory?.getItem(slot);
+    if (!held || !bucketFluid(held.typeId) && held.typeId !== "minecraft:bucket") return;
+    if (queued.get(player.id) === system113.currentTick) return;
+>>>>>>> parent of d0873d14 (bowels)
     if (!hit) {
       const ray = player.getBlockFromViewDirection({ maxDistance: 6, includeLiquidBlocks: true, includePassableBlocks: true });
       if (!ray) {
@@ -53730,11 +55952,16 @@ var queueUse = (player, hit) => {
       }
       hit = { p: { ...ray.block.location }, face: ray.face };
     }
+<<<<<<< HEAD
     const dimension = player.dimension;
     const id = held.typeId;
     const p = { ...hit.p };
     const face2 = hit.face;
     queued.set(player.id, system120.currentTick);
+=======
+    const dimension = player.dimension, id = held.typeId, p = { ...hit.p }, face2 = hit.face;
+    queued.set(player.id, system113.currentTick);
+>>>>>>> parent of d0873d14 (bowels)
     scheduleNextTick("content/fluid-bucket", "gameplay", () => {
       queued.delete(player.id);
       try {
@@ -53794,7 +56021,11 @@ world102.afterEvents.playerDimensionChange.subscribe(profileCallback("main/event
   if (toDimension.id === BOWELS_DIMENSION_ID2 || player.dimension.id === BOWELS_DIMENSION_ID2) return;
   repairStormDistance(player, toDimension);
 }));
+<<<<<<< HEAD
 system121.afterEvents.scriptEventReceive.subscribe(profileCallback("main/event:ScriptEventCommandMessageAfterEventSignal", ({ sourceEntity, id }) => {
+=======
+system114.afterEvents.scriptEventReceive.subscribe(profileCallback("main/event:ScriptEventCommandMessageAfterEventSignal", ({ sourceEntity, id }) => {
+>>>>>>> parent of d0873d14 (bowels)
   if (!(sourceEntity instanceof Player30) || id !== "test:playerjoin" || sourceEntity.dimension.id === BOWELS_DIMENSION_ID2) return;
   repairStormDistance(sourceEntity, sourceEntity.dimension, true);
 }));

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:single_block_feature": {
+    "description": {
+      "identifier": "decayed:bowels/blocks/rotted_vine_floor"
+    },
+    "places_block": {
+      "name": "decayed:rotted_vine",
+      "states": {
+        "minecraft:block_face": "up",
+        "decayed:down": 1,
+        "decayed:up": 0,
+        "decayed:north": 0,
+        "decayed:south": 0,
+        "decayed:east": 0,
+        "decayed:west": 0,
+        "decayed:variant": 0
+      }
+    },
+    "enforce_placement_rules": false,
+    "enforce_survivability_rules": false,
+    "may_replace": [
+      "minecraft:air"
+    ]
+  }
+}

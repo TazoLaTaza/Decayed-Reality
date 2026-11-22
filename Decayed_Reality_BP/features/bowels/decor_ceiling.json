@@ -4,7 +4,7 @@
     "description": {
       "identifier": "decayed:bowels/decor_ceiling"
     },
-    "places_feature": "decayed:bowels/pick_decor_ceiling",
+    "places_feature": "decayed:bowels/blocks/rotted_vine_ceiling",
     "distribution": {
       "iterations": "(t.ceil_decor_ok == 1) ? 1 : 0",
       "coordinate_eval_order": "xzy",

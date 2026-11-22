@@ -6,23 +6,14 @@
     },
     "features": [
       "decayed:bowels/chunk_s0",
-      "decayed:bowels/carve_s0",
       "decayed:bowels/chunk_s1",
-      "decayed:bowels/carve_s1",
       "decayed:bowels/chunk_s2",
-      "decayed:bowels/carve_s2",
       "decayed:bowels/chunk_s3",
-      "decayed:bowels/carve_s3",
       "decayed:bowels/chunk_s4",
-      "decayed:bowels/carve_s4",
       "decayed:bowels/chunk_s5",
-      "decayed:bowels/carve_s5",
       "decayed:bowels/chunk_s6",
-      "decayed:bowels/carve_s6",
       "decayed:bowels/chunk_s7",
-      "decayed:bowels/carve_s7",
-      "decayed:bowels/chunk_s8",
-      "decayed:bowels/carve_s8"
+      "decayed:bowels/chunk_s8"
     ]
   }
 }

@@ -99,7 +99,7 @@ const run=(ctx:CommandContext):string|void=>{
   if(action==="bowels"){
     if(!(origin?.entity instanceof Player))throw new Error("Bowels transport requires a player origin.");
     if(op==="exit")return exitBowels(origin.entity);
-    if(op!=="enter"&&op!=="")throw new Error("Use /decayed:bowels enter or /decayed:bowels exit.");
+    if(op!=="enter")throw new Error("Use /decayed:bowels enter or /decayed:bowels exit.");
     const owners=chooseBowelsOwners(ctx);if(owners.length!==1)throw new Error("Select exactly one Storm for Bowels entry.");
     clearBowelsExitGrace(origin.entity);
     enterBowels(origin.entity,owners[0]);

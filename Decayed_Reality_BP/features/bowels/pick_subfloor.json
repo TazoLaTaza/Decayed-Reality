@@ -6,17 +6,14 @@
     },
     "early_out": "first_success",
     "features": [
-      "decayed:bowels/gates/sub_col_vein",
-      "decayed:bowels/gates/sub_col_necrotic",
-      "decayed:bowels/gates/sub_col_debris_stone",
-      "decayed:bowels/gates/sub_col_debris_cobble",
-      "decayed:bowels/gates/sub_col_debris_sand",
-      "decayed:bowels/gates/sub_col_debris_tiles",
-      "decayed:bowels/gates/sub_col_debris_planks",
-      "decayed:bowels/gates/sub_col_sinew_e",
-      "decayed:bowels/gates/sub_col_sinew_f",
-      "decayed:bowels/gates/sub_col_visceral",
-      "decayed:bowels/sub_col_flesh_a"
+      "decayed:bowels/gates/sub_basal_shell",
+      "decayed:bowels/gates/sub_arterial_vein",
+      "decayed:bowels/gates/sub_necrotic",
+      "decayed:bowels/gates/sub_debris",
+      "decayed:bowels/gates/sub_sinew_even",
+      "decayed:bowels/gates/sub_sinew_odd",
+      "decayed:bowels/gates/sub_visceral_mass",
+      "decayed:bowels/blocks/storm_flesh_a"
     ]
   }
 }

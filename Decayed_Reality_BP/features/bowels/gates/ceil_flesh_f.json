@@ -6,7 +6,7 @@
     },
     "places_feature": "decayed:bowels/blocks/storm_flesh_f",
     "distribution": {
-      "iterations": "(t.mat == 1 && v.n3 > 0.0) ? 1 : 0",
+      "iterations": "(t.mat == 1 && math.mod(v.worldy, 2) == 0) ? 1 : 0",
       "coordinate_eval_order": "xzy",
       "x": 0,
       "y": 0,
