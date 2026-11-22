@@ -7,12 +7,7 @@
     "early_out": "first_success",
     "features": [
       "decayed:bowels/gates/decor_stalagmite",
-      "decayed:bowels/gates/decor_withered_mushroom",
       "decayed:bowels/gates/decor_pillar",
-      "decayed:bowels/gates/decor_mushroom_model_n",
-      "decayed:bowels/gates/decor_mushroom_model_s",
-      "decayed:bowels/gates/decor_twisted_mushroom",
-      "decayed:bowels/gates/decor_bleeding_node",
       "decayed:bowels/gates/decor_fungus",
       "decayed:bowels/blocks/crimson_roots"
     ]

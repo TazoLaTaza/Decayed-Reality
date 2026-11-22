@@ -1758,15 +1758,6 @@
 	"decayed:stormed_stomach_acid": {
 		"sound": "water"
 	},
-	"decayed:stormed_blood_cauldron": {
-		"sound": "metal"
-	},
-	"decayed:liquified_decadence_cauldron": {
-		"sound": "metal"
-	},
-	"decayed:stormed_stomach_acid_cauldron": {
-		"sound": "metal"
-	},
 	"decayed:huge_house_painting": {
 		"sound": "wood"
 	},

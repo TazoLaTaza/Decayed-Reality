@@ -166,11 +166,9 @@ function buildStage1Molang(tierSpec) {
     "t.d_val = v.n2 * 0.65 - v.n3 * 0.55;",
     "t.debris = (t.d_val < (-0.2)) ? 0 : ((t.d_val < (-0.06)) ? 1 : ((t.d_val < 0.06) ? 2 : ((t.d_val < 0.2) ? 3 : 4)));",
     "t.dk_val = v.n1 * 0.65 - v.n2 * 0.65;",
-    "t.decor_kind = (t.dk_val < (-0.22)) ? 0 : ((t.dk_val < (-0.11)) ? 1 : ((t.dk_val < (-0.02)) ? 2 : ((t.dk_val < 0.06) ? 3 : ((t.dk_val < 0.15) ? 4 : ((t.dk_val < 0.25) ? 5 : 6)))));",
-    "t.ceil_decor_kind = (v.n2 > 0.14) ? 0 : ((v.n2 > 0.02) ? 1 : ((v.n2 > (-0.10)) ? 2 : ((v.n2 > (-0.22)) ? 3 : 4)));",
-    "t.nerve_vein = (math.abs(v.n1 - v.n2 * 0.7) < 0.055 && v.n3 > 0.0) ? ((v.n3 > 0.22) ? 2 : 1) : 0;",
-    "t.decor_ok = (t.in_sanctum_pit == 0 && t.in_sanctum_spire == 0 && t.inside == 1 && t.in_sanctum == 0 && t.in_corridor == 0 && t.has_pool == 0 && t.rib_col == 0 && t.mat != 5 && v.n3 > 0.34) ? 1 : 0;",
-    "t.ceil_decor_ok = (t.in_sanctum_spire == 0 && t.inside == 1 && t.rib_col == 0 && (t.ceil_y - t.pool_top) >= 5 && t.mat != 5 && v.n3 < (-0.33)) ? 1 : 0;",
+    "t.decor_kind = (t.dk_val < (-0.12)) ? 0 : ((t.dk_val < 0.0) ? 1 : ((t.dk_val < 0.12) ? 2 : 3));",
+    "t.decor_ok = (t.in_sanctum_pit == 0 && t.in_sanctum_spire == 0 && t.inside == 1 && t.in_sanctum == 0 && t.in_corridor == 0 && t.has_pool == 0 && t.rib_col == 0 && t.mat != 5 && v.n3 > 0.43) ? 1 : 0;",
+    "t.ceil_decor_ok = (t.in_sanctum_spire == 0 && t.inside == 1 && t.rib_col == 0 && (t.ceil_y - t.pool_top) >= 5 && t.mat != 5 && v.n3 < (-0.43)) ? 1 : 0;",
     "return 1;"
   ].join(" ");
 }
@@ -222,24 +220,16 @@ export function build() {
     },
     ["minecraft:air"]
   );
-  const bMeatPillarTopDown = E.singleBlock(
-    "meat_pillar_top_down",
-    {
-      name: "decayed:meat_pillar_top",
-      states: { "minecraft:block_face": "down" }
-    },
-    ["minecraft:air"]
-  );
   const bBoneBlock = E.singleBlock("withered_bone_block", {
     name: "decayed:withered_bone_block",
     states: { "minecraft:block_face": "up" }
   });
 
   const fluidSourceStates = {
-    "decayed:fluid_amount": 8,
-    "decayed:fluid_falling": false,
-    "decayed:fluid_covered": false,
-    "decayed:fluid_shaped": false
+    "decayed:source": true,
+    "decayed:level": 0,
+    "decayed:falling": false,
+    "decayed:covered": false
   };
   const bStormedBlood = E.singleBlock("stormed_blood", {
     name: "decayed:stormed_blood",
@@ -269,47 +259,6 @@ export function build() {
   const bCrimsonFungus = E.singleBlock("crimson_fungus", "minecraft:crimson_fungus", ["minecraft:air"]);
   const bCrimsonRoots = E.singleBlock("crimson_roots", "minecraft:crimson_roots", ["minecraft:air"]);
   const bWeepingVines = E.singleBlock("weeping_vines", "minecraft:weeping_vines", ["minecraft:air"]);
-  const bWitheredMushroom = E.singleBlock("withered_mushroom", "decayed:withered_mushroom", ["minecraft:air"]);
-  const bWitheredMushroomModelNorth = E.singleBlock(
-    "withered_mushroom_model_north",
-    {
-      name: "decayed:withered_mushroom_model",
-      states: { "minecraft:cardinal_direction": "north" }
-    },
-    ["minecraft:air"]
-  );
-  const bWitheredMushroomModelSouth = E.singleBlock(
-    "withered_mushroom_model_south",
-    {
-      name: "decayed:withered_mushroom_model",
-      states: { "minecraft:cardinal_direction": "south" }
-    },
-    ["minecraft:air"]
-  );
-  const bTwistedMushroomFloor = E.singleBlock(
-    "twisted_withered_mushroom_floor",
-    {
-      name: "decayed:twisted_withered_mushroom",
-      states: { "minecraft:block_face": "up" }
-    },
-    ["minecraft:air"]
-  );
-  const bTwistedMushroomCeil = E.singleBlock(
-    "twisted_withered_mushroom_ceiling",
-    {
-      name: "decayed:twisted_withered_mushroom",
-      states: { "minecraft:block_face": "down" }
-    },
-    ["minecraft:air"]
-  );
-  const bBleedingNode = E.singleBlock(
-    "bleeding_flesh_node",
-    {
-      name: "decayed:bleeding_storm_flesh",
-      states: { "decayed:bloodness": "filled" }
-    },
-    ["minecraft:air"]
-  );
 
   // 2. Column-hoisted subfloor & rim fill (Y = 49 .. t.floor_y - 1; sanctum band fills Y = 49 .. 63)
   // Decision is made ONCE per column instead of at every Y voxel, dispatching straight to single_block_feature.
@@ -320,7 +269,7 @@ export function build() {
   const pickSubfloor = E.aggregate(
     "pick_subfloor",
     [
-      E.gate("sub_col_vein", "t.mat == 2 || t.nerve_vein == 2 || (t.necrotic == 1 && v.n3 > 0.28)", subColRun("vein", bBleedingFilled)),
+      E.gate("sub_col_vein", "t.mat == 2 || (t.necrotic == 1 && v.n3 > 0.28)", subColRun("vein", bBleedingFilled)),
       E.gate("sub_col_necrotic", "t.mat == 3 || (t.necrotic == 1 && v.n2 < (-0.1))", subColRun("necrotic", bBurnedFlesh)),
       E.gate("sub_col_debris_stone", "t.mat == 4 && t.debris == 0", subColRun("stone", bWitheredStone)),
       E.gate("sub_col_debris_cobble", "t.mat == 4 && t.debris == 1", subColRun("cobble", bWitheredCobble)),
@@ -370,8 +319,6 @@ export function build() {
       E.gate("top_road", "t.in_sanctum == 1 || t.in_corridor == 1", pickRoadTop),
       E.gate("top_pool_bed_necrotic", "t.has_pool > 0 && t.necrotic == 1", bBurnedFlesh),
       E.gate("top_pool_bed", "t.has_pool > 0", bHardenedFlesh),
-      E.gate("top_nerve_vein", "t.nerve_vein == 2 && t.mat != 4 && t.mat != 5", bBleedingFilled),
-      E.gate("top_nerve_glow", "t.nerve_vein == 1 && t.mat != 4 && t.mat != 5", bBleedingMost),
       E.gate("top_bleeding_filled", "t.mat == 2 && v.n3 > 0.15", bBleedingFilled),
       E.gate("top_bleeding_most", "t.mat == 2", bBleedingMost),
       E.gate("top_burned", "t.mat == 3", bBurnedFlesh),
@@ -414,8 +361,6 @@ export function build() {
     "pick_ceil_skin",
     [
       E.gate("ceil_rib_arch", "t.rib_wave > 0.65", bBoneBlock),
-      E.gate("ceil_nerve_vein", "t.nerve_vein == 2 && t.mat != 4", bBleedingFilled),
-      E.gate("ceil_nerve_glow", "t.nerve_vein == 1 && t.mat != 4", bBleedingMost),
       E.gate("ceil_bleeding_filled", "t.mat == 2 && v.n3 > 0.15", bBleedingFilled),
       E.gate("ceil_bleeding_most", "t.mat == 2 || (t.necrotic == 1 && v.n3 > 0.2)", bBleedingMost),
       E.gate("ceil_burned", "t.mat == 3", bBurnedFlesh),
@@ -442,18 +387,13 @@ export function build() {
     true
   );
 
-  // 9. Floor & Ceiling Decor Pickers (using 100% registry-safe glowing & organic blocks)
+  // 9. Floor & Ceiling Decor Pickers (using 100% registry-safe blocks)
   const pickDecorFloor = E.aggregate(
     "pick_decor_floor",
     [
       E.gate("decor_stalagmite", "t.decor_kind == 0", bStalagmiteFloor),
-      E.gate("decor_withered_mushroom", "t.decor_kind == 1", bWitheredMushroom),
-      E.gate("decor_pillar", "t.decor_kind == 2", bMeatPillarTop),
-      E.gate("decor_mushroom_model_n", "t.decor_kind == 3 && v.n1 > 0.0", bWitheredMushroomModelNorth),
-      E.gate("decor_mushroom_model_s", "t.decor_kind == 3", bWitheredMushroomModelSouth),
-      E.gate("decor_twisted_mushroom", "t.decor_kind == 4", bTwistedMushroomFloor),
-      E.gate("decor_bleeding_node", "t.decor_kind == 5", bBleedingNode),
-      E.gate("decor_fungus", "v.n1 > 0.0", bCrimsonFungus),
+      E.gate("decor_pillar", "t.decor_kind == 1", bMeatPillarTop),
+      E.gate("decor_fungus", "t.decor_kind == 2", bCrimsonFungus),
       bCrimsonRoots
     ],
     true
@@ -462,10 +402,7 @@ export function build() {
   const pickDecorCeiling = E.aggregate(
     "pick_decor_ceiling",
     [
-      E.gate("ceil_decor_stalactite", "t.ceil_decor_kind == 0", bStalagmiteCeil),
-      E.gate("ceil_decor_twisted_mushroom", "t.ceil_decor_kind == 1", bTwistedMushroomCeil),
-      E.gate("ceil_decor_bleeding_node", "t.ceil_decor_kind == 2", bBleedingNode),
-      E.gate("ceil_decor_pillar", "t.ceil_decor_kind == 3", bMeatPillarTopDown),
+      E.gate("ceil_decor_stalactite", "v.n2 > 0.0", bStalagmiteCeil),
       bWeepingVines
     ],
     true

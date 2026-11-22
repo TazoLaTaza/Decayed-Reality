@@ -32,7 +32,7 @@
 				"uv": {
 					"texture_width": 1,
 					"texture_height": 4,
-					"uv": [0, "math.min(3, math.floor(variable.particle_random_2 * 4))"],
+					"uv": [0, "math.floor(variable.particle_random_2*4)"],
 					"uv_size": [1, 1]
 				}
 			},

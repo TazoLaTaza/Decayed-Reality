@@ -377,12 +377,6 @@ const clearPlayerDome=(player:Player):void=>{try{if(player.getProperty(PLAYER_DO
 const updatePlayer=(player:Player,night:boolean):void=>{
   if(!valid(player))return;
   clearPlayerDome(player);
-  if(player.dimension.id==="decayed:bowels"){
-    removeOwnedSkybox(player);
-    skyboxModeState.set(player.id,"none");
-    applyFog(player,undefined);
-    return;
-  }
 
   const storm=getStormForPlayer(player);
   if(!storm){removeOwnedSkybox(player);skyboxModeState.set(player.id,"none");applyFog(player,undefined);return}

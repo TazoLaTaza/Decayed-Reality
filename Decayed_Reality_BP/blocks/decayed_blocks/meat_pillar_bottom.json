@@ -142,7 +142,7 @@
 			"minecraft:loot": "loot_tables/blocks_unique_loot/meat_pillar.json",
 			"minecraft:geometry": "geometry.decayed_meat_pillar_bottom",
 			"minecraft:light_dampening": 15,
-			"minecraft:light_emission": 5,
+			"minecraft:light_emission": 0,
 			"minecraft:collision_box": true,
 			"minecraft:selection_box": {
 				"origin": [

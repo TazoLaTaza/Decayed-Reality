@@ -14,23 +14,5 @@
       "Decayed_Reality_BP/structures/decayed/bowels/*.mcstructure",
       "src/systems/bowelsSanctum.generated.ts"
     ]
-  },
-  {
-    "name": "fluids",
-    "command": "node tools/gen/fluids.mjs",
-    "outputs": [
-      "Decayed_Reality_BP/blocks/liquids/{stormed_blood,liquified_decadence,concentrated_decay,stormed_stomach_acid}.json",
-      "Decayed_Reality_BP/entities/decayed_fluid_*.json",
-      "Decayed_Reality_RP/block_culling/decayed_java_fluid.culling.json",
-      "Decayed_Reality_RP/materials/entity.material",
-      "src/fluids/*"
-    ]
-  },
-  {
-    "name": "fluid-cauldrons",
-    "command": "node tools/gen/fluid-cauldrons.mjs",
-    "outputs": [
-      "Decayed_Reality_BP/blocks/liquids/*_cauldron.json"
-    ]
   }
 ]

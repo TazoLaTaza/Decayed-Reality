@@ -273,11 +273,6 @@
             },
             "stencilRef": 3
         },
-        "decayed.java_fluid_surface:entity_alphatest": {
-            "+defines": [
-                "USE_UV_ANIM"
-            ]
-        },
         "decayed_screen_invert:entity_alphablend": {
             "+states": [
                 "Blending",

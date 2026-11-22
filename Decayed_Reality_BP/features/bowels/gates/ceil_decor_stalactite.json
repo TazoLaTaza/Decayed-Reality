@@ -6,7 +6,7 @@
     },
     "places_feature": "decayed:bowels/blocks/withered_stalagmite_ceiling",
     "distribution": {
-      "iterations": "(t.ceil_decor_kind == 0) ? 1 : 0",
+      "iterations": "(v.n2 > 0.0) ? 1 : 0",
       "coordinate_eval_order": "xzy",
       "x": 0,
       "y": 0,

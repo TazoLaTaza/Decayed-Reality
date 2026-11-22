@@ -1,5 +1,5 @@
 {
-	"format_version": "1.26.30",
+	"format_version": "1.21.90",
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:withered_mushroom_model",
@@ -27,7 +27,7 @@
 				}
 			},
 			"minecraft:geometry": "geometry.decayed_withered_mushroom_model",
-			"minecraft:light_emission": 7,
+			"minecraft:light_emission": 5,
 			"minecraft:selection_box": {
 				"origin": [
 					-4,
