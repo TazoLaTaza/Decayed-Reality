@@ -132,6 +132,10 @@ export default [witherStorm,bowelsGroup];
 =======
 const witherStorm=commandGroup({group:"witherstorm",defaultAction:"info",description:"Decayed storm phases, devour, heads, beams and administration",permissionLevel:ADMIN,parameters:[enumParam("operation","decayed:storm_operation",operations,true),stringParam("value",true),enumParam("scope","decayed:storm_scope",["nearest","all","selected"],true),entityParam("entity",true),playerParam("player",true),locParam("location",true)],commands:Object.fromEntries(actions.map(action=>[action,{run:runCompact}]))});
 const headGroup:CommandGroupSpec={...witherStorm,group:"witherstormhead",defaultAction:"repair",description:"Owned storm head controls",parameters:[enumParam("scope","decayed:storm_scope",["nearest","all","selected"],true),entityParam("entity",true)],commands:Object.fromEntries(["repair","spawn","idle","auto","attack","tracking"].map(action=>[action,{run:(ctx:CommandContext)=>run({...ctx,action:"head",args:{...ctx.args,operation:action==="spawn"?"repair":action}})}]))};
+<<<<<<< HEAD
 const bowelsGroup:CommandGroupSpec=commandGroup({group:"bowels",defaultAction:"enter",description:"Transport into or out of the Wither Storm Bowels",permissionLevel:ADMIN,parameters:[enumParam("operation","decayed:bowels_operation",["enter","exit"],true),stringParam("value",true),enumParam("scope","decayed:storm_scope",["nearest","all","selected"],true),entityParam("entity",true),playerParam("player",true),locParam("location",true)],commands:{enter:{run:(ctx:CommandContext)=>run({...ctx,action:"bowels",args:{...ctx.args,operation:"enter"}})},exit:{run:(ctx:CommandContext)=>run({...ctx,action:"bowels",args:{...ctx.args,operation:"exit"}})}}});
 export default [witherStorm,headGroup,bowelsGroup];
 >>>>>>> parent of 487dd7ab (bowels expansion)
+=======
+export default [witherStorm,headGroup];
+>>>>>>> parent of 3bf12f08 (e)

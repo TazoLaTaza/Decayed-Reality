@@ -54,7 +54,7 @@ const tick=(block:Block):void=>{
       block.dimension.playSound("decayed:ambient.super_beacon.activate",block.location);
     }
 };
-const safelyTick=(block:Block):void=>{try{tick(block);}catch(error){reportCaughtError("content/beacon","update catalyst entity",error,{cooldownTicks:100});}};
+const safelyTick=(block:Block):void=>{try{tick(block);}catch(error){reportCaughtError("content/beacon","update fake block",error,{cooldownTicks:100});}};
 const foundationMaterials=new Set(["minecraft:gold_block","minecraft:stonebrick","minecraft:stone_bricks"]);
 const foundationChanged=(block:Block):void=>{const dimension=block.dimension,y=block.y+1;if(y>=dimension.heightRange.max)return;for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){const pos={x:block.x+x,y,z:block.z+z};if(!dimension.isChunkLoaded(pos))continue;countRuntimeOperation("blockQueries");const root=dimension.getBlock(pos);if(root?.typeId===BLOCK)safelyTick(root);}};
 world.afterEvents.playerPlaceBlock.subscribe(profileCallback("content/beacon/foundation",({block})=>{if(foundationMaterials.has(block.typeId))foundationChanged(block);}));
@@ -68,7 +68,7 @@ system.beforeEvents.startup.subscribe(profileCallback("content/superBeacon/event
 world.afterEvents.playerBreakBlock.subscribe(profileCallback("content/superBeacon/event:PlayerBreakBlockAfterEventSignal",({block,brokenBlockPermutation})=>{
   if(foundationMaterials.has(brokenBlockPermutation.type.id))foundationChanged(block);
   const root=catalystRoot(block,brokenBlockPermutation);if(!root)return;
-  try{const entities=(countRuntimeOperation("entityQueries"),block.dimension.getEntities({type:ENTITY,location:center(root),maxDistance:0.2}));for(let i=0;i<entities.length;i++)dismantleCatalyst(entities[i],i===0);if(!entities.length&&brokenBlockPermutation.type.id===BLOCK)block.dimension.spawnItem(new ItemStack(BLOCK),center(root));}catch(error){reportCaughtError("content/beacon","dismantle catalyst entity",error);}
+  try{const entities=(countRuntimeOperation("entityQueries"),block.dimension.getEntities({type:ENTITY,location:center(root),maxDistance:0.2}));for(let i=0;i<entities.length;i++)dismantleCatalyst(entities[i],i===0);if(!entities.length&&brokenBlockPermutation.type.id===BLOCK)block.dimension.spawnItem(new ItemStack(BLOCK),center(root));}catch(error){reportCaughtError("content/beacon","dismantle fake block",error);}
 }));
 scheduleInterval("content/beacon","gameplay",()=>{
   const loaded=new Set<string>(),seen=new Set<string>();

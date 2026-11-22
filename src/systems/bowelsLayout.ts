@@ -20,6 +20,7 @@ export const parseBowelsReturn=(raw:unknown):BowelsReturn|undefined=>{
  if(typeof raw!=="string")return;
  try{const v=JSON.parse(raw) as BowelsReturn;if(v.version===1&&typeof v.instance==="string"&&typeof v.owner==="string"&&typeof v.dimension==="string"&&v.dimension!==BOWELS_DIMENSION&&v.position&&[v.position.x,v.position.y,v.position.z].every(Number.isFinite)&&Math.abs(v.position.x)<30_000_000&&Math.abs(v.position.z)<30_000_000&&(v.pending===undefined||Number.isFinite(v.pending)))return v}catch{}
 };
+<<<<<<< HEAD
 
 // Hand-built Bowels Cavern Metadata extracted from b.mcworld
 export const BOWELS_CAVERN_ORIGIN_MIN = { x: 369, y: 62, z: 390 } as const;
@@ -44,3 +45,5 @@ export const BOWELS_CAVERN_TILES: readonly BowelsCavernTileMeta[] = [
   { id: "decayed:bowels/tile_3", name: "tile_3", file: "tile_3.mcstructure", size: [37, 141, 60], offset: [192, 0, 0], nonAirBlocks: 2745 }
 ] as const;
 
+=======
+>>>>>>> parent of 3bf12f08 (e)

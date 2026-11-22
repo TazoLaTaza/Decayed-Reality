@@ -14,7 +14,7 @@ function runDeploy() {
 
 async function watch() {
     let ctx = await esbuild.context({
-        entryPoints: ['src/main.ts'],
+        entryPoints: ['src/main.js'],
         bundle: true,
         format: 'esm',
         target: 'es2020',

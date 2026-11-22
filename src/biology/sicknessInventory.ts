@@ -9,7 +9,11 @@ export const WEAKNESS_ITEM="decayed:weakness";
 const OWNER="decayed:sickness_item_owner",SLOT="decayed:sickness_item_slot",states=new WeakMap<Player,{stage:number;dirty:Set<number>}>();
 const systemItem=(item:ItemStack|undefined):boolean=>!!item&&(item.typeId===WEAKNESS_ITEM||isBrokenMindItem(item.typeId))&&typeof item.getDynamicProperty(OWNER)==="string";
 const owned=(item:ItemStack|undefined,player:Player):boolean=>systemItem(item)&&item!.getDynamicProperty(OWNER)===player.id;
+<<<<<<< HEAD
 const slotLockItem=(player:Player,slot:number|"head",id=slot==="head"?BROKEN_MIND_ITEM:WEAKNESS_ITEM):ItemStack=>{const item=new ItemStack(id);item.lockMode=ItemLockMode.slot;item.keepOnDeath=true;item.setDynamicProperty(OWNER,player.id);item.setDynamicProperty(SLOT,String(slot));return item};
+=======
+const placeholder=(player:Player,slot:number|"head"):ItemStack=>{const item=new ItemStack(slot==="head"?BROKEN_MIND_ITEM:WEAKNESS_ITEM);item.lockMode=ItemLockMode.slot;item.keepOnDeath=true;item.setDynamicProperty(OWNER,player.id);item.setDynamicProperty(SLOT,String(slot));return item};
+>>>>>>> parent of 3bf12f08 (e)
 const replace=(player:Player,item:ItemStack|undefined,write:(item:ItemStack)=>void,next:ItemStack):void=>{
  let dropped:ReturnType<Player["dimension"]["spawnItem"]>|undefined;
  try{if(item&&!systemItem(item)){dropped=player.dimension.spawnItem(item,{...player.location,y:player.location.y+.5});if(!dropped?.isValid)throw new Error("Item ejection returned no valid drop")}write(next)}
@@ -24,9 +28,14 @@ export const maintainSicknessInventory=(player:Player,stage:number,force=false):
   if(owned(item,player)&&item!.typeId===WEAKNESS_ITEM)inventory.setItem(slot);state.dirty.delete(slot);
  }
  const equipment=player.getComponent("minecraft:equippable"),head=equipment?.getEquipment(EquipmentSlot.Head);
+<<<<<<< HEAD
  const appearance=brokenMindItemId(stage,Number(player.getProperty("decayed:sickness_texture")));
  if(stage>=1&&equipment){if(!owned(head,player)||head!.typeId!==appearance||head!.lockMode!==ItemLockMode.slot||!head!.keepOnDeath)replace(player,head,item=>{if(!equipment.setEquipment(EquipmentSlot.Head,item))throw new Error("Broken Mind equip rejected")},slotLockItem(player,"head",appearance))}
  else if(equipment&&systemItem(head)&&isBrokenMindItem(head!.typeId))equipment.setEquipment(EquipmentSlot.Head,undefined);
+=======
+ if(stage===5&&equipment){if(!owned(head,player)||head!.typeId!==BROKEN_MIND_ITEM||head!.lockMode!==ItemLockMode.slot||!head!.keepOnDeath)replace(player,head,item=>{if(!equipment.setEquipment(EquipmentSlot.Head,item))throw new Error("Broken Mind equip rejected")},placeholder(player,"head"))}
+ else if(equipment&&systemItem(head)&&head!.typeId===BROKEN_MIND_ITEM)equipment.setEquipment(EquipmentSlot.Head,undefined);
+>>>>>>> parent of 3bf12f08 (e)
  state.stage=stage;
 };
 export const shiftSicknessInventory=(player:Player,stage:number):number=>{
