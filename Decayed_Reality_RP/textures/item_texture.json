@@ -402,9 +402,6 @@
 		"minecraftstorymode_ore_pile": {
 			"textures": "textures/items/ore_pile"
 		},
-		"enchanted_book_wither_shot": {
-			"textures": "textures/items/book_enchanted"
-		},
 		"decayed_content_withered_door": {
 			"textures": "textures/items/withered/withered_door"
 		},
