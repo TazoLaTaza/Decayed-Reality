@@ -9,12 +9,12 @@ const DRIFT_THRESHOLD = 0.05; // Error threshold above which to perform teleport
 const MAX_ERROR_THRESHOLD = 0.5; // If error is very large, assume external movement & reinit
 // --- Cache state per entity (keyed by entity.id) ---
 const rotatingState = new Map();
-// Run every tick; limit to entities of type "decayed:storm_head"
+// spins the decayed:storm_head entities every tick
 scheduleInterval(
   "rotation",
   "visual",
   () => {
-    // Use centralized cache instead of getEntities every tick
+    // storm heads come from the shared entity cache
     const entities = cache.stormHeads || [];
     for (const entity of entities) {
       // Retrieve or initialize state for this entity.

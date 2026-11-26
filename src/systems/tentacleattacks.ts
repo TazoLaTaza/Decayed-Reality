@@ -297,40 +297,42 @@ function getMark(w) {
   }
 }
 
-function getHitResult(st, p) {
-  const k = `${st.id}_${p.id}`,
-    now = system.currentTick,
-    c = obsCache.get(k);
+// a clear line of sight is trusted for this long before we raycast again
+const CLEAR_SIGHT_TICKS = 10;
 
-  // Recheck blocked rays so queued contact follows the remaining obstruction.
-  if (c && now - c.t < 10 && !c.o) return null;
+// raycast from the storm (2 blocks up) to the player
+// gives back the block in the way, or nothing if the path is clear
+// blocked paths get rechecked every call so the strike follows whatever is still in the way
+// obsCache entry: t = tick we checked, o = was it blocked
+function getHitResult(storm, player) {
+  const key = `${storm.id}_${player.id}`;
+  const now = system.currentTick;
+  const last = obsCache.get(key);
+  if (last && now - last.t < CLEAR_SIGHT_TICKS && !last.o) return null;
 
   try {
-    const tp = p.location,
-      s = { x: st.location.x, y: st.location.y + 2, z: st.location.z };
-    const dx = tp.x - s.x,
-      dy = tp.y - s.y,
-      dz = tp.z - s.z,
-      dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    const target = player.location;
+    const from = { x: storm.location.x, y: storm.location.y + 2, z: storm.location.z };
+    const dx = target.x - from.x;
+    const dy = target.y - from.y;
+    const dz = target.z - from.z;
+    const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
     if (dist >= 1) {
       const dir = { x: dx / dist, y: dy / dist, z: dz / dist };
-      const hit = st.dimension.getBlockFromRay(s, dir, {
+      const hit = storm.dimension.getBlockFromRay(from, dir, {
         maxDistance: dist,
         includeLiquidBlocks: false,
         includePassableBlocks: false,
       });
-
-      obsCache.set(k, { t: now, o: !!hit });
+      obsCache.set(key, { t: now, o: !!hit });
       return hit;
     }
   } catch (error) {
-    reportCaughtError(
-      "systems/tentacleattacks",
-      "const tp = p.location, s = { x: st.location.x, y: st.location.y + 2, z: st.location.z }; const dx = tp.x - s.x, dy = tp.y - s.y, dz = tp.z - at source line 392",
-      error,
-    );
+    reportCaughtError("systems/tentacleattacks", "line of sight raycast", error);
   }
-  obsCache.set(k, { t: now, o: false });
+  // too close to raycast (or it failed), treat as clear
+  obsCache.set(key, { t: now, o: false });
   return null;
 }
 
@@ -474,6 +476,7 @@ function underSlam(st, tick) {
     const dy = l.y - s.y;
     if (dy > -UNDER_MIN_BELOW || dy < -UNDER_MAX_BELOW) continue;
 
+    // something in the way: dig at it if we know the block, otherwise try the next player
     const hit = getHitResult(st, p);
     if (hit) {
       if (hit.block) {
@@ -540,11 +543,12 @@ scheduleInterval(
 
       const wLoc = w.location,
         dimId = w.dimension?.id;
-      let best = null,
-        best2 = 1e30;
-      let drillTarget = null,
-        drill2 = 1e30,
-        drillHit = null;
+      // closest player we can hit directly, and closest one behind blocks (drill target)
+      let clear = null,
+        clearD2 = 1e30;
+      let blocked = null,
+        blockedD2 = 1e30,
+        blockedHit = null;
 
       for (const p of pls) {
         if (!p?.isValid || p.dimension?.id !== dimId) continue;
@@ -556,26 +560,21 @@ scheduleInterval(
         if (d2 > max2) continue;
 
         const hit = getHitResult(w, p);
-
-        if (hit) {
-          // Track closest obstruction for potential drilling
-          if (d2 < drill2) {
-            drill2 = d2;
-            drillTarget = p;
-            drillHit = hit;
+        if (!hit) {
+          if (d2 < clearD2) {
+            clearD2 = d2;
+            clear = p;
           }
-        } else {
-          // Track closest clear target
-          if (d2 < best2) {
-            best2 = d2;
-            best = p;
-          }
+        } else if (d2 < blockedD2) {
+          blockedD2 = d2;
+          blocked = p;
+          blockedHit = hit;
         }
       }
 
-      // Prioritize clear shot
-      if (best) {
-        let pos = { ...best.location };
+      // a clear shot always wins over drilling
+      if (clear) {
+        let pos = { ...clear.location };
         const maxY = wLoc.y + cfg.cmd_max_y_offset;
         if (pos.y > maxY) pos.y = maxY;
 
@@ -591,17 +590,17 @@ scheduleInterval(
           );
         }
         cmdOk.set(id, tick + cd);
-      } else if (drillHit && drillHit.block && drillTarget) {
-        // Drill mode
-        queueStrikeObstruction(w, drillHit.block.location, drillTarget.location);
+      } else if (blocked && blockedHit?.block) {
+        // nobody in sight, dig through the block that's in the way
+        queueStrikeObstruction(w, blockedHit.block.location, blocked.location);
         cmdOk.set(id, tick + 30);
       }
     }
     // Close-proximity strikes.
     if (cfg.big_phase_enabled) {
-      const _bigSrcs = [dragons, selectedWithers];
-      for (let _bi = 0; _bi < _bigSrcs.length; _bi++) {
-        for (const st of _bigSrcs[_bi]) {
+      // storms first, then the selected commanded wither
+      for (const group of [dragons, selectedWithers]) {
+        for (const st of group) {
           if (!st?.isValid) continue;
 
           // Skip if it's a dragon but not skin 1 (already handled above)
@@ -685,20 +684,15 @@ scheduleInterval(
         altIdx = -1,
         altScore = 1e30;
 
-      let bestDrillHit = null;
-      let bestDrillScore = 1e30;
-      let bestDrillTarget = null;
-      let bestDrillIdx = -1;
+      // best blocked target, only used if nothing has a clear shot
+      const drill = { score: 1e30, hit: null, target: null, area: -1 };
 
       const rs = rep.get(id) || { last: -1, streak: 0 };
       for (const t of list) {
         const e = t.e;
 
-        let hit = null;
-        if (t.isP) {
-          hit = getHitResult(st, e);
-        }
-        // If obstructed, we consider it for drilling later, but continue looking for clear shots
+        // only players get the line of sight check
+        const hit = t.isP ? getHitResult(st, e) : null;
 
         if (siege && t.r2 > cfg.r2.siege) continue;
         const isBelow = t.dy < -cfg.below_bias_start,
@@ -740,13 +734,13 @@ scheduleInterval(
           let score = d2 + t.r2 * 0.15;
           if (!isB && isBelow && (ar.val === 1 || ar.val === 2)) score *= isBelowStrong ? 0.18 : 0.25;
 
-          // If obstructed, track for drilling
           if (hit) {
-            if (score < bestDrillScore) {
-              bestDrillScore = score;
-              bestDrillHit = hit;
-              bestDrillTarget = e;
-              bestDrillIdx = a;
+            // blocked, keep it as a drill option
+            if (score < drill.score) {
+              drill.score = score;
+              drill.hit = hit;
+              drill.target = e;
+              drill.area = a;
             }
           } else {
             // Clear shot
@@ -764,13 +758,13 @@ scheduleInterval(
         }
       }
 
-      // Drill fallback
-      if ((!bestP || bestIdx < 0) && bestDrillHit && bestDrillHit.block && bestDrillTarget) {
+      // no clear shot anywhere, drill through to the best blocked target
+      if ((!bestP || bestIdx < 0) && drill.target && drill.hit?.block) {
         queueStrikeObstruction(
           st,
-          bestDrillHit.block.location,
-          bestDrillTarget.location,
-          TENTACLE_CHANNELS[areas[bestDrillIdx].val - 1],
+          drill.hit.block.location,
+          drill.target.location,
+          TENTACLE_CHANNELS[areas[drill.area].val - 1],
         );
         continue;
       }

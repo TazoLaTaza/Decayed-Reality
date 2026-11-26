@@ -254,14 +254,18 @@ const dashState = commandedDashes; // id -> {w,st,dur,type}
 const active = new Set(); // has target (scriptevent)
 const senseCache = new Map(); // id -> {t,res}
 const nextDash = new Map(); // id -> tick
-let _cachedCombatCfg = null;
-let _combatCfgTick = -1;
-const CC = () => {
-  const tick = system.currentTick;
-  if (_cachedCombatCfg && tick - _combatCfgTick < 40) return _cachedCombatCfg;
-  _cachedCombatCfg = C();
-  _combatCfgTick = tick;
-  return _cachedCombatCfg;
+
+// config is read every tick, only rebuild it every 2 sec
+const COMBAT_CONFIG_REFRESH = 40;
+let combatConfig = null;
+let combatConfigAt = -1;
+const getCombatConfig = () => {
+  const now = system.currentTick;
+  if (!combatConfig || now - combatConfigAt >= COMBAT_CONFIG_REFRESH) {
+    combatConfig = C();
+    combatConfigAt = now;
+  }
+  return combatConfig;
 };
 
 const dashVal = (t) => (t === "forward" ? "front" : t === "left" ? "left" : t === "right" ? "right" : "none");
@@ -451,7 +455,7 @@ onStormReloadCleanup((ids) => {
   }
 });
 export const fireStormHeadSkull = (s: Entity, aim?: Vector3, terrain = false): boolean => {
-  const c = CC();
+  const c = getCombatConfig();
   if (!s?.isValid || !c.enabled || !c.skull.enabled) return false;
   const pursuitOwner = headBindings.get(s.id);
   if (pursuitOwner && pursuitActive(pursuitOwner) && !pursuitShotAllowed(pursuitOwner, s.id)) return false;
@@ -576,7 +580,7 @@ export const tickHeadSkulls = (): void => {
 // ---- script events (dash gating + skull) ----
 system.afterEvents.scriptEventReceive.subscribe(
   profileCallback("systems/WitherCombat/event:ScriptEventCommandMessageAfterEventSignal", (ev) => {
-    const c = CC();
+    const c = getCombatConfig();
     if (!c.enabled) return;
     const s = ev.sourceEntity;
     if (!s?.isValid) return;
@@ -618,7 +622,7 @@ scheduleInterval(
       dashState.clear();
       return;
     }
-    const c = CC();
+    const c = getCombatConfig();
     if (!c.enabled || !c.dash.enabled) {
       for (const st of dashState.values()) setDash(st.w, c.dash.propName, "none");
       dashState.clear();
@@ -761,7 +765,7 @@ scheduleInterval(
 // ---- explosion fire ----
 world.beforeEvents.explosion.subscribe(
   profileCallback("systems/WitherCombat/event:ExplosionBeforeEventSignal", ({ source }) => {
-    const c = CC();
+    const c = getCombatConfig();
     if (!c.enabled || !c.fire.enabled) return;
     if (!source?.isValid) return;
 

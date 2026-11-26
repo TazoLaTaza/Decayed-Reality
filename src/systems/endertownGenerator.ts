@@ -12,9 +12,11 @@ const ANIMATION_TICKS = ANIMATION_SECONDS * 20;
 const LAUNCH_INTERVAL_TICKS = 16;
 const ENTRANCE = { x: 238, y: 65, z: -290 };
 
-const X_OFFSETS = [0, 64, 128, 192, 256, 320];
-const Z_OFFSETS = [0, -64, -128, -192, -256, -294];
-const COLS = ["a", "b", "c", "d", "e", "f"];
+// endertown is a 6x6 grid of sections, named endertown1a ... endertown6f
+// number = x step, letter = z step. last z step is only 38 blocks, not 64
+const SECTION_X = [0, 64, 128, 192, 256, 320];
+const SECTION_Z = [0, -64, -128, -192, -256, -294];
+const SECTION_LETTERS = ["a", "b", "c", "d", "e", "f"];
 const FORM_DELAY_TICKS = 60;
 const FORM_RETRY_TICKS = 40;
 const FORM_MAX_RETRIES = 5;
@@ -24,18 +26,14 @@ interface StructurePiece {
 }
 const STRUCTURE_GRID: StructurePiece[] = [];
 
-for (let xIndex = 0; xIndex < X_OFFSETS.length; xIndex++) {
-  for (let zIndex = 0; zIndex < COLS.length; zIndex++) {
+SECTION_X.forEach((x, xi) => {
+  SECTION_Z.forEach((z, zi) => {
     STRUCTURE_GRID.push({
-      id: `mystructure:endertown${xIndex + 1}${COLS[zIndex]}`,
-      location: {
-        x: X_OFFSETS[xIndex],
-        y: BASE_Y,
-        z: Z_OFFSETS[zIndex],
-      },
+      id: `mystructure:endertown${xi + 1}${SECTION_LETTERS[zi]}`,
+      location: { x, y: BASE_Y, z },
     });
-  }
-}
+  });
+});
 
 let generating = false;
 let index = 0;

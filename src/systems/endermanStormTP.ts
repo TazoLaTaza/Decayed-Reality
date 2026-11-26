@@ -234,6 +234,36 @@ scheduleInterval(
   20,
 );
 
+// storm AI modes (q_last_action), same numbers as StormAI
+const AI_AGGRESSIVE = 0;
+const AI_SIEGE = 2;
+
+// aggressive: land close to the storm
+// siege: land under the storm
+// anything else: normal random spot around it
+const teleportTargetNear = (center, aiAction) => {
+  if (aiAction === AI_AGGRESSIVE) {
+    const range = (RANGE / 2) | 0;
+    return {
+      x: center.x + irand(range),
+      y: center.y + irand(range) + VERTICAL_OFFSET,
+      z: center.z + irand(range),
+    };
+  }
+  if (aiAction === AI_SIEGE) {
+    return {
+      x: center.x + irand(RANGE),
+      y: center.y - Math.abs(irand(10)) - 10,
+      z: center.z + irand(RANGE),
+    };
+  }
+  return {
+    x: center.x + irand(RANGE),
+    y: center.y + irand(RANGE) + VERTICAL_OFFSET,
+    z: center.z + irand(RANGE),
+  };
+};
+
 system.afterEvents.scriptEventReceive.subscribe(
   profileCallback(
     "systems/endermanStormTP/event:ScriptEventCommandMessageAfterEventSignal",
@@ -258,28 +288,11 @@ system.afterEvents.scriptEventReceive.subscribe(
       }
 
       const aiAction = storm.getDynamicProperty("q_last_action") ?? 0;
-      const sLoc = storm.location;
 
       const fromPos = floorBlockPos(entity.location);
       const dim = entity.dimension;
 
-      let target;
-      if (aiAction === 0) {
-        const tightRange = (RANGE / 2) | 0;
-        target = {
-          x: sLoc.x + irand(tightRange),
-          y: sLoc.y + irand(tightRange) + VERTICAL_OFFSET,
-          z: sLoc.z + irand(tightRange),
-        };
-      } else if (aiAction === 2) {
-        target = { x: sLoc.x + irand(RANGE), y: sLoc.y - Math.abs(irand(10)) - 10, z: sLoc.z + irand(RANGE) };
-      } else {
-        target = {
-          x: sLoc.x + irand(RANGE),
-          y: sLoc.y + irand(RANGE) + VERTICAL_OFFSET,
-          z: sLoc.z + irand(RANGE),
-        };
-      }
+      const target = teleportTargetNear(storm.location, aiAction);
 
       try {
         entity.teleport(target);

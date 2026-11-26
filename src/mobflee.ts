@@ -19,7 +19,7 @@ const BASE_RADIUS_DRAGON = 100;
 const BASE_RADIUS_WITHER = 35;
 const FLEE_DISTANCE_MIN = 55;
 const FLEE_DISTANCE_MAX = 70;
-const OBSTACLE_CHECK_INTERVAL = 20; // Was 10 — doubled to halve block probes
+const OBSTACLE_CHECK_INTERVAL = 20; // ticks between "is there a block in front" checks per mob
 const DRAGON_VARIANT_IGNORE = new Set([0, 13, 14, 15]);
 
 const FLYING_MOBS = new Set([
@@ -72,8 +72,8 @@ const lastDir = new Map<string, VectorXZ>();
 let cachedThreats: Threat[] = [];
 let lastCacheTick = -1;
 let lastCleanupTick = -1;
-//round robin
-let threatIndex = 0;
+// next threat to handle, we only do one per run
+let nextThreat = 0;
 
 const isValid = (entity: Entity | undefined | null): entity is Entity => {
   try {
@@ -86,7 +86,7 @@ const isValid = (entity: Entity | undefined | null): entity is Entity => {
 const clamp = (value: number, min: number, max: number): number =>
   value < min ? min : value > max ? max : value;
 
-// Use centralized cache instead of own getEntities calls
+// build the threat list from the shared entity cache
 function refreshThreatCaches(): void {
   cachedThreats = [];
   try {
@@ -131,7 +131,7 @@ function refreshThreatCaches(): void {
 }
 
 function cleanupMaps(): void {
-  // Simple size-based cleanup — no entity queries needed
+  // these maps only grow, so just wipe them once they get big
   if (fleeNoise.size > 200) fleeNoise.clear();
   if (lastDir.size > 200) lastDir.clear();
 }
@@ -255,10 +255,10 @@ scheduleInterval(
     }
     if (!cachedThreats.length) return;
 
-    //round robin
-    threatIndex = threatIndex % cachedThreats.length;
-    processThreat(cachedThreats[threatIndex], tick);
-    threatIndex++;
+    // one threat per run so a lot of storms/withers don't spike the tick
+    nextThreat %= cachedThreats.length;
+    processThreat(cachedThreats[nextThreat], tick);
+    nextThreat++;
   },
   TICK_RATE,
 );

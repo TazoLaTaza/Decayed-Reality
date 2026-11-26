@@ -72,6 +72,7 @@ for (let dx = -MAX_SCAN_RADIUS; dx <= MAX_SCAN_RADIUS; dx++)
     const r2 = dx * dx + dz * dz;
     if (r2 <= MAX_SCAN_RADIUS * MAX_SCAN_RADIUS) OFFSETS.push({ dx, dz, r2 });
   }
+// closest first, so the ground scan can stop once it passes its radius
 OFFSETS.sort((a, b) => a.r2 - b.r2);
 
 const states = new Map();
@@ -406,53 +407,41 @@ function collectFromCache() {
   return out;
 }
 
+// every dimension that has a player in it (so custom dims work too)
+// if nobody is online yet just use the vanilla ones
+function loadedDimensions() {
+  const byId = new Map();
+  try {
+    for (const player of (countRuntimeOperation("entityQueries"), world.getAllPlayers())) {
+      try {
+        const dim = player.dimension;
+        if (dim && !byId.has(dim.id)) byId.set(dim.id, dim);
+      } catch (error) {
+        reportCaughtError("systems/StormDynamicFlight", "read player dimension", error);
+      }
+    }
+  } catch (error) {
+    reportCaughtError("systems/StormDynamicFlight", "list players for dimensions", error);
+  }
+  if (byId.size) return [...byId.values()];
+
+  const vanilla = [];
+  for (const id of ["overworld", "nether", "the_end"]) {
+    try {
+      const dim = world.getDimension(id);
+      if (dim) vanilla.push(dim);
+    } catch (error) {
+      reportCaughtError("systems/StormDynamicFlight", "get dimension " + id, error);
+    }
+  }
+  return vanilla;
+}
+
 function collectFallback(tick, c) {
   if (tick - fallback.tick < c.fallbackRefreshInterval && fallback.list.length) return fallback.list;
   fallback.tick = tick;
   const out = [];
-  // Discover loaded dimensions dynamically from players — works with any mod's custom dims
-  const seen = new Set();
-  const dims = [];
-  try {
-    for (const p of (countRuntimeOperation("entityQueries"), world.getAllPlayers())) {
-      try {
-        const d = p.dimension;
-        if (d && !seen.has(d.id)) {
-          seen.add(d.id);
-          dims.push(d);
-        }
-      } catch (error) {
-        reportCaughtError(
-          "systems/StormDynamicFlight",
-          "const d=p.dimension;if(d&&!seen.has(d.id)){seen.add(d.id);dims.push(d);} at source line 274",
-          error,
-        );
-      }
-    }
-  } catch (error) {
-    reportCaughtError(
-      "systems/StormDynamicFlight",
-      "for(const p of world.getAllPlayers()){ try{const d=p.dimension;if(d&&!seen.has(d.id)){seen.add(d.id);dims.push(d);}}catch{} } at source line 276",
-      error,
-    );
-  }
-  // Fallback if no players yet
-  if (!dims.length) {
-    for (const id of ["overworld", "nether", "the_end"]) {
-      try {
-        const d = world.getDimension(id);
-        if (d) {
-          dims.push(d);
-        }
-      } catch (error) {
-        reportCaughtError(
-          "systems/StormDynamicFlight",
-          "const d=world.getDimension(id);if(d){dims.push(d);} at source line 280",
-          error,
-        );
-      }
-    }
-  }
+  const dims = loadedDimensions();
   for (let i = 0; i < dims.length; i++) {
     const dim = dims[i];
     let storms = [];
