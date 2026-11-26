@@ -300,15 +300,6 @@
 		"enchanted_potion": {
 			"textures": "textures/items/enchanted_potion"
 		},
-		"concentrated_decay_bucket": {
-			"textures": "textures/items/concentrated_decay_bucket"
-		},
-		"stormed_blood_bucket": {
-			"textures": "textures/items/stormed_blood_bucket"
-		},
-		"stormed_stomach_acid_bucket": {
-			"textures": "textures/items/stormed_stomach_acid_bucket"
-		},
 		"decayed:storm_tendril": {
 			"textures": "textures/items/decayed_storm_tendril"
 		},
@@ -443,9 +434,6 @@
 		},
 		"decayed_placer_withered_vine": {
 			"textures": "textures/blocks/decayed_blocks/withered_foliage/withered_vine_a"
-		},
-		"liquified_decadence_bucket": {
-			"textures": "textures/items/concentrated_decay_bucket"
 		},
 		"decayed_placer_rotted_vine": {
 			"textures": "textures/blocks/decayed_blocks/decayed_foliage/rotted_vine_a"

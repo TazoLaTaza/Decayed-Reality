@@ -213,7 +213,6 @@ const chapters = [
   { title: "The Wither Storm", icon: "decayed_info", body: "" },
   { title: "Tractor beams and tentacles", icon: "gameplay", body: "" },
   { title: "Storm Catalyst Beacon", icon: "storm_catalyst", body: "" },
-  { title: "Inside the Bowels", icon: "info_lore", body: "" },
   { title: "Pressure, progression and aftermath", icon: "world_tweaks", body: "" },
   { title: "Settings and permissions", icon: "edit", body: "" },
   { "title": "Storm movement and flight", "icon": "storm_flight", "body": "" },

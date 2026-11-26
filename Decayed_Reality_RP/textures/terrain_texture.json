@@ -1651,15 +1651,6 @@
 		"wither_storm_death_block4": {
 			"textures": "textures/blocks/decayed_blocks/wither_storm_death_block4"
 		},
-		"concentrated_decay": {
-			"textures": "textures/blocks/liquids/concentrated_decay"
-		},
-		"stormed_stomach_acid": {
-			"textures": "textures/blocks/liquids/stormed_stomach_acid"
-		},
-		"stormed_blood": {
-			"textures": "textures/blocks/liquids/stormed_blood"
-		},
 		"storm_flesh_a": {
 			"textures": "textures/blocks/decayed_blocks/storm_flesh/storm_flesh_a"
 		},
@@ -4149,15 +4140,6 @@
 		},
 		"decayed_grass_up_e": {
 			"textures": "textures/blocks/decayed_blocks/decayed_ground/decayed_grass_up_e"
-		},
-		"decayed_fluid_stormed_blood": {
-			"textures": "textures/blocks/liquids/stormed_blood"
-		},
-		"decayed_fluid_liquified_decadence": {
-			"textures": "textures/blocks/liquids/concentrated_decay"
-		},
-		"decayed_fluid_stormed_stomach_acid": {
-			"textures": "textures/blocks/liquids/stormed_stomach_acid"
 		},
 		"decayed_content_withered_dust_line": {
 			"textures": "textures/blocks/decayed_blocks/withered_ground/withered_dust_a"

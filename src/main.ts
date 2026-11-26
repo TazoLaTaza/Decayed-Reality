@@ -94,7 +94,6 @@ import "./biology/index.js";
 
 import "./systems/reviveLayout.js";
 import "./procedural/stormWeather.js";
-import "./systems/bowels.js";
 import "./systems/stormDeathSky.js";
 import "./systems/stormDeathAudio.js";
 import "./systems/stormDeathDeposits.js";
@@ -102,4 +101,3 @@ import "./customComponents/configBook.js";
 
 import "./decadence/atmosphere.js";
 import "./customComponents/witheredStalagmite.js";
-import "./customComponents/fluids.js";

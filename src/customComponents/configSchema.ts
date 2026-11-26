@@ -8,7 +8,6 @@ export const CONFIG_CATEGORIES = [
   "Decadence",
   "Sickness",
   "Visuals",
-  "Bowels",
   "Storm Catalyst Beacon",
   "Advanced / Performance",
 ] as const;
@@ -1209,34 +1208,6 @@ export const CONFIG_SCHEMA = [
     8,
     76,
     1,
-  ),
-  booleanSetting(
-    "bowels.ambience",
-    "Bowels",
-    "Bowels ambience",
-    "Play existing internal Storm ambience inside the Bowels.",
-  ),
-  booleanSetting(
-    "bowels.tremors",
-    "Bowels",
-    "Bowels tremors",
-    "Enable bounded organic tremors and subtle camera shake.",
-  ),
-  booleanSetting(
-    "bowels.sickness",
-    "Bowels",
-    "Bowels sickness",
-    "Apply the existing sickness equivalent while inside the Storm.",
-  ),
-  numberSetting(
-    "bowels.intensity",
-    "Bowels",
-    "Interior intensity",
-    "Scale optional Bowels atmosphere and encounter activity under its fixed budgets.",
-    1,
-    0.25,
-    2,
-    0.25,
   ),
   booleanSetting(
     "catalyst.attraction.enabled",

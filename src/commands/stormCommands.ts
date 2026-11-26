@@ -1,7 +1,7 @@
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { isCatalystState } from "../core/stormIdentity.js";
 import { Player } from "@minecraft/server";
-import type { Entity,Vector3 } from "@minecraft/server";
+import type { Entity, Vector3 } from "@minecraft/server";
 import { ADMIN,commandGroup,entityParam,enumParam,stringParam,locParam,playerParam } from "./common.js";
 import type { CommandContext,CommandGroupSpec } from "./common.js";
 import {atmosphereCommands} from "./atmosphereCommands.js";
@@ -21,7 +21,6 @@ import { getBeamLockCount,releaseBeamLocksForSource } from "../storm_head/beamCo
 import { setStormSystemDebug } from "../storm_head/debug.js";
 import { boundedNumber,phaseRequest,token } from "./stormArguments.js";
 import type { StormForm } from "./stormArguments.js";
-import { enterBowels,exitBowels,isBowelsParent } from "../systems/bowels.js";
 const validBody=(entity:Entity):boolean=>entity.isValid&&(isCatalystState(entity)||isMainStorm(entity));
 const choose=(ctx:CommandContext,form?:StormForm,eligible?:(entity:Entity)=>boolean):Entity[]=>{
   const scope=token(ctx.args.scope)||"nearest",origin=resolveCommandOrigin(ctx.origin),selected=normalizeMany(ctx.args.entity);
@@ -53,22 +52,10 @@ const phaseCommand=(ctx:CommandContext):string=>{
   }
   tickHeadController();return "Updated "+owners.length+" storm(s) using Decayed's phase and growth state.";
 };
-<<<<<<< HEAD
-const help="Usage: /decayed:witherstorm phase <get|next|destroyer|catalyst|devour> [phase number]; procedural <on|off|status|set|add|milestone|event> [points|name]; growth <add|remove|set> <amount>; spawn <catalyst|destroyer|devour>; bowels <enter|exit>; remove; info; health set <amount>; head <repair|idle|auto|attack|tracking>; beam <on|off|auto>; target <set|clear>; vortex set <level>; tp; debug <on|off>; rumble [intensity 1..4] [radius 4..32]; pursuit. Typed shortcuts: /decayed:witherstorm_phase, /decayed:witherstorm_spawn, /decayed:witherstorm_tp. Optional tail: [operation] [value] [nearest|all|selected] [entities] [players] [location].";
-const run=(ctx:CommandContext):string|void=>{
-=======
-const help="Usage: /decayed:witherstorm phase <get|next|destroyer|catalyst|devour> [phase number]; procedural <on|off|status|set|add|milestone|event> [points|name]; growth <add|remove|set> <amount>; spawn <catalyst|destroyer|devour>; bowels <enter|exit>; remove; info; health set <amount>; head <repair|idle|auto|attack|tracking>; beam <on|off|auto>; target <set|clear>; vortex set <level>; tp; debug <on|off>. Optional tail: [operation] [value] [nearest|all|selected] [entities] [players] [location]. Use get 0 as placeholders to reach scope on info/remove/tp.";
+const help="Usage: /decayed:witherstorm phase <get|next|destroyer|catalyst|devour> [phase number]; procedural <on|off|status|set|add|milestone|event> [points|name]; growth <add|remove|set> <amount>; spawn <catalyst|destroyer|devour>; remove; info; health set <amount>; head <repair|idle|auto|attack|tracking>; beam <on|off|auto>; target <set|clear>; vortex set <level>; tp; debug <on|off>; rumble [intensity 1..4] [radius 4..32]; pursuit. Typed shortcuts: /decayed:witherstorm_phase, /decayed:witherstorm_spawn, /decayed:witherstorm_tp. Optional tail: [operation] [value] [nearest|all|selected] [entities] [players] [location].";
 const run=(ctx:CommandContext):string=>{
->>>>>>> parent of 487dd7ab (bowels expansion)
   const action=ctx.action,op=token(ctx.args.operation),value=ctx.args.value,origin=resolveCommandOrigin(ctx.origin);
   if(action==="help")return help;
-  if(action==="bowels"){
-    if(!(origin?.entity instanceof Player))throw new Error("Bowels transport requires a player origin.");
-    if(op==="exit")return exitBowels(origin.entity);
-    if(op!=="enter")throw new Error("Use /decayed:witherstorm bowels enter or bowels exit.");
-    const owners=choose(ctx,undefined,isBowelsParent);if(owners.length!==1)throw new Error("Select exactly one Storm for Bowels entry.");
-    return enterBowels(origin.entity,owners[0]);
-  }
   if(["phases","phase","devour","setdestroyerphase","setdevourphase","setcatalystphase"].includes(action))return phaseCommand(ctx);
   if(action==="spawn"){
     const form=op||"destroyer";if(!["catalyst","destroyer","devour"].includes(form))throw new Error("Spawn form must be catalyst, destroyer, or devour.");
@@ -122,20 +109,8 @@ const runCompact=(ctx:CommandContext):string=>{
  if(ctx.action==="health"||ctx.action==="vortex"){if(op!=="set")throw new Error("Use "+ctx.action+" set <number>.");return run({...ctx,action:ctx.action==="health"?"sethealth":"vortex",args:{...ctx.args,operation:ctx.args.value}});}
  return run(ctx);
 };
-const actions=["help","phase","procedural","growth","spawn","remove","info","health","tp","target","head","beam","vortex","debug","bowels"];
-const operations=["get","next","set","on","off","auto","add","remove","catalyst","destroyer","devour","clear","repair","idle","attack","tracking","enter","exit","status","milestone","event"];
+const actions=["help","phase","procedural","growth","spawn","remove","info","health","tp","target","head","beam","vortex","debug"];
+const operations=["get","next","set","on","off","auto","add","remove","catalyst","destroyer","devour","clear","repair","idle","attack","tracking","status","milestone","event"];
 
-<<<<<<< HEAD
 const witherStorm=commandGroup({group:"witherstorm",defaultAction:"info",description:"Decayed storm phases, devour, heads, beams and administration",permissionLevel:ADMIN,parameters:[enumParam("operation","decayed:storm_operation",operations,true),stringParam("value",true),enumParam("scope","decayed:storm_scope",["nearest","all","selected"],true),entityParam("entity",true),playerParam("player",true),locParam("location",true)],commands:{...Object.fromEntries(actions.map(action=>[action,{run:runCompact}])),...atmosphereCommands}});
-const bowelsGroup:CommandGroupSpec=commandGroup({group:"bowels",defaultAction:"enter",description:"Transport into or out of the Wither Storm Bowels",permissionLevel:ADMIN,parameters:[enumParam("scope","decayed:storm_scope",["nearest","all","selected"],true),entityParam("entity",true)],commands:{enter:{description:"Enter the nearest or selected Wither Storm Bowels",run:(ctx:CommandContext)=>run({...ctx,action:"bowels",args:{...ctx.args,operation:"enter"}})},exit:{description:"Exit the Wither Storm Bowels",run:(ctx:CommandContext)=>run({...ctx,action:"bowels",args:{...ctx.args,operation:"exit"}})}}});
-export default [witherStorm,bowelsGroup];
-=======
-const witherStorm=commandGroup({group:"witherstorm",defaultAction:"info",description:"Decayed storm phases, devour, heads, beams and administration",permissionLevel:ADMIN,parameters:[enumParam("operation","decayed:storm_operation",operations,true),stringParam("value",true),enumParam("scope","decayed:storm_scope",["nearest","all","selected"],true),entityParam("entity",true),playerParam("player",true),locParam("location",true)],commands:Object.fromEntries(actions.map(action=>[action,{run:runCompact}]))});
-const headGroup:CommandGroupSpec={...witherStorm,group:"witherstormhead",defaultAction:"repair",description:"Owned storm head controls",parameters:[enumParam("scope","decayed:storm_scope",["nearest","all","selected"],true),entityParam("entity",true)],commands:Object.fromEntries(["repair","spawn","idle","auto","attack","tracking"].map(action=>[action,{run:(ctx:CommandContext)=>run({...ctx,action:"head",args:{...ctx.args,operation:action==="spawn"?"repair":action}})}]))};
-<<<<<<< HEAD
-const bowelsGroup:CommandGroupSpec=commandGroup({group:"bowels",defaultAction:"enter",description:"Transport into or out of the Wither Storm Bowels",permissionLevel:ADMIN,parameters:[enumParam("operation","decayed:bowels_operation",["enter","exit"],true),stringParam("value",true),enumParam("scope","decayed:storm_scope",["nearest","all","selected"],true),entityParam("entity",true),playerParam("player",true),locParam("location",true)],commands:{enter:{run:(ctx:CommandContext)=>run({...ctx,action:"bowels",args:{...ctx.args,operation:"enter"}})},exit:{run:(ctx:CommandContext)=>run({...ctx,action:"bowels",args:{...ctx.args,operation:"exit"}})}}});
-export default [witherStorm,headGroup,bowelsGroup];
->>>>>>> parent of 487dd7ab (bowels expansion)
-=======
-export default [witherStorm,headGroup];
->>>>>>> parent of 3bf12f08 (e)
+export default [witherStorm];

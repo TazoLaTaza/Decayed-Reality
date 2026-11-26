@@ -22,7 +22,6 @@ export const CONFIG_CATEGORY_ICONS: Readonly<Record<ConfigCategory, string>> = {
   "Decadence": "decadence",
   "Sickness": "sickness",
   "Visuals": "visuals",
-  "Bowels": "sickness",
   "Storm Catalyst Beacon": "storm_catalyst",
   "Advanced / Performance": "performance",
 };
